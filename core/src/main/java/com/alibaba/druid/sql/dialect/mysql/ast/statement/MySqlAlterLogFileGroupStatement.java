@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.statement.SQLAlterStatement;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 ALTER LOG FILE GROUP 语句节点，保存名称节点、addUndoFile、初始连接数等。 */
 public class MySqlAlterLogFileGroupStatement extends MySqlStatementImpl implements SQLAlterStatement {
     private SQLName name;
     private SQLExpr addUndoFile;
@@ -27,6 +28,7 @@ public class MySqlAlterLogFileGroupStatement extends MySqlStatementImpl implemen
     private boolean wait;
     private SQLExpr engine;
 
+    /** 将当前 MySqlAlterLogFileGroupStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问名称节点、addUndoFile、初始连接数、存储引擎，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, name);
@@ -37,10 +39,12 @@ public class MySqlAlterLogFileGroupStatement extends MySqlStatementImpl implemen
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 MySqlAlterLogFileGroupStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName name) {
         if (name != null) {
             name.setParent(this);
@@ -48,10 +52,12 @@ public class MySqlAlterLogFileGroupStatement extends MySqlStatementImpl implemen
         this.name = name;
     }
 
+    /** 取得 addUndoFile 对应的 SQLExpr 子结构。 */
     public SQLExpr getAddUndoFile() {
         return addUndoFile;
     }
 
+    /** 设置 addUndoFile，并把传入子节点的父引用指向当前 MySqlAlterLogFileGroupStatement，使其能回溯所属语法结构。 */
     public void setAddUndoFile(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -59,10 +65,12 @@ public class MySqlAlterLogFileGroupStatement extends MySqlStatementImpl implemen
         this.addUndoFile = x;
     }
 
+    /** 取得初始连接数对应的 SQLExpr 子结构。 */
     public SQLExpr getInitialSize() {
         return initialSize;
     }
 
+    /** 设置初始连接数，并把传入子节点的父引用指向当前 MySqlAlterLogFileGroupStatement，使其能回溯所属语法结构。 */
     public void setInitialSize(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -70,18 +78,22 @@ public class MySqlAlterLogFileGroupStatement extends MySqlStatementImpl implemen
         this.initialSize = x;
     }
 
+    /** 读取 MySqlAlterLogFileGroupStatement 上保存的 wait 标志。 */
     public boolean isWait() {
         return wait;
     }
 
+    /** 将 wait 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setWait(boolean wait) {
         this.wait = wait;
     }
 
+    /** 取得存储引擎对应的 SQLExpr 子结构。 */
     public SQLExpr getEngine() {
         return engine;
     }
 
+    /** 设置存储引擎，并把传入子节点的父引用指向当前 MySqlAlterLogFileGroupStatement，使其能回溯所属语法结构。 */
     public void setEngine(SQLExpr engine) {
         if (engine != null) {
             engine.setParent(this);

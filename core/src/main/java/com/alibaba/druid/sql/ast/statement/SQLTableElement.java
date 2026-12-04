@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.ast.statement;
 
 import com.alibaba.druid.sql.ast.SQLObject;
 
+/** 通用 SQL 语法树中的 SQLTableElement 契约，调用方可通过 clone 操作相应节点。 */
 public interface SQLTableElement extends SQLObject {
     SQLTableElement clone();
 }

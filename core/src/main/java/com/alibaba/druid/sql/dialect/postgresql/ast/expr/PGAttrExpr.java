@@ -24,16 +24,19 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/** postgresql 方言的 ATTR 表达式节点，保存名称节点、值、mode。 */
 public class PGAttrExpr extends PGExprImpl implements SQLReplaceable {
     private SQLExpr name;
     private SQLExpr value;
     private PGExprMode mode;
 
+    /** 列举 postgresql 方言节点的 PGExprMode 取值，包括 EMPTY、EQ。 */
     public static enum PGExprMode {
         EMPTY,
         EQ
     }
 
+    /** 构造 PGAttrExpr 的副本，名称节点、值使用各自的 clone 复制。 */
     public PGAttrExpr clone() {
         PGAttrExpr x = new PGAttrExpr();
         if (value != null) {
@@ -44,22 +47,29 @@ public class PGAttrExpr extends PGExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 取得名称节点对应的 SQLExpr 子结构。 */
     public SQLExpr getName() {
         return name;
     }
 
+    /** 把传入的 SQLExpr 直接保存为名称节点。 */
     public void setName(SQLExpr name) {
         this.name = name;
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() { return value; }
 
+    /** 把传入的 SQLExpr 直接保存为值。 */
     public void setValue(SQLExpr value) { this.value = value; }
 
+    /** 取得 mode 对应的 PGExprMode 子结构。 */
     public PGExprMode getMode() { return this.mode; }
 
+    /** 把传入的 PGExprMode 直接保存为 mode。 */
     public void setMode(PGExprMode mode) { this.mode = mode; }
 
+    /** 将当前 PGAttrExpr 交给 PGASTVisitor。访问器要求继续时，依次访问值，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -68,6 +78,7 @@ public class PGAttrExpr extends PGExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 按原子节点引用定位可替换项，可更新值。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.value == expr) {
@@ -78,10 +89,12 @@ public class PGAttrExpr extends PGExprImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 以子节点列表形式暴露值，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Collections.singletonList(value);
     }
 
+    /** 按名称节点、值、mode 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -92,6 +105,7 @@ public class PGAttrExpr extends PGExprImpl implements SQLReplaceable {
         return result;
     }
 
+    /** 比较节点时使用名称节点、值、mode。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

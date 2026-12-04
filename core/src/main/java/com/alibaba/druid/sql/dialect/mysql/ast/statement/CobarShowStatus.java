@@ -17,7 +17,9 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 COBAR SHOW STATUS 语法节点。 */
 public class CobarShowStatus extends MySqlStatementImpl {
+    /** 将当前 CobarShowStatus 交给 MySqlASTVisitor，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
 

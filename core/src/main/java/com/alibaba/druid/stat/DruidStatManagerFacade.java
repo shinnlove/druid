@@ -31,6 +31,8 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 监控读取门面。按数据源或 SQL 标识定位已注册对象，将计数器整理为 Map 或列表，供 JSON 服务与管理接口复用。
+ *
  * 监控相关的对外数据暴露
  * <p>
  * 1. 为了支持jndi数据源本类内部调用druid相关对象均需要反射调用,返回值也应该是Object,List&lt;Object&gt;,Map&lt;String,Object&gt;等无关于druid的类型
@@ -46,10 +48,12 @@ public final class DruidStatManagerFacade {
     private DruidStatManagerFacade() {
     }
 
+    /** 向调用方提供当前对象持有的 DruidStatManagerFacade，底层引用保存在 instance。 */
     public static DruidStatManagerFacade getInstance() {
         return instance;
     }
 
+    /** 由 DruidDataSourceStatManager.getInstances 完成返回值计算。 */
     private Set<Object> getDruidDataSourceInstances() {
         return DruidDataSourceStatManager.getInstances().keySet();
     }
@@ -65,14 +69,17 @@ public final class DruidStatManagerFacade {
         return null;
     }
 
+    /** 由 DruidDataSourceStatManager.getInstance 完成当前操作。 */
     public void resetDataSourceStat() {
         DruidDataSourceStatManager.getInstance().reset();
     }
 
+    /** 由 JdbcStatManager.getInstance 完成当前操作。 */
     public void resetSqlStat() {
         JdbcStatManager.getInstance().reset();
     }
 
+    /** 通过 resetCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void resetAll() {
         if (!isResetEnable()) {
             return;
@@ -92,14 +99,17 @@ public final class DruidStatManagerFacade {
         DruidDataSourceStatManager.getInstance().logAndResetDataSource();
     }
 
+    /** 读取 resetEnable 开关，结果来自当前对象的 resetEnable 字段。 */
     public boolean isResetEnable() {
         return resetEnable;
     }
 
+    /** 更新 resetEnable 开关，后续读取使用当前字段 resetEnable。 */
     public void setResetEnable(boolean resetEnable) {
         this.resetEnable = resetEnable;
     }
 
+    /** 本方法向 getSqlStatData 等本类调用点返回 Object。 */
     public Object getSqlStatById(Integer id) {
         for (Object ds : getDruidDataSourceInstances()) {
             Object sqlStat = DruidDataSourceUtils.getSqlStat(ds, id);
@@ -119,6 +129,7 @@ public final class DruidStatManagerFacade {
         return datasource == null ? null : dataSourceToMapData(datasource, false);
     }
 
+    /** 本方法向 getDataSourceStatData、getPoolingConnectionInfoByDataSourceId 等本类调用点返回 Object。 */
     public Object getDruidDataSourceById(Integer identity) {
         if (identity == null) {
             return null;
@@ -132,6 +143,7 @@ public final class DruidStatManagerFacade {
         return null;
     }
 
+    /** 枚举匹配的数据源和 SQL 统计。跨池查询会避免重复读取共享的全局对象，单池输出会过滤从未执行且当前也没有执行中的 SQL。 */
     public List<Map<String, Object>> getSqlStatDataList(Integer dataSourceId) {
         Set<Object> dataSources = getDruidDataSourceInstances();
 
@@ -168,6 +180,7 @@ public final class DruidStatManagerFacade {
         return new ArrayList<Map<String, Object>>();
     }
 
+    /** 返回 HashMap 实例，供调用方继续使用。 */
     @SuppressWarnings("unchecked")
     public Map<String, Object> getWallStatMap(Integer dataSourceId) {
         Set<Object> dataSources = getDruidDataSourceInstances();
@@ -207,6 +220,7 @@ public final class DruidStatManagerFacade {
         return mergeWallStat(mapA, mapB);
     }
 
+    /** 按 Map、Set 等对象类型分派，相关处理可继续读 mergeNamedList。 */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static Map mergeWallStat(Map mapA, Map mapB) {
         if (mapA == null || mapA.size() == 0) {
@@ -293,6 +307,7 @@ public final class DruidStatManagerFacade {
         return newMap;
     }
 
+    /** 本方法向 mergeWallStat 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static List<Map<String, Object>> mergeNamedList(List listA, List listB) {
         Map<String, Map<String, Object>> mapped = new HashMap<String, Map<String, Object>>();
@@ -315,6 +330,7 @@ public final class DruidStatManagerFacade {
         return mergedList;
     }
 
+    /** 枚举匹配的数据源和 SQL 统计。跨池查询会避免重复读取共享的全局对象，单池输出会过滤从未执行且当前也没有执行中的 SQL。 */
     public List<Map<String, Object>> getSqlStatDataList(Object datasource) {
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         Map<?, ?> sqlStatMap = DruidDataSourceUtils.getSqlStatMap(datasource);
@@ -324,6 +340,7 @@ public final class DruidStatManagerFacade {
             long executeCount = (Long) data.get("ExecuteCount");
             long runningCount = (Long) data.get("RunningCount");
 
+            // 仅被预编译、尚未执行的记录不显示在 SQL 列表里。
             if (executeCount == 0 && runningCount == 0) {
                 continue;
             }
@@ -348,6 +365,7 @@ public final class DruidStatManagerFacade {
         return JdbcSqlStatUtils.getData(sqlStat);
     }
 
+    /** 复用同名重载，实际传入 false。 */
     public List<Map<String, Object>> getDataSourceStatDataList() {
         return getDataSourceStatDataList(false);
     }
@@ -384,10 +402,12 @@ public final class DruidStatManagerFacade {
         return dataMap;
     }
 
+    /** 由 resetCount.get 完成返回值计算。 */
     public long getResetCount() {
         return resetCount.get();
     }
 
+    /** 本方法向 returnJSONBasicStat 等本类调用点返回 List&lt;String&gt;。 */
     private List<String> getDriversData() {
         List<String> drivers = new ArrayList<String>();
         for (Enumeration<Driver> e = DriverManager.getDrivers(); e.hasMoreElements(); ) {
@@ -417,6 +437,7 @@ public final class DruidStatManagerFacade {
         return DruidDataSourceUtils.getActiveConnectionStackTrace(datasource);
     }
 
+    /** 本方法向 getDataSourceStatData、getDataSourceStatDataList 等本类调用点返回 Map&lt;String, Object&gt;。 */
     private Map<String, Object> dataSourceToMapData(Object dataSource, boolean includeSql) {
         Map<String, Object> map = DruidDataSourceUtils.getStatData(dataSource);
 

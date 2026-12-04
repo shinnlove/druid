@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 /**
+ * 示例应用的 Web 控制器，处理 /owners/{ownerId}/pets/{petId}/visits/new 等请求。
+ *
  * @author Juergen Hoeller
  * @author Ken Krebs
  * @author Arjen Poutsma
@@ -40,10 +42,12 @@ class VisitController {
 
 	private final OwnerRepository owners;
 
+	/** 初始化 VisitController，保存 owners。 */
 	public VisitController(OwnerRepository owners) {
 		this.owners = owners;
 	}
 
+	/** 由 dataBinder.setDisallowedFields 完成当前操作。 */
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
 		dataBinder.setDisallowedFields("id");

@@ -37,6 +37,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.List;
 
+/** 从词法输入构建 oracle 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class OracleExprParser extends SQLExprParser {
     public boolean allowStringAdditive;
 
@@ -96,6 +97,7 @@ public class OracleExprParser extends SQLExprParser {
         }
     }
 
+    /** 初始化 OracleExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public OracleExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -115,6 +117,7 @@ public class OracleExprParser extends SQLExprParser {
         this.dbType = DbType.oracle;
     }
 
+    /** 以 CHAR、CHARACTER、NCHAR、VARCHAR 等标记区分语法分支。 */
     protected boolean isCharType(long hash) {
         return hash == FnvHash.Constants.CHAR
                 || hash == FnvHash.Constants.CHARACTER
@@ -125,6 +128,7 @@ public class OracleExprParser extends SQLExprParser {
                 || hash == FnvHash.Constants.NVARCHAR2;
     }
 
+    /** 解析 DATA TYPE 时识别 CONSTRAINT、COMMA、DEFAULT 等词法标记，本分支构造 OracleDataTypeIntervalYear、OracleDataTypeIntervalDay 等。 */
     public SQLDataType parseDataType(boolean restrict) {
         lexer.computeRowAndColumn();
         int sourceLine = lexer.getLine(), sourceColumn = lexer.getPosColumn();
@@ -302,6 +306,7 @@ public class OracleExprParser extends SQLExprParser {
         return parseDataTypeRest(dataType);
     }
 
+    /** 以 MONKEYS_AT、BANG、LITERAL_INT、IDENTIFIER 等标记区分语法分支，内部用 primaryRest、parseFloat 等继续解析。 */
     public SQLExpr primary() {
         final Token tok = lexer.token();
 
@@ -496,6 +501,7 @@ public class OracleExprParser extends SQLExprParser {
         }
     }
 
+    /** 以 LPAREN、PLUS、RPAREN、AS 等标记区分语法分支，内部用 identifierEquals、primaryRest 继续解析。 */
     @Override
     protected SQLExpr methodRest(SQLExpr expr, boolean acceptLPAREN) {
         if (acceptLPAREN) {
@@ -532,6 +538,7 @@ public class OracleExprParser extends SQLExprParser {
         return super.methodRest(expr, false);
     }
 
+    /** 以 TIMESTAMP、LITERAL_ALIAS、LITERAL_CHARS、IDENTIFIER 等标记区分语法分支，内部用 identifierEquals、primaryRest 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (expr instanceof SQLIdentifierExpr) {
             SQLIdentifierExpr identExpr = (SQLIdentifierExpr) expr;
@@ -741,6 +748,7 @@ public class OracleExprParser extends SQLExprParser {
         return restExpr;
     }
 
+    /** 以 LITERAL_ALIAS、DOT、NEXTVAL、CURRVAL 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLExpr dotRest(SQLExpr expr) {
         if (lexer.token() == Token.LITERAL_ALIAS) {
             String name = lexer.stringVal();
@@ -774,6 +782,7 @@ public class OracleExprParser extends SQLExprParser {
         return super.dotRest(expr);
     }
 
+    /** 解析 AGGREGATE 时识别 UNIQUE、ALL、DISTINCT 等词法标记，本分支构造 SQLAggregateExpr、SQLKeep 等。 */
     protected SQLAggregateExpr parseAggregateExpr(String methodName) {
 //        methodName = methodName.toUpperCase();
 
@@ -986,11 +995,13 @@ public class OracleExprParser extends SQLExprParser {
         throw new ParserException("syntax error. " + lexer.info());
     }
 
+    /** 构造 OracleSelectParser 时会创建 OracleSelectParser。 */
     @Override
     public OracleSelectParser createSelectParser() {
         return new OracleSelectParser(this);
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、LITERAL_CHARS、VARIANT 等词法标记，本分支构造 OracleIntervalExpr、SQLCharExpr 等。 */
     protected SQLExpr parseInterval() {
         accept(Token.INTERVAL);
 
@@ -1082,6 +1093,7 @@ public class OracleExprParser extends SQLExprParser {
         return interval;
     }
 
+    /** 以 IS、NOT、SET、OF 等标记区分语法分支，内部用 identifierEquals、relationalRest 继续解析。 */
     public SQLExpr relationalRest(SQLExpr expr) {
         if (lexer.token() == Token.IS) {
             lexer.nextToken();
@@ -1139,6 +1151,7 @@ public class OracleExprParser extends SQLExprParser {
         return super.relationalRest(expr);
     }
 
+    /** 以 MONKEYS_AT、IDENTIFIER、DOT、UNSUPPORTED 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public SQLName name() {
         SQLName name = super.name();
 
@@ -1173,6 +1186,7 @@ public class OracleExprParser extends SQLExprParser {
         return name;
     }
 
+    /** 解析 PRIMARY KEY 时识别 KEY、LPAREN、RPAREN 等词法标记，本分支构造 OraclePrimaryKey。 */
     public OraclePrimaryKey parsePrimaryKey() {
         lexer.nextToken();
         accept(Token.KEY);
@@ -1214,6 +1228,7 @@ public class OracleExprParser extends SQLExprParser {
         return primaryKey;
     }
 
+    /** 解析 USING INDEX 时识别 USING、INDEX、LPAREN 等词法标记，本分支构造 OracleUsingIndexClause、OracleStatementParser。 */
     private OracleUsingIndexClause parseUsingIndex() {
         accept(Token.USING);
         accept(Token.INDEX);
@@ -1281,6 +1296,7 @@ public class OracleExprParser extends SQLExprParser {
         return using;
     }
 
+    /** 解析 COLUMN REST 时识别 AS、NULL、DEFAULT 等词法标记。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         column = super.parseColumnRest(column);
 
@@ -1340,6 +1356,7 @@ public class OracleExprParser extends SQLExprParser {
         return column;
     }
 
+    /** 解析 IDENTITY 时识别 LPAREN、START、WITH 等词法标记。 */
     protected SQLColumnDefinition.Identity parseIdentity() {
         accept(Token.LPAREN);
         SQLColumnDefinition.Identity ident = new SQLColumnDefinition.Identity();
@@ -1367,6 +1384,7 @@ public class OracleExprParser extends SQLExprParser {
         return ident;
     }
 
+    /** 处理 COLONEQ 对应的词法标记。 */
     public SQLExpr exprRest(SQLExpr expr) {
         expr = super.exprRest(expr);
 
@@ -1379,6 +1397,7 @@ public class OracleExprParser extends SQLExprParser {
         return expr;
     }
 
+    /** 解析 OPAQUE 时识别 STORE、AS、LOB 等词法标记，本分支构造 OracleLobStorageClause。 */
     public SQLObject parseOpaque() {
         acceptIdentifier("OPAQUE");
         acceptIdentifier("TYPE");
@@ -1479,6 +1498,7 @@ public class OracleExprParser extends SQLExprParser {
         return clause;
     }
 
+    /** 解析 LOB STORAGE 时识别 LPAREN、RPAREN、STORE 等词法标记，本分支构造 OracleLobStorageClause。 */
     public OracleLobStorageClause parseLobStorage() {
         lexer.nextToken();
 
@@ -1583,6 +1603,7 @@ public class OracleExprParser extends SQLExprParser {
         return clause;
     }
 
+    /** 解析 STORAGE 时识别 LPAREN、NEXT、MINEXTENTS 等词法标记，本分支构造 OracleStorageClause。 */
     public OracleStorageClause parseStorage() {
         lexer.nextToken();
         accept(Token.LPAREN);
@@ -1668,6 +1689,7 @@ public class OracleExprParser extends SQLExprParser {
         return storage;
     }
 
+    /** 解析 UNIQUE 时识别 UNIQUE、LPAREN、RPAREN 等词法标记，本分支构造 OracleUnique。 */
     public SQLUnique parseUnique() {
         accept(Token.UNIQUE);
 
@@ -1684,6 +1706,7 @@ public class OracleExprParser extends SQLExprParser {
         return unique;
     }
 
+    /** 解析 CONSTRAINT 时识别 EXCEPTIONS、INTO、DISABLE 等词法标记。 */
     public OracleConstraint parseConstraint() {
         OracleConstraint constraint = (OracleConstraint) super.parseConstraint();
 
@@ -1760,14 +1783,17 @@ public class OracleExprParser extends SQLExprParser {
         return constraint;
     }
 
+    /** 构造 OracleForeignKey 时会创建 OracleForeignKey。 */
     protected OracleForeignKey createForeignKey() {
         return new OracleForeignKey();
     }
 
+    /** 构造 SQLCheck 时会创建 OracleCheck。 */
     protected SQLCheck createCheck() {
         return new OracleCheck();
     }
 
+    /** 解析 PARTITION 时识别 PARTITION、LPAREN、COMMA 等词法标记，本分支构造 OraclePartitionSingle。 */
     public OraclePartitionSingle parsePartition() {
         accept(Token.PARTITION);
         OraclePartitionSingle partition = new OraclePartitionSingle();
@@ -1853,6 +1879,7 @@ public class OracleExprParser extends SQLExprParser {
         return partition;
     }
 
+    /** 解析 PARTITION BY 时识别 BY、LPAREN、COMMA 等词法标记。 */
     public SQLPartitionBy parsePartitionBy() {
         lexer.nextToken();
 
@@ -1891,6 +1918,7 @@ public class OracleExprParser extends SQLExprParser {
         }
     }
 
+    /** 以 LPAREN、RPAREN 等标记区分语法分支，内部用 parsePartitionByRest 继续解析。 */
     protected SQLPartitionByList partitionByList() {
         acceptIdentifier("LIST");
         SQLPartitionByList partitionByList = new SQLPartitionByList();
@@ -1904,6 +1932,7 @@ public class OracleExprParser extends SQLExprParser {
         return partitionByList;
     }
 
+    /** 解析 SUB PARTITION 时识别 TABLESPACE 词法标记，本分支构造 SQLSubPartition。 */
     protected SQLSubPartition parseSubPartition() {
         acceptIdentifier("SUBPARTITION");
 
@@ -1924,6 +1953,7 @@ public class OracleExprParser extends SQLExprParser {
         return subPartition;
     }
 
+    /** 解析 SEGMENT ATTRIBUTES 时识别 TABLESPACE、NOCOMPRESS、LITERAL_INT 等词法标记。 */
     public void parseSegmentAttributes(OracleSegmentAttributes attributes) {
         for (; ; ) {
             if (lexer.token() == Token.TABLESPACE) {
@@ -2004,6 +2034,7 @@ public class OracleExprParser extends SQLExprParser {
         }
     }
 
+    /** 以 LPAREN、COMMA、RPAREN、INTERVAL 等标记区分语法分支，内部用 parsePartitionByRest 继续解析。 */
     protected SQLPartitionByRange partitionByRange() {
         acceptIdentifier("RANGE");
         accept(Token.LPAREN);
@@ -2033,6 +2064,7 @@ public class OracleExprParser extends SQLExprParser {
         return clause;
     }
 
+    /** 解析 PARTITION BY REST 时识别 STORE、IN、LPAREN 等词法标记，本分支构造 SQLNumberExpr。 */
     protected void parsePartitionByRest(SQLPartitionBy clause) {
         if (lexer.token() == Token.STORE) {
             lexer.nextToken();
@@ -2083,6 +2115,7 @@ public class OracleExprParser extends SQLExprParser {
         accept(Token.RPAREN);
     }
 
+    /** 以 BY、HASH、LPAREN、RPAREN 等标记区分语法分支，内部用 identifierEquals、parseSubPartition 继续解析。 */
     protected SQLSubPartitionBy subPartitionBy() {
         lexer.nextToken();
         accept(Token.BY);
@@ -2139,6 +2172,7 @@ public class OracleExprParser extends SQLExprParser {
         throw new ParserException("TODO : " + lexer.info());
     }
 
+    /** 以 PARTITIONS、STORE、IN、LPAREN 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected void partitionClauseRest(SQLPartitionBy clause) {
         if (lexer.identifierEquals(FnvHash.Constants.PARTITIONS)) {
             lexer.nextToken();
@@ -2156,6 +2190,7 @@ public class OracleExprParser extends SQLExprParser {
         }
     }
 
+    /** 以 KEY、LPAREN、RPAREN 等标记区分语法分支。 */
     protected SQLPartitionByHash partitionByHash() {
         acceptIdentifier("HASH");
         SQLPartitionByHash partitionByHash = new SQLPartitionByHash();
@@ -2171,6 +2206,7 @@ public class OracleExprParser extends SQLExprParser {
         return partitionByHash;
     }
 
+    /** 解析 IDENTIFY SPECIFIC 时识别 START、WITH 词法标记。 */
     @Override
     protected void parseIdentifySpecific() {
         accept(Token.START);

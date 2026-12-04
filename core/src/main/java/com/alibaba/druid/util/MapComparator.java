@@ -28,23 +28,28 @@ public class MapComparator<K extends Object, V extends Object> implements Compar
     private boolean isDesc;
     private K orderByKey;
 
+    /** 初始化 MapComparator，保存 orderByKey、isDesc。 */
     public MapComparator(K orderByKey, boolean isDesc) {
         this.orderByKey = orderByKey;
         this.isDesc = isDesc;
     }
 
+    /** 本方法向 compare_0 等本类调用点返回 int。 */
     private int compare(Number o1, Number o2) {
         return (int) (o1.doubleValue() - o2.doubleValue());
     }
 
+    /** 由 Collator.getInstance 完成返回值计算。 */
     private int compare(String o1, String o2) {
         return Collator.getInstance().compare(o1, o2);
     }
 
+    /** 本方法向 compare_0 等本类调用点返回 int。 */
     private int compare(Date o1, Date o2) {
         return (int) (o1.getTime() - o2.getTime());
     }
 
+    /** 本方法向 compare_0 等本类调用点返回 int。 */
     @Override
     public int compare(Map<K, V> o1, Map<K, V> o2) {
         int result = compare_0(o1, o2);
@@ -56,6 +61,7 @@ public class MapComparator<K extends Object, V extends Object> implements Compar
         return result;
     }
 
+    /** 本方法向 compare_0 等本类调用点返回 Object。 */
     private Object getValueByKey(Map<K, V> map, K key) {
         if (key instanceof String) {
             String keyStr = (String) key;
@@ -84,6 +90,7 @@ public class MapComparator<K extends Object, V extends Object> implements Compar
         return map.get(key);
     }
 
+    /** 本方法向 compare 等本类调用点返回 int。 */
     private int compare_0(Map<K, V> o1, Map<K, V> o2) {
         Object v1 = getValueByKey(o1, orderByKey);
         Object v2 = getValueByKey(o2, orderByKey);

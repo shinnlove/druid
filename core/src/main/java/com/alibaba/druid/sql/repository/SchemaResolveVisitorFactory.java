@@ -50,21 +50,26 @@ import com.alibaba.druid.util.PGUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 为方言选择名称解析访问器，通过表来源和当前查询作用域解析列引用。 */
 class SchemaResolveVisitorFactory {
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class MySqlResolveVisitor extends MySqlASTVisitorAdapter implements SchemaResolveVisitor {
         private SchemaRepository repository;
         private int options;
         private Context context;
 
+        /** 初始化 MySqlResolveVisitor，保存 repository、选项集合。 */
         public MySqlResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 访问 MySqlRepeatStatement 后允许节点继续遍历其子项。 */
         public boolean visit(MySqlRepeatStatement x) {
             return true;
         }
 
+        /** 访问 MySqlDeclareStatement 时读取 varList 列表，由此处理该语法分支。 */
         public boolean visit(MySqlDeclareStatement x) {
             for (SQLDeclareItem declareItem : x.getVarList()) {
                 visit(declareItem);
@@ -72,20 +77,24 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 访问 MySqlCursorDeclareStatement 后允许节点继续遍历其子项。 */
         public boolean visit(MySqlCursorDeclareStatement x) {
             return true;
         }
 
+        /** 处理 MysqlForeignKey 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(MysqlForeignKey x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 MySqlSelectQueryBlock 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(MySqlSelectQueryBlock x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -101,6 +110,7 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 访问 MySqlCreateTableStatement 时读取 LIKE 匹配条件，由此处理该语法分支。 */
         public boolean visit(MySqlCreateTableStatement x) {
             resolve(this, x);
             SQLExprTableSource like = x.getLike();
@@ -110,16 +120,19 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 处理 MySqlUpdateStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(MySqlUpdateStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 MySqlDeleteStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(MySqlDeleteStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 MySqlInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(MySqlInsertStatement x) {
             resolve(this, x);
             return false;
@@ -130,15 +143,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -150,26 +166,31 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class DB2ResolveVisitor extends DB2ASTVisitorAdapter implements SchemaResolveVisitor {
         private SchemaRepository repository;
         private int options;
         private Context context;
 
+        /** 初始化 DB2ResolveVisitor，保存 repository、选项集合。 */
         public DB2ResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 处理 DB2SelectQueryBlock 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(DB2SelectQueryBlock x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -185,6 +206,7 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 SQLIdentifierExpr 节点时，将相应步骤交给 resolveIdent。 */
         public boolean visit(SQLIdentifierExpr x) {
             long hash64 = x.hashCode64();
             if (hash64 == FnvHash.Constants.CURRENT_DATE || hash64 == DB2Object.Constants.CURRENT_TIME) {
@@ -200,15 +222,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -220,22 +245,26 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         @Override
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class OracleResolveVisitor extends OracleASTVisitorAdapter implements SchemaResolveVisitor {
         private SchemaRepository repository;
         private int options;
         private Context context;
 
+        /** 初始化 OracleResolveVisitor，保存 repository、选项集合。 */
         public OracleResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 访问 OracleCreatePackageStatement 时读取语句列表，由此处理该语法分支。 */
         public boolean visit(OracleCreatePackageStatement x) {
             Context ctx = createContext(x);
 
@@ -247,6 +276,7 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 访问 OracleForStatement 时读取索引、range、语句列表，由此处理该语法分支。 */
         public boolean visit(OracleForStatement x) {
             Context ctx = createContext(x);
 
@@ -283,21 +313,25 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 处理 OracleForeignKey 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleForeignKey x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 OracleSelectTableReference 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleSelectTableReference x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 OracleSelectQueryBlock 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleSelectQueryBlock x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -313,6 +347,7 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 SQLIdentifierExpr 节点时，将相应步骤交给 resolveIdent。 */
         public boolean visit(SQLIdentifierExpr x) {
             if (x.nameHashCode64() == FnvHash.Constants.ROWNUM) {
                 return false;
@@ -322,21 +357,25 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 OracleCreateTableStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleCreateTableStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 OracleUpdateStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleUpdateStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 OracleDeleteStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleDeleteStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 OracleMultiInsertStatement 时读取子查询、entries，由此处理该语法分支。 */
         public boolean visit(OracleMultiInsertStatement x) {
             Context ctx = createContext(x);
 
@@ -355,6 +394,7 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 访问 OracleMultiInsertStatement.InsertIntoClause 时读取列清单、表来源，由此处理该语法分支。 */
         public boolean visit(OracleMultiInsertStatement.InsertIntoClause x) {
             for (SQLExpr column : x.getColumns()) {
                 if (column instanceof SQLIdentifierExpr) {
@@ -365,6 +405,7 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 OracleInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleInsertStatement x) {
             resolve(this, x);
             return false;
@@ -375,15 +416,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -395,26 +439,31 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class OdpsResolveVisitor extends OdpsASTVisitorAdapter implements SchemaResolveVisitor {
         private int options;
         private SchemaRepository repository;
         private Context context;
 
+        /** 初始化 OdpsResolveVisitor，保存 repository、选项集合。 */
         public OdpsResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 处理 OdpsSelectQueryBlock 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OdpsSelectQueryBlock x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -430,11 +479,13 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 OdpsCreateTableStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OdpsCreateTableStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 HiveInsert 时读取表来源、分区清单、查询主体，由此处理该语法分支。 */
         public boolean visit(HiveInsert x) {
             Context ctx = createContext(x);
 
@@ -460,6 +511,7 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 处理 HiveInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(HiveInsertStatement x) {
             resolve(this, x);
             return false;
@@ -470,15 +522,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -490,26 +545,31 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class HiveResolveVisitor extends HiveASTVisitorAdapter implements SchemaResolveVisitor {
         private int options;
         private SchemaRepository repository;
         private Context context;
 
+        /** 初始化 HiveResolveVisitor，保存 repository、选项集合。 */
         public HiveResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 处理 OdpsSelectQueryBlock 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OdpsSelectQueryBlock x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -525,11 +585,13 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 SQLCreateTableStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(SQLCreateTableStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 HiveInsert 时读取表来源、分区清单、查询主体，由此处理该语法分支。 */
         public boolean visit(HiveInsert x) {
             Context ctx = createContext(x);
 
@@ -560,15 +622,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -580,26 +645,31 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class PGResolveVisitor extends PGASTVisitorAdapter implements SchemaResolveVisitor {
         private int options;
         private SchemaRepository repository;
         private Context context;
 
+        /** 初始化 PGResolveVisitor，保存 repository、选项集合。 */
         public PGResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 处理 PGSelectQueryBlock 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(PGSelectQueryBlock x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 PGFunctionTableSource 时读取参数列表，由此处理该语法分支。 */
         public boolean visit(PGFunctionTableSource x) {
             for (SQLParameter parameter : x.getParameters()) {
                 SQLName name = parameter.getName();
@@ -612,6 +682,7 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -627,6 +698,7 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 SQLIdentifierExpr 节点时，将相应步骤交给 resolveIdent。 */
         public boolean visit(SQLIdentifierExpr x) {
             if (PGUtils.isPseudoColumn(x.nameHashCode64())) {
                 return false;
@@ -636,16 +708,19 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 PGUpdateStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(PGUpdateStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 PGDeleteStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(PGDeleteStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 PGSelectStatement 时读取查询节点，由此处理该语法分支。 */
         public boolean visit(PGSelectStatement x) {
             createContext(x);
             visit(x.getSelect());
@@ -653,6 +728,7 @@ class SchemaResolveVisitorFactory {
             return false;
         }
 
+        /** 处理 PGInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(PGInsertStatement x) {
             resolve(this, x);
             return false;
@@ -663,15 +739,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -683,26 +762,31 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class SQLServerResolveVisitor extends SQLServerASTVisitorAdapter implements SchemaResolveVisitor {
         private int options;
         private SchemaRepository repository;
         private Context context;
 
+        /** 初始化 SQLServerResolveVisitor，保存 repository、选项集合。 */
         public SQLServerResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 处理 SQLServerSelectQueryBlock 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(SQLServerSelectQueryBlock x) {
             resolve(this, x);
             return false;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -718,11 +802,13 @@ class SchemaResolveVisitorFactory {
             return true;
         }
 
+        /** 处理 SQLServerUpdateStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(SQLServerUpdateStatement x) {
             resolve(this, x);
             return false;
         }
 
+        /** 处理 SQLServerInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(SQLServerInsertStatement x) {
             resolve(this, x);
             return false;
@@ -733,15 +819,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -753,21 +842,25 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class SQLResolveVisitor extends SQLASTVisitorAdapter implements SchemaResolveVisitor {
         private int options;
         private SchemaRepository repository;
         private Context context;
 
+        /** 初始化 SQLResolveVisitor，保存 repository、选项集合。 */
         public SQLResolveVisitor(SchemaRepository repository, int options) {
             this.repository = repository;
             this.options = options;
         }
 
+        /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
         public boolean visit(SQLSelectItem x) {
             SQLExpr expr = x.getExpr();
             if (expr instanceof SQLIdentifierExpr) {
@@ -788,15 +881,18 @@ class SchemaResolveVisitorFactory {
             return (options & option.mask) != 0;
         }
 
+        /** 读取选项集合，结果来自当前对象的 options 字段。 */
         public int getOptions() {
             return options;
         }
 
+        /** 向调用方提供当前对象持有的 Context，底层引用保存在 context。 */
         @Override
         public Context getContext() {
             return context;
         }
 
+        /** 构造 Context 时会创建 Context。 */
         public Context createContext(SQLObject object) {
             return this.context = new Context(object, context);
         }
@@ -808,11 +904,13 @@ class SchemaResolveVisitorFactory {
             }
         }
 
+        /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
         public SchemaRepository getRepository() {
             return repository;
         }
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition、SQLIdentifierExpr、SQLUniqueConstraint，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLCreateTableStatement x) {
         SchemaResolveVisitor.Context ctx = visitor.createContext(x);
 
@@ -869,6 +967,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLListExpr，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLUpdateStatement x) {
         SchemaResolveVisitor.Context ctx = visitor.createContext(x);
 
@@ -932,6 +1031,7 @@ class SchemaResolveVisitorFactory {
         visitor.popContext();
     }
 
+    /** 根据运行时类型分别处理 SQLExprTableSource、SQLPropertyExpr，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLDeleteStatement x) {
         SchemaResolveVisitor.Context ctx = visitor.createContext(x);
 
@@ -981,6 +1081,7 @@ class SchemaResolveVisitorFactory {
         visitor.popContext();
     }
 
+    /** 根据运行时类型分别处理 HiveInsertStatement、OracleInsertStatement，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLInsertStatement x) {
         SchemaResolveVisitor.Context ctx = visitor.createContext(x);
 
@@ -1026,6 +1127,7 @@ class SchemaResolveVisitorFactory {
         visitor.popContext();
     }
 
+    /** 按 SQLSelectQueryBlock、SQLJoinTableSource 等对象类型分派，相关处理可继续读 unwrapAlias。 */
     static void resolveIdent(SchemaResolveVisitor visitor, SQLIdentifierExpr x) {
         SchemaResolveVisitor.Context ctx = visitor.getContext();
         if (ctx == null) {
@@ -1235,6 +1337,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLPropertyExpr、SQLBlockStatement 等，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLPropertyExpr x) {
         SchemaResolveVisitor.Context ctx = visitor.getContext();
         if (ctx == null) {
@@ -1327,6 +1430,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLBinaryOpExpr x) {
         final SQLBinaryOperator op = x.getOperator();
         final SQLExpr left = x.getLeft();
@@ -1356,6 +1460,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLDeleteStatement、SQLSelect、SQLInsertStatement 等，对应分支可在此方法中定位。 */
     static SQLTableSource unwrapAlias(SchemaResolveVisitor.Context ctx, SQLTableSource tableSource, long identHash) {
         if (ctx == null) {
             return tableSource;
@@ -1398,6 +1503,7 @@ class SchemaResolveVisitorFactory {
         return tableSource;
     }
 
+    /** 按 HiveInsert、HiveMultiInsertStatement 等对象类型分派，相关处理可继续读 extractColumns、resolveExpr。 */
     static void resolve(SchemaResolveVisitor visitor, SQLSelectQueryBlock x) {
         SchemaResolveVisitor.Context ctx = visitor.createContext(x);
         if (ctx != null && ctx.level >= 32) {
@@ -1614,6 +1720,7 @@ class SchemaResolveVisitorFactory {
         visitor.popContext();
     }
 
+    /** 根据运行时类型分别处理 SQLExprTableSource、SQLColumnDefinition、SQLJoinTableSource 等，对应分支可在此方法中定位。 */
     static void extractColumns(SchemaResolveVisitor visitor,
                                SQLTableSource from,
                                String ownerName,
@@ -1728,6 +1835,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLTableSource、SQLSelectQueryBlock、SQLJoinTableSource 等，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLAllColumnExpr x) {
         SQLTableSource tableSource = x.getResolvedTableSource();
 
@@ -1802,6 +1910,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLIdentifierExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLSelect x) {
         SchemaResolveVisitor.Context ctx = visitor.createContext(x);
 
@@ -1884,6 +1993,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 按 SQLMethodInvokeExpr、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 checkParameter、unwrapAlias。 */
     static void resolve(SchemaResolveVisitor visitor, SQLExprTableSource x) {
         SQLExpr expr = x.getExpr();
 
@@ -2010,6 +2120,7 @@ class SchemaResolveVisitorFactory {
         visitor.popContext();
     }
 
+    /** 根据运行时类型分别处理 SQLExprTableSource、SQLMergeStatement、SQLIdentifierExpr 等，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLMergeStatement x) {
         SchemaResolveVisitor.Context ctx = visitor.createContext(x);
 
@@ -2178,6 +2289,7 @@ class SchemaResolveVisitorFactory {
         visitor.popContext();
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLQueryExpr，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLParameter x) {
         SQLName name = x.getName();
         if (name instanceof SQLIdentifierExpr) {
@@ -2206,6 +2318,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLDeclareItem x) {
         SchemaResolveVisitor.Context ctx = visitor.getContext();
         if (ctx != null) {
@@ -2235,6 +2348,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLBlockStatement、SQLCreateProcedureStatement、SQLSelect 等，对应分支可在此方法中定位。 */
     private static boolean checkParameter(SchemaResolveVisitor visitor, SQLIdentifierExpr x) {
         if (x.getResolvedParameter() != null) {
             return true;
@@ -2322,6 +2436,7 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLCreateTableStatement、SQLAlterTableAddConstraint，对应分支可在此方法中定位。 */
     static void resolve(SchemaResolveVisitor visitor, SQLForeignKeyConstraint x) {
         SchemaRepository repository = visitor.getRepository();
         SQLObject parent = x.getParent();
@@ -2377,12 +2492,14 @@ class SchemaResolveVisitorFactory {
         }
     }
 
+    /** 由 x.getSubQuery 完成当前操作。 */
     static void resolve(SchemaResolveVisitor visitor, SQLCreateViewStatement x) {
         x.getSubQuery()
                 .accept(visitor);
     }
 
     // for performance
+    /** 本类 resolve 会调用此方法，处理其中的 resolveExpr 步骤。 */
     static void resolveExpr(SchemaResolveVisitor visitor, SQLExpr x) {
         if (x == null) {
             return;
@@ -2400,6 +2517,7 @@ class SchemaResolveVisitorFactory {
         x.accept(visitor);
     }
 
+    /** 根据运行时类型分别处理 SQLUnionQueryTableSource、SQLUnionQuery，对应分支可在此方法中定位。 */
     static void resolveUnion(SchemaResolveVisitor visitor, SQLUnionQuery x) {
         SQLUnionOperator operator = x.getOperator();
         List<SQLSelectQuery> relations = x.getRelations();

@@ -22,9 +22,11 @@ import com.alibaba.druid.sql.visitor.SQLEvalVisitor;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 CONCAT 函数语义。从 eval 可查看实参处理。 */
 public class Concat implements Function {
     public static final Concat instance = new Concat();
 
+    /** 为 SQL 函数 CONCAT 处理实参并计算结果，分支可见 EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         StringBuilder buf = new StringBuilder();
 
@@ -41,6 +43,7 @@ public class Concat implements Function {
         return buf.toString();
     }
 
+    /** 为 SQL 函数 CONCAT 处理实参并计算结果，分支可见 EVAL_ERROR 求值标识。 */
     public Object eval(SQLMethodInvokeExpr x) {
         StringBuilder buf = new StringBuilder();
         for (SQLExpr param : x.getArguments()) {

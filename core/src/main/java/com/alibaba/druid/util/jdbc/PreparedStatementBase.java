@@ -34,29 +34,35 @@ public abstract class PreparedStatementBase extends StatementBase implements Pre
 
     private MockResultSetMetaData resultSetMetaData = new MockResultSetMetaData();
 
+    /** 通过父类构造入口传递 connection。 */
     public PreparedStatementBase(Connection connection) {
         super(connection);
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<Object> getParameters() {
         return parameters;
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, null。 */
     @Override
     public void setNull(int parameterIndex, int sqlType) throws SQLException {
         parameters.add(parameterIndex - 1, null);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setBoolean(int parameterIndex, boolean x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setByte(int parameterIndex, byte x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setShort(int parameterIndex, short x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
@@ -70,61 +76,73 @@ public abstract class PreparedStatementBase extends StatementBase implements Pre
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setLong(int parameterIndex, long x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setFloat(int parameterIndex, float x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setDouble(int parameterIndex, double x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setBigDecimal(int parameterIndex, BigDecimal x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setString(int parameterIndex, String x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setBytes(int parameterIndex, byte[] x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setDate(int parameterIndex, Date x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setTime(int parameterIndex, Time x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setTimestamp(int parameterIndex, Timestamp x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setAsciiStream(int parameterIndex, InputStream x, int length) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setUnicodeStream(int parameterIndex, InputStream x, int length) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setBinaryStream(int parameterIndex, InputStream x, int length) throws SQLException {
         parameters.add(parameterIndex - 1, x);
@@ -137,11 +155,13 @@ public abstract class PreparedStatementBase extends StatementBase implements Pre
         parameters.clear();
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setObject(int parameterIndex, Object x, int targetSqlType) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setObject(int parameterIndex, Object x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
@@ -152,26 +172,31 @@ public abstract class PreparedStatementBase extends StatementBase implements Pre
         checkOpen();
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, reader。 */
     @Override
     public void setCharacterStream(int parameterIndex, Reader reader, int length) throws SQLException {
         parameters.add(parameterIndex - 1, reader);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setRef(int parameterIndex, Ref x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setBlob(int parameterIndex, Blob x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setClob(int parameterIndex, Clob x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setArray(int parameterIndex, Array x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
@@ -184,26 +209,31 @@ public abstract class PreparedStatementBase extends StatementBase implements Pre
         return resultSetMetaData;
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setDate(int parameterIndex, Date x, Calendar cal) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setTime(int parameterIndex, Time x, Calendar cal) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setTimestamp(int parameterIndex, Timestamp x, Calendar cal) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, null。 */
     @Override
     public void setNull(int parameterIndex, int sqlType, String typeName) throws SQLException {
         parameters.add(parameterIndex - 1, null);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setURL(int parameterIndex, URL x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
@@ -215,96 +245,115 @@ public abstract class PreparedStatementBase extends StatementBase implements Pre
         return metadata;
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setRowId(int parameterIndex, RowId x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, value。 */
     @Override
     public void setNString(int parameterIndex, String value) throws SQLException {
         parameters.add(parameterIndex - 1, value);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, value。 */
     @Override
     public void setNCharacterStream(int parameterIndex, Reader value, long length) throws SQLException {
         parameters.add(parameterIndex - 1, value);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, value。 */
     @Override
     public void setNClob(int parameterIndex, NClob value) throws SQLException {
         parameters.add(parameterIndex - 1, value);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, value。 */
     @Override
     public void setClob(int parameterIndex, Reader value, long length) throws SQLException {
         parameters.add(parameterIndex - 1, value);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, inputStream。 */
     @Override
     public void setBlob(int parameterIndex, InputStream inputStream, long length) throws SQLException {
         parameters.add(parameterIndex - 1, inputStream);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, reader。 */
     @Override
     public void setNClob(int parameterIndex, Reader reader, long length) throws SQLException {
         parameters.add(parameterIndex - 1, reader);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, xmlObject。 */
     @Override
     public void setSQLXML(int parameterIndex, SQLXML xmlObject) throws SQLException {
         parameters.add(parameterIndex - 1, xmlObject);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setObject(int parameterIndex, Object x, int targetSqlType, int scaleOrLength) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setAsciiStream(int parameterIndex, InputStream x, long length) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setBinaryStream(int parameterIndex, InputStream x, long length) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, reader。 */
     @Override
     public void setCharacterStream(int parameterIndex, Reader reader, long length) throws SQLException {
         parameters.add(parameterIndex - 1, reader);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setAsciiStream(int parameterIndex, InputStream x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, x。 */
     @Override
     public void setBinaryStream(int parameterIndex, InputStream x) throws SQLException {
         parameters.add(parameterIndex - 1, x);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, reader。 */
     @Override
     public void setCharacterStream(int parameterIndex, Reader reader) throws SQLException {
         parameters.add(parameterIndex - 1, reader);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, value。 */
     @Override
     public void setNCharacterStream(int parameterIndex, Reader value) throws SQLException {
         parameters.add(parameterIndex - 1, value);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, reader。 */
     @Override
     public void setClob(int parameterIndex, Reader reader) throws SQLException {
         parameters.add(parameterIndex - 1, reader);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, inputStream。 */
     @Override
     public void setBlob(int parameterIndex, InputStream inputStream) throws SQLException {
         parameters.add(parameterIndex - 1, inputStream);
     }
 
+    /** 通过 parameters.add 更新内部集合，本次使用 parameterIndex - 1, reader。 */
     @Override
     public void setNClob(int parameterIndex, Reader reader) throws SQLException {
         parameters.add(parameterIndex - 1, reader);

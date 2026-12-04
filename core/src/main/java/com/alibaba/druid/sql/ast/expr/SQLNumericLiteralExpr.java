@@ -20,7 +20,9 @@ import com.alibaba.druid.sql.ast.SQLDataType;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 NUMERIC LITERAL 表达式节点。 */
 public abstract class SQLNumericLiteralExpr extends SQLTypeExpr {
+    /** 通过父类构造入口传递 sqlDataType。 */
     public SQLNumericLiteralExpr(SQLDataType sqlDataType) {
         super(sqlDataType);
     }
@@ -31,6 +33,7 @@ public abstract class SQLNumericLiteralExpr extends SQLTypeExpr {
 
     public abstract SQLNumericLiteralExpr clone();
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List getChildren() {
         return Collections.emptyList();

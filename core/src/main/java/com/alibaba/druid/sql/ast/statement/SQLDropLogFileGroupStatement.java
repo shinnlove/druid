@@ -25,6 +25,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 DROP LOG FILE GROUP 语句节点，保存名称节点、存储引擎。 */
 public class SQLDropLogFileGroupStatement extends SQLStatementImpl implements SQLDropStatement {
     private SQLName name;
     private SQLExpr engine;
@@ -32,10 +33,12 @@ public class SQLDropLogFileGroupStatement extends SQLStatementImpl implements SQ
     public SQLDropLogFileGroupStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLDropLogFileGroupStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLDropLogFileGroupStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点、存储引擎，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -45,10 +48,12 @@ public class SQLDropLogFileGroupStatement extends SQLStatementImpl implements SQ
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLDropLogFileGroupStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -56,10 +61,12 @@ public class SQLDropLogFileGroupStatement extends SQLStatementImpl implements SQ
         this.name = x;
     }
 
+    /** 取得存储引擎对应的 SQLExpr 子结构。 */
     public SQLExpr getEngine() {
         return engine;
     }
 
+    /** 设置存储引擎，并把传入子节点的父引用指向当前 SQLDropLogFileGroupStatement，使其能回溯所属语法结构。 */
     public void setEngine(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -67,6 +74,7 @@ public class SQLDropLogFileGroupStatement extends SQLStatementImpl implements SQ
         this.engine = x;
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

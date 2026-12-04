@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 
 import com.alibaba.druid.sql.ast.statement.SQLShowStatement;
 
+/** mysql 方言语法树中的 MySqlShowStatement 契约，用作语法节点的类型标记。 */
 public interface MySqlShowStatement extends MySqlStatement, SQLShowStatement {
 }

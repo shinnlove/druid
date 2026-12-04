@@ -20,11 +20,14 @@ import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.dialect.sqlserver.visitor.SQLServerASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** sqlserver 方言的 SERVER STATEMENT 语句节点。 */
 public abstract class SQLServerStatementImpl extends SQLStatementImpl implements SQLServerStatement {
+    /** 构造时将 sqlserver 方言传给父类作为解析或输出上下文。 */
     public SQLServerStatementImpl() {
         super(DbType.sqlserver);
     }
 
+    /** 将通用访问器分派到 SQLServerASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof SQLServerASTVisitor) {

@@ -35,6 +35,7 @@ import static com.alibaba.druid.util.Utils.trySetIntProperty;
 import static com.alibaba.druid.util.Utils.trySetLongProperty;
 import static com.alibaba.druid.util.Utils.trySetStringProperty;
 
+/** 将数据源的配置、统计和管理操作封装为工具入口，统计门面用它从注册实例取得 SQL 条目。 */
 public class DruidDataSourceUtils {
     private static final Log LOG = LogFactory.getLog(DruidDataSourceUtils.class);
 
@@ -235,6 +236,7 @@ public class DruidDataSourceUtils {
         return null;
     }
 
+    /** 读取 druid.validationQuery、druid.filters、druid.initConnectionSqls 等配置项，更改当前实例相应的选项。 */
     public static void configFromProperties(DruidDataSource druidDataSource, Properties properties) {
         trySetStringProperty(properties, "druid.name", druidDataSource::setName);
         trySetStringProperty(properties, "druid.url", druidDataSource::setUrl);

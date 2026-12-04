@@ -38,6 +38,7 @@ import java.util.List;
 import static com.alibaba.druid.sql.parser.Token.LPAREN;
 import static com.alibaba.druid.sql.parser.Token.RPAREN;
 
+/** 从词法输入构建 clickhouse 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class CKExprParser extends SQLExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -66,6 +67,7 @@ public class CKExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 CKExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes、nestedDataType。 */
     public CKExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -73,11 +75,13 @@ public class CKExprParser extends SQLExprParser {
         this.nestedDataType = NESTED_DATA_TYPE;
     }
 
+    /** 解析 ALIAS 时处理当前语法分支，本分支构造 SQLCharExpr。 */
     protected SQLExpr parseAliasExpr(String alias) {
         String chars = alias.substring(1, alias.length() - 1);
         return new SQLCharExpr(chars);
     }
 
+    /** 以 LBRACKET、RBRACKET 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     public SQLExpr primary() {
         if (lexer.token() == Token.LBRACKET) {
             SQLArrayExpr array = new SQLArrayExpr();
@@ -89,6 +93,7 @@ public class CKExprParser extends SQLExprParser {
         return super.primary();
     }
 
+    /** 以 LBRACKET、RBRACKET 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (lexer.token() == Token.LBRACKET) {
             SQLArrayExpr array = new SQLArrayExpr();
@@ -102,6 +107,7 @@ public class CKExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 解析 COLUMN SPECIFIC 时处理当前语法分支，本分支构造 ClickhouseColumnCodec、ClickhouseColumnTTL。 */
     @Override
     protected SQLColumnDefinition parseColumnSpecific(SQLColumnDefinition column) {
         switch (lexer.token()) {
@@ -127,11 +133,13 @@ public class CKExprParser extends SQLExprParser {
         }
     }
 
+    /** 返回 SQLIdentifierExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr primaryDefaultRest() {
         return new SQLIdentifierExpr(lexer.stringVal());
     }
 
+    /** 解析 DATA TYPE NESTED 时识别 LPAREN、COMMENT、COMMA 等词法标记，本分支构造 SQLStructDataType、SQLIdentifierExpr。 */
     @Override
     protected SQLDataType parseDataTypeNested() {
         lexer.nextToken();
@@ -175,6 +183,7 @@ public class CKExprParser extends SQLExprParser {
         return struct;
     }
 
+    /** 解析 ARRAY DATA TYPE 时识别 LPAREN、RPAREN 词法标记，本分支构造 SQLArrayDataType。 */
     @Override
     protected SQLArrayDataType parseArrayDataType() {
         lexer.nextToken();

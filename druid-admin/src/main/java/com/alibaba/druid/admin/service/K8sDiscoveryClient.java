@@ -25,10 +25,12 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/** 为独立的 druid-admin 查找 Kubernetes 服务节点，给后续逐实例查询提供地址信息。 */
 @Slf4j
 @Component
 public class K8sDiscoveryClient {
 
+    /** 根据服务名称、配置与命名空间读取 Kubernetes 中的实例信息，返回管理端用于查询的 ServiceNode 列表。 */
     public Map<String, ServiceNode> getK8sPodsInfo(List<String> serviceNames, String kubeConfigFilePath, String namespace) throws IOException, ApiException {
         InputStream inputStream = new ClassPathResource(kubeConfigFilePath).getInputStream();
         InputStreamReader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);

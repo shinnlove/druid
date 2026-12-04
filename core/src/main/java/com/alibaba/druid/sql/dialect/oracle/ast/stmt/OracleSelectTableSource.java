@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.oracle.ast.stmt;
 
 import com.alibaba.druid.sql.ast.statement.SQLTableSource;
 
+/** oracle 方言语法树中的 OracleSelectTableSource 契约，用作语法节点的类型标记。 */
 public interface OracleSelectTableSource extends SQLTableSource {
 }

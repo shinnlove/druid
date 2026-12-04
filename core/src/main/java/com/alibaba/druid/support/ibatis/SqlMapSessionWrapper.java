@@ -27,44 +27,54 @@ import java.sql.SQLException;
 public class SqlMapSessionWrapper extends SqlMapExecutorWrapper implements SqlMapSession {
     private SqlMapSession session;
 
+    /** 初始化 SqlMapSessionWrapper，保存会话标志。 */
     public SqlMapSessionWrapper(ExtendedSqlMapClient client, SqlMapSession session) {
         super(client, session);
         this.session = session;
     }
 
+    /** 由 session.startTransaction 完成当前操作。 */
     public void startTransaction() throws SQLException {
         session.startTransaction();
     }
 
+    /** 由 session.startTransaction 完成当前操作。 */
     public void startTransaction(int transactionIsolation) throws SQLException {
         session.startTransaction(transactionIsolation);
     }
 
+    /** 由 session.commitTransaction 完成当前操作。 */
     public void commitTransaction() throws SQLException {
         session.commitTransaction();
     }
 
+    /** 由 session.endTransaction 完成当前操作。 */
     public void endTransaction() throws SQLException {
         session.endTransaction();
     }
 
+    /** 由 session.setUserConnection 完成当前操作。 */
     public void setUserConnection(Connection connection) throws SQLException {
         session.setUserConnection(connection);
     }
 
+    /** 由 session.getUserConnection 完成返回值计算。 */
     @Deprecated
     public Connection getUserConnection() throws SQLException {
         return session.getUserConnection();
     }
 
+    /** 由 session.getCurrentConnection 完成返回值计算。 */
     public Connection getCurrentConnection() throws SQLException {
         return session.getCurrentConnection();
     }
 
+    /** 由 session.getDataSource 完成返回值计算。 */
     public DataSource getDataSource() {
         return session.getDataSource();
     }
 
+    /** 由 session.close 完成当前操作。 */
     public void close() {
         session.close();
     }

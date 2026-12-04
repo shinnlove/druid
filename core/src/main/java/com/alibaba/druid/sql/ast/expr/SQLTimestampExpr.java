@@ -26,6 +26,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/** 通用 SQL 的 TIMESTAMP 表达式节点，保存字面量、timeZone、withTimeZone。 */
 public class SQLTimestampExpr extends SQLDateTypeExpr {
     public static final SQLDataType DATA_TYPE = new SQLDataTypeImpl(SQLDataType.Constants.TIMESTAMP);
 
@@ -37,6 +38,7 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         super(DATA_TYPE);
     }
 
+    /** 初始化 SQLTimestampExpr，保存值。 */
     public SQLTimestampExpr(String value) {
         this();
         this.value = value;
@@ -52,11 +54,13 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         setValue(date, timeZone);
     }
 
+    /** 本方法向 getDate、addDay 等本类调用点返回 String。 */
     @Override
     public String getValue() {
         return (String) value;
     }
 
+    /** 构造 SQLTimestampExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLTimestampExpr clone() {
         SQLTimestampExpr x = new SQLTimestampExpr();
         x.value = value;
@@ -157,14 +161,17 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         return false;
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(String value) {
         this.value = value;
     }
 
+    /** 复用同名重载，实际传入 x, null。 */
     public void setValue(Date x) {
         setValue(x, null);
     }
 
+    /** 本类 SQLTimestampExpr 会调用此方法，处理其中的 setValue 步骤。 */
     public void setValue(Date x, TimeZone timeZone) {
         if (x == null) {
             this.value = null;
@@ -178,22 +185,27 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         this.value = format.format(x);
     }
 
+    /** 读取保存在 this.timeZone 的 String 值。 */
     public String getTimeZone() {
         return this.timeZone;
     }
 
+    /** 将 timeZone 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setTimeZone(String timeZone) {
         this.timeZone = timeZone;
     }
 
+    /** 读取 SQLTimestampExpr 上保存的 withTimeZone 标志。 */
     public boolean isWithTimeZone() {
         return withTimeZone;
     }
 
+    /** 将 withTimeZone 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setWithTimeZone(boolean withTimeZone) {
         this.withTimeZone = withTimeZone;
     }
 
+    /** 按值、timeZone 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -204,6 +216,7 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         return result;
     }
 
+    /** 比较节点时使用值、timeZone、withTimeZone。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -236,6 +249,7 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         return true;
     }
 
+    /** 将当前 SQLTimestampExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问 SQL 数据类型，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -244,10 +258,12 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         visitor.endVisit(this);
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this, (DbType) null);
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List getChildren() {
         return Collections.emptyList();
@@ -587,6 +603,7 @@ public class SQLTimestampExpr extends SQLDateTypeExpr {
         return true;
     }
 
+    /** 返回 SQLTimestampExpr 实例，供调用方继续使用。 */
     public static SQLTimestampExpr of(String str) {
         return new SQLTimestampExpr(str);
     }

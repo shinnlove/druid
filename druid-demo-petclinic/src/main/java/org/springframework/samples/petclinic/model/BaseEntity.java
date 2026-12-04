@@ -36,14 +36,17 @@ public class BaseEntity implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
 
+	/** 返回 id 字段，同一属性也由 isNew 访问。 */
 	public Integer getId() {
 		return id;
 	}
 
+	/** 更新 id，同一字段也在 isNew 中使用。 */
 	public void setId(Integer id) {
 		this.id = id;
 	}
 
+	/** 以 this.id 等于 null 为成立条件。 */
 	public boolean isNew() {
 		return this.id == null;
 	}

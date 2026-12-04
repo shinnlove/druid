@@ -12,15 +12,18 @@ import com.alibaba.druid.sql.parser.SQLSelectListCache;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 从词法输入构建 impala 方言的查询节点。实现继承 HiveSelectParser，重点读方言覆盖的解析入口。 */
 public class ImpalaSelectParser extends HiveSelectParser {
     {
         dbType = DbType.impala;
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public ImpalaSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 构造 SQLExprParser 时会创建 ImpalaExprParser。 */
     @Override
     protected SQLExprParser createExprParser() {
         return new ImpalaExprParser(lexer);

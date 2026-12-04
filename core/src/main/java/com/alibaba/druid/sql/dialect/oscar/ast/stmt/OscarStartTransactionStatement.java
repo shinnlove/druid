@@ -21,11 +21,14 @@ import com.alibaba.druid.sql.dialect.oscar.visitor.OscarASTVisitor;
 import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oscar 方言的 START TRANSACTION 语句节点。 */
 public class OscarStartTransactionStatement extends SQLStatementImpl implements OscarStatement {
+    /** 构造时将 oscar 方言传给父类作为解析或输出上下文。 */
     public OscarStartTransactionStatement() {
         super(DbType.oscar);
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
@@ -33,6 +36,7 @@ public class OscarStartTransactionStatement extends SQLStatementImpl implements 
         }
     }
 
+    /** 将当前 OscarStartTransactionStatement 交给 OscarASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(OscarASTVisitor visitor) {
         visitor.visit(this);

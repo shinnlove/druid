@@ -22,14 +22,17 @@ import com.alibaba.druid.sql.ast.expr.SQLCastExpr;
 import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** postgresql 方言的 TYPE CAST 表达式节点。 */
 public class PGTypeCastExpr extends SQLCastExpr implements PGExpr {
     public PGTypeCastExpr() {
     }
 
+    /** 通过父类构造入口传递 expr, dataType。 */
     public PGTypeCastExpr(SQLExpr expr, SQLDataType dataType) {
         super(expr, dataType);
     }
 
+    /** 将当前 PGTypeCastExpr 交给 PGASTVisitor。访问器要求继续时，依次访问表达式、SQL 数据类型，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -39,6 +42,7 @@ public class PGTypeCastExpr extends SQLCastExpr implements PGExpr {
         visitor.endVisit(this);
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
@@ -49,6 +53,7 @@ public class PGTypeCastExpr extends SQLCastExpr implements PGExpr {
         super.accept0(visitor);
     }
 
+    /** 构造 PGTypeCastExpr 的副本，表达式、SQL 数据类型使用各自的 clone 复制。 */
     @Override
     public PGTypeCastExpr clone() {
         PGTypeCastExpr x = new PGTypeCastExpr();
@@ -62,6 +67,7 @@ public class PGTypeCastExpr extends SQLCastExpr implements PGExpr {
         return x;
     }
 
+    /** 由 SQLUtils.toPGString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toPGString(this);
     }

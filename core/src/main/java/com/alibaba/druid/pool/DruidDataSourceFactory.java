@@ -29,6 +29,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.*;
 
+/** 把外部键值配置转换为 DruidDataSource 的属性。阅读框架外部如何设置 URL、连接数和过滤器时，从 createDataSource 或 config 开始。 */
 public class DruidDataSourceFactory implements ObjectFactory {
     private static final Log LOG = LogFactory.getLog(DruidDataSourceFactory.class);
 
@@ -128,6 +129,7 @@ public class DruidDataSourceFactory implements ObjectFactory {
             "druid.wall.multiStatementAllow", //
     };
 
+    /** 按 Reference 等对象类型分派，相关处理可继续读 createDataSourceInternal。 */
     @Override
     public Object getObjectInstance(Object obj, Name name, Context nameCtx, Hashtable<?, ?> environment)
             throws Exception {
@@ -157,17 +159,20 @@ public class DruidDataSourceFactory implements ObjectFactory {
         return createDataSourceInternal(properties);
     }
 
+    /** 构造 DataSource 时会创建 DruidDataSource。 */
     protected DataSource createDataSourceInternal(Properties properties) throws Exception {
         DruidDataSource dataSource = new DruidDataSource();
         config(dataSource, properties);
         return dataSource;
     }
 
+    /** 复用同名重载，实际传入 (Map) properties。 */
     @SuppressWarnings("rawtypes")
     public static DataSource createDataSource(Properties properties) throws Exception {
         return createDataSource((Map) properties);
     }
 
+    /** 根据本入口提供的配置取得 Druid 数据源，交给调用方接入 JDBC。 */
     @SuppressWarnings("rawtypes")
     public static DataSource createDataSource(Map properties) throws Exception {
         DruidDataSource dataSource = new DruidDataSource();
@@ -175,6 +180,7 @@ public class DruidDataSourceFactory implements ObjectFactory {
         return dataSource;
     }
 
+    /** 把外部属性映射成池配置。沿 initialSize、minIdle、maxActive、filters 等键可从配置输入追到具体的 setter。 */
     @SuppressWarnings({"deprecation", "rawtypes"})
     public static void config(DruidDataSource dataSource, Map<?, ?> properties) throws SQLException {
         String value = null;

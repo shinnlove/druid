@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.dialect.oracle.ast;
 import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 
+/** oracle 方言语法树中的 OracleSQLObject 契约，调用方可通过 accept0 操作相应节点。 */
 public interface OracleSQLObject extends SQLObject {
     void accept0(OracleASTVisitor v);
 }

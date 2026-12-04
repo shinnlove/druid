@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.support.logging;
 
+/** 定义 Log 的调用契约。从 isDebugEnabled、error、isInfoEnabled 等可定位实现端需要提供的操作。 */
 public interface Log {
     boolean isDebugEnabled();
 

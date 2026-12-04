@@ -17,27 +17,33 @@ package com.alibaba.druid.sql.ast;
 
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 PARTITION BY HASH 语法节点，保存键列或键值、唯一性约束。 */
 public class SQLPartitionByHash extends SQLPartitionBy {
     // for aliyun ads
     protected boolean key;
     protected boolean unique;
 
+    /** 读取键列或键值，结果来自当前对象的 key 字段。 */
     public boolean isKey() {
         return key;
     }
 
+    /** 更新键列或键值，后续读取使用当前字段 key。 */
     public void setKey(boolean key) {
         this.key = key;
     }
 
+    /** 读取唯一性约束，结果来自当前对象的 unique 字段。 */
     public boolean isUnique() {
         return unique;
     }
 
+    /** 更新唯一性约束，后续读取使用当前字段 unique。 */
     public void setUnique(boolean unique) {
         this.unique = unique;
     }
 
+    /** 将当前 SQLPartitionByHash 交给 SQLASTVisitor。访问器要求继续时，依次访问列清单、partitionsCount 计数、subPartitionBy，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -49,6 +55,7 @@ public class SQLPartitionByHash extends SQLPartitionBy {
         visitor.endVisit(this);
     }
 
+    /** 构造 SQLPartitionByHash 的副本，列节点使用各自的 clone 复制。 */
     public SQLPartitionByHash clone() {
         SQLPartitionByHash x = new SQLPartitionByHash();
 
@@ -66,6 +73,7 @@ public class SQLPartitionByHash extends SQLPartitionBy {
         return x;
     }
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     public void cloneTo(SQLPartitionByHash x) {
         super.cloneTo(x);
     }

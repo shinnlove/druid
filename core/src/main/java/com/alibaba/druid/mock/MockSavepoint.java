@@ -17,22 +17,27 @@ package com.alibaba.druid.mock;
 
 import java.sql.Savepoint;
 
+/** 为测试或演示提供 MockSavepoint，使上层可以在可控的 JDBC 调用环境中运行。对象持有 savepointId、savepointName。 */
 public class MockSavepoint implements Savepoint {
     private int savepointId;
     private String savepointName;
 
+    /** 读取 MockSavepoint 保存的 savepointId 数值。 */
     public int getSavepointId() {
         return savepointId;
     }
 
+    /** 将 savepointId 数值写入当前 MockSavepoint 实例。 */
     public void setSavepointId(int savepointId) {
         this.savepointId = savepointId;
     }
 
+    /** 读取 MockSavepoint 保存的 savepointName 字符串。 */
     public String getSavepointName() {
         return savepointName;
     }
 
+    /** 将 savepointName 文本写入当前 MockSavepoint 实例。 */
     public void setSavepointName(String savepointName) {
         this.savepointName = savepointName;
     }

@@ -25,29 +25,37 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.List;
 
 /**
+ * 从词法输入构建 spark 方言的语句节点。实现继承 HiveStatementParser，重点读方言覆盖的解析入口。
+ *
  * @author peiheng.qph
  * @version $Id: AntsparkStateMentParser.java, v 0.1 2018年09月14日 15:07 peiheng.qph Exp $
  */
 public class SparkStatementParser extends HiveStatementParser {
+    /** 通过父类构造入口传递 new SparkExprParser(sql)。 */
     public SparkStatementParser(String sql) {
         super(new SparkExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 lexer。 */
     public SparkStatementParser(Lexer lexer) {
         super(lexer);
     }
 
+    /** 通过父类构造入口传递 new SparkExprParser(sql, features)。 */
     public SparkStatementParser(String sql, SQLParserFeature... features) {
         super(new SparkExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 sqlExprParser。 */
     public SparkStatementParser(SQLExprParser sqlExprParser) {
         super(sqlExprParser);
     }
+    /** 返回 SparkCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new SparkCreateTableParser(this.exprParser);
     }
 
+    /** 以 LPAREN、RPAREN 等标记区分语法分支。 */
     protected void alterTableUnset(SQLAlterTableStatement stmt) {
         acceptIdentifier("TBLPROPERTIES");
         accept(Token.LPAREN);
@@ -55,6 +63,7 @@ public class SparkStatementParser extends HiveStatementParser {
         accept(Token.RPAREN);
     }
 
+    /** 解析 CREATE SCAN 时识别 CREATE、ON、USING 等词法标记。 */
     public SQLStatement parseCreateScan() {
         SparkCreateScanStatement stmt = new SparkCreateScanStatement();
         accept(Token.CREATE);
@@ -88,6 +97,7 @@ public class SparkStatementParser extends HiveStatementParser {
         return stmt;
     }
 
+    /** 解析 CACHE 时识别 CACHE、TABLE、LPAREN 等词法标记。 */
     public SparkCacheTableStatement parseCache() {
         accept(Token.CACHE);
         SparkCacheTableStatement stmt = new SparkCacheTableStatement();
@@ -126,6 +136,7 @@ public class SparkStatementParser extends HiveStatementParser {
         return stmt;
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 USER、ALL、LIKE 词法标记，本分支构造 SQLShowFunctionsStatement。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.identifierEquals(FnvHash.Constants.SHOW)) {
             Lexer.SavePoint savePoint = this.lexer.mark();

@@ -19,12 +19,14 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.ast.MySqlObjectImpl;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 EVENT SCHEDULE 语法节点，保存 at、every、starts 等。 */
 public class MySqlEventSchedule extends MySqlObjectImpl {
     private SQLExpr at;
     private SQLExpr every;
     private SQLExpr starts;
     private SQLExpr ends;
 
+    /** 将当前 MySqlEventSchedule 交给 MySqlASTVisitor。访问器要求继续时，依次访问 at、every、starts、ends，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -36,10 +38,12 @@ public class MySqlEventSchedule extends MySqlObjectImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 at 对应的 SQLExpr 子结构。 */
     public SQLExpr getAt() {
         return at;
     }
 
+    /** 设置 at，并把传入子节点的父引用指向当前 MySqlEventSchedule，使其能回溯所属语法结构。 */
     public void setAt(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -47,10 +51,12 @@ public class MySqlEventSchedule extends MySqlObjectImpl {
         this.at = x;
     }
 
+    /** 取得 every 对应的 SQLExpr 子结构。 */
     public SQLExpr getEvery() {
         return every;
     }
 
+    /** 设置 every，并把传入子节点的父引用指向当前 MySqlEventSchedule，使其能回溯所属语法结构。 */
     public void setEvery(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -58,10 +64,12 @@ public class MySqlEventSchedule extends MySqlObjectImpl {
         this.every = x;
     }
 
+    /** 取得 starts 对应的 SQLExpr 子结构。 */
     public SQLExpr getStarts() {
         return starts;
     }
 
+    /** 设置 starts，并把传入子节点的父引用指向当前 MySqlEventSchedule，使其能回溯所属语法结构。 */
     public void setStarts(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -69,10 +77,12 @@ public class MySqlEventSchedule extends MySqlObjectImpl {
         this.starts = x;
     }
 
+    /** 取得 ends 对应的 SQLExpr 子结构。 */
     public SQLExpr getEnds() {
         return ends;
     }
 
+    /** 设置 ends，并把传入子节点的父引用指向当前 MySqlEventSchedule，使其能回溯所属语法结构。 */
     public void setEnds(SQLExpr x) {
         if (x != null) {
             x.setParent(this);

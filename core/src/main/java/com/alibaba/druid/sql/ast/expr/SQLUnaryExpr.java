@@ -22,6 +22,7 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 UNARY 表达式节点，保存表达式、运算符。 */
 public class SQLUnaryExpr extends SQLExprImpl implements Serializable, SQLReplaceable {
     private static final long serialVersionUID = 1L;
     private SQLExpr expr;
@@ -30,11 +31,13 @@ public class SQLUnaryExpr extends SQLExprImpl implements Serializable, SQLReplac
     public SQLUnaryExpr() {
     }
 
+    /** 初始化 SQLUnaryExpr，保存运算符。 */
     public SQLUnaryExpr(SQLUnaryOperator operator, SQLExpr expr) {
         this.operator = operator;
         this.setExpr(expr);
     }
 
+    /** 构造 SQLUnaryExpr 的副本，表达式使用各自的 clone 复制。 */
     public SQLUnaryExpr clone() {
         SQLUnaryExpr x = new SQLUnaryExpr();
         if (expr != null) {
@@ -45,18 +48,22 @@ public class SQLUnaryExpr extends SQLExprImpl implements Serializable, SQLReplac
         return x;
     }
 
+    /** 取得运算符对应的 SQLUnaryOperator 子结构。 */
     public SQLUnaryOperator getOperator() {
         return operator;
     }
 
+    /** 把传入的 SQLUnaryOperator 直接保存为运算符。 */
     public void setOperator(SQLUnaryOperator operator) {
         this.operator = operator;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLUnaryExpr，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -64,6 +71,7 @@ public class SQLUnaryExpr extends SQLExprImpl implements Serializable, SQLReplac
         this.expr = expr;
     }
 
+    /** 将当前 SQLUnaryExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.expr != null) {
@@ -74,11 +82,13 @@ public class SQLUnaryExpr extends SQLExprImpl implements Serializable, SQLReplac
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表达式，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.expr);
     }
 
+    /** 按表达式、运算符组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -88,6 +98,7 @@ public class SQLUnaryExpr extends SQLExprImpl implements Serializable, SQLReplac
         return result;
     }
 
+    /** 比较节点时使用表达式、运算符。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -113,6 +124,7 @@ public class SQLUnaryExpr extends SQLExprImpl implements Serializable, SQLReplac
         return true;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {

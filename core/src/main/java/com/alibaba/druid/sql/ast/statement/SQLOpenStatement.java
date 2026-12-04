@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 通用 SQL 的 OPEN 语句节点，保存 cursorName、列清单、forExpr 等。
+ *
  * @author zz [455910092@qq.com]
  */
 public class SQLOpenStatement extends SQLStatementImpl {
@@ -40,14 +42,17 @@ public class SQLOpenStatement extends SQLStatementImpl {
     public SQLOpenStatement() {
     }
 
+    /** 取得 cursorName 对应的 SQLName 子结构。 */
     public SQLName getCursorName() {
         return cursorName;
     }
 
+    /** 复用同名重载，实际传入 new SQLIdentifierExpr(cursorName)。 */
     public void setCursorName(String cursorName) {
         setCursorName(new SQLIdentifierExpr(cursorName));
     }
 
+    /** 设置 cursorName，并把传入子节点的父引用指向当前 SQLOpenStatement，使其能回溯所属语法结构。 */
     public void setCursorName(SQLName cursorName) {
         if (cursorName != null) {
             cursorName.setParent(this);
@@ -55,6 +60,7 @@ public class SQLOpenStatement extends SQLStatementImpl {
         this.cursorName = cursorName;
     }
 
+    /** 将当前 SQLOpenStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问 cursorName、forExpr、列清单，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -65,10 +71,12 @@ public class SQLOpenStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 forExpr 对应的 SQLExpr 子结构。 */
     public SQLExpr getFor() {
         return forExpr;
     }
 
+    /** 设置 for，并把传入子节点的父引用指向当前 SQLOpenStatement，使其能回溯所属语法结构。 */
     public void setFor(SQLExpr forExpr) {
         if (forExpr != null) {
             forExpr.setParent(this);
@@ -76,10 +84,12 @@ public class SQLOpenStatement extends SQLStatementImpl {
         this.forExpr = forExpr;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getColumns() {
         return columns;
     }
 
+    /** 返回对象持有的 using 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getUsing() {
         return using;
     }

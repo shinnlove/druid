@@ -31,6 +31,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
+/** 为测试或演示提供 MockDriver，使上层可以在可控的 JDBC 调用环境中运行。对象持有 prefix、mockPrefix、executeHandler 等。 */
 public class MockDriver implements Driver, MockDriverMBean {
     private static Log LOG;
 
@@ -60,10 +61,12 @@ public class MockDriver implements Driver, MockDriverMBean {
         registerDriver(instance);
     }
 
+    /** 读取 logExecuteQueryEnable 开关，结果来自当前对象的 logExecuteQueryEnable 字段。 */
     public boolean isLogExecuteQueryEnable() {
         return logExecuteQueryEnable;
     }
 
+    /** 本方法向 afterConnectionClose、registerDriver 等本类调用点返回 Log。 */
     private static Log getLog() {
         if (LOG == null) {
             LOG = LogFactory.getLog(MockDriver.class);
@@ -72,18 +75,22 @@ public class MockDriver implements Driver, MockDriverMBean {
         return LOG;
     }
 
+    /** 更新 logExecuteQueryEnable 开关，后续读取使用当前字段 logExecuteQueryEnable。 */
     public void setLogExecuteQueryEnable(boolean logExecuteQueryEnable) {
         this.logExecuteQueryEnable = logExecuteQueryEnable;
     }
 
+    /** 读取 idleTimeCount 计数，结果来自当前对象的 idleTimeCount 字段。 */
     public long getIdleTimeCount() {
         return idleTimeCount;
     }
 
+    /** 更新 idleTimeCount 计数，后续读取使用当前字段 idleTimeCount。 */
     public void setIdleTimeCount(long idleTimeCount) {
         this.idleTimeCount = idleTimeCount;
     }
 
+    /** 通过 connectionIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public long generateConnectionId() {
         return connectionIdSeed.incrementAndGet();
     }
@@ -95,22 +102,27 @@ public class MockDriver implements Driver, MockDriverMBean {
         }
     }
 
+    /** 由 this.connections.size 完成返回值计算。 */
     public int getConnectionsSize() {
         return this.connections.size();
     }
 
+    /** 返回对象持有的 connections 集合，调用方取得的是同一个容器引用。 */
     public List<MockConnection> getConnections() {
         return connections;
     }
 
+    /** 通过 connectionCloseCount 原子递增共享状态，供并发调用更新同一对象。 */
     protected void incrementConnectionCloseCount() {
         connectionCloseCount.incrementAndGet();
     }
 
+    /** 由 connectionCloseCount.get 完成返回值计算。 */
     public long getConnectionCloseCount() {
         return connectionCloseCount.get();
     }
 
+    /** 通过 connectionCloseCount 原子递增共享状态，供并发调用更新同一对象。 */
     protected void afterConnectionClose(MockConnection conn) {
         connectionCloseCount.incrementAndGet();
 
@@ -144,10 +156,12 @@ public class MockDriver implements Driver, MockDriverMBean {
         return false;
     }
 
+    /** 向调用方提供当前对象持有的 MockExecuteHandler，底层引用保存在 executeHandler。 */
     public MockExecuteHandler getExecuteHandler() {
         return executeHandler;
     }
 
+    /** 用传入的 MockExecuteHandler 替换当前 ExecuteHandler 属性引用。 */
     public void setExecuteHandler(MockExecuteHandler executeHandler) {
         this.executeHandler = executeHandler;
     }
@@ -203,6 +217,7 @@ public class MockDriver implements Driver, MockDriverMBean {
         return null;
     }
 
+    /** 本方法向 connect 等本类调用点返回 boolean。 */
     @Override
     public boolean acceptsURL(String url) throws SQLException {
         if (url == null) {
@@ -232,6 +247,7 @@ public class MockDriver implements Driver, MockDriverMBean {
         return true;
     }
 
+    /** 构造 MockResultSet 时会创建 MockResultSet。 */
     public MockResultSet createMockResultSet(MockStatementBase stmt) {
         return new MockResultSet(stmt);
     }
@@ -271,6 +287,7 @@ public class MockDriver implements Driver, MockDriverMBean {
         }
     }
 
+    /** 构造 ResultSet 时会创建 MockResultSet。 */
     public ResultSet createResultSet(MockPreparedStatement stmt) {
         MockResultSet rs = new MockResultSet(stmt);
 
@@ -287,38 +304,47 @@ public class MockDriver implements Driver, MockDriverMBean {
         return rs;
     }
 
+    /** 构造 Clob 时会创建 MockClob。 */
     protected Clob createClob(MockConnection conn) throws SQLException {
         return new MockClob();
     }
 
+    /** 构造 Blob 时会创建 MockBlob。 */
     protected Blob createBlob(MockConnection conn) throws SQLException {
         return new MockBlob();
     }
 
+    /** 构造 NClob 时会创建 MockNClob。 */
     protected NClob createNClob(MockConnection conn) throws SQLException {
         return new MockNClob();
     }
 
+    /** 构造 SQLXML 时会创建 MockSQLXML。 */
     protected SQLXML createSQLXML(MockConnection conn) throws SQLException {
         return new MockSQLXML();
     }
 
+    /** 此实现没有提供该操作，调用 getParentLogger 会抛出 SQLFeatureNotSupportedException。 */
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 构造 MockConnection 时会创建 MockConnection。 */
     public MockConnection createMockConnection(MockDriver driver, String url, Properties connectProperties) {
         return new MockConnection(this, url, connectProperties);
     }
 
+    /** 构造 MockPreparedStatement 时会创建 MockPreparedStatement。 */
     public MockPreparedStatement createMockPreparedStatement(MockConnection conn, String sql) {
         return new MockPreparedStatement(conn, sql);
     }
 
+    /** 构造 MockStatement 时会创建 MockStatement。 */
     public MockStatement createMockStatement(MockConnection conn) {
         return new MockStatement(conn);
     }
 
+    /** 构造 MockCallableStatement 时会创建 MockCallableStatement。 */
     public MockCallableStatement createMockCallableStatement(MockConnection conn, String sql) {
         return new MockCallableStatement(conn, sql);
     }

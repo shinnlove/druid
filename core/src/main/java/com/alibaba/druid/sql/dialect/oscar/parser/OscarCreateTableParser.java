@@ -5,19 +5,24 @@ import com.alibaba.druid.sql.ast.SQLPartitionByHash;
 import com.alibaba.druid.sql.ast.SQLPartitionByList;
 import com.alibaba.druid.sql.parser.*;
 
+/** 从词法输入构建 oscar 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class OscarCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new OscarExprParser(lexer)。 */
     public OscarCreateTableParser(Lexer lexer) {
         super(new OscarExprParser(lexer));
     }
 
+    /** 通过父类构造入口传递 new OscarExprParser(sql)。 */
     public OscarCreateTableParser(String sql) {
         super(new OscarExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public OscarCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 PARTITION BY 时识别 BY、LPAREN、RPAREN 等词法标记，本分支构造 SQLPartitionByList、SQLPartitionByHash。 */
     public SQLPartitionBy parsePartitionBy() {
         lexer.nextToken();
         accept(Token.BY);

@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.mysql.visitor;
 
 import com.alibaba.druid.sql.visitor.SQLASTVisitorAdapter;
 
+/** 组合 mysql 方言的访问器能力。由 SQLASTVisitorAdapter 提供基础实现。 */
 public class MySqlASTVisitorAdapter extends SQLASTVisitorAdapter implements MySqlASTVisitor {
 }

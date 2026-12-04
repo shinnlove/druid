@@ -15,5 +15,6 @@
  */
 package com.alibaba.druid.sql.ast.statement;
 
+/** 通用 SQL 语法树中的 SQLPrimaryKey 契约，用作语法节点的类型标记。 */
 public interface SQLPrimaryKey extends SQLUniqueConstraint, SQLTableElement {
 }

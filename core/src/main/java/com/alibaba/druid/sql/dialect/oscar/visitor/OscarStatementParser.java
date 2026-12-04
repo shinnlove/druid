@@ -31,31 +31,38 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 从词法输入构建 oscar 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class OscarStatementParser extends SQLStatementParser {
     public static final String TIME_ZONE = "TIME ZONE";
     public static final String TIME = "TIME";
     public static final String LOCAL = "LOCAL";
 
+    /** 通过父类构造入口传递 parser。 */
     public OscarStatementParser(OscarExprParser parser) {
         super(parser);
     }
 
+    /** 通过父类构造入口传递 new OscarExprParser(sql)。 */
     public OscarStatementParser(String sql) {
         super(new OscarExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new OscarExprParser(sql, features)。 */
     public OscarStatementParser(String sql, SQLParserFeature... features) {
         super(new OscarExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new OscarExprParser(lexer)。 */
     public OscarStatementParser(Lexer lexer) {
         super(new OscarExprParser(lexer));
     }
 
+    /** 构造 OscarSelectParser 时会创建 OscarSelectParser。 */
     public OscarSelectParser createSQLSelectParser() {
         return new OscarSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 UPDATE 时识别 UPDATE、FROM、WHERE 等词法标记。 */
     public SQLUpdateStatement parseUpdateStatement() {
         accept(Token.UPDATE);
 
@@ -94,6 +101,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return updateStatement;
     }
 
+    /** 解析 INSERT 时识别 INSERT、INTO、AS 等词法标记，本分支构造 SQLListExpr。 */
     public OscarInsertStatement parseInsert() {
         OscarInsertStatement stmt = new OscarInsertStatement();
 
@@ -223,6 +231,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE SCHEMA 时识别 CREATE、SCHEMA、IF 等词法标记。 */
     public OscarCreateSchemaStatement parseCreateSchema() {
         accept(Token.CREATE);
         accept(Token.SCHEMA);
@@ -262,6 +271,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 ALTER、SCHEMA、RENAME、TO 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterSchema() {
         accept(Token.ALTER);
         accept(Token.SCHEMA);
@@ -282,6 +292,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP SCHEMA 时识别 SCHEMA、DATABASE、IF 等词法标记。 */
     public OscarDropSchemaStatement parseDropSchema(boolean physical) {
         OscarDropSchemaStatement stmt = new OscarDropSchemaStatement();
 
@@ -313,6 +324,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DELETE 时识别 FROM、ONLY、AS 等词法标记，本分支构造 SQLCurrentOfCursorExpr。 */
     public OscarDeleteStatement parseDeleteStatement() {
         lexer.nextToken();
         OscarDeleteStatement deleteStatement = new OscarDeleteStatement();
@@ -368,6 +380,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 处理 CONNECT 对应的词法标记，内部用 parseBegin、parseWith 等继续解析。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         switch (lexer.token()) {
             case BEGIN:
@@ -391,6 +404,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 BEGIN 时识别 START、BEGIN 词法标记。 */
     protected OscarStartTransactionStatement parseBegin() {
         OscarStartTransactionStatement stmt = new OscarStartTransactionStatement();
         if (lexer.token() == Token.START) {
@@ -403,6 +417,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CONNECT TO 时识别 TO 词法标记。 */
     public SQLStatement parseConnectTo() {
         acceptIdentifier("CONNECT");
         accept(Token.TO);
@@ -414,12 +429,14 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 本方法向 parseWith 等本类调用点返回 OscarSelectStatement。 */
     public OscarSelectStatement parseSelect() {
         OscarSelectParser selectParser = createSQLSelectParser();
         SQLSelect select = selectParser.select();
         return new OscarSelectStatement(select);
     }
 
+    /** 解析 WITH 时识别 INSERT、SELECT、DELETE 等词法标记。 */
     public SQLStatement parseWith() {
         SQLWithSubqueryClause with = this.parseWithQuery();
         // OscarWithClause with = this.parseWithClause();
@@ -450,6 +467,7 @@ public class OscarStatementParser extends SQLStatementParser {
         throw new ParserException("TODO. " + lexer.info());
     }
 
+    /** 解析 ALTER COLUMN 时识别 COLUMN、SET、NOT 等词法标记，本分支构造 SQLAlterTableAlterColumn。 */
     protected SQLAlterTableAlterColumn parseAlterColumn() {
         if (lexer.token() == Token.COLUMN) {
             lexer.nextToken();
@@ -487,6 +505,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return alterColumn;
     }
 
+    /** 解析 SHOW 时识别 SHOW、ALL 词法标记，本分支构造 SQLIdentifierExpr。 */
     public SQLStatement parseShow() {
         accept(Token.SHOW);
         OscarShowStatement stmt = new OscarShowStatement();
@@ -502,6 +521,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 COMMIT 时处理当前语法分支，本分支构造 SQLCommitStatement。 */
     @Override
     public SQLStatement parseCommit() {
         SQLCommitStatement stmt = new SQLCommitStatement();
@@ -510,6 +530,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SET 时识别 SET、SESSION、IDENTIFIER 等词法标记，本分支构造 SQLIdentifierExpr、SQLCharExpr 等。 */
     @Override
     public SQLStatement parseSet() {
         accept(Token.SET);
@@ -587,6 +608,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE、UNIQUE、INDEX 等词法标记，本分支构造 SQLCreateIndexStatement。 */
     public SQLCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
         SQLCreateIndexStatement stmt = new SQLCreateIndexStatement(getDbType());
@@ -681,6 +703,7 @@ public class OscarStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 返回 OscarCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new OscarCreateTableParser(this.exprParser);
     }

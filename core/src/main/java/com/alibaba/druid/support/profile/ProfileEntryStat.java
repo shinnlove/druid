@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 
 import static com.alibaba.druid.util.JdbcSqlStatUtils.get;
 
+/** ProfileEntryStat 将 executeCount 计数、executeTimeNanos 纳秒值保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 public class ProfileEntryStat {
     private volatile long executeCount;
     private volatile long executeTimeNanos;
@@ -39,18 +40,22 @@ public class ProfileEntryStat {
         return val;
     }
 
+    /** 读取 executeCount 计数，结果来自当前对象的 executeCount 字段。 */
     public long getExecuteCount() {
         return executeCount;
     }
 
+    /** 通过 executeCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addExecuteCount(long delta) {
         executeCountUpdater.addAndGet(this, delta);
     }
 
+    /** 读取 executeTimeNanos 纳秒值，结果来自当前对象的 executeTimeNanos 字段。 */
     public long getExecuteTimeNanos() {
         return executeTimeNanos;
     }
 
+    /** 通过 executeTimeNanosUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addExecuteTimeNanos(long delta) {
         executeTimeNanosUpdater.addAndGet(this, delta);
     }

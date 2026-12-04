@@ -17,13 +17,16 @@ package com.alibaba.druid.pool;
 
 import java.sql.SQLException;
 
+/** 用 GetConnectionTimeoutException 区分此类失败，调用方可按该类型处理异常。继承 SQLException。 */
 public class GetConnectionTimeoutException extends SQLException {
     private static final long serialVersionUID = 1L;
 
+    /** 通过父类构造入口传递 reason。 */
     public GetConnectionTimeoutException(String reason) {
         super(reason);
     }
 
+    /** 通过父类构造入口传递 message, cause。 */
     public GetConnectionTimeoutException(String message, Throwable cause) {
         super(message, cause);
     }

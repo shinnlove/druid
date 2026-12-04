@@ -20,6 +20,7 @@ import com.alibaba.druid.stat.DruidDataSourceStatManager;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArraySet;
 
+/** 维护 Spring 应用统计对象的集合，供监控服务读取多个 Spring 上下文中的方法统计。 */
 public class SpringStatManager {
     public static final String SYS_PROP_INSTANCES = "druid.spring.springStat";
 
@@ -27,10 +28,12 @@ public class SpringStatManager {
 
     private Set<Object> springStatSet;
 
+    /** 向调用方提供当前对象持有的 SpringStatManager，底层引用保存在 instance。 */
     public static SpringStatManager getInstance() {
         return instance;
     }
 
+    /** 本方法向 addSpringStat、getMethodStatData 等本类调用点返回 Set&lt;Object&gt;。 */
     public Set<Object> getSpringStatSet() {
         if (springStatSet == null) {
             if (DruidDataSourceStatManager.isRegisterToSystemProperty()) {
@@ -47,6 +50,7 @@ public class SpringStatManager {
         getSpringStatSet().add(springStat);
     }
 
+    /** 本方法向 getSpringStatSet 等本类调用点返回 Set&lt;Object&gt;。 */
     @SuppressWarnings("unchecked")
     static Set<Object> getSpringStatSetFromSysProperty() {
         Properties properties = System.getProperties();

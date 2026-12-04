@@ -18,6 +18,8 @@ package com.alibaba.druid.sql.dialect.phoenix.ast;
 import com.alibaba.druid.sql.dialect.phoenix.visitor.PhoenixASTVisitor;
 
 /**
+ * phoenix 方言的 UPSERT 语句节点。
+ *
  * Created by wenshao on 16/9/14.
  */
 public class PhoenixUpsertStatement extends PhoenixStatementImpl {

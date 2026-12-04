@@ -23,6 +23,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * mysql 方言的 LEAVE 语句节点，保存 labelName。
+ *
  * @author zz [455910092@qq.com]
  */
 public class MySqlLeaveStatement extends MySqlStatementImpl {
@@ -31,24 +33,29 @@ public class MySqlLeaveStatement extends MySqlStatementImpl {
     public MySqlLeaveStatement() {
     }
 
+    /** 初始化 MySqlLeaveStatement，保存 labelName。 */
     public MySqlLeaveStatement(String labelName) {
         this.labelName = labelName;
     }
 
+    /** 将当前 MySqlLeaveStatement 交给 MySqlASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 返回 labelName 字段，同一属性也由 MySqlLeaveStatement 访问。 */
     public String getLabelName() {
         return labelName;
     }
 
+    /** 更新 labelName，同一字段也在 MySqlLeaveStatement 中使用。 */
     public void setLabelName(String labelName) {
         this.labelName = labelName;
     }
 
+    /** 按当前节点支持的结构返回子项，以便遍历者逐项处理。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>emptyList();

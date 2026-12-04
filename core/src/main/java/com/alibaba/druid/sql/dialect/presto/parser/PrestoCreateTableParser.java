@@ -23,20 +23,25 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 
 /**
+ * 从词法输入构建 presto 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。
+ *
  * presto 的create table解析器
  *
  * @author yanlong
  * @since 2023-03-13
  */
 public class PrestoCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 sql。 */
     public PrestoCreateTableParser(String sql) {
         super(sql);
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public PrestoCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 CREATE TABLE REST 时识别 COMMENT、WITH、LPAREN 等词法标记。 */
     @Override
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         if (lexer.token() == Token.COMMENT) {
@@ -60,6 +65,7 @@ public class PrestoCreateTableParser extends SQLCreateTableParser {
         super.parseCreateTableRest(stmt);
     }
 
+    /** 构造 PrestoCreateTableStatement 时会创建 PrestoCreateTableStatement。 */
     protected PrestoCreateTableStatement newCreateStatement() {
         return new PrestoCreateTableStatement();
     }

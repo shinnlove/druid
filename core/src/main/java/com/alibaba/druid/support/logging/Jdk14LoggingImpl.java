@@ -18,6 +18,7 @@ package com.alibaba.druid.support.logging;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/** 接入 Jdk14LoggingImpl 所对应的日志实现，让 Druid 通过公共日志接口报告连接池与监控事件。 */
 public class Jdk14LoggingImpl implements Log {
     private Logger log;
 
@@ -28,11 +29,13 @@ public class Jdk14LoggingImpl implements Log {
 
     private String loggerName;
 
+    /** 初始化 Jdk14LoggingImpl，保存 loggerName。 */
     public Jdk14LoggingImpl(String loggerName) {
         this.loggerName = loggerName;
         log = Logger.getLogger(loggerName);
     }
 
+    /** 由 log.isLoggable 完成返回值计算。 */
     public boolean isDebugEnabled() {
         return log.isLoggable(Level.FINE);
     }
@@ -68,11 +71,13 @@ public class Jdk14LoggingImpl implements Log {
         warnCount++;
     }
 
+    /** 读取 warnCount 计数，结果来自当前对象的 warnCount 字段。 */
     @Override
     public int getWarnCount() {
         return warnCount;
     }
 
+    /** 读取 errorCount 计数，结果来自当前对象的 errorCount 字段。 */
     public int getErrorCount() {
         return errorCount;
     }
@@ -85,6 +90,7 @@ public class Jdk14LoggingImpl implements Log {
         debugCount = 0;
     }
 
+    /** 由 log.isLoggable 完成返回值计算。 */
     @Override
     public boolean isInfoEnabled() {
         return log.isLoggable(Level.INFO);
@@ -96,20 +102,24 @@ public class Jdk14LoggingImpl implements Log {
         infoCount++;
     }
 
+    /** 读取 infoCount 计数，结果来自当前对象的 infoCount 字段。 */
     @Override
     public int getInfoCount() {
         return infoCount;
     }
 
+    /** 由 log.isLoggable 完成返回值计算。 */
     @Override
     public boolean isWarnEnabled() {
         return log.isLoggable(Level.WARNING);
     }
 
+    /** 读取 debugCount 计数，结果来自当前对象的 debugCount 字段。 */
     public int getDebugCount() {
         return debugCount;
     }
 
+    /** 由 log.isLoggable 完成返回值计算。 */
     @Override
     public boolean isErrorEnabled() {
         return log.isLoggable(Level.SEVERE);

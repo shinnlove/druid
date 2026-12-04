@@ -26,16 +26,20 @@ import com.alibaba.druid.wall.WallVisitor;
 import com.alibaba.druid.wall.violation.ErrorCode;
 import com.alibaba.druid.wall.violation.IllegalSQLObjectViolation;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class OracleWallVisitor extends WallVisitorBase implements WallVisitor, OracleASTVisitor {
+    /** 通过父类构造入口传递 provider。 */
     public OracleWallVisitor(WallProvider provider) {
         super(provider);
     }
 
+    /** 读取保存在 DbType.oracle 的 DbType 值。 */
     @Override
     public DbType getDbType() {
         return DbType.oracle;
     }
 
+    /** 访问过程中复用 getViolations、toSQL 处理本分支的数据。 */
     public boolean visit(SQLIdentifierExpr x) {
         String name = x.getName();
         name = WallVisitorUtils.form(name);
@@ -46,6 +50,7 @@ public class OracleWallVisitor extends WallVisitorBase implements WallVisitor, O
         return true;
     }
 
+    /** 由 WallVisitorUtils.check 完成返回值计算。 */
     public boolean visit(OracleSelectTableReference x) {
         return WallVisitorUtils.check(this, x);
     }
@@ -63,6 +68,7 @@ public class OracleWallVisitor extends WallVisitorBase implements WallVisitor, O
         return !this.provider.checkDenyTable(name);
     }
 
+    /** 处理 InsertIntoClause 节点时，将相应步骤交给 checkInsert。 */
     public boolean visit(InsertIntoClause x) {
         WallVisitorUtils.checkInsert(this, x);
 
@@ -80,6 +86,7 @@ public class OracleWallVisitor extends WallVisitorBase implements WallVisitor, O
         return true;
     }
 
+    /** 由 WallVisitorUtils.clearWallTopStatementContext 完成当前操作。 */
     public void endVisit(OracleMultiInsertStatement x) {
         WallVisitorUtils.clearWallTopStatementContext();
     }

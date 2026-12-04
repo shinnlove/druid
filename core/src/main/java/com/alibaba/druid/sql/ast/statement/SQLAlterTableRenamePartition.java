@@ -21,28 +21,34 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE RENAME PARTITION 语法节点，保存 IF NOT EXISTS 标志、分区定义、to。 */
 public class SQLAlterTableRenamePartition extends SQLObjectImpl implements SQLAlterTableItem {
     private boolean ifNotExists;
 
     private final List<SQLAssignItem> partition = new ArrayList<SQLAssignItem>(4);
     private final List<SQLAssignItem> to = new ArrayList<SQLAssignItem>(4);
 
+    /** 返回对象持有的 partition 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartition() {
         return partition;
     }
 
+    /** 读取 IF NOT EXISTS 标志，结果来自当前对象的 ifNotExists 字段。 */
     public boolean isIfNotExists() {
         return ifNotExists;
     }
 
+    /** 更新 IF NOT EXISTS 标志，后续读取使用当前字段 ifNotExists。 */
     public void setIfNotExists(boolean ifNotExists) {
         this.ifNotExists = ifNotExists;
     }
 
+    /** 返回对象持有的 to 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getTo() {
         return to;
     }
 
+    /** 将当前 SQLAlterTableRenamePartition 交给 SQLASTVisitor。访问器要求继续时，依次访问分区定义、to，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

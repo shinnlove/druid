@@ -26,15 +26,19 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 blink 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class BlinkCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new BlinkExprParser(sql)。 */
     public BlinkCreateTableParser(String sql) {
         super(new BlinkExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public BlinkCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 CREATE TABLE 时识别 CREATE、TABLE、IF 等词法标记。 */
     public SQLCreateTableStatement parseCreateTable() {
         BlinkCreateTableStatement stmt = new BlinkCreateTableStatement();
 

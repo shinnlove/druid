@@ -34,6 +34,7 @@ public class H2Utils {
 
     public static final int XA_DATA_SOURCE = 13;
 
+    /** 构造 Object 时会创建 JdbcDataSourceFactory。 */
     public static Object createJdbcDataSourceFactory() {
         return new JdbcDataSourceFactory();
     }
@@ -54,6 +55,7 @@ public class H2Utils {
         }
     }
 
+    /** 本方法向 createXAConnection 等本类调用点返回 int。 */
     public static int getNextId(int type) throws Exception {
         if (method == null) {
             method = TraceObject.class.getDeclaredMethod("getNextId", int.class);

@@ -19,10 +19,12 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.statement.SQLAlterStatement;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 RENAME SEQUENCE 语句节点，保存名称节点、to。 */
 public class MySqlRenameSequenceStatement extends MySqlStatementImpl implements SQLAlterStatement {
     private SQLName name;
     private SQLName to;
 
+    /** 将当前 MySqlRenameSequenceStatement 交给 MySqlASTVisitor，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor v) {
         if (v.visit(this)) {
             if (name != null) {
@@ -35,10 +37,12 @@ public class MySqlRenameSequenceStatement extends MySqlStatementImpl implements 
         v.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 MySqlRenameSequenceStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -46,10 +50,12 @@ public class MySqlRenameSequenceStatement extends MySqlStatementImpl implements 
         this.name = x;
     }
 
+    /** 取得 to 对应的 SQLName 子结构。 */
     public SQLName getTo() {
         return to;
     }
 
+    /** 设置 to，并把传入子节点的父引用指向当前 MySqlRenameSequenceStatement，使其能回溯所属语法结构。 */
     public void setTo(SQLName x) {
         if (x != null) {
             x.setParent(this);

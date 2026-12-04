@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.support.json;
 
+/** 提供监控响应使用的 JSON 读写入口，解析通过 JSONParser，序列化可从 toJSONString 继续跟踪。 */
 public class JSONUtils {
     public static String toJSONString(Object o) {
         JSONWriter writer = new JSONWriter();

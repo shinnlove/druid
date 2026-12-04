@@ -17,19 +17,24 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 从词法输入构建 postgresql 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class PGCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new PGExprParser(lexer)。 */
     public PGCreateTableParser(Lexer lexer) {
         super(new PGExprParser(lexer));
     }
 
+    /** 通过父类构造入口传递 new PGExprParser(sql)。 */
     public PGCreateTableParser(String sql) {
         super(new PGExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public PGCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 CREATE TABLE REST 时识别 PARTITION、OF、BY 等词法标记。 */
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         // For partition of/by for PG
         for (int i = 0; i < 2; i++) {
@@ -61,6 +66,7 @@ public class PGCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 PARTITION BY 时识别 BY、LPAREN、COMMA 等词法标记，本分支构造 SQLPartitionByList、SQLPartitionByHash。 */
     public SQLPartitionBy parsePartitionBy() {
         lexer.nextToken();
         accept(Token.BY);
@@ -122,6 +128,7 @@ public class PGCreateTableParser extends SQLCreateTableParser {
 
         throw new ParserException("TODO " + lexer.info());
     }
+    /** 以 RANGE、LPAREN、RPAREN、COMMA 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLPartitionByRange partitionByRange() {
         SQLPartitionByRange clause = new SQLPartitionByRange();
         if (lexer.identifierEquals(FnvHash.Constants.RANGE)) {
@@ -159,6 +166,7 @@ public class PGCreateTableParser extends SQLCreateTableParser {
         return clause;
     }
 
+    /** 解析 PARTITION OF 时识别 OF、LPAREN、CONSTRAINT 等词法标记，本分支构造 SQLPartitionOf、SQLExprTableSource。 */
     public SQLPartitionOf parsePartitionOf() {
         lexer.nextToken();
         accept(Token.OF);

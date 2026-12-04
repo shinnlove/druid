@@ -34,6 +34,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 连接级 JDBC 统计。Entry 描述某个连接最近执行的 SQL 等状态，汇总对象则累计连接、事务和存活时间等指标。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class JdbcConnectionStat implements JdbcConnectionStatMBean {
@@ -71,6 +73,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
     public JdbcConnectionStat() {
     }
 
+    /** 清除当前对象保存的 lastError、lastErrorTime、connectLastTime，开始下一轮使用或计数。 */
     public void reset() {
         connectingMax.set(0);
         connectErrorCount.set(0);
@@ -93,6 +96,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         histogram.reset();
     }
 
+    /** 通过 connectingCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void beforeConnect() {
         int invoking = connectingCount.incrementAndGet();
 
@@ -113,6 +117,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         connectLastTime = System.currentTimeMillis();
     }
 
+    /** 通过 connectingCount 原子递减共享状态，供并发调用更新同一对象。 */
     public void afterConnected(long delta) {
         connectingCount.decrementAndGet();
         connectNanoTotal.addAndGet(delta);
@@ -133,14 +138,17 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         activeCount.incrementAndGet();
     }
 
+    /** 由 this.connectNanoMax.get 完成返回值计算。 */
     public long getConnectNanoMax() {
         return this.connectNanoMax.get();
     }
 
+    /** 由 this.connectNanoMax.get 完成返回值计算。 */
     public long getConnectMillisMax() {
         return this.connectNanoMax.get() / (1000 * 1000);
     }
 
+    /** 通过 activeCountMax 比较并更新共享状态，供并发调用更新同一对象。 */
     public void setActiveCount(int activeCount) {
         this.activeCount.set(activeCount);
 
@@ -158,46 +166,57 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         }
     }
 
+    /** 由 activeCount.get 完成返回值计算。 */
     public int getActiveCount() {
         return activeCount.get();
     }
 
+    /** 由 this.activeCount.get 完成返回值计算。 */
     public int getAtiveCountMax() {
         return this.activeCount.get();
     }
 
+    /** 由 errorCount.get 完成返回值计算。 */
     public long getErrorCount() {
         return errorCount.get();
     }
 
+    /** 由 connectingCount.get 完成返回值计算。 */
     public int getConnectingCount() {
         return connectingCount.get();
     }
 
+    /** 由 connectingMax.get 完成返回值计算。 */
     public int getConnectingMax() {
         return connectingMax.get();
     }
 
+    /** 由 aliveNanoTotal.get 完成返回值计算。 */
     public long getAliveTotal() {
         return aliveNanoTotal.get();
     }
 
+    /** 由 aliveNanoMin.get 完成返回值计算。 */
     public long getAliveNanoMin() {
         return aliveNanoMin.get();
     }
 
+    /** 由 aliveNanoMin.get 完成返回值计算。 */
     public long getAliveMillisMin() {
         return aliveNanoMin.get() / (1000 * 1000);
     }
 
+    /** 由 aliveNanoMax.get 完成返回值计算。 */
     public long getAliveNanoMax() {
         return aliveNanoMax.get();
     }
 
+    /** 由 aliveNanoMax.get 完成返回值计算。 */
     public long getAliveMillisMax() {
         return aliveNanoMax.get() / (1000 * 1000);
     }
 
+    /** 通过 activeCount 原子递减共享状态，供并发调用更新同一对象。 */
     public void afterClose(long aliveNano) {
         activeCount.decrementAndGet();
         aliveNanoTotal.addAndGet(aliveNano);
@@ -232,14 +251,17 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         histogram.record(aliveMillis);
     }
 
+    /** 向调用方提供当前对象持有的 Throwable，底层引用保存在 lastError。 */
     public Throwable getErrorLast() {
         return lastError;
     }
 
+    /** 读取保存在 this.connectErrorLast 的 Throwable 值。 */
     public Throwable getConnectErrorLast() {
         return this.connectErrorLast;
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getErrorLastTime() {
         if (lastErrorTime <= 0) {
             return null;
@@ -248,6 +270,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         return new Date(lastErrorTime);
     }
 
+    /** 通过 connectErrorCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void connectError(Throwable error) {
         connectErrorCount.incrementAndGet();
         connectErrorLast = error;
@@ -257,47 +280,56 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         lastErrorTime = System.currentTimeMillis();
     }
 
+    /** 通过 errorCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void error(Throwable error) {
         errorCount.incrementAndGet();
         lastError = error;
         lastErrorTime = System.currentTimeMillis();
     }
 
+    /** 由 this.closeCount.get 完成返回值计算。 */
     @Override
     public long getCloseCount() {
         return this.closeCount.get();
     }
 
+    /** 由 this.commitCount.get 完成返回值计算。 */
     @Override
     public long getCommitCount() {
         return this.commitCount.get();
     }
 
+    /** 由 connectCount.get 完成返回值计算。 */
     @Override
     public long getConnectCount() {
         return connectCount.get();
     }
 
+    /** 由 connectNanoTotal.get 完成返回值计算。 */
     @Override
     public long getConnectMillis() {
         return connectNanoTotal.get() / (1000 * 1000);
     }
 
+    /** 由 this.activeCountMax.get 完成返回值计算。 */
     @Override
     public int getActiveMax() {
         return this.activeCountMax.get();
     }
 
+    /** 由 rollbackCount.get 完成返回值计算。 */
     @Override
     public long getRollbackCount() {
         return rollbackCount.get();
     }
 
+    /** 由 connectErrorCount.get 完成返回值计算。 */
     @Override
     public long getConnectErrorCount() {
         return connectErrorCount.get();
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     @Override
     public Date getConnectLastTime() {
         if (connectLastTime == 0) {
@@ -307,22 +339,27 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         return new Date(connectLastTime);
     }
 
+    /** 通过 closeCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementConnectionCloseCount() {
         closeCount.incrementAndGet();
     }
 
+    /** 通过 commitCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementConnectionCommitCount() {
         commitCount.incrementAndGet();
     }
 
+    /** 通过 rollbackCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementConnectionRollbackCount() {
         rollbackCount.incrementAndGet();
     }
 
+    /** 通过 transactionStartCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementTransactionStartCount() {
         transactionStartCount.incrementAndGet();
     }
 
+    /** 由 transactionStartCount.get 完成返回值计算。 */
     public long getTransactionStartCount() {
         return transactionStartCount.get();
     }
@@ -341,11 +378,13 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         protected long lastErrorTime;
         private final String dataSource;
 
+        /** 初始化 Entry，保存 id、数据源。 */
         public Entry(String dataSource, long connectionId) {
             this.id = connectionId;
             this.dataSource = dataSource;
         }
 
+        /** 清除当前对象保存的 lastSql、lastStatementStatckTraceException、lastError、lastErrorTime，开始下一轮使用或计数。 */
         public void reset() {
             this.lastSql = null;
             this.lastStatementStatckTraceException = null;
@@ -353,6 +392,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
             this.lastErrorTime = 0;
         }
 
+        /** 返回 Date 实例，供调用方继续使用。 */
         public Date getEstablishTime() {
             if (establishTime <= 0) {
                 return null;
@@ -360,42 +400,52 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
             return new Date(establishTime);
         }
 
+        /** 将 establishTime 数值写入当前 Entry 实例。 */
         public void setEstablishTime(long establishTime) {
             this.establishTime = establishTime;
         }
 
+        /** 读取 establishNano 纳秒值，结果来自当前对象的 establishNano 字段。 */
         public long getEstablishNano() {
             return establishNano;
         }
 
+        /** 更新 establishNano 纳秒值，后续读取使用当前字段 establishNano。 */
         public void setEstablishNano(long establishNano) {
             this.establishNano = establishNano;
         }
 
+        /** 向调用方提供当前对象持有的 Date，底层引用保存在 connectTime。 */
         public Date getConnectTime() {
             return connectTime;
         }
 
+        /** 用传入的 Date 替换当前 ConnectTime 属性引用。 */
         public void setConnectTime(Date connectTime) {
             this.connectTime = connectTime;
         }
 
+        /** 读取 connectTimespanNano 纳秒值，结果来自当前对象的 connectTimespanNano 字段。 */
         public long getConnectTimespanNano() {
             return connectTimespanNano;
         }
 
+        /** 更新 connectTimespanNano 纳秒值，后续读取使用当前字段 connectTimespanNano。 */
         public void setConnectTimespanNano(long connectTimespanNano) {
             this.connectTimespanNano = connectTimespanNano;
         }
 
+        /** 返回 lastSql 字段，同一属性也由 reset 访问。 */
         public String getLastSql() {
             return lastSql;
         }
 
+        /** 更新 lastSql，同一字段也在 reset 中使用。 */
         public void setLastSql(String lastSql) {
             this.lastSql = lastSql;
         }
 
+        /** 本方法向 getCompositeData 等本类调用点返回 String。 */
         public String getConnectStackTrace() {
             if (connectStackTraceException == null) {
                 return null;
@@ -406,10 +456,12 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
             return buf.toString();
         }
 
+        /** 用传入的 Exception 替换当前 ConnectStackTrace 属性引用。 */
         public void setConnectStackTrace(Exception connectStackTraceException) {
             this.connectStackTraceException = connectStackTraceException;
         }
 
+        /** 本方法向 getCompositeData 等本类调用点返回 String。 */
         public String getLastStatementStatckTrace() {
             if (lastStatementStatckTraceException == null) {
                 return null;
@@ -420,6 +472,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
             return buf.toString();
         }
 
+        /** 用传入的 Exception 替换当前 LastStatementStatckTrace 属性引用。 */
         public void setLastStatementStatckTrace(Exception lastStatementStatckTrace) {
             this.lastStatementStatckTraceException = lastStatementStatckTrace;
         }
@@ -429,6 +482,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
             this.lastErrorTime = System.currentTimeMillis();
         }
 
+        /** 返回 Date 实例，供调用方继续使用。 */
         public Date getLastErrorTime() {
             if (lastErrorTime <= 0) {
                 return null;
@@ -441,6 +495,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
                 "ConnectStatckTrace", "LastStatementStackTrace", "DataSource"};
         private static String[] indexDescriptions = indexNames;
 
+        /** 返回 CompositeType 实例，供调用方继续使用。 */
         public static CompositeType getCompositeType() throws JMException {
             OpenType<?>[] indexTypes = new OpenType<?>[]{SimpleType.LONG, SimpleType.DATE, SimpleType.LONG,
                     SimpleType.DATE, SimpleType.LONG,
@@ -454,10 +509,12 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
                     indexTypes);
         }
 
+        /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
         public String getDataSource() {
             return this.dataSource;
         }
 
+        /** 返回 CompositeDataSupport 实例，供调用方继续使用。 */
         public CompositeDataSupport getCompositeData() throws JMException {
             Map<String, Object> map = new HashMap<String, Object>();
 
@@ -479,6 +536,7 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         }
     }
 
+    /** 暴露 Entry 的 JMX 管理契约。可从 getEstablishTime、getEstablishNano、getConnectTime 等查到具体可读属性或管理操作。 */
     public interface EntryMBean {
         Date getEstablishTime();
 
@@ -499,10 +557,12 @@ public class JdbcConnectionStat implements JdbcConnectionStatMBean {
         void reset();
     }
 
+    /** 由 this.histogram.toArray 完成返回值计算。 */
     public long[] getHistorgramValues() {
         return this.histogram.toArray();
     }
 
+    /** 由 this.histogram.getRanges 完成返回值计算。 */
     public long[] getHistogramRanges() {
         return this.histogram.getRanges();
     }

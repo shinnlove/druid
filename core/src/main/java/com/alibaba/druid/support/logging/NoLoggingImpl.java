@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.support.logging;
 
+/** 接入 NoLoggingImpl 所对应的日志实现，让 Druid 通过公共日志接口报告连接池与监控事件。 */
 public class NoLoggingImpl implements Log {
     private int infoCount;
     private int errorCount;
@@ -27,14 +28,17 @@ public class NoLoggingImpl implements Log {
     private boolean warnEnable = true;
     private boolean errorEnable = true;
 
+    /** 初始化 NoLoggingImpl，保存 loggerName。 */
     public NoLoggingImpl(String loggerName) {
         this.loggerName = loggerName;
     }
 
+    /** 读取保存在 this.loggerName 的 String 值。 */
     public String getLoggerName() {
         return this.loggerName;
     }
 
+    /** 读取 debugEnable 开关，结果来自当前对象的 debugEnable 字段。 */
     public boolean isDebugEnabled() {
         return debugEnable;
     }
@@ -75,10 +79,12 @@ public class NoLoggingImpl implements Log {
         warnCount++;
     }
 
+    /** 读取 errorCount 计数，结果来自当前对象的 errorCount 字段。 */
     public int getErrorCount() {
         return errorCount;
     }
 
+    /** 读取 warnCount 计数，结果来自当前对象的 warnCount 字段。 */
     @Override
     public int getWarnCount() {
         return warnCount;
@@ -92,6 +98,7 @@ public class NoLoggingImpl implements Log {
         debugCount = 0;
     }
 
+    /** 读取 infoEnable 开关，结果来自当前对象的 infoEnable 字段。 */
     @Override
     public boolean isInfoEnabled() {
         return infoEnable;
@@ -102,23 +109,28 @@ public class NoLoggingImpl implements Log {
         infoCount++;
     }
 
+    /** 读取 warnEnable 开关，结果来自当前对象的 warnEnable 字段。 */
     @Override
     public boolean isWarnEnabled() {
         return warnEnable;
     }
 
+    /** 读取 infoCount 计数，结果来自当前对象的 infoCount 字段。 */
     public int getInfoCount() {
         return infoCount;
     }
 
+    /** 读取 debugCount 计数，结果来自当前对象的 debugCount 字段。 */
     public int getDebugCount() {
         return debugCount;
     }
 
+    /** 读取 errorEnable 开关，结果来自当前对象的 errorEnable 字段。 */
     public boolean isErrorEnabled() {
         return errorEnable;
     }
 
+    /** 更新 errorEnable 开关，后续读取使用当前字段 errorEnable。 */
     public void setErrorEnabled(boolean value) {
         this.errorEnable = value;
     }

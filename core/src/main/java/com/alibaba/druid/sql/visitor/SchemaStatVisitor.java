@@ -39,6 +39,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.*;
 
+/** 从语法树提取表、列和条件等结构信息，结果可以按表和列查询。 */
 public class SchemaStatVisitor extends SQLASTVisitorAdapter {
     protected SchemaRepository repository;
 
@@ -59,10 +60,12 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
 
     protected DbType dbType;
 
+    /** 以 (DbType) null 委托给同类构造入口，复用其初始化逻辑。 */
     public SchemaStatVisitor() {
         this((DbType) null);
     }
 
+    /** 初始化 SchemaStatVisitor，保存 repository。 */
     public SchemaStatVisitor(SchemaRepository repository) {
         if (repository != null) {
             this.dbType = repository.getDbType();
@@ -70,20 +73,24 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         this.repository = repository;
     }
 
+    /** 初始化 SchemaStatVisitor，保存数据库方言。 */
     public SchemaStatVisitor(DbType dbType) {
         this(new SchemaRepository(dbType), new ArrayList<Object>());
         this.dbType = dbType;
     }
 
+    /** 以 (DbType) null, parameters 委托给同类构造入口，复用其初始化逻辑。 */
     public SchemaStatVisitor(List<Object> parameters) {
         this((DbType) null, parameters);
     }
 
+    /** 初始化 SchemaStatVisitor，保存参数列表。 */
     public SchemaStatVisitor(DbType dbType, List<Object> parameters) {
         this(new SchemaRepository(dbType), parameters);
         this.parameters = parameters;
     }
 
+    /** 初始化 SchemaStatVisitor，保存 repository、参数列表、数据库方言。 */
     public SchemaStatVisitor(SchemaRepository repository, List<Object> parameters) {
         this.repository = repository;
         this.parameters = parameters;
@@ -95,22 +102,27 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
     public SchemaRepository getRepository() {
         return repository;
     }
 
+    /** 用传入的 SchemaRepository 替换当前 Repository 属性引用。 */
     public void setRepository(SchemaRepository repository) {
         this.repository = repository;
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<Object> getParameters() {
         return parameters;
     }
 
+    /** 更新参数列表，后续读取使用当前字段 parameters。 */
     public void setParameters(List<Object> parameters) {
         this.parameters = parameters;
     }
 
+    /** 本方法向 visit、getTableStatWithUnwrap 等本类调用点返回 TableStat。 */
     public TableStat getTableStat(String tableName) {
         tableName = handleName(tableName);
 
@@ -123,6 +135,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return stat;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     public TableStat getTableStat(SQLName tableName) {
         String strName;
         if (tableName instanceof SQLIdentifierExpr) {
@@ -150,6 +163,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return stat;
     }
 
+    /** 本方法向 visit、handleUnknownColumn 等本类调用点返回 Column。 */
     protected Column addColumn(String tableName, String columnName) {
         Column c = new Column(tableName, columnName, dbType);
 
@@ -161,6 +175,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return column;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     protected Column addColumn(SQLName table, String columnName) {
         String tableName;
         if (table instanceof SQLIdentifierExpr) {
@@ -186,6 +201,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return column;
     }
 
+    /** 本方法向 getTableStat 等本类调用点返回 String。 */
     private String handleName(String ident) {
         int len = ident.length();
         if (ident.charAt(0) == '[' && ident.charAt(len - 1) == ']') {
@@ -226,15 +242,18 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return ident;
     }
 
+    /** 向调用方提供当前对象持有的 Mode，底层引用保存在 mode。 */
     protected Mode getMode() {
         return mode;
     }
 
+    /** 本类 endVisit 会调用此方法，处理其中的 setModeOrigin 步骤。 */
     protected void setModeOrigin(SQLObject x) {
         Mode originalMode = (Mode) x.getAttribute("_original_use_mode");
         mode = originalMode;
     }
 
+    /** 本方法向 visit 等本类调用点返回 Mode。 */
     protected Mode setMode(SQLObject x, Mode mode) {
         Mode oldMode = this.mode;
         x.putAttribute("_original_use_mode", oldMode);
@@ -242,6 +261,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return oldMode;
     }
 
+    /** 按 SQLSelectOrderByItem、SQLOrderBy 等对象类型分派，相关处理可继续读 orderByAddColumn。 */
     private boolean visitOrderBy(SQLIdentifierExpr x) {
         SQLTableSource tableSource = x.getResolvedTableSource();
 
@@ -350,6 +370,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 按 SQLExprTableSource、SQLName 等对象类型分派，相关处理可继续读 isSubQueryOrParamOrVariant、orderByAddColumn。 */
     private boolean visitOrderBy(SQLPropertyExpr x) {
         if (isSubQueryOrParamOrVariant(x)) {
             return false;
@@ -378,6 +399,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectOrderByItem、SQLSelectQueryBlock、SQLIdentifierExpr 等，对应分支可在此方法中定位。 */
     private boolean visitOrderBy(SQLIntegerExpr x) {
         SQLObject parent = x.getParent();
         if (!(parent instanceof SQLSelectOrderByItem)) {
@@ -404,6 +426,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectOrderByItem，对应分支可在此方法中定位。 */
     private void orderByAddColumn(String table, String columnName, SQLObject expr) {
         Column column = new Column(table, columnName, dbType);
 
@@ -416,9 +439,11 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         orderByColumns.add(column);
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     protected class OrderByStatVisitor extends SQLASTVisitorAdapter {
         private final SQLOrderBy orderBy;
 
+        /** 初始化 OrderByStatVisitor，保存 ORDER BY 排序子句。 */
         public OrderByStatVisitor(SQLOrderBy orderBy) {
             this.orderBy = orderBy;
             for (SQLSelectOrderByItem item : orderBy.getItems()) {
@@ -426,26 +451,32 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
             }
         }
 
+        /** 读取 ORDER BY 排序子句，结果来自当前对象的 orderBy 字段。 */
         public SQLOrderBy getOrderBy() {
             return orderBy;
         }
 
+        /** 处理 SQLIdentifierExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIdentifierExpr x) {
             return visitOrderBy(x);
         }
 
+        /** 处理 SQLPropertyExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLPropertyExpr x) {
             return visitOrderBy(x);
         }
 
+        /** 处理 SQLIntegerExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIntegerExpr x) {
             return visitOrderBy(x);
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     protected class MySqlOrderByStatVisitor extends MySqlASTVisitorAdapter {
         private final SQLOrderBy orderBy;
 
+        /** 初始化 MySqlOrderByStatVisitor，保存 ORDER BY 排序子句。 */
         public MySqlOrderByStatVisitor(SQLOrderBy orderBy) {
             this.orderBy = orderBy;
             for (SQLSelectOrderByItem item : orderBy.getItems()) {
@@ -453,26 +484,32 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
             }
         }
 
+        /** 读取 ORDER BY 排序子句，结果来自当前对象的 orderBy 字段。 */
         public SQLOrderBy getOrderBy() {
             return orderBy;
         }
 
+        /** 处理 SQLIdentifierExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIdentifierExpr x) {
             return visitOrderBy(x);
         }
 
+        /** 处理 SQLPropertyExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLPropertyExpr x) {
             return visitOrderBy(x);
         }
 
+        /** 处理 SQLIntegerExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIntegerExpr x) {
             return visitOrderBy(x);
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     protected class PGOrderByStatVisitor extends PGASTVisitorAdapter {
         private final SQLOrderBy orderBy;
 
+        /** 初始化 PGOrderByStatVisitor，保存 ORDER BY 排序子句。 */
         public PGOrderByStatVisitor(SQLOrderBy orderBy) {
             this.orderBy = orderBy;
             for (SQLSelectOrderByItem item : orderBy.getItems()) {
@@ -480,26 +517,32 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
             }
         }
 
+        /** 读取 ORDER BY 排序子句，结果来自当前对象的 orderBy 字段。 */
         public SQLOrderBy getOrderBy() {
             return orderBy;
         }
 
+        /** 处理 SQLIdentifierExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIdentifierExpr x) {
             return visitOrderBy(x);
         }
 
+        /** 处理 SQLPropertyExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLPropertyExpr x) {
             return visitOrderBy(x);
         }
 
+        /** 处理 SQLIntegerExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIntegerExpr x) {
             return visitOrderBy(x);
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     protected class OracleOrderByStatVisitor extends OracleASTVisitorAdapter {
         private final SQLOrderBy orderBy;
 
+        /** 初始化 OracleOrderByStatVisitor，保存 ORDER BY 排序子句。 */
         public OracleOrderByStatVisitor(SQLOrderBy orderBy) {
             this.orderBy = orderBy;
             for (SQLSelectOrderByItem item : orderBy.getItems()) {
@@ -507,14 +550,17 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
             }
         }
 
+        /** 读取 ORDER BY 排序子句，结果来自当前对象的 orderBy 字段。 */
         public SQLOrderBy getOrderBy() {
             return orderBy;
         }
 
+        /** 处理 SQLIdentifierExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIdentifierExpr x) {
             return visitOrderBy(x);
         }
 
+        /** 处理 SQLPropertyExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLPropertyExpr x) {
             SQLExpr unwrapped = unwrapExpr(x);
             if (unwrapped instanceof SQLPropertyExpr) {
@@ -525,11 +571,13 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
             return false;
         }
 
+        /** 处理 SQLIntegerExpr 节点时，将相应步骤交给 visitOrderBy。 */
         public boolean visit(SQLIntegerExpr x) {
             return visitOrderBy(x);
         }
     }
 
+    /** 访问 SQLOrderBy 时读取子项列表，由此处理该语法分支。 */
     public boolean visit(SQLOrderBy x) {
         final SQLASTVisitor orderByVisitor = createOrderByVisitor(x);
 
@@ -561,6 +609,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLOver 时读取 of、ORDER BY 排序子句、分区子句，由此处理该语法分支。 */
     public boolean visit(SQLOver x) {
         SQLName of = x.getOf();
         SQLOrderBy orderBy = x.getOrderBy();
@@ -580,6 +629,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLWindow 时读取 over，由此处理该语法分支。 */
     public boolean visit(SQLWindow x) {
         SQLOver over = x.getOver();
         if (over != null) {
@@ -588,6 +638,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 构造 SQLASTVisitor 时会创建 MySqlOrderByStatVisitor、PGOrderByStatVisitor 等。 */
     protected SQLASTVisitor createOrderByVisitor(SQLOrderBy x) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -611,26 +662,32 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 返回对象持有的 relationships 集合，调用方取得的是同一个容器引用。 */
     public Set<Relationship> getRelationships() {
         return relationships;
     }
 
+    /** 返回对象持有的 orderByColumns 集合，调用方取得的是同一个容器引用。 */
     public List<Column> getOrderByColumns() {
         return orderByColumns;
     }
 
+    /** 返回对象持有的 groupByColumns 集合，调用方取得的是同一个容器引用。 */
     public Set<Column> getGroupByColumns() {
         return groupByColumns;
     }
 
+    /** 返回对象持有的 conditions 集合，调用方取得的是同一个容器引用。 */
     public List<Condition> getConditions() {
         return conditions;
     }
 
+    /** 返回对象持有的 aggregateFunctions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAggregateExpr> getAggregateFunctions() {
         return aggregateFunctions;
     }
 
+    /** 访问 SQLBetweenExpr 时读取 testExpr、beginExpr、endExpr，由此处理该语法分支。 */
     public boolean visit(SQLBetweenExpr x) {
         SQLObject parent = x.getParent();
 
@@ -647,6 +704,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLBinaryOpExpr 时读取运算符、左操作数、右操作数，由此处理该语法分支。 */
     public boolean visit(SQLBinaryOpExpr x) {
         SQLObject parent = x.getParent();
 
@@ -742,6 +800,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 handleRelationship 步骤。 */
     protected void handleRelationship(SQLExpr left, String operator, SQLExpr right) {
         Column leftColumn = getColumn(left);
         if (leftColumn == null) {
@@ -757,10 +816,12 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         this.relationships.add(relationship);
     }
 
+    /** 复用同名重载，实际传入 expr, operator, values.toArray(new SQLExpr[values.size()])。 */
     protected void handleCondition(SQLExpr expr, String operator, List<SQLExpr> values) {
         handleCondition(expr, operator, values.toArray(new SQLExpr[values.size()]));
     }
 
+    /** 按 SQLCastExpr、SQLMethodInvokeExpr 等对象类型分派，相关处理可继续读 getColumn、getConditions。 */
     protected void handleCondition(SQLExpr expr, String operator, SQLExpr... valueExprs) {
         if (expr instanceof SQLCastExpr) {
             expr = ((SQLCastExpr) expr).getExpr();
@@ -857,10 +918,12 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 返回 Column 实例，供调用方继续使用。 */
     protected Column getColumn(SQLExpr expr) {
         // unwrap
         expr = unwrapExpr(expr);
@@ -999,6 +1062,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLMethodInvokeExpr、SQLCastExpr、SQLAllColumnExpr 等，对应分支可在此方法中定位。 */
     private SQLExpr unwrapExpr(SQLExpr expr) {
         SQLExpr original = expr;
 
@@ -1134,6 +1198,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return expr;
     }
 
+    /** 访问 SQLTruncateStatement 时读取 tableSources，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLTruncateStatement x) {
         setMode(x, Mode.Delete);
@@ -1153,6 +1218,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 访问 SQLDropTableStatement 时读取 tableSources，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLDropTableStatement x) {
         setMode(x, Mode.Insert);
@@ -1166,6 +1232,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLInsertStatement 时读取表名、列清单、查询主体，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLInsertStatement x) {
         if (repository != null
@@ -1210,6 +1277,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 访问 SQLSelectQueryBlock 时读取 FROM 子句中的数据来源、投影列清单、INTO 目标等，由此处理该语法分支。 */
     public boolean visit(SQLSelectQueryBlock x) {
         SQLTableSource from = x.getFrom();
 
@@ -1329,6 +1397,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     private static boolean isParam(SQLIdentifierExpr x) {
         if (x.getResolvedParameter() != null
                 || x.getResolvedDeclareItem() != null) {
@@ -1341,6 +1410,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         setModeOrigin(x);
     }
 
+    /** 访问 SQLJoinTableSource 时读取左操作数、右操作数、条件表达式等，由此处理该语法分支。 */
     public boolean visit(SQLJoinTableSource x) {
         SQLTableSource left = x.getLeft(), right = x.getRight();
 
@@ -1375,6 +1445,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLPropertyExpr 时读取名称节点、resolvedTableSource、resolvedProcudure 等，由此处理该语法分支。 */
     public boolean visit(SQLPropertyExpr x) {
         Column column = null;
         String ident = SQLUtils.normalize(x.getName());
@@ -1522,10 +1593,12 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 此实现对 isPseudoColumn 固定返回 false，调用方据此选择相应的处理分支。 */
     protected boolean isPseudoColumn(long hash) {
         return false;
     }
 
+    /** 访问 SQLIdentifierExpr 时读取 resolvedTableSource、resolvedParameter、resolvedDeclareItem 等，由此处理该语法分支。 */
     public boolean visit(SQLIdentifierExpr x) {
         if (isParam(x)) {
             return false;
@@ -1666,6 +1739,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectItem、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     private boolean isParentSelectItem(SQLObject parent) {
         for (int i = 0; parent != null; parent = parent.getParent(), ++i) {
             if (i > 100) {
@@ -1683,6 +1757,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectItem、SQLSelectGroupByClause，对应分支可在此方法中定位。 */
     private boolean isParentGroupBy(SQLObject parent) {
         for (; parent != null; parent = parent.getParent()) {
             if (parent instanceof SQLSelectItem) {
@@ -1696,6 +1771,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 按 SQLSelectQueryBlock、SQLSelectGroupByClause 等对象类型分派，相关处理可继续读 isParentSelectItem。 */
     private void setColumn(SQLExpr x, Column column) {
         SQLObject current = x;
         for (int i = 0; i < 100; ++i) {
@@ -1740,10 +1816,12 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 本方法向 visit 等本类调用点返回 Column。 */
     protected Column handleUnknownColumn(String columnName) {
         return addColumn("UNKNOWN", columnName);
     }
 
+    /** 访问 SQLAllColumnExpr 时读取 resolvedTableSource、限定名的所属对象，由此处理该语法分支。 */
     public boolean visit(SQLAllColumnExpr x) {
         SQLTableSource tableSource = x.getResolvedTableSource();
         if (tableSource == null) {
@@ -1827,6 +1905,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLExprTableSource、SQLJoinTableSource，对应分支可在此方法中定位。 */
     private void statAllColumn(SQLAllColumnExpr x, SQLTableSource tableSource) {
         if (tableSource instanceof SQLExprTableSource) {
             statAllColumn(x, (SQLExprTableSource) tableSource);
@@ -1840,6 +1919,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 按 SQLIdentifierExpr、SQLCreateTableStatement 等对象类型分派，相关处理可继续读 addColumn、isParentSelectItem。 */
     private void statAllColumn(SQLAllColumnExpr x, SQLExprTableSource tableSource) {
         SQLExprTableSource exprTableSource = tableSource;
         SQLName expr = exprTableSource.getName();
@@ -1881,10 +1961,12 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 返回对象持有的 tableStats 映射，调用方取得的是同一个容器引用。 */
     public Map<TableStat.Name, TableStat> getTables() {
         return tableStats;
     }
 
+    /** 由 tableStats.containsKey 完成返回值计算。 */
     public boolean containsTable(String tableName) {
         return tableStats.containsKey(new TableStat.Name(tableName));
     }
@@ -1902,6 +1984,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return columns.containsKey(hashCode);
     }
 
+    /** 由 columns.values 完成返回值计算。 */
     public Collection<Column> getColumns() {
         return columns.values();
     }
@@ -1912,6 +1995,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return this.columns.get(column.hashCode64());
     }
 
+    /** 访问 SQLSelectStatement 时读取查询节点，由此处理该语法分支。 */
     public boolean visit(SQLSelectStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -1923,9 +2007,11 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 离开 SQLSelectStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     public void endVisit(SQLSelectStatement x) {
     }
 
+    /** 访问 SQLWithSubqueryClause.Entry 时读取别名、returningStatement、表达式等，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLWithSubqueryClause.Entry x) {
         String alias = x.getAlias();
@@ -1957,21 +2043,25 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLSubqueryTableSource 时读取查询节点，由此处理该语法分支。 */
     public boolean visit(SQLSubqueryTableSource x) {
         x.getSelect().accept(this);
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     protected boolean isSimpleExprTableSource(SQLExprTableSource x) {
         SQLExpr expr = x.getExpr();
         return (expr instanceof SQLName && !(expr instanceof SQLAllColumnExpr)) || (expr instanceof SQLAllColumnExpr && ((SQLAllColumnExpr) expr).getOwner() != null);
     }
 
+    /** 本方法向 visit、getTableStatWithUnwrap 等本类调用点返回 TableStat。 */
     public TableStat getTableStat(SQLExprTableSource tableSource) {
         return getTableStatWithUnwrap(
                 tableSource.getExpr());
     }
 
+    /** 按 SQLIdentifierExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 unwrapExpr、isSubQueryOrParamOrVariant。 */
     protected TableStat getTableStatWithUnwrap(SQLExpr expr) {
         SQLExpr identExpr = null;
 
@@ -2015,6 +2105,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return getTableStat(identExpr.toString());
     }
 
+    /** 访问 SQLExprTableSource 时读取表达式，由此处理该语法分支。 */
     public boolean visit(SQLExprTableSource x) {
         SQLExpr expr = x.getExpr();
         if (expr instanceof SQLMethodInvokeExpr) {
@@ -2062,6 +2153,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLWithSubqueryClause、SQLParameter、SQLDeclareItem 等，对应分支可在此方法中定位。 */
     protected boolean isSubQueryOrParamOrVariant(SQLIdentifierExpr identifierExpr) {
         SQLObject resolvedColumnObject = identifierExpr.getResolvedColumnObject();
         if (resolvedColumnObject instanceof SQLWithSubqueryClause.Entry
@@ -2079,6 +2171,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSubqueryTableSource、SQLWithSubqueryClause、SQLIdentifierExpr 等，对应分支可在此方法中定位。 */
     protected boolean isSubQueryOrParamOrVariant(SQLPropertyExpr x) {
         SQLObject resolvedOwnerObject = x.getResolvedOwnerObject();
         if (resolvedOwnerObject instanceof SQLSubqueryTableSource
@@ -2114,6 +2207,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLSelectItem 时读取表达式，由此处理该语法分支。 */
     public boolean visit(SQLSelectItem x) {
         statExpr(
                 x.getExpr());
@@ -2121,6 +2215,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLSelect 时读取 withSubQuery、查询主体、ORDER BY 排序子句，由此处理该语法分支。 */
     public boolean visit(SQLSelect x) {
         SQLWithSubqueryClause with = x.getWithSubQuery();
         if (with != null) {
@@ -2140,6 +2235,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLAggregateExpr 时读取实参列表、ORDER BY 排序子句、over，由此处理该语法分支。 */
     public boolean visit(SQLAggregateExpr x) {
         this.aggregateFunctions.add(x);
 
@@ -2149,6 +2245,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLMethodInvokeExpr 时读取实参列表、FROM 子句中的数据来源，由此处理该语法分支。 */
     public boolean visit(SQLMethodInvokeExpr x) {
         this.functions.add(x);
 
@@ -2157,6 +2254,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLUpdateStatement 时读取表来源、FROM 子句中的数据来源、子项列表等，由此处理该语法分支。 */
     public boolean visit(SQLUpdateStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -2193,6 +2291,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLUpdateSetItem 时读取列节点、值，由此处理该语法分支。 */
     public boolean visit(SQLUpdateSetItem x) {
         final SQLExpr column = x.getColumn();
         if (column != null) {
@@ -2212,6 +2311,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLDeleteStatement 时读取表来源、表名、WHERE 筛选条件，由此处理该语法分支。 */
     public boolean visit(SQLDeleteStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -2239,6 +2339,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLInListExpr 时读取否定标志、表达式、targetList 列表，由此处理该语法分支。 */
     public boolean visit(SQLInListExpr x) {
         if (x.isNot()) {
             handleCondition(x.getExpr(), "NOT IN", x.getTargetList());
@@ -2249,6 +2350,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 访问 SQLInSubQueryExpr 时读取否定标志、表达式，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLInSubQueryExpr x) {
         if (x.isNot()) {
@@ -2259,12 +2361,15 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 离开 SQLDeleteStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     public void endVisit(SQLDeleteStatement x) {
     }
 
+    /** 离开 SQLUpdateStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     public void endVisit(SQLUpdateStatement x) {
     }
 
+    /** 访问 SQLCreateTableStatement 时读取列与约束的定义列表、名称节点、inherits 等，由此处理该语法分支。 */
     public boolean visit(SQLCreateTableStatement x) {
         SQLObject parent = x.getParent();
         if (repository != null
@@ -2298,6 +2403,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLColumnDefinition 时读取名称节点、SQL 数据类型、constraints，由此处理该语法分支。 */
     public boolean visit(SQLColumnDefinition x) {
         SQLName tableName = null;
         {
@@ -2328,24 +2434,29 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLCallStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLCallStatement x) {
         return false;
     }
 
+    /** 离开 SQLCommentStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLCommentStatement x) {
     }
 
+    /** 访问 SQLCommentStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLCommentStatement x) {
         return false;
     }
 
+    /** 访问 SQLCurrentOfCursorExpr 后结束本层的自动下钻。 */
     public boolean visit(SQLCurrentOfCursorExpr x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableAddColumn 时读取列清单，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLAlterTableAddColumn x) {
         SQLAlterTableStatement stmt = (SQLAlterTableStatement) x.getParent();
@@ -2358,15 +2469,18 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 离开 SQLAlterTableAddColumn 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLAlterTableAddColumn x) {
     }
 
+    /** 访问 SQLRollbackStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLRollbackStatement x) {
         return false;
     }
 
+    /** 访问 SQLCreateViewStatement 时读取子查询、script，由此处理该语法分支。 */
     public boolean visit(SQLCreateViewStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -2385,6 +2499,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLAlterViewStatement 时读取子查询，由此处理该语法分支。 */
     public boolean visit(SQLAlterViewStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -2395,26 +2510,31 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLAlterTableDropForeignKey 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableDropForeignKey x) {
         return false;
     }
 
+    /** 访问 SQLUseStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLUseStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableDisableConstraint 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableDisableConstraint x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableEnableConstraint 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableEnableConstraint x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableStatement 时读取名称节点、子项列表，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLAlterTableStatement x) {
         if (repository != null
@@ -2440,16 +2560,19 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLAlterTableDropConstraint 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableDropConstraint x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableDropCheck 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableDropCheck x) {
         return false;
     }
 
+    /** 访问 SQLDropIndexStatement 时读取表名，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLDropIndexStatement x) {
         setMode(x, Mode.DropIndex);
@@ -2462,6 +2585,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLCreateIndexStatement 时读取表节点、子项列表，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLCreateIndexStatement x) {
         setMode(x, Mode.CreateIndex);
@@ -2492,6 +2616,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLForeignKeyImpl 时读取 referencingColumns、被引用表名、referencedColumns，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLForeignKeyImpl x) {
         for (SQLName column : x.getReferencingColumns()) {
@@ -2510,21 +2635,25 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLDropSequenceStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDropSequenceStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropTriggerStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDropTriggerStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropUserStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDropUserStatement x) {
         return false;
     }
 
+    /** 访问 SQLGrantStatement 时读取 resource、resourceType，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLGrantStatement x) {
         if (x.getResource() != null && (x.getResourceType() == null || x.getResourceType() == SQLObjectType.TABLE)) {
@@ -2533,6 +2662,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLRevokeStatement 时读取 resource，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLRevokeStatement x) {
         if (x.getResource() != null) {
@@ -2541,11 +2671,13 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLDropDatabaseStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDropDatabaseStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableAddIndex 时读取列清单，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLAlterTableAddIndex x) {
         for (SQLSelectOrderByItem item : x.getColumns()) {
@@ -2558,40 +2690,48 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLCheck 时读取表达式，由此处理该语法分支。 */
     public boolean visit(SQLCheck x) {
         x.getExpr().accept(this);
         return false;
     }
 
+    /** 访问 SQLDefault 时读取表达式、列节点，由此处理该语法分支。 */
     public boolean visit(SQLDefault x) {
         x.getExpr().accept(this);
         x.getColumn().accept(this);
         return false;
     }
 
+    /** 访问 SQLCreateTriggerStatement 时读取 ON 条件，由此处理该语法分支。 */
     public boolean visit(SQLCreateTriggerStatement x) {
         SQLExprTableSource on = x.getOn();
         on.accept(this);
         return false;
     }
 
+    /** 访问 SQLDropFunctionStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLDropFunctionStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropTableSpaceStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLDropTableSpaceStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropProcedureStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLDropProcedureStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableRename 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableRename x) {
         return false;
     }
 
+    /** 访问 SQLArrayExpr 时读取值列表、表达式，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLArrayExpr x) {
         accept(x.getValues());
@@ -2608,36 +2748,43 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLOpenStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLOpenStatement x) {
         return false;
     }
 
+    /** 访问 SQLFetchStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLFetchStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropMaterializedViewStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDropMaterializedViewStatement x) {
         return false;
     }
 
+    /** 访问 SQLShowMaterializedViewStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLShowMaterializedViewStatement x) {
         return false;
     }
 
+    /** 访问 SQLRefreshMaterializedViewStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLRefreshMaterializedViewStatement x) {
         return false;
     }
 
+    /** 访问 SQLCloseStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLCloseStatement x) {
         return false;
     }
 
+    /** 访问 SQLCreateProcedureStatement 时读取 block，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLCreateProcedureStatement x) {
         if (repository != null
@@ -2649,6 +2796,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLCreateFunctionStatement 时读取 block，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLCreateFunctionStatement x) {
         if (repository != null
@@ -2660,6 +2808,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLBlockStatement 时读取参数列表、语句列表、exception，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLBlockStatement x) {
         if (repository != null
@@ -2684,120 +2833,144 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLShowTablesStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLShowTablesStatement x) {
         return false;
     }
 
+    /** 访问 SQLDeclareItem 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDeclareItem x) {
         return false;
     }
 
+    /** 访问 SQLPartitionByHash 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLPartitionByHash x) {
         return false;
     }
 
+    /** 访问 SQLPartitionByRange 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLPartitionByRange x) {
         return false;
     }
 
+    /** 访问 SQLPartitionByList 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLPartitionByList x) {
         return false;
     }
 
+    /** 访问 SQLPartitionSingle 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLPartitionSingle x) {
         return false;
     }
 
+    /** 访问 SQLSubPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLSubPartition x) {
         return false;
     }
 
+    /** 访问 SQLSubPartitionByHash 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLSubPartitionByHash x) {
         return false;
     }
 
+    /** 访问 SQLPartitionValue 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLPartitionValue x) {
         return false;
     }
 
+    /** 访问 SQLAlterDatabaseStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterDatabaseStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableConvertCharSet 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableConvertCharSet x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableDropPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableDropPartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableReOrganizePartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableReOrganizePartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableCoalescePartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableCoalescePartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableTruncatePartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableTruncatePartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableDiscardPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableDiscardPartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableImportPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableImportPartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableAnalyzePartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableAnalyzePartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableCheckPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableCheckPartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableOptimizePartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableOptimizePartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableRebuildPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableRebuildPartition x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableRepairPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableRepairPartition x) {
         return false;
     }
 
+    /** 访问 SQLSequenceExpr 后结束本层的自动下钻。 */
     public boolean visit(SQLSequenceExpr x) {
         return false;
     }
 
+    /** 访问 SQLMergeStatement 时读取 USING 子句、INTO 目标、ON 条件等，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLMergeStatement x) {
         if (repository != null
@@ -2828,19 +3001,23 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLSetStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLSetStatement x) {
         return false;
     }
 
+    /** 返回对象持有的 functions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLMethodInvokeExpr> getFunctions() {
         return this.functions;
     }
 
+    /** 访问 SQLCreateSequenceStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLCreateSequenceStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableAddConstraint 时读取约束，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLAlterTableAddConstraint x) {
         SQLConstraint constraint = x.getConstraint();
@@ -2852,6 +3029,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 处理 SQLAlterTableDropIndex 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLAlterTableDropIndex x) {
         SQLAlterTableStatement stmt = (SQLAlterTableStatement) x.getParent();
@@ -2860,6 +3038,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 处理 SQLAlterTableDropPrimaryKey 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLAlterTableDropPrimaryKey x) {
         SQLAlterTableStatement stmt = (SQLAlterTableStatement) x.getParent();
@@ -2868,6 +3047,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 处理 SQLAlterTableDropKey 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLAlterTableDropKey x) {
         SQLAlterTableStatement stmt = (SQLAlterTableStatement) x.getParent();
@@ -2876,6 +3056,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLDescribeStatement 时读取 object、列节点，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLDescribeStatement x) {
         SQLName tableName = x.getObject();
@@ -2890,6 +3071,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLExplainStatement 时读取语句对象，由此处理该语法分支。 */
     public boolean visit(SQLExplainStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -2903,6 +3085,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLCreateMaterializedViewStatement 时读取查询主体，由此处理该语法分支。 */
     public boolean visit(SQLCreateMaterializedViewStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -2917,6 +3100,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLReplaceStatement 时读取表名、列清单、valuesList 列表等，由此处理该语法分支。 */
     public boolean visit(SQLReplaceStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -2940,6 +3124,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 按 SQLLiteralExpr 等对象类型分派，相关处理可继续读 visit。 */
     protected final void statExpr(SQLExpr x) {
         if (x == null) {
             return;
@@ -2975,22 +3160,27 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         }
     }
 
+    /** 访问 SQLAlterFunctionStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLAlterFunctionStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropSynonymStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLDropSynonymStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTypeStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLAlterTypeStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterProcedureStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLAlterProcedureStatement x) {
         return false;
     }
 
+    /** 访问 SQLExprStatement 时读取表达式，由此处理该语法分支。 */
     public boolean visit(SQLExprStatement x) {
         SQLExpr expr = x.getExpr();
 
@@ -3001,33 +3191,40 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 访问 SQLDropTypeStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDropTypeStatement x) {
         return false;
     }
 
+    /** 访问 SQLExternalRecordFormat 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLExternalRecordFormat x) {
         return false;
     }
 
+    /** 访问 SQLCreateDatabaseStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLCreateDatabaseStatement x) {
         return false;
     }
 
+    /** 访问 SQLCreateTableGroupStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLCreateTableGroupStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropTableGroupStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLDropTableGroupStatement x) {
         return false;
     }
 
+    /** 访问 SQLShowDatabasesStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLShowDatabasesStatement x) {
         return false;
     }
 
+    /** 访问 SQLShowColumnsStatement 时读取表节点，由此处理该语法分支。 */
     public boolean visit(SQLShowColumnsStatement x) {
         SQLName table = x.getTable();
 
@@ -3039,6 +3236,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLShowCreateTableStatement 时读取名称节点，由此处理该语法分支。 */
     public boolean visit(SQLShowCreateTableStatement x) {
         SQLName table = x.getName();
 
@@ -3052,35 +3250,42 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLShowTableGroupsStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLShowTableGroupsStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableSetOption 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLAlterTableSetOption x) {
         return false;
     }
 
+    /** 访问 SQLShowCreateViewStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLShowCreateViewStatement x) {
         return false;
     }
 
+    /** 访问 SQLCreateRoleStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLCreateRoleStatement x) {
         return false;
     }
 
+    /** 访问 SQLDropRoleStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLDropRoleStatement x) {
         return false;
     }
 
+    /** 访问 SQLShowViewsStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLShowViewsStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableExchangePartition 时读取表节点，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLAlterTableExchangePartition x) {
         SQLExprTableSource table = x.getTable();
@@ -3090,10 +3295,12 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLDropCatalogStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLDropCatalogStatement x) {
         return false;
     }
 
+    /** 访问 SQLUnionQuery 时读取运算符、relations、左操作数等，由此处理该语法分支。 */
     public boolean visit(SQLUnionQuery x) {
         SQLUnionOperator operator = x.getOperator();
         List<SQLSelectQuery> relations = x.getRelations();
@@ -3153,11 +3360,13 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 访问 SQLValuesTableSource 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLValuesTableSource x) {
         return false;
     }
 
+    /** 访问 SQLAlterIndexStatement 时读取表节点，由此处理该语法分支。 */
     public boolean visit(SQLAlterIndexStatement x) {
         final SQLExprTableSource table = x.getTable();
         if (table != null) {
@@ -3166,6 +3375,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLShowIndexesStatement 时读取表节点，由此处理该语法分支。 */
     public boolean visit(SQLShowIndexesStatement x) {
         final SQLExprTableSource table = x.getTable();
         if (table != null) {
@@ -3174,6 +3384,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLAnalyzeTableStatement 时读取 tables、分区定义，由此处理该语法分支。 */
     public boolean visit(SQLAnalyzeTableStatement x) {
         for (SQLExprTableSource table : x.getTables()) {
             if (table != null) {
@@ -3198,6 +3409,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLExportTableStatement 时读取表节点、分区定义，由此处理该语法分支。 */
     public boolean visit(SQLExportTableStatement x) {
         final SQLExprTableSource table = x.getTable();
         if (table != null) {
@@ -3215,6 +3427,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLImportTableStatement 时读取表节点、分区定义，由此处理该语法分支。 */
     public boolean visit(SQLImportTableStatement x) {
         final SQLExprTableSource table = x.getTable();
         if (table != null) {
@@ -3232,6 +3445,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLCreateOutlineStatement 时读取 ON 条件、to，由此处理该语法分支。 */
     public boolean visit(SQLCreateOutlineStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -3249,6 +3463,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLDumpStatement 时读取 INTO 目标、查询节点，由此处理该语法分支。 */
     public boolean visit(SQLDumpStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -3268,18 +3483,22 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLDropOutlineStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLDropOutlineStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterOutlineStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLAlterOutlineStatement x) {
         return false;
     }
 
+    /** 访问 SQLAlterTableArchivePartition 后允许节点继续遍历其子项。 */
     public boolean visit(SQLAlterTableArchivePartition x) {
         return true;
     }
 
+    /** 访问 SQLCopyFromStatement 时读取表节点、列清单，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLCopyFromStatement x) {
         SQLExprTableSource table = x.getTable();
@@ -3293,6 +3512,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLCloneTableStatement 时读取 FROM 子句中的数据来源、to，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLCloneTableStatement x) {
         SQLExprTableSource from = x.getFrom();
@@ -3313,15 +3533,18 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLSyncMetaStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLSyncMetaStatement x) {
         return false;
     }
 
+    /** 返回对象持有的 originalTables 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getOriginalTables() {
         return originalTables;
     }
 
+    /** 访问 SQLUnique 时读取列清单，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLUnique x) {
         for (SQLSelectOrderByItem column : x.getColumns()) {
@@ -3330,6 +3553,7 @@ public class SchemaStatVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLSavePointStatement 后结束本层的自动下钻。 */
     public boolean visit(SQLSavePointStatement x) {
         return false;
     }

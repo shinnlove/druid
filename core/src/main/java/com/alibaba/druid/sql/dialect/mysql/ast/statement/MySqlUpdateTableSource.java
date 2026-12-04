@@ -21,13 +21,16 @@ import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 // just for alibaba mysql
+/** mysql 方言的 UPDATE 表来源节点，保存 update。 */
 public class MySqlUpdateTableSource extends SQLTableSourceImpl {
     private MySqlUpdateStatement update;
 
+    /** 初始化 MySqlUpdateTableSource，保存 update。 */
     public MySqlUpdateTableSource(MySqlUpdateStatement update) {
         this.update = update;
     }
 
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof MySqlASTVisitor) {
@@ -36,6 +39,7 @@ public class MySqlUpdateTableSource extends SQLTableSourceImpl {
         super.accept0(visitor);
     }
 
+    /** 将当前 MySqlUpdateTableSource 交给 MySqlASTVisitor。访问器要求继续时，依次访问 update，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, update);
@@ -43,14 +47,17 @@ public class MySqlUpdateTableSource extends SQLTableSourceImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 update 对应的 MySqlUpdateStatement 子结构。 */
     public MySqlUpdateStatement getUpdate() {
         return update;
     }
 
+    /** 把传入的 MySqlUpdateStatement 直接保存为 update。 */
     public void setUpdate(MySqlUpdateStatement update) {
         this.update = update;
     }
 
+    /** 构造 MySqlUpdateTableSource 的副本，flashback 使用各自的 clone 复制。 */
     @Override
     public MySqlUpdateTableSource clone() {
         MySqlUpdateTableSource x = new MySqlUpdateTableSource(this.update);

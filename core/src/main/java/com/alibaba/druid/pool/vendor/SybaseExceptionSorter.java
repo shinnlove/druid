@@ -22,6 +22,7 @@ import java.sql.SQLException;
 import java.sql.SQLRecoverableException;
 import java.util.Properties;
 
+/** 实现 Sybase 的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。 */
 public class SybaseExceptionSorter implements ExceptionSorter, Serializable {
     private static final long serialVersionUID = 2742592563671255116L;
 
@@ -29,6 +30,7 @@ public class SybaseExceptionSorter implements ExceptionSorter, Serializable {
         this.configFromProperties(System.getProperties());
     }
 
+    /** 根据驱动错误消息识别 Sybase 的致命连接异常，判断结果供池决定是否继续复用连接。 */
     public boolean isExceptionFatal(SQLException e) {
         if (e instanceof SQLRecoverableException) {
             return true;

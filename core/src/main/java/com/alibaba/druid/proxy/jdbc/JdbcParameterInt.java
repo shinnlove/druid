@@ -31,10 +31,12 @@ public final class JdbcParameterInt implements JdbcParameter {
 
     private final int value;
 
+    /** 初始化 JdbcParameterInt，保存值。 */
     private JdbcParameterInt(int value) {
         this.value = value;
     }
 
+    /** 返回 JdbcParameterInt 实例，供调用方继续使用。 */
     public static JdbcParameterInt valueOf(int value) {
         if (value >= 0 && value < cache.length) {
             return cache[value];
@@ -43,6 +45,7 @@ public final class JdbcParameterInt implements JdbcParameter {
         return new JdbcParameterInt(value);
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     @Override
     public Object getValue() {
         return value;
@@ -58,6 +61,7 @@ public final class JdbcParameterInt implements JdbcParameter {
         return null;
     }
 
+    /** 返回 Types.INTEGER 这一固定标识。 */
     @Override
     public int getSqlType() {
         return Types.INTEGER;

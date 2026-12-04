@@ -19,14 +19,17 @@ import com.alibaba.druid.sql.ast.statement.SQLPrimaryKeyImpl;
 import com.alibaba.druid.sql.ast.statement.SQLTableConstraint;
 
 public class SQLDDLParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 sql。 */
     public SQLDDLParser(String sql) {
         super(sql);
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public SQLDDLParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 CONSTRAINT 时识别 CONSTRAINT、IDENTIFIER、PRIMARY 等词法标记，本分支构造 SQLPrimaryKeyImpl。 */
     protected SQLTableConstraint parseConstraint() {
         if (lexer.token == Token.CONSTRAINT) {
             lexer.nextToken();

@@ -37,6 +37,7 @@ public class SLF4JImpl implements Log {
     private int debugCount;
     private LocationAwareLogger log;
 
+    /** 初始化 SLF4JImpl，保存 log。 */
     public SLF4JImpl(LocationAwareLogger log) {
         this.log = log;
     }
@@ -45,6 +46,7 @@ public class SLF4JImpl implements Log {
         this.log = (LocationAwareLogger) LoggerFactory.getLogger(loggerName);
     }
 
+    /** 由 log.isDebugEnabled 完成返回值计算。 */
     @Override
     public boolean isDebugEnabled() {
         return log.isDebugEnabled();
@@ -62,6 +64,7 @@ public class SLF4JImpl implements Log {
         errorCount++;
     }
 
+    /** 由 log.isInfoEnabled 完成返回值计算。 */
     @Override
     public boolean isInfoEnabled() {
         return log.isInfoEnabled();
@@ -85,11 +88,13 @@ public class SLF4JImpl implements Log {
         log.log(null, callerFQCN, LocationAwareLogger.DEBUG_INT, msg, null, e);
     }
 
+    /** 由 log.isWarnEnabled 完成返回值计算。 */
     @Override
     public boolean isWarnEnabled() {
         return log.isWarnEnabled();
     }
 
+    /** 由 log.isErrorEnabled 完成返回值计算。 */
     @Override
     public boolean isErrorEnabled() {
         return log.isErrorEnabled();
@@ -107,21 +112,25 @@ public class SLF4JImpl implements Log {
         warnCount++;
     }
 
+    /** 读取 errorCount 计数，结果来自当前对象的 errorCount 字段。 */
     @Override
     public int getErrorCount() {
         return errorCount;
     }
 
+    /** 读取 warnCount 计数，结果来自当前对象的 warnCount 字段。 */
     @Override
     public int getWarnCount() {
         return warnCount;
     }
 
+    /** 读取 infoCount 计数，结果来自当前对象的 infoCount 字段。 */
     @Override
     public int getInfoCount() {
         return infoCount;
     }
 
+    /** 读取 debugCount 计数，结果来自当前对象的 debugCount 字段。 */
     public int getDebugCount() {
         return debugCount;
     }

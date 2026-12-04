@@ -27,30 +27,37 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** odps 方言的 CREATE TABLE 语句节点，保存 autoPartitionedBy、withSerdeproperties。 */
 public class OdpsCreateTableStatement extends HiveCreateTableStatement {
     protected SQLAliasedExpr autoPartitionedBy;
     protected final List<SQLExpr> withSerdeproperties = new ArrayList<SQLExpr>();
 
+    /** 构造时将 odps 方言传给父类作为解析或输出上下文。 */
     public OdpsCreateTableStatement() {
         super(DbType.odps);
     }
 
+    /** 取得 LIKE 匹配条件对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getLike() {
         return like;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(like)。 */
     public void setLike(SQLName like) {
         this.setLike(new SQLExprTableSource(like));
     }
 
+    /** 把传入的 SQLExprTableSource 直接保存为 LIKE 匹配条件。 */
     public void setLike(SQLExprTableSource like) {
         this.like = like;
     }
 
+    /** 取得 autoPartitionedBy 对应的 SQLAliasedExpr 子结构。 */
     public SQLAliasedExpr getAutoPartitionedBy() {
         return autoPartitionedBy;
     }
 
+    /** 设置 autoPartitionedBy，并把传入子节点的父引用指向当前 OdpsCreateTableStatement，使其能回溯所属语法结构。 */
     public void setAutoPartitionedBy(SQLAliasedExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -58,10 +65,12 @@ public class OdpsCreateTableStatement extends HiveCreateTableStatement {
         this.autoPartitionedBy = x;
     }
 
+    /** 复用同名重载，实际传入 new SQLAliasedExpr(x, alias)。 */
     public void setAutoPartitionedBy(SQLExpr x, String alias) {
         setAutoPartitionedBy(new SQLAliasedExpr(x, alias));
     }
 
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor v) {
         if (v instanceof OdpsASTVisitor) {
@@ -72,6 +81,7 @@ public class OdpsCreateTableStatement extends HiveCreateTableStatement {
         super.accept0(v);
     }
 
+    /** 将当前 OdpsCreateTableStatement 交给 OdpsASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     protected void accept0(OdpsASTVisitor v) {
         if (v.visit(this)) {
             acceptChild(v);
@@ -79,6 +89,7 @@ public class OdpsCreateTableStatement extends HiveCreateTableStatement {
         v.endVisit(this);
     }
 
+    /** 依次把 withSerdeproperties、storedBy 交给访问器，在当前节点内保持子项的遍历顺序。 */
     protected void acceptChild(SQLASTVisitor v) {
         super.acceptChild(v);
 
@@ -86,6 +97,7 @@ public class OdpsCreateTableStatement extends HiveCreateTableStatement {
         acceptChild(v, storedBy);
     }
 
+    /** 返回对象持有的 withSerdeproperties 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getWithSerdeproperties() {
         return withSerdeproperties;
     }

@@ -24,6 +24,7 @@ public final class JdbcParameterImpl implements JdbcParameter {
     private final Calendar calendar;
     private final int scaleOrLength;
 
+    /** 初始化 JdbcParameterImpl，保存 sqlType、值、长度等。 */
     public JdbcParameterImpl(int sqlType, Object value, long length, Calendar calendar, int scaleOrLength) {
         this.sqlType = sqlType;
         this.value = value;
@@ -32,38 +33,47 @@ public final class JdbcParameterImpl implements JdbcParameter {
         this.scaleOrLength = scaleOrLength;
     }
 
+    /** 以 sqlType, value, -1, null, -1 委托给同类构造入口，复用其初始化逻辑。 */
     public JdbcParameterImpl(int sqlType, Object value, long length, Calendar calendar) {
         this(sqlType, value, -1, null, -1);
     }
 
+    /** 以 sqlType, value, -1, null 委托给同类构造入口，复用其初始化逻辑。 */
     public JdbcParameterImpl(int sqlType, Object value) {
         this(sqlType, value, -1, null);
     }
 
+    /** 以 sqlType, value, length, null 委托给同类构造入口，复用其初始化逻辑。 */
     public JdbcParameterImpl(int sqlType, Object value, long length) {
         this(sqlType, value, length, null);
     }
 
+    /** 以 sqlType, value, -1, calendar 委托给同类构造入口，复用其初始化逻辑。 */
     public JdbcParameterImpl(int sqlType, Object value, Calendar calendar) {
         this(sqlType, value, -1, calendar);
     }
 
+    /** 返回 scaleOrLength 字段，同一属性也由 JdbcParameterImpl 访问。 */
     public int getScaleOrLength() {
         return scaleOrLength;
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     public Object getValue() {
         return value;
     }
 
+    /** 读取长度，结果来自当前对象的 length 字段。 */
     public long getLength() {
         return length;
     }
 
+    /** 向调用方提供当前对象持有的 Calendar，底层引用保存在 calendar。 */
     public Calendar getCalendar() {
         return calendar;
     }
 
+    /** 返回 sqlType 字段，同一属性也由 JdbcParameterImpl 访问。 */
     public int getSqlType() {
         return sqlType;
     }

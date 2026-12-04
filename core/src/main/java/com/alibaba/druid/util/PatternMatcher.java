@@ -16,6 +16,8 @@
 package com.alibaba.druid.util;
 
 /**
+ * 定义 PatternMatcher 的调用契约。从 matches 可定位实现端需要提供的操作。
+ *
  * Interface for components that can match source strings against a specified pattern string.
  * Different implementations can support different pattern types, for example, Ant style path expressions, or regular
  * expressions, or other types of text based patterns.

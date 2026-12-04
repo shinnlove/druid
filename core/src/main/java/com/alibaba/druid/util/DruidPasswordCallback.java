@@ -26,26 +26,32 @@ public class DruidPasswordCallback extends PasswordCallback {
 
     private Properties properties;
 
+    /** 以 "druidDataSource password", false 委托给同类构造入口，复用其初始化逻辑。 */
     public DruidPasswordCallback() {
         this("druidDataSource password", false);
     }
 
+    /** 通过父类构造入口传递 prompt, echoOn。 */
     public DruidPasswordCallback(String prompt, boolean echoOn) {
         super(prompt, echoOn);
     }
 
+    /** 读取连接地址，结果来自当前对象的 url 字段。 */
     public String getUrl() {
         return url;
     }
 
+    /** 更新连接地址，后续读取使用当前字段 url。 */
     public void setUrl(String url) {
         this.url = url;
     }
 
+    /** 向调用方提供当前对象持有的 Properties，底层引用保存在 properties。 */
     public Properties getProperties() {
         return properties;
     }
 
+    /** 用传入的 Properties 替换当前 Properties 属性引用。 */
     public void setProperties(Properties properties) {
         this.properties = properties;
     }

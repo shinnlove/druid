@@ -32,16 +32,19 @@ public class JtdsXAConnection implements XAConnection {
     private final XAResource resource;
     private final int xaConnectionId;
 
+    /** 初始化 JtdsXAConnection，保存连接对象。 */
     public JtdsXAConnection(Connection connection) throws SQLException {
         this.resource = new JtdsXAResource(this, connection);
         this.connection = connection;
         this.xaConnectionId = XASupport.xa_open(connection);
     }
 
+    /** 读取保存在 this.xaConnectionId 的 int 值。 */
     int getXAConnectionID() {
         return this.xaConnectionId;
     }
 
+    /** 读取连接对象，结果来自当前对象的 connection 字段。 */
     @Override
     public Connection getConnection() throws SQLException {
         return connection;
@@ -74,6 +77,7 @@ public class JtdsXAConnection implements XAConnection {
     public void removeStatementEventListener(StatementEventListener listener) {
     }
 
+    /** 向调用方提供当前对象持有的 XAResource，底层引用保存在 resource。 */
     @Override
     public XAResource getXAResource() throws SQLException {
         return resource;

@@ -28,15 +28,19 @@ import com.alibaba.druid.stat.TableStat;
 
 import java.util.List;
 
+/** 遍历 odps 方言语法树，提取涉及的表、列或条件，供模式统计使用。 */
 public class OdpsSchemaStatVisitor extends HiveSchemaStatVisitor implements OdpsASTVisitor {
+    /** 构造时将 odps 方言传给父类作为解析或输出上下文。 */
     public OdpsSchemaStatVisitor() {
         super(DbType.odps);
     }
 
+    /** 通过父类构造入口传递 repository。 */
     public OdpsSchemaStatVisitor(SchemaRepository repository) {
         super(repository);
     }
 
+    /** 访问 OdpsSetLabelStatement 时读取表节点，由此处理该语法分支。 */
     @Override
     public boolean visit(OdpsSetLabelStatement x) {
         if (x.getTable() != null) {
@@ -45,21 +49,25 @@ public class OdpsSchemaStatVisitor extends HiveSchemaStatVisitor implements Odps
         return false;
     }
 
+    /** 访问 OdpsAddUserStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OdpsAddUserStatement x) {
         return false;
     }
 
+    /** 访问 OdpsRemoveUserStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OdpsRemoveUserStatement x) {
         return false;
     }
 
+    /** 访问 OdpsAlterTableSetChangeLogs 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OdpsAlterTableSetChangeLogs x) {
         return false;
     }
 
+    /** 访问 OdpsAddTableStatement 时读取表节点、分区清单，由此处理该语法分支。 */
     @Override
     public boolean visit(OdpsAddTableStatement x) {
         SQLExprTableSource table = x.getTable();
@@ -73,6 +81,7 @@ public class OdpsSchemaStatVisitor extends HiveSchemaStatVisitor implements Odps
         return false;
     }
 
+    /** 访问 OdpsUnloadStatement 时读取 FROM 子句中的数据来源、分区清单，由此处理该语法分支。 */
     @Override
     public boolean visit(OdpsUnloadStatement x) {
         SQLExprTableSource table = (SQLExprTableSource) x.getFrom();
@@ -86,6 +95,7 @@ public class OdpsSchemaStatVisitor extends HiveSchemaStatVisitor implements Odps
         return false;
     }
 
+    /** 访问 OdpsCountStatement 时读取表节点、分区清单，由此处理该语法分支。 */
     @Override
     public boolean visit(OdpsCountStatement x) {
         SQLExprTableSource table = x.getTable();
@@ -99,6 +109,7 @@ public class OdpsSchemaStatVisitor extends HiveSchemaStatVisitor implements Odps
         return false;
     }
 
+    /** 访问 OdpsExstoreStatement 时读取表节点、分区清单，由此处理该语法分支。 */
     @Override
     public boolean visit(OdpsExstoreStatement x) {
         SQLExprTableSource table = x.getTable();
@@ -112,6 +123,7 @@ public class OdpsSchemaStatVisitor extends HiveSchemaStatVisitor implements Odps
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     private void resolvePartitions(SQLExprTableSource table, List<SQLAssignItem> parttions) {
         for (SQLAssignItem partition : parttions) {
             SQLExpr target = partition.getTarget();
@@ -123,6 +135,7 @@ public class OdpsSchemaStatVisitor extends HiveSchemaStatVisitor implements Odps
         }
     }
 
+    /** 把 OdpsSelectQueryBlock 的访问分派到匹配的 visit 重载，由专门实现决定是否继续遍历。 */
     public boolean visit(OdpsSelectQueryBlock x) {
         return visit((SQLSelectQueryBlock) x);
     }

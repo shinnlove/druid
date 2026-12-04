@@ -19,10 +19,12 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.dialect.oscar.visitor.OscarASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oscar 方言的 OBJECT 语法节点。 */
 public abstract class OscarObjectImpl extends SQLObjectImpl implements OscarObject {
     public OscarObjectImpl() {
     }
 
+    /** 将通用访问器分派到 OscarASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         this.accept0((OscarASTVisitor) visitor);

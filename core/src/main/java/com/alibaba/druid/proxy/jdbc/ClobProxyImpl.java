@@ -34,6 +34,7 @@ public class ClobProxyImpl implements ClobProxy {
 
     protected final DataSourceProxy dataSource;
 
+    /** 初始化 ClobProxyImpl，保存数据源、连接对象、clob。 */
     public ClobProxyImpl(DataSourceProxy dataSource, ConnectionProxy connection, Clob clob) {
         if (clob == null) {
             throw new IllegalArgumentException("clob is null");
@@ -44,14 +45,17 @@ public class ClobProxyImpl implements ClobProxy {
         this.clob = clob;
     }
 
+    /** 构造 FilterChain 时会创建 FilterChainImpl。 */
     public FilterChain createChain() {
         return new FilterChainImpl(dataSource);
     }
 
+    /** 读取连接对象，结果来自当前对象的 connection 字段。 */
     public ConnectionProxy getConnectionWrapper() {
         return this.connection;
     }
 
+    /** 向调用方提供当前对象持有的 Clob，底层引用保存在 clob。 */
     @Override
     public Clob getRawClob() {
         return clob;
@@ -122,6 +126,7 @@ public class ClobProxyImpl implements ClobProxy {
         createChain().clob_truncate(this, len);
     }
 
+    /** 由 clob.toString 完成返回值计算。 */
     public String toString() {
         return clob.toString();
     }

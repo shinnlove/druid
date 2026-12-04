@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 UNION QUERY 表来源节点，保存集合查询、列清单。 */
 public class SQLUnionQueryTableSource extends SQLTableSourceImpl {
     private SQLUnionQuery union;
     protected List<SQLName> columns = new ArrayList<SQLName>();
@@ -29,6 +30,7 @@ public class SQLUnionQueryTableSource extends SQLTableSourceImpl {
     public SQLUnionQueryTableSource() {
     }
 
+    /** 通过父类构造入口传递 alias。 */
     public SQLUnionQueryTableSource(String alias) {
         super(alias);
     }
@@ -42,6 +44,7 @@ public class SQLUnionQueryTableSource extends SQLTableSourceImpl {
         this.setUnion(union);
     }
 
+    /** 将当前 SQLUnionQueryTableSource 交给 SQLASTVisitor。访问器要求继续时，依次访问集合查询、列清单，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -58,10 +61,12 @@ public class SQLUnionQueryTableSource extends SQLTableSourceImpl {
         buf.append(")");
     }
 
+    /** 取得集合查询对应的 SQLUnionQuery 子结构。 */
     public SQLUnionQuery getUnion() {
         return union;
     }
 
+    /** 设置集合查询，并把传入子节点的父引用指向当前 SQLUnionQueryTableSource，使其能回溯所属语法结构。 */
     public void setUnion(SQLUnionQuery union) {
         if (union != null) {
             union.setParent(this);
@@ -69,6 +74,7 @@ public class SQLUnionQueryTableSource extends SQLTableSourceImpl {
         this.union = union;
     }
 
+    /** 构造 SQLUnionQueryTableSource 的副本，集合查询、flashback 使用各自的 clone 复制。 */
     @Override
     public SQLUnionQueryTableSource clone() {
         SQLUnionQueryTableSource x = new SQLUnionQueryTableSource(this.union.clone(), alias);
@@ -88,10 +94,12 @@ public class SQLUnionQueryTableSource extends SQLTableSourceImpl {
         return x;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getColumns() {
         return columns;
     }
 
+    /** 比较节点时使用集合查询、列清单。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -112,6 +120,7 @@ public class SQLUnionQueryTableSource extends SQLTableSourceImpl {
         return columns != null ? columns.equals(that.columns) : that.columns == null;
     }
 
+    /** 按集合查询、列清单组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = super.hashCode();

@@ -116,6 +116,7 @@ public class Utils {
         }
     }
 
+    /** 本方法向 readByteArrayFromResource 等本类调用点返回 byte[]。 */
     public static byte[] readByteArray(InputStream input) throws IOException {
         if (input == null) {
             return null;
@@ -127,6 +128,7 @@ public class Utils {
         return bytes;
     }
 
+    /** 本方法向 readByteArray 等本类调用点返回 long。 */
     public static long copy(InputStream input, OutputStream output) throws IOException {
         final int EOF = -1;
 
@@ -141,6 +143,7 @@ public class Utils {
         return count;
     }
 
+    /** 处理 IOException 等异常路径，方法中显式抛出的异常包括 IllegalStateException。 */
     public static String read(Reader reader) {
         if (reader == null) {
             return null;
@@ -161,6 +164,7 @@ public class Utils {
         }
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String read(Reader reader, int length) {
         if (reader == null) {
             return null;
@@ -187,6 +191,7 @@ public class Utils {
         }
     }
 
+    /** 返回 SimpleDateFormat 实例，供调用方继续使用。 */
     public static String toString(java.util.Date date) {
         if (date == null) {
             return null;
@@ -269,6 +274,7 @@ public class Utils {
             setter.accept(value);
         }
     }
+    /** 本方法向 trySetBooleanProperty 等本类调用点返回 Boolean。 */
     public static Boolean getBoolean(Properties properties, String key) {
         String property = properties.getProperty(key);
         if ("true".equals(property)) {
@@ -404,6 +410,7 @@ public class Utils {
         return h;
     }
 
+    /** 处理 NoSuchAlgorithmException 等异常路径，方法中显式抛出的异常包括 IllegalStateException。 */
     public static byte[] md5Bytes(String text) {
         MessageDigest msgDigest = null;
 
@@ -440,6 +447,7 @@ public class Utils {
         return (a == b) || (a != null && a.equals(b));
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String hex(int hash) {
         byte[] bytes = new byte[4];
 
@@ -463,6 +471,7 @@ public class Utils {
         return new String(chars);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String hex(long hash) {
         byte[] bytes = new byte[8];
 
@@ -490,6 +499,7 @@ public class Utils {
         return new String(chars);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String hex_t(long hash) {
         byte[] bytes = new byte[8];
 
@@ -519,14 +529,17 @@ public class Utils {
         return new String(chars);
     }
 
+    /** 由 FnvHash.fnv1a_64 完成返回值计算。 */
     public static long fnv_64(String input) {
         return FnvHash.fnv1a_64(input);
     }
 
+    /** 由 FnvHash.fnv1a_64_lower 完成返回值计算。 */
     public static long fnv_64_lower(String key) {
         return FnvHash.fnv1a_64_lower(key);
     }
 
+    /** 由 FnvHash.fnv_32_lower 完成返回值计算。 */
     public static long fnv_32_lower(String key) {
         return FnvHash.fnv_32_lower(key);
     }

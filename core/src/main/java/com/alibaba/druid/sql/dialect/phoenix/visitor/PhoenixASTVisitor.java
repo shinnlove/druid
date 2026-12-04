@@ -18,6 +18,8 @@ package com.alibaba.druid.sql.dialect.phoenix.visitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 /**
+ * 组合 phoenix 方言的访问器能力。由调用方根据访问目的选择相应实现。
+ *
  * Created by wenshao on 16/9/13.
  */
 public interface PhoenixASTVisitor extends SQLASTVisitor {

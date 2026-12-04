@@ -23,15 +23,19 @@ import com.alibaba.druid.sql.parser.ParserException;
 import com.alibaba.druid.sql.parser.SQLStatementParser;
 import com.alibaba.druid.sql.parser.Token;
 
+/** 从词法输入构建 oracle 方言的更新节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class OracleUpdateParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new OracleExprParser(sql)。 */
     public OracleUpdateParser(String sql) {
         super(new OracleExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new OracleExprParser(lexer)。 */
     public OracleUpdateParser(Lexer lexer) {
         super(new OracleExprParser(lexer));
     }
 
+    /** 解析 UPDATE 时识别 UPDATE 词法标记，本分支构造 OracleUpdateStatement。 */
     public OracleUpdateStatement parseUpdateStatement() {
         OracleUpdateStatement update = new OracleUpdateStatement();
 
@@ -69,6 +73,7 @@ public class OracleUpdateParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 RETURN 时识别 RETURN、RETURNING、COMMA 等词法标记。 */
     private void parseReturn(OracleUpdateStatement update) {
         if (lexer.token() == Token.RETURN || lexer.token() == Token.RETURNING) {
             lexer.nextToken();
@@ -101,10 +106,12 @@ public class OracleUpdateParser extends SQLStatementParser {
         }
     }
 
+    /** 复用同名重载，实际传入 update.getHints()。 */
     private void parseHints(OracleUpdateStatement update) {
         this.exprParser.parseHints(update.getHints());
     }
 
+    /** 解析 WHERE 时识别 WHERE 词法标记。 */
     private void parseWhere(OracleUpdateStatement update) {
         if (lexer.token() == (Token.WHERE)) {
             lexer.nextToken();

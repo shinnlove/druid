@@ -17,21 +17,25 @@ package com.alibaba.druid.mock;
 
 import java.sql.RowId;
 
+/** 为测试或演示提供 MockRowId，使上层可以在可控的 JDBC 调用环境中运行。对象持有 bytes。 */
 public class MockRowId implements RowId {
     private byte[] bytes;
 
     public MockRowId() {
     }
 
+    /** 初始化 MockRowId，保存 bytes。 */
     public MockRowId(byte[] bytes) {
         this.bytes = bytes;
     }
 
+    /** 返回内部 bytes 数组的引用，读取时沿用当前数组的元素顺序。 */
     @Override
     public byte[] getBytes() {
         return bytes;
     }
 
+    /** 更新 bytes，同一字段也在 MockRowId 中使用。 */
     public void setBytes(byte[] bytes) {
         this.bytes = bytes;
     }

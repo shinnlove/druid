@@ -28,6 +28,8 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 在多数据源选择流程中提供 FileNodeListener。它维护 lock、file、intervalSeconds 等。
+ *
  * A NodeList that monitors the change of a file.
  *
  * @author DigitalSonic
@@ -137,6 +139,7 @@ public class FileNodeListener extends NodeListener {
         return intervalSeconds;
     }
 
+    /** 将 intervalSeconds 数值写入当前 FileNodeListener 实例。 */
     public void setIntervalSeconds(int intervalSeconds) {
         this.intervalSeconds = intervalSeconds;
     }
@@ -145,6 +148,7 @@ public class FileNodeListener extends NodeListener {
         return file;
     }
 
+    /** 将 file 文本写入当前 FileNodeListener 实例。 */
     public void setFile(String file) {
         this.file = file;
     }

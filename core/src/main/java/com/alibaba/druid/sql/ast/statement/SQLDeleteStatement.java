@@ -27,6 +27,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 DELETE 语句节点，保存 with、表来源、WHERE 筛选条件等。 */
 public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceable {
     protected SQLWithSubqueryClause with;
 
@@ -40,10 +41,12 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
     public SQLDeleteStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLDeleteStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前节点内容复制到目标对象，h、with、表来源等使用各自的 clone 复制。 */
     protected void cloneTo(SQLDeleteStatement x) {
         if (headHints != null) {
             for (SQLCommentHint h : headHints) {
@@ -72,12 +75,14 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         x.only = only;
     }
 
+    /** 新建 SQLDeleteStatement，交给 cloneTo 复制节点内容后返回。 */
     public SQLDeleteStatement clone() {
         SQLDeleteStatement x = new SQLDeleteStatement();
         cloneTo(x);
         return x;
     }
 
+    /** 取得表来源对应的 SQLTableSource 子结构。 */
     public SQLTableSource getTableSource() {
         return tableSource;
     }
@@ -86,10 +91,12 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         return (SQLExprTableSource) getTableSource();
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(expr)。 */
     public void setTableSource(SQLExpr expr) {
         this.setTableSource(new SQLExprTableSource(expr));
     }
 
+    /** 设置表来源，并把传入子节点的父引用指向当前 SQLDeleteStatement，使其能回溯所属语法结构。 */
     public void setTableSource(SQLTableSource tableSource) {
         if (tableSource != null) {
             tableSource.setParent(this);
@@ -97,6 +104,7 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         this.tableSource = tableSource;
     }
 
+    /** 根据 SQLExprTableSource、SQLSubqueryTableSource 等节点类型提取名称。 */
     public SQLName getTableName() {
         if (this.tableSource instanceof SQLExprTableSource) {
             SQLExprTableSource exprTableSource = (SQLExprTableSource) this.tableSource;
@@ -117,18 +125,22 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         return null;
     }
 
+    /** 由 this.setTableSource 完成当前操作。 */
     public void setTableName(SQLName tableName) {
         this.setTableSource(new SQLExprTableSource(tableName));
     }
 
+    /** 复用同名重载，实际传入 new SQLIdentifierExpr(name)。 */
     public void setTableName(String name) {
         setTableName(new SQLIdentifierExpr(name));
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 设置 WHERE 筛选条件，并把传入子节点的父引用指向当前 SQLDeleteStatement，使其能回溯所属语法结构。 */
     public void setWhere(SQLExpr where) {
         if (where != null) {
             where.setParent(this);
@@ -136,14 +148,17 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         this.where = where;
     }
 
+    /** 由 this.tableSource.getAlias 完成返回值计算。 */
     public String getAlias() {
         return this.tableSource.getAlias();
     }
 
+    /** 复用同名重载，实际传入 alias。 */
     public void setAlias(String alias) {
         this.tableSource.setAlias(alias);
     }
 
+    /** 将当前 SQLDeleteStatement 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -163,6 +178,7 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 with、表来源、WHERE 筛选条件，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -176,10 +192,12 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         return children;
     }
 
+    /** 取得 FROM 子句中的数据来源对应的 SQLTableSource 子结构。 */
     public SQLTableSource getFrom() {
         return from;
     }
 
+    /** 设置 FROM 子句中的数据来源，并把传入子节点的父引用指向当前 SQLDeleteStatement，使其能回溯所属语法结构。 */
     public void setFrom(SQLTableSource from) {
         if (from != null) {
             from.setParent(this);
@@ -187,6 +205,7 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         this.from = from;
     }
 
+    /** 按原子节点引用定位可替换项，可更新 WHERE 筛选条件。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (where == expr) {
@@ -196,26 +215,32 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         return false;
     }
 
+    /** 读取 SQLDeleteStatement 上保存的 only 标志。 */
     public boolean isOnly() {
         return only;
     }
 
+    /** 将 only 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setOnly(boolean only) {
         this.only = only;
     }
 
+    /** 取得 USING 子句对应的 SQLTableSource 子结构。 */
     public SQLTableSource getUsing() {
         return using;
     }
 
+    /** 把传入的 SQLTableSource 直接保存为 USING 子句。 */
     public void setUsing(SQLTableSource using) {
         this.using = using;
     }
 
+    /** 取得 with 对应的 SQLWithSubqueryClause 子结构。 */
     public SQLWithSubqueryClause getWith() {
         return with;
     }
 
+    /** 设置 with，并把传入子节点的父引用指向当前 SQLDeleteStatement，使其能回溯所属语法结构。 */
     public void setWith(SQLWithSubqueryClause with) {
         if (with != null) {
             with.setParent(this);
@@ -223,6 +248,7 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         this.with = with;
     }
 
+    /** 本类 addWhere 会调用此方法，处理其中的 addCondition 步骤。 */
     public void addCondition(String conditionSql) {
         if (conditionSql == null || conditionSql.length() == 0) {
             return;
@@ -232,6 +258,7 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         addCondition(condition);
     }
 
+    /** 本类 addWhere 会调用此方法，处理其中的 addCondition 步骤。 */
     public void addCondition(SQLExpr expr) {
         if (expr == null) {
             return;
@@ -250,6 +277,7 @@ public class SQLDeleteStatement extends SQLStatementImpl implements SQLReplaceab
         return removeCondition(condition);
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExprGroup、SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public boolean removeCondition(SQLExpr condition) {
         if (condition == null) {
             return false;

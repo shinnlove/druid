@@ -22,10 +22,12 @@ public class LRUCache<K, V> extends LinkedHashMap<K, V> {
     private static final long serialVersionUID = 1L;
     private final int maxSize;
 
+    /** 以 maxSize, 16, 0.75f, false 委托给同类构造入口，复用其初始化逻辑。 */
     public LRUCache(int maxSize) {
         this(maxSize, 16, 0.75f, false);
     }
 
+    /** 初始化 LRUCache，保存 maxSize。 */
     public LRUCache(int maxSize, int initialCapacity, float loadFactor, boolean accessOrder) {
         super(initialCapacity, loadFactor, accessOrder);
         this.maxSize = maxSize;

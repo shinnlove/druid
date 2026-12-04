@@ -14,11 +14,14 @@ import com.alibaba.druid.sql.dialect.teradata.ast.TDNormalize;
 import com.alibaba.druid.sql.dialect.teradata.ast.TDSelectQueryBlock;
 import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 
+/** 将 teradata 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class TDOutputVisitor extends SQLASTOutputVisitor implements TDASTVisitor {
+    /** 构造时将 teradata 方言传给父类作为解析或输出上下文。 */
     public TDOutputVisitor(StringBuilder appender) {
         super(appender, DbType.teradata, TeraData.dialect);
     }
 
+    /** 将 WITH DELETED ROWS、AS JSON 等 SQL 片段写入访问器的输出。 */
     protected void printSelectListBefore(SQLSelectQueryBlock x) {
         if (x instanceof TDSelectQueryBlock) {
             print(' ');
@@ -31,6 +34,7 @@ public class TDOutputVisitor extends SQLASTOutputVisitor implements TDASTVisitor
             }
         }
     }
+    /** 将 ALL、DISTINCT、NORMALIZE 等 SQL 片段写入访问器的输出。 */
     @Override
     public void printSqlSetQuantifier(SQLSelectQueryBlock x) {
         final int distinctOption = x.getDistionOption();
@@ -60,6 +64,7 @@ public class TDOutputVisitor extends SQLASTOutputVisitor implements TDASTVisitor
         }
     }
 
+    /** 按 TDSelectQueryBlock 等对象类型分派，相关处理可继续读 print、visit。 */
     @Override
     public void printTop(SQLSelectQueryBlock x) {
         if (x instanceof TDSelectQueryBlock) {
@@ -71,6 +76,7 @@ public class TDOutputVisitor extends SQLASTOutputVisitor implements TDASTVisitor
         }
     }
 
+    /** 输出 SQLDataType 的 SQL 片段。 */
     @Override
     public boolean visit(SQLDataType x) {
         super.visit(x);
@@ -84,6 +90,7 @@ public class TDOutputVisitor extends SQLASTOutputVisitor implements TDASTVisitor
         return false;
     }
 
+    /** 将 ON COMMIT 等 SQL 片段写入访问器的输出。 */
     protected void printCreateTableRest(SQLCreateTableStatement x) {
         if (x instanceof TDCreateTableStatement) {
             TDCreateTableStatement stmt = (TDCreateTableStatement) x;
@@ -98,6 +105,7 @@ public class TDOutputVisitor extends SQLASTOutputVisitor implements TDASTVisitor
         }
     }
 
+    /** 输出 SQLPrimaryKeyImpl 的 SQL 片段，涉及列清单，此分支使用 PRIMARY INDEX 关键字。 */
     @Override
     public boolean visit(SQLPrimaryKeyImpl x) {
         println();

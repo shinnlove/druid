@@ -40,6 +40,7 @@ public final class ConcurrentLruCache<K, V> {
 
     private final AtomicReference<DrainStatus> drainStatus = new AtomicReference<>(DrainStatus.IDLE);
 
+    /** 初始化 ConcurrentLruCache，保存 capacity。 */
     public ConcurrentLruCache(int capacity) {
         if (capacity <= 0) {
             throw new IllegalArgumentException("Capacity must be > 0");
@@ -87,10 +88,12 @@ public final class ConcurrentLruCache<K, V> {
         return node.getValue();
     }
 
+    /** 复用同名重载，实际传入 (k, kvNode) -&gt; action.accept(k, kvNode.getValue())。 */
     public void forEach(BiConsumer<K, V> action) {
         this.cache.forEach((k, kvNode) -> action.accept(k, kvNode.getValue()));
     }
 
+    /** 本类 get、computeIfAbsent 会调用此方法，处理其中的 processRead 步骤。 */
     private void processRead(Node<K, V> node) {
         boolean drainRequested = this.readOperations.recordRead(node);
         final DrainStatus status = this.drainStatus.get();
@@ -99,12 +102,14 @@ public final class ConcurrentLruCache<K, V> {
         }
     }
 
+    /** 本类 computeIfAbsent、remove 会调用此方法，处理其中的 processWrite 步骤。 */
     private void processWrite(Runnable task) {
         this.writeOperations.add(task);
         this.drainStatus.lazySet(DrainStatus.REQUIRED);
         drainOperations();
     }
 
+    /** 通过 drainStatus 比较并更新共享状态，供并发调用更新同一对象。 */
     private void drainOperations() {
         if (this.evictionLock.tryLock()) {
             try {
@@ -118,14 +123,17 @@ public final class ConcurrentLruCache<K, V> {
         }
     }
 
+    /** 由 cache.keySet 完成返回值计算。 */
     public Set<K> keys() {
         return cache.keySet();
     }
 
+    /** 由 this.cache.size 完成返回值计算。 */
     public int size() {
         return this.cache.size();
     }
 
+    /** 通过 evictionLock 保护 clear 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void clear() {
         this.evictionLock.lock();
         try {
@@ -144,6 +152,7 @@ public final class ConcurrentLruCache<K, V> {
     /*
      * Transition the node to the {@code removed} state and decrement the current size of the cache.
      */
+    /** 通过 node 比较并更新共享状态，供并发调用更新同一对象。 */
     private void markAsRemoved(Node<K, V> node) {
         for (; ; ) {
             CacheEntry<V> current = node.get();
@@ -156,6 +165,8 @@ public final class ConcurrentLruCache<K, V> {
     }
 
     /**
+     * 由 this.cache.containsKey 完成返回值计算。
+     *
      * Determine whether the given key is present in this cache.
      *
      * @param key the key to check for
@@ -186,6 +197,7 @@ public final class ConcurrentLruCache<K, V> {
      * Transition the node from the {@code active} state to the {@code pending removal} state,
      * if the transition is valid.
      */
+    /** 通过 node 比较并更新共享状态，供并发调用更新同一对象。 */
     private void markForRemoval(Node<K, V> node) {
         for (; ; ) {
             final CacheEntry<V> current = node.get();
@@ -205,6 +217,7 @@ public final class ConcurrentLruCache<K, V> {
     private final class AddTask implements Runnable {
         final Node<K, V> node;
 
+        /** 初始化 AddTask，保存 node。 */
         AddTask(Node<K, V> node) {
             this.node = node;
         }
@@ -236,6 +249,7 @@ public final class ConcurrentLruCache<K, V> {
     private final class RemovalTask implements Runnable {
         final Node<K, V> node;
 
+        /** 初始化 RemovalTask，保存 node。 */
         RemovalTask(Node<K, V> node) {
             this.node = node;
         }
@@ -250,6 +264,7 @@ public final class ConcurrentLruCache<K, V> {
     /*
      * Draining status for the read/write buffers.
      */
+    /** 列出 DrainStatus 的取值，包括 IDLE、REQUIRED、PROCESSING。 */
     private enum DrainStatus {
         /*
          * No drain operation currently running.
@@ -290,6 +305,7 @@ public final class ConcurrentLruCache<K, V> {
         abstract boolean shouldDrainBuffers(boolean delayable);
     }
 
+    /** 列出 CacheEntryState 的取值，包括 ACTIVE、PENDING_REMOVAL、REMOVED。 */
     private enum CacheEntryState {
         ACTIVE, PENDING_REMOVAL, REMOVED
     }
@@ -298,15 +314,18 @@ public final class ConcurrentLruCache<K, V> {
         private final V value;
         private final CacheEntryState state;
 
+        /** 初始化 CacheEntry，保存值、state。 */
         public CacheEntry(V value, CacheEntryState state) {
             this.value = value;
             this.state = state;
         }
 
+        /** 以 this.state 等于 CacheEntryState.ACTIVE 为成立条件。 */
         boolean isActive() {
             return this.state == CacheEntryState.ACTIVE;
         }
 
+        /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -319,6 +338,7 @@ public final class ConcurrentLruCache<K, V> {
             return Objects.equals(value, that.value) && state == that.state;
         }
 
+        /** 由 Objects.hash 完成返回值计算。 */
         @Override
         public int hashCode() {
             return Objects.hash(value, state);
@@ -371,6 +391,7 @@ public final class ConcurrentLruCache<K, V> {
 
         private final EvictionQueue<K, V> evictionQueue;
 
+        /** 初始化 ReadOperations，保存 evictionQueue。 */
         ReadOperations(EvictionQueue<K, V> evictionQueue) {
             this.evictionQueue = evictionQueue;
             for (int i = 0; i < BUFFER_COUNT; i++) {
@@ -378,6 +399,7 @@ public final class ConcurrentLruCache<K, V> {
             }
         }
 
+        /** 本方法向 recordRead 等本类调用点返回 int。 */
         private static int getBufferIndex() {
             return ((int) Thread.currentThread().getId()) & BUFFERS_MASK;
         }
@@ -409,6 +431,7 @@ public final class ConcurrentLruCache<K, V> {
             }
         }
 
+        /** 本类 drain 会调用此方法，处理其中的 drainReadBuffer 步骤。 */
         private void drainReadBuffer(int bufferIndex) {
             final long writeCount = this.recordedCount.get(bufferIndex);
             for (int i = 0; i < MAX_DRAIN_COUNT; i++) {
@@ -431,6 +454,7 @@ public final class ConcurrentLruCache<K, V> {
 
         private final Queue<Runnable> operations = new ConcurrentLinkedQueue<>();
 
+        /** 复用同名重载，实际传入 task。 */
         public void add(Runnable task) {
             this.operations.add(task);
         }
@@ -460,23 +484,28 @@ public final class ConcurrentLruCache<K, V> {
         Node<K, V> prev;
         Node<K, V> next;
 
+        /** 初始化 Node，保存键列或键值。 */
         Node(K key, CacheEntry<V> cacheEntry) {
             super(cacheEntry);
             this.key = key;
         }
 
+        /** 读取保存在 this.prev 的 Node&lt;K, V&gt; 值。 */
         public Node<K, V> getPrevious() {
             return this.prev;
         }
 
+        /** 用传入的 Node&lt;K, V&gt; 替换当前 Previous 属性引用。 */
         public void setPrevious(Node<K, V> prev) {
             this.prev = prev;
         }
 
+        /** 读取保存在 this.next 的 Node&lt;K, V&gt; 值。 */
         public Node<K, V> getNext() {
             return this.next;
         }
 
+        /** 用传入的 Node&lt;K, V&gt; 替换当前 Next 属性引用。 */
         public void setNext(Node<K, V> next) {
             this.next = next;
         }
@@ -514,12 +543,14 @@ public final class ConcurrentLruCache<K, V> {
             linkLast(e);
         }
 
+        /** 本方法向 add、moveToBack 等本类调用点返回 boolean。 */
         private boolean contains(Node<K, V> e) {
             return (e.getPrevious() != null)
                     || (e.getNext() != null)
                     || (e == this.first);
         }
 
+        /** 本类 add、moveToBack 会调用此方法，处理其中的 linkLast 步骤。 */
         private void linkLast(final Node<K, V> e) {
             final Node<K, V> l = this.last;
             this.last = e;
@@ -532,6 +563,7 @@ public final class ConcurrentLruCache<K, V> {
             }
         }
 
+        /** 本类 moveToBack、remove 会调用此方法，处理其中的 unlink 步骤。 */
         private void unlink(Node<K, V> e) {
             final Node<K, V> prev = e.getPrevious();
             final Node<K, V> next = e.getNext();

@@ -15,5 +15,6 @@
  */
 package com.alibaba.druid.sql.dialect.oscar.ast.stmt;
 
+/** oscar 方言的 ALTER TABLE ALTER COLUMN SET NOT NULL 语法节点。 */
 public class OscarAlterTableAlterColumnSetNotNull {
 }

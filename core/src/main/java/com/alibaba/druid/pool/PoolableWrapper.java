@@ -27,10 +27,12 @@ import java.sql.Wrapper;
 public class PoolableWrapper implements Wrapper {
     private final Wrapper wrapper;
 
+    /** 初始化 PoolableWrapper，保存 wrapper。 */
     public PoolableWrapper(Wrapper wraaper) {
         this.wrapper = wraaper;
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         if (null == wrapper) {
@@ -65,6 +67,7 @@ public class PoolableWrapper implements Wrapper {
         return wrapper.isWrapperFor(iface);
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {

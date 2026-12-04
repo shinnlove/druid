@@ -15,6 +15,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
     private Context context;
     private boolean removeSelectListRownum = true;
 
+    /** 访问 SQLSelect 时读取 withSubQuery、查询主体、查询块，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLSelect x) {
         if (x.getWithSubQuery() != null) {
@@ -36,6 +37,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 OracleSelectQueryBlock 时读取 WHERE 筛选条件、FROM 子句中的数据来源、投影列清单等，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleSelectQueryBlock x) {
         context = new Context(context);
@@ -139,6 +141,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLUnionQuery 时读取左操作数、右操作数、运算符，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLUnionQuery x) {
         if (x.getLeft() != null) {
@@ -306,6 +309,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         return false;
     }
 
+    /** 按 SQLSubqueryTableSource、SQLSelectQueryBlock 等对象类型分派，相关处理可继续读 isRowNum。 */
     private void removeSelectListRowNum(SQLSelectQueryBlock x) {
         SQLTableSource from = x.getFrom();
         SQLLimit limit = x.getLimit();
@@ -330,6 +334,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         }
     }
 
+    /** 访问 SQLBinaryOpExpr 时读取左操作数、右操作数、运算符，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLBinaryOpExpr x) {
         SQLExpr left = x.getLeft();
@@ -383,6 +388,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         return true;
     }
 
+    /** 访问 SQLBetweenExpr 时读取 testExpr、beginExpr、endExpr，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLBetweenExpr x) {
         if (!isRowNum(x.getTestExpr())) {
@@ -409,6 +415,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLSubqueryTableSource、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public boolean isRowNum(SQLExpr x) {
         if (x instanceof SQLIdentifierExpr) {
             SQLIdentifierExpr identifierExpr = (SQLIdentifierExpr) x;
@@ -441,12 +448,14 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
     public static class Context {
         public final Context parent;
 
+        /** 初始化 Context，保存父节点。 */
         public Context(Context parent) {
             this.parent = parent;
         }
 
         public SQLSelectQueryBlock queryBlock;
 
+        /** 根据运行时类型分别处理 SQLIntegerExpr，对应分支可在此方法中定位。 */
         void setLimit(SQLExpr x) {
             if (x instanceof SQLIntegerExpr) {
                 int val = ((SQLIntegerExpr) x).getNumber().intValue();
@@ -463,6 +472,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
             limit.setRowCount(x);
         }
 
+        /** 按 SQLIntegerExpr 等对象类型分派，相关处理可继续读 substract。 */
         void fixLimit() {
             SQLLimit limit = queryBlock.getLimit();
             if (limit == null) {
@@ -485,6 +495,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
             }
         }
 
+        /** 根据运行时类型分别处理 SQLIntegerExpr，对应分支可在此方法中定位。 */
         void setOffset(SQLExpr x) {
             if (x instanceof SQLIntegerExpr) {
                 int val = ((SQLIntegerExpr) x).getNumber().intValue();
@@ -502,6 +513,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         }
     }
 
+    /** 返回 SQLIntegerExpr、SQLBinaryOpExpr 实例，具体类型取决于当前分支。 */
     public static SQLExpr decrement(SQLExpr x) {
         if (x instanceof SQLIntegerExpr) {
             int val = ((SQLIntegerExpr) x).getNumber().intValue() - 1;
@@ -511,6 +523,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
         return new SQLBinaryOpExpr(x.clone(), SQLBinaryOperator.Subtract, new SQLIntegerExpr(1));
     }
 
+    /** 返回 SQLIntegerExpr、SQLBinaryOpExpr 实例，具体类型取决于当前分支。 */
     public static SQLExpr substract(SQLExpr left, SQLExpr right) {
         if (left == null && right == null) {
             return null;
@@ -534,6 +547,7 @@ public class OracleRowNumToLimit extends OracleASTVisitorAdapter {
 
     }
 
+    /** 返回 SQLIntegerExpr、SQLBinaryOpExpr 实例，具体类型取决于当前分支。 */
     public static SQLExpr increment(SQLExpr x) {
         if (x instanceof SQLIntegerExpr) {
             int val = ((SQLIntegerExpr) x).getNumber().intValue() + 1;

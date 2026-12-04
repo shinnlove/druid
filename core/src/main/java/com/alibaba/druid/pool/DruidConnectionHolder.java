@@ -41,6 +41,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 跟随一条物理连接跨越多次借还，保存默认会话状态、最近使用时间和可选的语句缓存。借用者使用独立的 DruidPooledConnection，归还时由本对象恢复底层连接。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public final class DruidConnectionHolder {
@@ -56,14 +58,17 @@ public final class DruidConnectionHolder {
 
     protected final DruidAbstractDataSource dataSource;
     protected final long connectionId;
+    /** 与此 holder 一同跨越多轮借还的 JDBC 连接。 */
     protected final Connection conn;
     protected final List<ConnectionEventListener> connectionEventListeners = new CopyOnWriteArrayList<ConnectionEventListener>();
     protected final List<StatementEventListener> statementEventListeners = new CopyOnWriteArrayList<StatementEventListener>();
     protected final long connectTimeMillis;
+    /** 记录最近归还等活动的墙钟时间，用于判断空闲时长。 */
     protected volatile long lastActiveTimeMillis;
     protected volatile long lastExecTimeMillis;
     protected volatile long lastKeepTimeMillis;
     protected volatile long lastValidTimeMillis;
+    /** 同一物理连接的借用次数，可用于寿命控制。 */
     protected long useCount;
     private long keepAliveCheckCount;
     private long lastNotEmptyWaitNanos;
@@ -79,6 +84,7 @@ public final class DruidConnectionHolder {
     protected int underlyingTransactionIsolation;
     protected boolean underlyingAutoCommit;
     protected volatile boolean discard;
+    /** 标记此 holder 是否仍占用活跃连接计数，回收时据此扣减。 */
     protected volatile boolean active;
     protected final Map<String, Object> variables;
     protected final Map<String, Object> globalVariables;
@@ -100,11 +106,13 @@ public final class DruidConnectionHolder {
         );
     }
 
+    /** 以 dataSource, conn, connectNanoSpan, null, null 委托给同类构造入口，复用其初始化逻辑。 */
     public DruidConnectionHolder(DruidAbstractDataSource dataSource, Connection conn, long connectNanoSpan)
             throws SQLException {
         this(dataSource, conn, connectNanoSpan, null, null);
     }
 
+    /** 初始化 DruidConnectionHolder，保存数据源、conn、createNanoSpan 等。 */
     public DruidConnectionHolder(
             DruidAbstractDataSource dataSource,
             Connection conn,
@@ -221,6 +229,7 @@ public final class DruidConnectionHolder {
         this.defaultReadOnly = underlyingReadOnly;
     }
 
+    /** 构造 FilterChainImpl 时会创建 FilterChainImpl。 */
     protected FilterChainImpl createChain() {
         FilterChainImpl chain = this.filterChain;
         if (chain == null) {
@@ -232,63 +241,78 @@ public final class DruidConnectionHolder {
         return chain;
     }
 
+    /** 处理 recycleFilterChain 时通过 reset 与关联对象交互。 */
     protected void recycleFilterChain(FilterChainImpl chain) {
         chain.reset();
         this.filterChain = chain;
     }
 
+    /** 读取 connectTimeMillis 时间（毫秒），结果来自当前对象的 connectTimeMillis 字段。 */
     public long getConnectTimeMillis() {
         return connectTimeMillis;
     }
 
+    /** 读取 DruidConnectionHolder 上保存的 underlyingReadOnly 标志。 */
     public boolean isUnderlyingReadOnly() {
         return underlyingReadOnly;
     }
 
+    /** 更新 underlyingReadOnly，同一字段也在 DruidConnectionHolder 中使用。 */
     public void setUnderlyingReadOnly(boolean underlyingReadOnly) {
         this.underlyingReadOnly = underlyingReadOnly;
     }
 
+    /** 返回 underlyingHoldability 字段，同一属性也由 DruidConnectionHolder 访问。 */
     public int getUnderlyingHoldability() {
         return underlyingHoldability;
     }
 
+    /** 更新 underlyingHoldability，同一字段也在 DruidConnectionHolder 中使用。 */
     public void setUnderlyingHoldability(int underlyingHoldability) {
         this.underlyingHoldability = underlyingHoldability;
     }
 
+    /** 返回 underlyingTransactionIsolation 字段，同一属性也由 DruidConnectionHolder 访问。 */
     public int getUnderlyingTransactionIsolation() {
         return underlyingTransactionIsolation;
     }
 
+    /** 更新 underlyingTransactionIsolation，同一字段也在 DruidConnectionHolder 中使用。 */
     public void setUnderlyingTransactionIsolation(int underlyingTransactionIsolation) {
         this.underlyingTransactionIsolation = underlyingTransactionIsolation;
     }
 
+    /** 读取 DruidConnectionHolder 上保存的 underlyingAutoCommit 标志。 */
     public boolean isUnderlyingAutoCommit() {
         return underlyingAutoCommit;
     }
 
+    /** 更新 underlyingAutoCommit，同一字段也在 DruidConnectionHolder 中使用。 */
     public void setUnderlyingAutoCommit(boolean underlyingAutoCommit) {
         this.underlyingAutoCommit = underlyingAutoCommit;
     }
 
+    /** 读取 lastActiveTimeMillis 时间（毫秒），结果来自当前对象的 lastActiveTimeMillis 字段。 */
     public long getLastActiveTimeMillis() {
         return lastActiveTimeMillis;
     }
 
+    /** 更新 lastActiveTimeMillis 时间（毫秒），后续读取使用当前字段 lastActiveTimeMillis。 */
     public void setLastActiveTimeMillis(long lastActiveMillis) {
         this.lastActiveTimeMillis = lastActiveMillis;
     }
 
+    /** 读取 lastExecTimeMillis 时间（毫秒），结果来自当前对象的 lastExecTimeMillis 字段。 */
     public long getLastExecTimeMillis() {
         return lastExecTimeMillis;
     }
 
+    /** 更新 lastExecTimeMillis 时间（毫秒），后续读取使用当前字段 lastExecTimeMillis。 */
     public void setLastExecTimeMillis(long lastExecTimeMillis) {
         this.lastExecTimeMillis = lastExecTimeMillis;
     }
 
+    /** 通过 lock 保护 addTrace 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void addTrace(DruidPooledStatement stmt) {
         lock.lock();
         try {
@@ -298,6 +322,7 @@ public final class DruidConnectionHolder {
         }
     }
 
+    /** 通过 lock 保护 removeTrace 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void removeTrace(DruidPooledStatement stmt) {
         lock.lock();
         try {
@@ -307,10 +332,12 @@ public final class DruidConnectionHolder {
         }
     }
 
+    /** 返回对象持有的 connectionEventListeners 集合，调用方取得的是同一个容器引用。 */
     public List<ConnectionEventListener> getConnectionEventListeners() {
         return connectionEventListeners;
     }
 
+    /** 返回对象持有的 statementEventListeners 集合，调用方取得的是同一个容器引用。 */
     public List<StatementEventListener> getStatementEventListeners() {
         return statementEventListeners;
     }
@@ -322,6 +349,7 @@ public final class DruidConnectionHolder {
         return statementPool;
     }
 
+    /** 向调用方提供当前对象持有的 PreparedStatementPool，底层引用保存在 statementPool。 */
     public PreparedStatementPool getStatementPoolDirect() {
         return statementPool;
     }
@@ -333,42 +361,52 @@ public final class DruidConnectionHolder {
         this.statementPool.clear();
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public DruidAbstractDataSource getDataSource() {
         return dataSource;
     }
 
+    /** 由 dataSource.isPoolPreparedStatements 完成返回值计算。 */
     public boolean isPoolPreparedStatements() {
         return dataSource.isPoolPreparedStatements();
     }
 
+    /** 向调用方提供当前对象持有的 Connection，底层引用保存在 conn。 */
     public Connection getConnection() {
         return conn;
     }
 
+    /** 读取 connectTimeMillis 时间（毫秒），结果来自当前对象的 connectTimeMillis 字段。 */
     public long getTimeMillis() {
         return connectTimeMillis;
     }
 
+    /** 读取 useCount 计数，结果来自当前对象的 useCount 字段。 */
     public long getUseCount() {
         return useCount;
     }
 
+    /** 返回 connectionId 字段，同一属性也由 DruidConnectionHolder 访问。 */
     public long getConnectionId() {
         return connectionId;
     }
 
+    /** 累计 useCount 计数，更新 DruidConnectionHolder 上的本次统计。 */
     public void incrementUseCount() {
         useCount++;
     }
 
+    /** 读取 keepAliveCheckCount 计数，结果来自当前对象的 keepAliveCheckCount 字段。 */
     public long getKeepAliveCheckCount() {
         return keepAliveCheckCount;
     }
 
+    /** 累计 keepAliveCheckCount 计数，更新 DruidConnectionHolder 上的本次统计。 */
     public void incrementKeepAliveCheckCount() {
         keepAliveCheckCount++;
     }
 
+    /** 把前一位借用者留下的只读、游标保持性、事务隔离和自动提交状态按配置恢复。随后处理监听器、尚未关闭的语句与 JDBC 警告。 */
     public void reset() throws SQLException {
         // reset default settings
         if (underlyingReadOnly != defaultReadOnly) {
@@ -418,26 +456,32 @@ public final class DruidConnectionHolder {
         conn.clearWarnings();
     }
 
+    /** 读取 DruidConnectionHolder 上保存的 discard 标志。 */
     public boolean isDiscard() {
         return discard;
     }
 
+    /** 将 discard 标志写入当前 DruidConnectionHolder 实例。 */
     public void setDiscard(boolean discard) {
         this.discard = discard;
     }
 
+    /** 返回 createNanoSpan 字段，同一属性也由 DruidConnectionHolder 访问。 */
     public long getCreateNanoSpan() {
         return createNanoSpan;
     }
 
+    /** 读取 lastNotEmptyWaitNanos 纳秒值，结果来自当前对象的 lastNotEmptyWaitNanos 字段。 */
     public long getLastNotEmptyWaitNanos() {
         return lastNotEmptyWaitNanos;
     }
 
+    /** 更新 lastNotEmptyWaitNanos 纳秒值，后续读取使用当前字段 lastNotEmptyWaitNanos。 */
     protected void setLastNotEmptyWaitNanos(long lastNotEmptyWaitNanos) {
         this.lastNotEmptyWaitNanos = lastNotEmptyWaitNanos;
     }
 
+    /** 把物理连接和 holder 的使用情况整理成诊断文本，可与连接池异常或日志中的 holder 信息对照。 */
     public String toString() {
         StringBuilder buf = new StringBuilder();
 
@@ -471,6 +515,7 @@ public final class DruidConnectionHolder {
         return buf.toString();
     }
 
+    /** 返回 userPasswordVersion 字段，同一属性也由 DruidConnectionHolder 访问。 */
     public long getUserPasswordVersion() {
         return userPasswordVersion;
     }

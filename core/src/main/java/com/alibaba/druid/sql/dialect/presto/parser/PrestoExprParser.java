@@ -31,6 +31,8 @@ import java.util.Arrays;
 import static com.alibaba.druid.util.FnvHash.fnv1a_64_lower;
 
 /**
+ * 从词法输入构建 presto 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。
+ *
  * Created by wenshao on 16/9/13.
  */
 public class PrestoExprParser extends SQLExprParser {
@@ -67,16 +69,19 @@ public class PrestoExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 PrestoExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public PrestoExprParser(Lexer lexer, DbType dbType) {
         super(lexer, dbType);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
         this.aggregateFunctionHashCodes = AGGREGATE_FUNCTIONS_CODES;
     }
 
+    /** 以 lexer, DbType.presto 委托给同类构造入口，复用其初始化逻辑。 */
     public PrestoExprParser(Lexer lexer) {
         this(lexer, DbType.presto);
     }
 
+    /** 解析 COLUMN SPECIFIC 时识别 WITH、LPAREN、RPAREN 词法标记。 */
     @Override
     protected SQLColumnDefinition parseColumnSpecific(SQLColumnDefinition column) {
         if (lexer.token() == Token.WITH) {
@@ -91,6 +96,7 @@ public class PrestoExprParser extends SQLExprParser {
         return column;
     }
 
+    /** 以 AT、TIME 等标记区分语法分支，内部用 identifierEquals、primaryRest 继续解析。 */
     @Override
     public SQLExpr primaryRest(SQLExpr expr) {
         Lexer.SavePoint savePoint = lexer.markOut();

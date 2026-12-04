@@ -25,6 +25,7 @@ import com.aliyun.odps.udf.UDF;
 import java.util.List;
 
 public class ExportColumns extends UDF {
+    /** 复用同名重载，实际传入 sql, null。 */
     public String evaluate(String sql) {
         return evaluate(sql, null);
     }

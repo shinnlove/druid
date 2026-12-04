@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 REPLACE 语句节点，保存 lowPriority、delayed、表来源等。 */
 public class SQLReplaceStatement extends SQLStatementImpl {
     protected boolean lowPriority;
     protected boolean delayed;
@@ -42,14 +43,17 @@ public class SQLReplaceStatement extends SQLStatementImpl {
         return (SQLName) tableSource.getExpr();
     }
 
+    /** 由 this.setTableSource 完成当前操作。 */
     public void setTableName(SQLName tableName) {
         this.setTableSource(new SQLExprTableSource(tableName));
     }
 
+    /** 取得表来源对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getTableSource() {
         return tableSource;
     }
 
+    /** 设置表来源，并把传入子节点的父引用指向当前 SQLReplaceStatement，使其能回溯所属语法结构。 */
     public void setTableSource(SQLExprTableSource tableSource) {
         if (tableSource != null) {
             tableSource.setParent(this);
@@ -57,10 +61,12 @@ public class SQLReplaceStatement extends SQLStatementImpl {
         this.tableSource = tableSource;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLReplaceStatement，使其能回溯所属语法结构。 */
     public void addColumn(SQLExpr column) {
         if (column != null) {
             column.setParent(this);
@@ -68,26 +74,32 @@ public class SQLReplaceStatement extends SQLStatementImpl {
         this.columns.add(column);
     }
 
+    /** 读取 SQLReplaceStatement 上保存的 lowPriority 标志。 */
     public boolean isLowPriority() {
         return lowPriority;
     }
 
+    /** 更新 lowPriority，同一字段也在 clone 中使用。 */
     public void setLowPriority(boolean lowPriority) {
         this.lowPriority = lowPriority;
     }
 
+    /** 读取 SQLReplaceStatement 上保存的 delayed 标志。 */
     public boolean isDelayed() {
         return delayed;
     }
 
+    /** 更新 delayed，同一字段也在 clone 中使用。 */
     public void setDelayed(boolean delayed) {
         this.delayed = delayed;
     }
 
+    /** 取得查询主体对应的 SQLQueryExpr 子结构。 */
     public SQLQueryExpr getQuery() {
         return query;
     }
 
+    /** 设置查询主体，并把传入子节点的父引用指向当前 SQLReplaceStatement，使其能回溯所属语法结构。 */
     public void setQuery(SQLQueryExpr query) {
         if (query != null) {
             query.setParent(this);
@@ -95,10 +107,12 @@ public class SQLReplaceStatement extends SQLStatementImpl {
         this.query = query;
     }
 
+    /** 返回对象持有的 valuesList 集合，调用方取得的是同一个容器引用。 */
     public List<SQLInsertStatement.ValuesClause> getValuesList() {
         return valuesList;
     }
 
+    /** 构造 SQLReplaceStatement 的副本，h、表来源、clause 等使用各自的 clone 复制。 */
     @Override
     public SQLStatement clone() {
         SQLReplaceStatement x = new SQLReplaceStatement();
@@ -148,6 +162,7 @@ public class SQLReplaceStatement extends SQLStatementImpl {
         return x;
     }
 
+    /** 将当前 SQLReplaceStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问表来源、列清单、valuesList 列表、查询主体，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -174,10 +189,12 @@ public class SQLReplaceStatement extends SQLStatementImpl {
         return hints;
     }
 
+    /** 更新提示列表，后续读取使用当前字段 hints。 */
     public void setHints(List<SQLCommentHint> hints) {
         this.hints = hints;
     }
 
+    /** 追加分区定义，并把传入子节点的父引用指向当前 SQLReplaceStatement，使其能回溯所属语法结构。 */
     public void addPartition(SQLAssignItem partition) {
         if (partition != null) {
             partition.setParent(this);
@@ -190,6 +207,7 @@ public class SQLReplaceStatement extends SQLStatementImpl {
         this.partitions.add(partition);
     }
 
+    /** 返回对象持有的 partitions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartitions() {
         return partitions;
     }

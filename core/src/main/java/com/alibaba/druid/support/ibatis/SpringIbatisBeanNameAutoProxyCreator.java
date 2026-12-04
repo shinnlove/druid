@@ -31,14 +31,17 @@ public class SpringIbatisBeanNameAutoProxyCreator extends BeanNameAutoProxyCreat
 
     private List<String> proxyBeanNames = new ArrayList<String>();
 
+    /** 返回对象持有的 proxyBeanNames 集合，调用方取得的是同一个容器引用。 */
     public List<String> getProxyBeanNames() {
         return proxyBeanNames;
     }
 
+    /** 将 proxyBeanNames 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setProxyBeanNames(List<String> proxyBeanNames) {
         this.proxyBeanNames = proxyBeanNames;
     }
 
+    /** 构造 Object 时会创建 SqlMapClientWrapper。 */
     @SuppressWarnings("rawtypes")
     protected Object createProxy(Class beanClass, String beanName, Object[] specificInterceptors,
                                  TargetSource targetSource) {

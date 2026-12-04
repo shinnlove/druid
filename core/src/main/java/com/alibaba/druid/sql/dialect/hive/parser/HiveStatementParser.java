@@ -31,35 +31,43 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.parser.Token.LPAREN;
 
+/** 从词法输入构建 hive 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class HiveStatementParser extends SQLStatementParser {
     {
         dbType = DbType.hive;
     }
 
+    /** 通过父类构造入口传递 new HiveExprParser(sql)。 */
     public HiveStatementParser(String sql) {
         super(new HiveExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new HiveExprParser(sql, features)。 */
     public HiveStatementParser(String sql, SQLParserFeature... features) {
         super(new HiveExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new HiveExprParser(lexer)。 */
     public HiveStatementParser(Lexer lexer) {
         super(new HiveExprParser(lexer));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public HiveStatementParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 构造 SQLSelectParser 时会创建 HiveSelectParser。 */
     public SQLSelectParser createSQLSelectParser() {
         return new HiveSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 返回 HiveCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new HiveCreateTableParser(this.exprParser);
     }
 
+    /** 解析 INSERT 时识别 FROM、IDENTIFIER、LPAREN 等词法标记，本分支构造 HiveMultiInsertStatement、SQLExprTableSource 等。 */
     public SQLStatement parseInsert() {
         if (lexer.token() == Token.FROM) {
             lexer.nextToken();
@@ -118,6 +126,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return parseHiveInsertStmt();
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 HINT、FROM、IN 等词法标记，本分支构造 SQLShowViewsStatement、SQLShowIndexesStatement 等。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.token() == Token.HINT) {
             List<SQLCommentHint> hints = this.exprParser.parseHints();
@@ -359,6 +368,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 LOAD 时识别 OVERWRITE、INTO、TABLE 等词法标记，本分支构造 HiveLoadDataStatement。 */
     protected HiveLoadDataStatement parseLoad() {
         acceptIdentifier("LOAD");
         acceptIdentifier("DATA");
@@ -402,6 +412,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return parseHiveCreateFunction();
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE、INDEX、ON 等词法标记，本分支构造 SQLCreateIndexStatement。 */
     public SQLCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
         accept(Token.INDEX);
@@ -478,6 +489,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 EXPORT 时识别 TABLE、PARTITION、LPAREN 等词法标记，本分支构造 SQLExportTableStatement、SQLExprTableSource。 */
     protected SQLStatement parseExport() {
         lexer.nextToken();
         accept(Token.TABLE);
@@ -503,6 +515,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ADD 时处理当前语法分支，本分支构造 HiveAddJarStatement。 */
     protected SQLStatement parseAdd() {
         Lexer.SavePoint mark = lexer.mark();
         lexer.nextToken();
@@ -520,6 +533,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return null;
     }
 
+    /** 解析 IMPORT 时识别 TABLE、PARTITION、LPAREN 等词法标记，本分支构造 SQLImportTableStatement、SQLExprTableSource。 */
     protected SQLStatement parseImport() {
         lexer.nextToken();
         SQLImportTableStatement stmt = new SQLImportTableStatement();
@@ -553,6 +567,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 ALTER、SCHEMA、DATABASE、SET 等标记区分语法分支，内部用 identifierEquals、parseAssignItem 继续解析。 */
     protected SQLStatement alterDatabase() {
         accept(Token.ALTER);
         if (lexer.token() == Token.SCHEMA) {
@@ -586,11 +601,13 @@ public class HiveStatementParser extends SQLStatementParser {
         return parseCreateDatabase();
     }
 
+    /** 本方法向 parseCreateIndex 等本类调用点返回 HiveExprParser。 */
     @Override
     public HiveExprParser getExprParser() {
         return (HiveExprParser) exprParser;
     }
 
+    /** 处理 RECOVER 对应的词法标记，内部用 identifierEquals 继续解析。 */
     @Override
     protected boolean alterTableAfterNameRest(SQLAlterTableStatement stmt) {
         if (lexer.identifierEquals(Constants.RECOVER)) {
@@ -616,6 +633,7 @@ public class HiveStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 CREATE TABLE SUPPORT SCHEMA 时识别 SCHEMA、DATABASE 词法标记。 */
     @Override
     public void parseCreateTableSupportSchema() {
         if (lexer.token() == Token.SCHEMA) {
@@ -625,6 +643,7 @@ public class HiveStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 ALTER TABLE ADD COLUMN BEFORE 时识别 IF、NOT、EXISTS 词法标记。 */
     @Override
     protected boolean parseAlterTableAddColumnBefore(SQLAlterTableAddColumn x) {
         lexer.nextIfIdentifier("COLUMNS");

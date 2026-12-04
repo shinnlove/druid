@@ -9,6 +9,7 @@ import com.alibaba.druid.sql.parser.Token;
 import java.util.HashMap;
 import java.util.Map;
 
+/** 为 doris 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class DorisLexer
         extends StarRocksLexer {
     static final Keywords DORIS_KEYWORDS;
@@ -48,11 +49,13 @@ public class DorisLexer
         DORIS_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 DORIS_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return DORIS_KEYWORDS;
     }
 
+    /** 初始化 DorisLexer，保存 keepComments。 */
     public DorisLexer(String input, SQLParserFeature... features) {
         super(input);
         this.keepComments = true;

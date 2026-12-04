@@ -18,19 +18,24 @@ import com.alibaba.druid.util.StringUtils;
 
 import java.util.List;
 
+/** 将 clickhouse 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor {
+    /** 构造时将 clickhouse 方言传给父类作为解析或输出上下文。 */
     public CKOutputVisitor(StringBuilder appender) {
         super(appender, DbType.clickhouse, CK.DIALECT);
     }
 
+    /** 通过父类构造入口传递 appender, dbType。 */
     public CKOutputVisitor(StringBuilder appender, DbType dbType) {
         super(appender, dbType);
     }
 
+    /** 构造时将 clickhouse 方言传给父类作为解析或输出上下文。 */
     public CKOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.clickhouse, CK.DIALECT, parameterized);
     }
 
+    /** 输出 SQLWithSubqueryClause.Entry 的 SQL 片段，涉及 prefixAlias、别名，此分支使用 AS 关键字。 */
     @Override
     public boolean visit(SQLWithSubqueryClause.Entry x) {
         if (x.isPrefixAlias()) {
@@ -48,6 +53,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 访问过程中复用 print、println 处理本分支的数据。 */
     private void printWithExpr(SQLWithSubqueryClause.Entry x) {
         if (x.getExpr() != null) {
             x.getExpr().accept(this);
@@ -65,6 +71,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 输出 SQLStructDataType 的 SQL 片段，涉及字段清单。 */
     public boolean visit(SQLStructDataType x) {
         print0(ucase ? "NESTED (" : "nested (");
         incrementIndent();
@@ -76,6 +83,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 输出 SQLStructDataType.Field 的 SQL 片段，涉及名称节点、SQL 数据类型。 */
     @Override
     public boolean visit(SQLStructDataType.Field x) {
         SQLName name = x.getName();
@@ -92,6 +100,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 输出 SQLPartitionByList 的 SQL 片段，涉及列清单、分区清单。 */
     @Override
     public boolean visit(SQLPartitionByList x) {
         if (x.getColumns().size() == 1) {
@@ -108,6 +117,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 将 CREATE、TABLE、IF NOT EXISTS 等 SQL 片段写入访问器的输出。 */
     @Override
     protected void printCreateTable(SQLCreateTableStatement x, boolean printSelect) {
         print0(ucase ? "CREATE " : "create ");
@@ -132,6 +142,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
 
         printSelectAs(x, printSelect);
     }
+    /** 输出 CKCreateTableStatement 的 SQL 片段，涉及分区方式、ORDER BY 排序子句、primaryKey 等，此分支使用 PARTITION BY、SAMPLE BY 等关键字。 */
     @Override
     public boolean visit(CKCreateTableStatement x) {
         super.visit((SQLCreateTableStatement) x);
@@ -179,12 +190,14 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 输出 SQLAlterTableAddColumn 的 SQL 片段，涉及列清单，此分支使用 ADD COLUMN 关键字。 */
     public boolean visit(SQLAlterTableAddColumn x) {
         print0(ucase ? "ADD COLUMN " : "add column ");
         printAndAccept(x.getColumns(), ", ");
         return false;
     }
 
+    /** 输出 CKAlterTableUpdateStatement 的 SQL 片段，涉及表名、clusterName、子项列表等，此分支使用 ALTER TABLE 关键字。 */
     @Override
     public boolean visit(CKAlterTableUpdateStatement x) {
         print0(ucase ? "ALTER TABLE " : "alter table ");
@@ -221,6 +234,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 输出 ClickhouseColumnCodec 的 SQL 片段，涉及表达式。 */
     @Override
     public boolean visit(ClickhouseColumnCodec x) {
         print0(ucase ? "CODEC(" : "codec(");
@@ -229,12 +243,14 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 输出 ClickhouseColumnTTL 的 SQL 片段，涉及表达式。 */
     public boolean visit(ClickhouseColumnTTL x) {
         print0(ucase ? " TTL " : " ttl ");
         printExpr(x.getExpr());
         return false;
     }
 
+    /** 访问过程中复用 isEnabled、print0 处理本分支的数据。 */
     @Override
     public void printComment(String comment) {
         if (comment == null) {
@@ -284,6 +300,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 将 SETTINGS、FORMAT 等 SQL 片段写入访问器的输出。 */
     @Override
     protected void printAfterFetch(SQLSelectQueryBlock queryBlock) {
         if (queryBlock instanceof CKSelectQueryBlock) {
@@ -301,6 +318,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 将 PREWHERE、WHERE 等 SQL 片段写入访问器的输出。 */
     protected void printWhere(SQLSelectQueryBlock queryBlock) {
         if (queryBlock instanceof CKSelectQueryBlock) {
             SQLExpr preWhere = ((CKSelectQueryBlock) queryBlock).getPreWhere();
@@ -326,6 +344,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         printExpr(where, parameterized);
     }
 
+    /** 按 CKSelectQueryBlock 等对象类型分派，相关处理可继续读 println、print0。 */
     @Override
     protected void printFrom(SQLSelectQueryBlock x) {
         SQLTableSource from = x.getFrom();
@@ -347,6 +366,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 按 CKSelectQueryBlock 等对象类型分派，相关处理可继续读 print0。 */
     @Override
     protected void printGroupBy(SQLSelectQueryBlock x) {
         super.printGroupBy(x);
@@ -355,6 +375,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 按 CKSelectQueryBlock 等对象类型分派，相关处理可继续读 print0。 */
     @Override
     protected void printOrderBy(SQLSelectQueryBlock x) {
         super.printOrderBy(x);
@@ -363,6 +384,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 按 CKSelectQueryBlock 等对象类型分派，相关处理可继续读 print0。 */
     @Override
     protected void printLimit(SQLSelectQueryBlock x) {
         super.printLimit(x);
@@ -371,6 +393,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 按 CKCreateTableStatement 等对象类型分派，相关处理可继续读 print0、print。 */
     @Override
     protected void printCreateTableAfterName(SQLCreateTableStatement x) {
         if (x instanceof CKCreateTableStatement) {
@@ -382,6 +405,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 按 CKCreateTableStatement 等对象类型分派，相关处理可继续读 print0。 */
     @Override
     protected void printEngine(SQLCreateTableStatement x) {
         if (x instanceof CKCreateTableStatement) {
@@ -393,6 +417,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         }
     }
 
+    /** 输出 SQLMapDataType 的 SQL 片段，涉及 keyType、valueType。 */
     @Override
     public boolean visit(SQLMapDataType x) {
         print0(ucase ? "MAP(" : "map(");
@@ -408,6 +433,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 输出 SQLArrayDataType 的 SQL 片段，涉及 componentType。 */
     @Override
     public boolean visit(SQLArrayDataType x) {
         print0(ucase ? "ARRAY(" : "array(");
@@ -416,6 +442,9 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /**
+     * 输出 CKCreateMaterializedViewStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点、onCluster 等，此分支使用 CREATE MATERIALIZED VIEW、IF NOT EXISTS 等关键字。
+     */
     @Override
     public boolean visit(CKCreateMaterializedViewStatement x) {
         print0(ucase ? "CREATE MATERIALIZED VIEW " : "create materialized view ");
@@ -482,6 +511,7 @@ public class CKOutputVisitor extends SQLASTOutputVisitor implements CKASTVisitor
         return false;
     }
 
+    /** 输出 CKDropTableStatement 的 SQL 片段，涉及 IF EXISTS 标志、tableSources、onClusterName，此分支使用 DROP TABLE、IF EXISTS 关键字。 */
     @Override
     public boolean visit(CKDropTableStatement x) {
         print0(ucase ? "DROP TABLE " : "drop table ");

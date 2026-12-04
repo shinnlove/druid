@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 通用 SQL 的 WHILE 语句节点，保存条件表达式、语句列表、labelName。
+ *
  * @author zz [455910092@qq.com]
  */
 public class SQLWhileStatement extends SQLStatementImpl implements SQLReplaceable {
@@ -31,14 +33,17 @@ public class SQLWhileStatement extends SQLStatementImpl implements SQLReplaceabl
     //while label name
     private String labelName;
 
+    /** 读取 SQLWhileStatement 保存的 labelName 字符串。 */
     public String getLabelName() {
         return labelName;
     }
 
+    /** 将 labelName 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setLabelName(String labelName) {
         this.labelName = labelName;
     }
 
+    /** 将当前 SQLWhileStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问条件表达式、语句列表，最后回调 endVisit。 */
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, condition);
@@ -47,6 +52,7 @@ public class SQLWhileStatement extends SQLStatementImpl implements SQLReplaceabl
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露条件表达式、语句列表，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -55,18 +61,22 @@ public class SQLWhileStatement extends SQLStatementImpl implements SQLReplaceabl
         return children;
     }
 
+    /** 返回对象持有的 statements 集合，调用方取得的是同一个容器引用。 */
     public List<SQLStatement> getStatements() {
         return statements;
     }
 
+    /** 更新语句列表，后续读取使用当前字段 statements。 */
     public void setStatements(List<SQLStatement> statements) {
         this.statements = statements;
     }
 
+    /** 取得条件表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getCondition() {
         return condition;
     }
 
+    /** 设置条件表达式，并把传入子节点的父引用指向当前 SQLWhileStatement，使其能回溯所属语法结构。 */
     public void setCondition(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -75,6 +85,7 @@ public class SQLWhileStatement extends SQLStatementImpl implements SQLReplaceabl
         this.condition = x;
     }
 
+    /** 构造 SQLWhileStatement 的副本，条件表达式、stmt 使用各自的 clone 复制。 */
     public SQLWhileStatement clone() {
         SQLWhileStatement x = new SQLWhileStatement();
 
@@ -90,6 +101,7 @@ public class SQLWhileStatement extends SQLStatementImpl implements SQLReplaceabl
         return x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新条件表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (condition == expr) {

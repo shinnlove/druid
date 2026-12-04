@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 
+/** 给统计门面提供读取 SQL 统计字段的适配层，输出字段供页面和管理接口共用。 */
 public class JdbcSqlStatUtils {
     private static final Log LOG = LogFactory.getLog(JdbcSqlStatUtils.class);
 

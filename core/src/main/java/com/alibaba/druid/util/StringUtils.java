@@ -43,6 +43,8 @@ public class StringUtils {
     }
 
     /**
+     * 复用同名重载，实际传入 src, start, to, false。
+     *
      * Example: subString("abcd","a","c")="b"
      *
      * @param src   the source string from which to extract the substring
@@ -83,6 +85,8 @@ public class StringUtils {
     }
 
     /**
+     * 本方法向 subStringToInteger 等本类调用点返回 Integer。
+     *
      * Converts a string representation of an integer to an Integer object.
      *
      * @param in the input string to be converted (can be null)
@@ -341,6 +345,7 @@ public class StringUtils {
         return !allowSigns && foundDigit;
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String formatDateTime19(long millis, TimeZone timeZone) {
         Calendar cale = timeZone == null
                 ? Calendar.getInstance()

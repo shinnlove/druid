@@ -18,6 +18,8 @@ package com.alibaba.druid.stat;
 import java.util.Date;
 
 /**
+ * 暴露 JdbcSqlStat 的 JMX 管理契约。可从 getSql、getExecuteLastStartTime、getExecuteNanoSpanMaxOccurTime 等查到具体可读属性或管理操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface JdbcSqlStatMBean {

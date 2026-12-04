@@ -44,6 +44,7 @@ public final class JdbcParameterNull implements JdbcParameter {
     public static final JdbcParameterNull TIME = new JdbcParameterNull(Types.TIME);
     public static final JdbcParameterNull TIMESTAMP = new JdbcParameterNull(Types.TIMESTAMP);
 
+    /** 初始化 JdbcParameterNull，保存 sqlType。 */
     private JdbcParameterNull(int sqlType) {
         this.sqlType = sqlType;
     }
@@ -63,11 +64,13 @@ public final class JdbcParameterNull implements JdbcParameter {
         return null;
     }
 
+    /** 返回 sqlType 字段，同一属性也由 JdbcParameterNull 访问。 */
     @Override
     public int getSqlType() {
         return sqlType;
     }
 
+    /** 返回 JdbcParameterNull 实例，供调用方继续使用。 */
     public static JdbcParameterNull valueOf(int sqlType) {
         switch (sqlType) {
             case Types.TINYINT:

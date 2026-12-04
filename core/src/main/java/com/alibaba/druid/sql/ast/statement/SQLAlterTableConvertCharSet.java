@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE CONVERT CHAR SET 语法节点，保存字符集、排序规则。 */
 public class SQLAlterTableConvertCharSet extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLExpr charset;
     private SQLExpr collate;
@@ -26,10 +27,12 @@ public class SQLAlterTableConvertCharSet extends SQLObjectImpl implements SQLAlt
     public SQLAlterTableConvertCharSet() {
     }
 
+    /** 取得字符集对应的 SQLExpr 子结构。 */
     public SQLExpr getCharset() {
         return charset;
     }
 
+    /** 设置字符集，并把传入子节点的父引用指向当前 SQLAlterTableConvertCharSet，使其能回溯所属语法结构。 */
     public void setCharset(SQLExpr charset) {
         if (charset != null) {
             charset.setParent(this);
@@ -37,10 +40,12 @@ public class SQLAlterTableConvertCharSet extends SQLObjectImpl implements SQLAlt
         this.charset = charset;
     }
 
+    /** 取得排序规则对应的 SQLExpr 子结构。 */
     public SQLExpr getCollate() {
         return collate;
     }
 
+    /** 设置排序规则，并把传入子节点的父引用指向当前 SQLAlterTableConvertCharSet，使其能回溯所属语法结构。 */
     public void setCollate(SQLExpr collate) {
         if (collate != null) {
             collate.setParent(this);
@@ -48,6 +53,7 @@ public class SQLAlterTableConvertCharSet extends SQLObjectImpl implements SQLAlt
         this.collate = collate;
     }
 
+    /** 将当前 SQLAlterTableConvertCharSet 交给 SQLASTVisitor。访问器要求继续时，依次访问字符集、排序规则，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

@@ -21,9 +21,12 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
+ * 将 JDBC 方法拆成执行前、正常返回和异常回调。StatFilter 继承这些回调，从而能复用对查询、更新、批处理的拦截流程。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public abstract class FilterEventAdapter extends FilterAdapter {
+    /** 默认适配器为 FilterEventAdapter 保留空实现，扩展只需覆盖关心的回调。 */
     public FilterEventAdapter() {
     }
 
@@ -37,9 +40,11 @@ public abstract class FilterEventAdapter extends FilterAdapter {
         return connection;
     }
 
+    /** 默认适配器为 connection_connectBefore 保留空实现，扩展只需覆盖关心的回调。 */
     public void connection_connectBefore(FilterChain chain, Properties info) {
     }
 
+    /** 默认适配器为 connection_connectAfter 保留空实现，扩展只需覆盖关心的回调。 */
     public void connection_connectAfter(ConnectionProxy connection) {
     }
 
@@ -426,6 +431,7 @@ public abstract class FilterEventAdapter extends FilterAdapter {
         return resultSet;
     }
 
+    /** 将 preparedStatement 的 execute 原参数传给后续链，保留过滤器的调用次序。 */
     @Override
     public boolean preparedStatement_execute(FilterChain chain, PreparedStatementProxy statement) throws SQLException {
         try {
@@ -450,6 +456,7 @@ public abstract class FilterEventAdapter extends FilterAdapter {
 
     }
 
+    /** 先触发查询前回调，再委托后续链。获得非空结果后按顺序触发查询完成、结果集打开两个事件。异常走错误回调并向调用方传播。 */
     @Override
     public ResultSetProxy preparedStatement_executeQuery(FilterChain chain, PreparedStatementProxy statement)
             throws SQLException {
@@ -500,42 +507,55 @@ public abstract class FilterEventAdapter extends FilterAdapter {
         }
     }
 
+    /** 默认适配器为 statementCreateAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementCreateAfter(StatementProxy statement) {
     }
 
+    /** 默认适配器为 statementPrepareAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementPrepareAfter(PreparedStatementProxy statement) {
     }
 
+    /** 默认适配器为 statementPrepareCallAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementPrepareCallAfter(CallableStatementProxy statement) {
     }
 
+    /** 默认适配器为 resultSetOpenAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void resultSetOpenAfter(ResultSetProxy resultSet) {
     }
 
+    /** 默认适配器为 statementExecuteUpdateBefore 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteUpdateBefore(StatementProxy statement, String sql) {
     }
 
+    /** 默认适配器为 statementExecuteUpdateAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteUpdateAfter(StatementProxy statement, String sql, int updateCount) {
     }
 
+    /** 默认适配器为 statementExecuteQueryBefore 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteQueryBefore(StatementProxy statement, String sql) {
     }
 
+    /** 默认适配器为 statementExecuteQueryAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteQueryAfter(StatementProxy statement, String sql, ResultSetProxy resultSet) {
     }
 
+    /** 默认适配器为 statementExecuteBefore 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteBefore(StatementProxy statement, String sql) {
     }
 
+    /** 默认适配器为 statementExecuteAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteAfter(StatementProxy statement, String sql, boolean result) {
     }
 
+    /** 默认适配器为 statementExecuteBatchBefore 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteBatchBefore(StatementProxy statement) {
     }
 
+    /** 默认适配器为 statementExecuteBatchAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statementExecuteBatchAfter(StatementProxy statement, int[] result) {
     }
 
+    /** 默认适配器为 statement_executeErrorAfter 保留空实现，扩展只需覆盖关心的回调。 */
     protected void statement_executeErrorAfter(StatementProxy statement, String sql, Throwable error) {
     }
 }

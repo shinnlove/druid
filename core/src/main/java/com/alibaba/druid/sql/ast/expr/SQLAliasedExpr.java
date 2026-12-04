@@ -9,23 +9,28 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.Objects;
 
+/** 通用 SQL 的 ALIASED 表达式节点，保存表达式、别名。 */
 public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
     protected SQLExpr expr;
     protected String alias;
 
+    /** 以 null, null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLAliasedExpr() {
         this(null, null);
     }
 
+    /** 以 expr, null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLAliasedExpr(SQLExpr expr) {
         this(expr, null);
     }
 
+    /** 初始化 SQLAliasedExpr，保存别名。 */
     public SQLAliasedExpr(SQLExpr expr, String alias) {
         this.setExpr(expr);
         this.alias = alias;
     }
 
+    /** 将当前 SQLAliasedExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor v) {
         if (v.visit(this)) {
             if (expr != null) {
@@ -35,10 +40,12 @@ public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
         v.endVisit(this);
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLAliasedExpr，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -46,6 +53,7 @@ public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
         this.expr = expr;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {
@@ -56,6 +64,7 @@ public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 按 SQLIdentifierExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 getAlias。 */
     public String computeAlias() {
         String alias = this.getAlias();
         if (alias == null) {
@@ -77,10 +86,12 @@ public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
         return expr.computeDataType();
     }
 
+    /** 读取别名，结果来自当前对象的 alias 字段。 */
     public String getAlias() {
         return this.alias;
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public String getAlias2() {
         if (this.alias == null || this.alias.length() == 0) {
             return alias;
@@ -104,16 +115,19 @@ public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
         return alias;
     }
 
+    /** 更新别名，后续读取使用当前字段 alias。 */
     public void setAlias(String alias) {
         this.alias = alias;
     }
 
+    /** 新建 SQLAliasedExpr，交给 cloneTo 复制节点内容后返回。 */
     public SQLAliasedExpr clone() {
         SQLAliasedExpr x = new SQLAliasedExpr();
         cloneTo(x);
         return x;
     }
 
+    /** 将当前节点内容复制到目标对象，表达式使用各自的 clone 复制。 */
     protected void cloneTo(SQLAliasedExpr x) {
         super.cloneTo(x);
         if (expr != null) {
@@ -122,6 +136,7 @@ public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
         x.setAlias(alias);
     }
 
+    /** 比较节点时使用表达式、别名。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -139,6 +154,7 @@ public class SQLAliasedExpr extends SQLExprImpl implements SQLReplaceable {
         return Objects.equals(alias, that.alias);
     }
 
+    /** 按表达式、别名组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = expr != null ? expr.hashCode() : 0;

@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 
 import static com.alibaba.druid.util.JdbcSqlStatUtils.get;
 
+/** 按 URI 聚合请求。afterInvoke 从当前 WebRequestStat 读取 JDBC 计数与耗时，可从一条 URI 的请求量追到它触发的数据库负载。 */
 public class WebURIStat {
     private final String uri;
 
@@ -135,19 +136,23 @@ public class WebURIStat {
     static final AtomicIntegerFieldUpdater<WebURIStat> histogram_1000000_more_Updater = AtomicIntegerFieldUpdater.newUpdater(WebURIStat.class,
             "histogram_1000000_more");
 
+    /** 初始化 WebURIStat，保存 uri。 */
     public WebURIStat(String uri) {
         super();
         this.uri = uri;
     }
 
+    /** 由 currentLocal.get 完成返回值计算。 */
     public static WebURIStat current() {
         return currentLocal.get();
     }
 
+    /** 返回 uri 字段，同一属性也由 WebURIStat 访问。 */
     public String getUri() {
         return uri;
     }
 
+    /** 通过 runningCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void beforeInvoke() {
         currentLocal.set(this);
 
@@ -172,6 +177,7 @@ public class WebURIStat {
         }
     }
 
+    /** 请求结束时根据耗时与异常更新 URI 指标。若有当前 WebRequestStat，再累加这次请求消耗的 JDBC 资源。 */
     public void afterInvoke(Throwable error, long nanos) {
         runningCountUpdater.decrementAndGet(this);
         requestTimeNanoUpdater.addAndGet(this, nanos);
@@ -261,6 +267,7 @@ public class WebURIStat {
         currentLocal.set(null);
     }
 
+    /** 本类 afterInvoke 会调用此方法，处理其中的 histogramRecord 步骤。 */
     private void histogramRecord(long nanos) {
         final long millis = nanos / 1000 / 1000;
 
@@ -283,30 +290,37 @@ public class WebURIStat {
         }
     }
 
+    /** 读取正在执行数，结果来自当前对象的 runningCount 字段。 */
     public int getRunningCount() {
         return this.runningCount;
     }
 
+    /** 读取最大并发数，结果来自当前对象的 concurrentMax 字段。 */
     public long getConcurrentMax() {
         return concurrentMax;
     }
 
+    /** 读取 requestCount 计数，结果来自当前对象的 requestCount 字段。 */
     public long getRequestCount() {
         return requestCount;
     }
 
+    /** 读取 requestTimeNano 纳秒值，结果来自当前对象的 requestTimeNano 字段。 */
     public long getRequestTimeNano() {
         return requestTimeNano;
     }
 
+    /** 从内部计时值换算 getRequestTimeMillis 所用单位，计算为 getRequestTimeNano() / (1000 * 1000)。 */
     public long getRequestTimeMillis() {
         return getRequestTimeNano() / (1000 * 1000);
     }
 
+    /** 通过 jdbcFetchRowCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcFetchRowCount(long delta) {
         jdbcFetchRowCountUpdater.addAndGet(this, delta);
     }
 
+    /** 读取 jdbcFetchRowCount 计数，结果来自当前对象的 jdbcFetchRowCount 字段。 */
     public long getJdbcFetchRowCount() {
         return jdbcFetchRowCount;
     }
@@ -315,10 +329,12 @@ public class WebURIStat {
         return jdbcFetchRowPeak;
     }
 
+    /** 通过 jdbcUpdateCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcUpdateCount(long updateCount) {
         jdbcUpdateCountUpdater.addAndGet(this, updateCount);
     }
 
+    /** 读取 jdbcUpdateCount 计数，结果来自当前对象的 jdbcUpdateCount 字段。 */
     public long getJdbcUpdateCount() {
         return jdbcUpdateCount;
     }
@@ -327,18 +343,22 @@ public class WebURIStat {
         return jdbcUpdatePeak;
     }
 
+    /** 通过 jdbcExecuteCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcExecuteCount() {
         jdbcExecuteCountUpdater.incrementAndGet(this);
     }
 
+    /** 通过 jdbcExecuteCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcExecuteCount(long executeCount) {
         jdbcExecuteCountUpdater.addAndGet(this, executeCount);
     }
 
+    /** 读取 jdbcExecuteCount 计数，结果来自当前对象的 jdbcExecuteCount 字段。 */
     public long getJdbcExecuteCount() {
         return jdbcExecuteCount;
     }
 
+    /** 读取 jdbcExecuteErrorCount 计数，结果来自当前对象的 jdbcExecuteErrorCount 字段。 */
     public long getJdbcExecuteErrorCount() {
         return jdbcExecuteErrorCount;
     }
@@ -347,34 +367,42 @@ public class WebURIStat {
         return jdbcExecutePeak;
     }
 
+    /** 从内部计时值换算 getJdbcExecuteTimeMillis 所用单位，计算为 getJdbcExecuteTimeNano() / (1000 * 1000)。 */
     public long getJdbcExecuteTimeMillis() {
         return getJdbcExecuteTimeNano() / (1000 * 1000);
     }
 
+    /** 读取 jdbcExecuteTimeNano 纳秒值，结果来自当前对象的 jdbcExecuteTimeNano 字段。 */
     public long getJdbcExecuteTimeNano() {
         return jdbcExecuteTimeNano;
     }
 
+    /** 通过 jdbcCommitCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcCommitCount() {
         jdbcCommitCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 jdbcCommitCount 计数，结果来自当前对象的 jdbcCommitCount 字段。 */
     public long getJdbcCommitCount() {
         return jdbcCommitCount;
     }
 
+    /** 通过 jdbcRollbackCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcRollbackCount() {
         jdbcRollbackCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 jdbcRollbackCount 计数，结果来自当前对象的 jdbcRollbackCount 字段。 */
     public long getJdbcRollbackCount() {
         return jdbcRollbackCount;
     }
 
+    /** 更新 lastAccessTimeMillis 时间（毫秒），后续读取使用当前字段 lastAccessTimeMillis。 */
     public void setLastAccessTimeMillis(long lastAccessTimeMillis) {
         this.lastAccessTimeMillis = lastAccessTimeMillis;
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getLastAccessTime() {
         if (lastAccessTimeMillis < 0L) {
             return null;
@@ -383,54 +411,67 @@ public class WebURIStat {
         return new Date(lastAccessTimeMillis);
     }
 
+    /** 读取 lastAccessTimeMillis 时间（毫秒），结果来自当前对象的 lastAccessTimeMillis 字段。 */
     public long getLastAccessTimeMillis() {
         return lastAccessTimeMillis;
     }
 
+    /** 读取 errorCount 计数，结果来自当前对象的 errorCount 字段。 */
     public long getErrorCount() {
         return errorCount;
     }
 
+    /** 读取 jdbcPoolConnectionOpenCount 计数，结果来自当前对象的 jdbcPoolConnectionOpenCount 字段。 */
     public long getJdbcPoolConnectionOpenCount() {
         return jdbcPoolConnectionOpenCount;
     }
 
+    /** 通过 jdbcPoolConnectionOpenCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcPoolConnectionOpenCount(long delta) {
         jdbcPoolConnectionOpenCountUpdater.addAndGet(this, delta);
     }
 
+    /** 通过 jdbcPoolConnectionOpenCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcPoolConnectionOpenCount() {
         jdbcPoolConnectionOpenCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 jdbcPoolConnectionCloseCount 计数，结果来自当前对象的 jdbcPoolConnectionCloseCount 字段。 */
     public long getJdbcPoolConnectionCloseCount() {
         return jdbcPoolConnectionCloseCount;
     }
 
+    /** 通过 jdbcPoolConnectionCloseCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcPoolConnectionCloseCount(long delta) {
         jdbcPoolConnectionCloseCountUpdater.addAndGet(this, delta);
     }
 
+    /** 通过 jdbcPoolConnectionCloseCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcPoolConnectionCloseCount() {
         jdbcPoolConnectionCloseCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 jdbcResultSetOpenCount 计数，结果来自当前对象的 jdbcResultSetOpenCount 字段。 */
     public long getJdbcResultSetOpenCount() {
         return jdbcResultSetOpenCount;
     }
 
+    /** 通过 jdbcResultSetOpenCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcResultSetOpenCount(long delta) {
         jdbcResultSetOpenCountUpdater.addAndGet(this, delta);
     }
 
+    /** 读取 jdbcResultSetCloseCount 计数，结果来自当前对象的 jdbcResultSetCloseCount 字段。 */
     public long getJdbcResultSetCloseCount() {
         return jdbcResultSetCloseCount;
     }
 
+    /** 通过 jdbcResultSetCloseCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcResultSetCloseCount(long delta) {
         jdbcResultSetCloseCountUpdater.addAndGet(this, delta);
     }
 
+    /** 向调用方提供当前对象持有的 ProfileStat，底层引用保存在 profiletat。 */
     public ProfileStat getProfiletat() {
         return profiletat;
     }
@@ -449,6 +490,7 @@ public class WebURIStat {
         };
     }
 
+    /** 本方法向 getStatData 等本类调用点返回 WebURIStatValue。 */
     public WebURIStatValue getValue(boolean reset) {
         WebURIStatValue val = new WebURIStatValue();
 

@@ -27,6 +27,7 @@ import com.alibaba.druid.sql.dialect.odps.visitor.OdpsASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** odps 方言的 ADD TABLE 语句节点，保存表节点、分区清单、注释等。 */
 public class OdpsAddTableStatement extends OdpsStatementImpl implements SQLAlterStatement {
     private SQLExprTableSource table;
     private final List<SQLAssignItem> partitions = new ArrayList<SQLAssignItem>();
@@ -40,6 +41,7 @@ public class OdpsAddTableStatement extends OdpsStatementImpl implements SQLAlter
         super.dbType = DbType.odps;
     }
 
+    /** 将当前 OdpsAddTableStatement 交给 OdpsASTVisitor。访问器要求继续时，依次访问表节点，最后回调 endVisit。 */
     @Override
     protected void accept0(OdpsASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -48,6 +50,7 @@ public class OdpsAddTableStatement extends OdpsStatementImpl implements SQLAlter
         visitor.endVisit(this);
     }
 
+    /** 取得表节点对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getTable() {
         return table;
     }
@@ -59,14 +62,17 @@ public class OdpsAddTableStatement extends OdpsStatementImpl implements SQLAlter
         this.table = table;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(table)。 */
     public void setTable(SQLName table) {
         this.setTable(new SQLExprTableSource(table));
     }
 
+    /** 取得注释对应的 SQLExpr 子结构。 */
     public SQLExpr getComment() {
         return comment;
     }
 
+    /** 设置注释，并把传入子节点的父引用指向当前 OdpsAddTableStatement，使其能回溯所属语法结构。 */
     public void setComment(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -74,22 +80,27 @@ public class OdpsAddTableStatement extends OdpsStatementImpl implements SQLAlter
         this.comment = x;
     }
 
+    /** 读取 OdpsAddTableStatement 上保存的 force 标志。 */
     public boolean isForce() {
         return force;
     }
 
+    /** 将 force 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setForce(boolean force) {
         this.force = force;
     }
 
+    /** 返回对象持有的 partitions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartitions() {
         return partitions;
     }
 
+    /** 取得 toPackage 对应的 SQLName 子结构。 */
     public SQLName getToPackage() {
         return toPackage;
     }
 
+    /** 设置 toPackage，并把传入子节点的父引用指向当前 OdpsAddTableStatement，使其能回溯所属语法结构。 */
     public void setToPackage(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -98,6 +109,7 @@ public class OdpsAddTableStatement extends OdpsStatementImpl implements SQLAlter
         this.toPackage = x;
     }
 
+    /** 返回对象持有的 privileges 集合，调用方取得的是同一个容器引用。 */
     public List<SQLPrivilegeItem> getPrivileges() {
         return privileges;
     }

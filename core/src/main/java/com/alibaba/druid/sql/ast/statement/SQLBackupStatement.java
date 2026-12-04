@@ -23,11 +23,13 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 BACKUP 语句节点，保存类型标记、action、properties。 */
 public class SQLBackupStatement extends SQLStatementImpl {
     private SQLName type;
     private SQLName action;
     private List<SQLCharExpr> properties = new ArrayList<SQLCharExpr>();
 
+    /** 将当前 SQLBackupStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问类型标记、action、properties，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -39,22 +41,27 @@ public class SQLBackupStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得类型标记对应的 SQLName 子结构。 */
     public SQLName getType() {
         return type;
     }
 
+    /** 把传入的 SQLName 直接保存为类型标记。 */
     public void setType(SQLName type) {
         this.type = type;
     }
 
+    /** 取得 action 对应的 SQLName 子结构。 */
     public SQLName getAction() {
         return action;
     }
 
+    /** 把传入的 SQLName 直接保存为 action。 */
     public void setAction(SQLName action) {
         this.action = action;
     }
 
+    /** 返回对象持有的 properties 集合，调用方取得的是同一个容器引用。 */
     public List<SQLCharExpr> getProperties() {
         return properties;
     }

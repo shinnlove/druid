@@ -23,6 +23,7 @@ import java.io.Serializable;
 import java.sql.Connection;
 import java.util.Properties;
 
+/** 为 Oracle 连接提供存活校验，供池在创建、借出或归还的相应策略中调用。 */
 public class OracleValidConnectionChecker extends ValidConnectionCheckerAdapter implements ValidConnectionChecker, Serializable {
     private static final long serialVersionUID = -2227528634302168877L;
 
@@ -34,6 +35,7 @@ public class OracleValidConnectionChecker extends ValidConnectionCheckerAdapter 
         configFromProperties(System.getProperties());
     }
 
+    /** 读取 druid.oracle.pingTimeout 等配置项，更改当前实例相应的选项。 */
     @Override
     public void configFromProperties(Properties properties) {
         if (properties == null) {
@@ -47,10 +49,12 @@ public class OracleValidConnectionChecker extends ValidConnectionCheckerAdapter 
         }
     }
 
+    /** 将 timeout 数值写入当前 OracleValidConnectionChecker 实例。 */
     public void setTimeout(int seconds) {
         this.timeout = seconds;
     }
 
+    /** 校验 Oracle 连接的可用性，检查过程会调用 isClosed。 */
     public boolean isValidConnection(Connection conn,
                                      String validateQuery,
                                      int validationQueryTimeout) throws Exception {

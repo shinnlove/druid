@@ -16,14 +16,17 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public class SqlTypeUDF extends UDF {
+    /** 复用同名重载，实际传入 sql, null, false。 */
     public String evaluate(String sql) {
         return evaluate(sql, null, false);
     }
 
+    /** 复用同名重载，实际传入 sql, dbTypeName, false。 */
     public String evaluate(String sql, String dbTypeName) {
         return evaluate(sql, dbTypeName, false);
     }
 
+    /** 根据运行时类型分别处理 SQLAlterTableAddPartition、SQLAlterTableDropPartition、SQLAlterTableMergePartition 等，对应分支可在此方法中定位。 */
     static SQLType getSqlType(SQLAlterTableStatement stmt) {
         List<SQLAlterTableItem> items = stmt.getItems();
         SQLAlterTableItem item = null;
@@ -76,6 +79,7 @@ public class SqlTypeUDF extends UDF {
         return sqlType;
     }
 
+    /** 按 SQLCreateTableStatement、HiveInsertStatement 等对象类型分派，相关处理可继续读 getSqlType。 */
     static SQLType getStmtSqlType(SQLStatement stmt, SQLType sqlType) {
         if (stmt instanceof SQLCreateTableStatement) {
             if (((SQLCreateTableStatement) stmt).getSelect() != null) {
@@ -144,6 +148,7 @@ public class SqlTypeUDF extends UDF {
         return sqlType;
     }
 
+    /** 按 SQLSetStatement、OdpsQueryAliasStatement 等对象类型分派，相关处理可继续读 getSqlTypeForSingleLineSql。 */
     public String evaluate(String sql, String dbTypeName, boolean throwError) {
         if (sql == null || sql.isEmpty()) {
             return null;
@@ -281,6 +286,7 @@ public class SqlTypeUDF extends UDF {
         return SQLType.UNKNOWN.name();
     }
 
+    /** 本方法向 evaluate 等本类调用点返回 String。 */
     private String getSqlTypeForSingleLineSql(String sql, DbType dbType) {
         try {
             SQLType sqlType;

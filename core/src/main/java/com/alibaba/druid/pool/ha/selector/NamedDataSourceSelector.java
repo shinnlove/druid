@@ -22,6 +22,8 @@ import javax.sql.DataSource;
 import java.util.Map;
 
 /**
+ * 在多数据源选择流程中提供 NamedDataSourceSelector。它维护 highAvailableDataSource、targetDataSourceName、defaultName。
+ *
  * Use the given name in ThreadLocal variable to choose DataSource.
  *
  * @author DigitalSonic
@@ -32,6 +34,7 @@ public class NamedDataSourceSelector implements DataSourceSelector {
     private ThreadLocal<String> targetDataSourceName = new ThreadLocal<String>();
     private String defaultName = DEFAULT_NAME;
 
+    /** 初始化 NamedDataSourceSelector，保存 highAvailableDataSource。 */
     public NamedDataSourceSelector(HighAvailableDataSource highAvailableDataSource) {
         this.highAvailableDataSource = highAvailableDataSource;
     }
@@ -44,6 +47,7 @@ public class NamedDataSourceSelector implements DataSourceSelector {
     public void destroy() {
     }
 
+    /** 由 DataSourceSelectorEnum.BY_NAME.getName 完成返回值计算。 */
     @Override
     public String getName() {
         return DataSourceSelectorEnum.BY_NAME.getName();
@@ -75,23 +79,28 @@ public class NamedDataSourceSelector implements DataSourceSelector {
         return null;
     }
 
+    /** 由 targetDataSourceName.set 完成当前操作。 */
     @Override
     public void setTarget(String name) {
         targetDataSourceName.set(name);
     }
 
+    /** 由 targetDataSourceName.get 完成返回值计算。 */
     public String getTarget() {
         return targetDataSourceName.get();
     }
 
+    /** 通过 targetDataSourceName.remove 更新内部集合。 */
     public void resetDataSourceName() {
         targetDataSourceName.remove();
     }
 
+    /** 读取 NamedDataSourceSelector 保存的 defaultName 字符串。 */
     public String getDefaultName() {
         return defaultName;
     }
 
+    /** 将 defaultName 文本写入当前 NamedDataSourceSelector 实例。 */
     public void setDefaultName(String defaultName) {
         this.defaultName = defaultName;
     }

@@ -25,17 +25,20 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+/** 通用 SQL 的 INTEGER 表达式节点，保存数值、类型标记。 */
 public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<SQLIntegerExpr> {
     public static final SQLDataType DATA_TYPE = new SQLDataTypeImpl("bigint");
 
     private Number number;
     private String type;
 
+    /** 初始化 SQLIntegerExpr，保存数值。 */
     public SQLIntegerExpr(Number number) {
         this();
         this.number = number;
     }
 
+    /** 初始化 SQLIntegerExpr，保存数值、父节点。 */
     public SQLIntegerExpr(Number number, SQLObject parent) {
         this();
         this.number = number;
@@ -46,32 +49,39 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         super(new SQLDataTypeImpl(SQLDataType.Constants.INT));
     }
 
+    /** 读取数值，结果来自当前对象的 number 字段。 */
     public Number getNumber() {
         return this.number;
     }
 
+    /** 更新数值，后续读取使用当前字段 number。 */
     public void setNumber(Number number) {
         this.number = number;
     }
 
+    /** 由 buf.append 完成当前操作。 */
     public void output(StringBuilder buf) {
         buf.append(this.number.toString());
     }
 
+    /** 将当前 SQLIntegerExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
 
         visitor.endVisit(this);
     }
 
+    /** 读取类型标记，结果来自当前对象的 type 字段。 */
     public String getType() {
         return type;
     }
 
+    /** 更新类型标记，后续读取使用当前字段 type。 */
     public void setType(String type) {
         this.type = type;
     }
 
+    /** 按数值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -80,6 +90,7 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         return result;
     }
 
+    /** 比较节点时使用数值。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -102,15 +113,18 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         return true;
     }
 
+    /** 读取数值，结果来自当前对象的 number 字段。 */
     @Override
     public Object getValue() {
         return this.number;
     }
 
+    /** 构造 SQLIntegerExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLIntegerExpr clone() {
         return new SQLIntegerExpr(this.number);
     }
 
+    /** 返回固定的 DATA_TYPE 标识，供调用方区分当前实现。 */
     public SQLDataType computeDataType() {
         return DATA_TYPE;
     }
@@ -125,6 +139,7 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         }
     }
 
+    /** 根据运行时类型分别处理 SQLIntegerExpr，对应分支可在此方法中定位。 */
     public static boolean isZero(SQLExpr expr) {
         if (expr instanceof SQLIntegerExpr) {
             Number number = ((SQLIntegerExpr) expr).getNumber();
@@ -133,6 +148,7 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         return false;
     }
 
+    /** 返回 SQLIntegerExpr 实例，供调用方继续使用。 */
     public static SQLIntegerExpr substract(SQLIntegerExpr a, SQLIntegerExpr b) {
         int val = a.number.intValue() - b.number.intValue();
         return new SQLIntegerExpr(val);
@@ -158,6 +174,7 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         return b;
     }
 
+    /** 返回 SQLIntegerExpr 实例，供调用方继续使用。 */
     public static SQLIntegerExpr ofIntOrLong(long value) {
         if (value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE) {
             return new SQLIntegerExpr((int) value);
@@ -166,6 +183,7 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         return new SQLIntegerExpr(value);
     }
 
+    /** 返回 SQLIntegerExpr 实例，供调用方继续使用。 */
     public static SQLIntegerExpr add(long a, long b) {
         long r = a + b;
 
@@ -176,6 +194,7 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         return new SQLIntegerExpr(r);
     }
 
+    /** 根据运行时类型分别处理 BigDecimal、Float、Double，对应分支可在此方法中定位。 */
     @Override
     public int compareTo(SQLIntegerExpr o) {
         if (this.number instanceof Integer && o.number instanceof Integer) {
@@ -201,6 +220,7 @@ public class SQLIntegerExpr extends SQLNumericLiteralExpr implements Comparable<
         return -1;
     }
 
+    /** 返回 SQLIntegerExpr 实例，供调用方继续使用。 */
     public SQLIntegerExpr negative() {
         Number number = this.number;
         if (number instanceof Integer) {

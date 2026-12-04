@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE REPLACE COLUMN 语法节点，保存列清单、firstColumn、afterColumn 等。 */
 public class SQLAlterTableReplaceColumn extends SQLObjectImpl implements SQLAlterTableItem {
     private final List<SQLColumnDefinition> columns = new ArrayList<SQLColumnDefinition>();
 
@@ -31,6 +32,7 @@ public class SQLAlterTableReplaceColumn extends SQLObjectImpl implements SQLAlte
 
     private boolean first;
 
+    /** 将当前 SQLAlterTableReplaceColumn 交给 SQLASTVisitor。访问器要求继续时，依次访问列清单，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -39,10 +41,12 @@ public class SQLAlterTableReplaceColumn extends SQLObjectImpl implements SQLAlte
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLColumnDefinition> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLAlterTableReplaceColumn，使其能回溯所属语法结构。 */
     public void addColumn(SQLColumnDefinition column) {
         if (column != null) {
             column.setParent(this);
@@ -50,26 +54,32 @@ public class SQLAlterTableReplaceColumn extends SQLObjectImpl implements SQLAlte
         this.columns.add(column);
     }
 
+    /** 取得 firstColumn 对应的 SQLName 子结构。 */
     public SQLName getFirstColumn() {
         return firstColumn;
     }
 
+    /** 把传入的 SQLName 直接保存为 firstColumn。 */
     public void setFirstColumn(SQLName first) {
         this.firstColumn = first;
     }
 
+    /** 读取 SQLAlterTableReplaceColumn 上保存的 first 标志。 */
     public boolean isFirst() {
         return first;
     }
 
+    /** 将 first 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setFirst(boolean first) {
         this.first = first;
     }
 
+    /** 取得 afterColumn 对应的 SQLName 子结构。 */
     public SQLName getAfterColumn() {
         return afterColumn;
     }
 
+    /** 把传入的 SQLName 直接保存为 afterColumn。 */
     public void setAfterColumn(SQLName after) {
         this.afterColumn = after;
     }

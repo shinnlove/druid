@@ -18,12 +18,15 @@ package com.alibaba.druid.sql.ast;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 /**
+ * 通用 SQL 的 ARGUMENT 语法节点，保存类型标记、表达式。
+ *
  * Created by wenshao on 29/05/2017.
  */
 public class SQLArgument extends SQLObjectImpl {
     private SQLParameter.ParameterType type;
     private SQLExpr expr;
 
+    /** 将当前 SQLArgument 交给 SQLASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -33,6 +36,7 @@ public class SQLArgument extends SQLObjectImpl {
         visitor.endVisit(this);
     }
 
+    /** 构造 SQLArgument 的副本，表达式使用各自的 clone 复制。 */
     public SQLArgument clone() {
         SQLArgument x = new SQLArgument();
 
@@ -45,18 +49,22 @@ public class SQLArgument extends SQLObjectImpl {
         return x;
     }
 
+    /** 取得类型标记对应的 SQLParameter.ParameterType 子结构。 */
     public SQLParameter.ParameterType getType() {
         return type;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return expr;
     }
 
+    /** 把传入的 SQLParameter.ParameterType 直接保存为类型标记。 */
     public void setType(SQLParameter.ParameterType type) {
         this.type = type;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLArgument，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr x) {
         if (x != null) {
             x.setParent(this);

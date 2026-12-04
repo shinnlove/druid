@@ -20,7 +20,9 @@ import com.alibaba.druid.sql.dialect.db2.visitor.DB2ASTVisitor;
 import com.alibaba.druid.wall.WallProvider;
 import com.alibaba.druid.wall.WallVisitor;
 
+/** 组合通用 SQL 的访问器能力。由 WallVisitorBase 提供基础实现。 */
 public class DB2WallVisitor extends WallVisitorBase implements WallVisitor, DB2ASTVisitor {
+    /** 通过父类构造入口传递 provider。 */
     public DB2WallVisitor(WallProvider provider) {
         super(provider);
     }
@@ -38,6 +40,7 @@ public class DB2WallVisitor extends WallVisitorBase implements WallVisitor, DB2A
         return !this.provider.checkDenyTable(name);
     }
 
+    /** 读取保存在 DbType.db2 的 DbType 值。 */
     @Override
     public DbType getDbType() {
         return DbType.db2;

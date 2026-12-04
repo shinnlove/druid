@@ -19,13 +19,16 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE DELETE BY CONDITION 语法节点，保存 WHERE 筛选条件。 */
 public class SQLAlterTableDeleteByCondition extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLExpr where;
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 设置 WHERE 筛选条件，并把传入子节点的父引用指向当前 SQLAlterTableDeleteByCondition，使其能回溯所属语法结构。 */
     public void setWhere(SQLExpr where) {
         this.where = where;
         if (where != null) {
@@ -33,6 +36,7 @@ public class SQLAlterTableDeleteByCondition extends SQLObjectImpl implements SQL
         }
     }
 
+    /** 将当前 SQLAlterTableDeleteByCondition 交给 SQLASTVisitor。访问器要求继续时，依次访问 WHERE 筛选条件，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

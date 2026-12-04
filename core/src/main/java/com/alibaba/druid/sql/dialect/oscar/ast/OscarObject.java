@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.dialect.oscar.ast;
 import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.dialect.oscar.visitor.OscarASTVisitor;
 
+/** oscar 方言语法树中的 OscarObject 契约，调用方可通过 accept0 操作相应节点。 */
 public interface OscarObject extends SQLObject {
     void accept0(OscarASTVisitor visitor);
 }

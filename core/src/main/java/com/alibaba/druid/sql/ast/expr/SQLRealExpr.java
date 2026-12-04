@@ -23,11 +23,13 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 REAL 表达式节点。 */
 public class SQLRealExpr extends SQLNumericLiteralExpr implements SQLValuableExpr {
     public SQLRealExpr() {
         super(new SQLDataTypeImpl(SQLDataType.Constants.REAL));
     }
 
+    /** 初始化 SQLRealExpr，保存值。 */
     public SQLRealExpr(float value) {
         this();
         this.value = value;
@@ -38,10 +40,12 @@ public class SQLRealExpr extends SQLNumericLiteralExpr implements SQLValuableExp
         this.value = Float.valueOf(value);
     }
 
+    /** 构造 SQLRealExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLRealExpr clone() {
         return new SQLRealExpr(getValue());
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
@@ -52,24 +56,29 @@ public class SQLRealExpr extends SQLNumericLiteralExpr implements SQLValuableExp
         return getValue();
     }
 
+    /** 本方法向 clone、getNumber 等本类调用点返回 Float。 */
     public Float getValue() {
         return (Float) value;
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(Float value) {
         this.value = value;
     }
 
+    /** 将当前 SQLRealExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
 
         visitor.endVisit(this);
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(float value) {
         this.value = value;
     }
 
+    /** 比较节点时使用 getValue。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {

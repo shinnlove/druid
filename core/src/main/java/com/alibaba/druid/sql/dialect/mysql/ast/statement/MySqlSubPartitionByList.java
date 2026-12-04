@@ -25,11 +25,13 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** mysql 方言的 SUB PARTITION BY LIST 语法节点，保存键清单、列清单。 */
 public class MySqlSubPartitionByList extends SQLSubPartitionBy implements MySqlObject {
     private List<SQLExpr> keys = new ArrayList<SQLExpr>();
 
     private List<SQLColumnDefinition> columns = new ArrayList<SQLColumnDefinition>();
 
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof MySqlASTVisitor) {
@@ -39,6 +41,7 @@ public class MySqlSubPartitionByList extends SQLSubPartitionBy implements MySqlO
         }
     }
 
+    /** 将当前 MySqlSubPartitionByList 交给 MySqlASTVisitor。访问器要求继续时，依次访问键清单、列清单、subPartitionsCount 计数，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -49,10 +52,12 @@ public class MySqlSubPartitionByList extends SQLSubPartitionBy implements MySqlO
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 keys 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getKeys() {
         return keys;
     }
 
+    /** 追加键列或键值，并把传入子节点的父引用指向当前 MySqlSubPartitionByList，使其能回溯所属语法结构。 */
     public void addKey(SQLExpr key) {
         if (key != null) {
             key.setParent(this);
@@ -60,10 +65,12 @@ public class MySqlSubPartitionByList extends SQLSubPartitionBy implements MySqlO
         this.keys.add(key);
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLColumnDefinition> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 MySqlSubPartitionByList，使其能回溯所属语法结构。 */
     public void addColumn(SQLColumnDefinition column) {
         if (column != null) {
             column.setParent(this);
@@ -71,6 +78,7 @@ public class MySqlSubPartitionByList extends SQLSubPartitionBy implements MySqlO
         this.columns.add(column);
     }
 
+    /** 将当前节点内容复制到目标对象，键列或键值、列节点使用各自的 clone 复制。 */
     public void cloneTo(MySqlSubPartitionByList x) {
         super.cloneTo(x);
         for (SQLExpr key : keys) {
@@ -85,6 +93,7 @@ public class MySqlSubPartitionByList extends SQLSubPartitionBy implements MySqlO
         }
     }
 
+    /** 新建 MySqlSubPartitionByList，交给 cloneTo 复制节点内容后返回。 */
     public MySqlSubPartitionByList clone() {
         MySqlSubPartitionByList x = new MySqlSubPartitionByList();
         cloneTo(x);

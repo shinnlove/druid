@@ -23,14 +23,17 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oracle 方言的 RETURNING 语法节点，保存子项列表、值列表。 */
 public class OracleReturningClause extends OracleSQLObjectImpl implements SQLReplaceable {
     private List<SQLExpr> items = new ArrayList<SQLExpr>();
     private List<SQLExpr> values = new ArrayList<SQLExpr>();
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getItems() {
         return items;
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 OracleReturningClause，使其能回溯所属语法结构。 */
     public void addItem(SQLExpr item) {
         if (item != null) {
             item.setParent(this);
@@ -38,10 +41,12 @@ public class OracleReturningClause extends OracleSQLObjectImpl implements SQLRep
         this.items.add(item);
     }
 
+    /** 返回对象持有的 values 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getValues() {
         return values;
     }
 
+    /** 追加值，并把传入子节点的父引用指向当前 OracleReturningClause，使其能回溯所属语法结构。 */
     public void addValue(SQLExpr value) {
         if (value != null) {
             value.setParent(this);
@@ -49,6 +54,7 @@ public class OracleReturningClause extends OracleSQLObjectImpl implements SQLRep
         this.values.add(value);
     }
 
+    /** 将当前 OracleReturningClause 交给 OracleASTVisitor。访问器要求继续时，依次访问子项列表、值列表，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -58,6 +64,7 @@ public class OracleReturningClause extends OracleSQLObjectImpl implements SQLRep
         visitor.endVisit(this);
     }
 
+    /** 构造 OracleReturningClause 的副本，v 使用各自的 clone 复制。 */
     @Override
     public OracleReturningClause clone() {
         OracleReturningClause x = new OracleReturningClause();
@@ -77,6 +84,7 @@ public class OracleReturningClause extends OracleSQLObjectImpl implements SQLRep
         return x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         for (int i = items.size() - 1; i >= 0; i--) {

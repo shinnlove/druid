@@ -6,6 +6,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.List;
 
 /**
+ * MonitorProperties 将 applications、loginUsername、loginPassword、contextPath 等保存在同一对象中，供相应的统计、配置或结果读取入口使用。
+ *
  * @author 107
  * @date 2020-09-16 17:10
  **/

@@ -31,14 +31,17 @@ public class NamedEntity extends BaseEntity {
 	@Column(name = "name")
 	private String name;
 
+	/** 读取名称节点，结果来自当前对象的 name 字段。 */
 	public String getName() {
 		return this.name;
 	}
 
+	/** 更新名称节点，后续读取使用当前字段 name。 */
 	public void setName(String name) {
 		this.name = name;
 	}
 
+	/** 由 this.getName 完成返回值计算。 */
 	@Override
 	public String toString() {
 		return this.getName();

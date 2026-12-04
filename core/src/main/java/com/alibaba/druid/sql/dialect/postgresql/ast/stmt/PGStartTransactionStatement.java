@@ -20,21 +20,26 @@ import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** postgresql 方言的 START TRANSACTION 语句节点，保存 useBegin。 */
 public class PGStartTransactionStatement extends SQLStatementImpl implements PGSQLStatement {
+    /** 构造时将 postgresql 方言传给父类作为解析或输出上下文。 */
     public PGStartTransactionStatement() {
         super(DbType.postgresql);
     }
 
     private boolean useBegin;
 
+    /** 读取 PGStartTransactionStatement 上保存的 useBegin 标志。 */
     public boolean isUseBegin() {
         return useBegin;
     }
 
+    /** 将 useBegin 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setUseBegin(boolean useBegin) {
         this.useBegin = useBegin;
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
@@ -42,6 +47,7 @@ public class PGStartTransactionStatement extends SQLStatementImpl implements PGS
         }
     }
 
+    /** 将当前 PGStartTransactionStatement 交给 PGASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         visitor.visit(this);

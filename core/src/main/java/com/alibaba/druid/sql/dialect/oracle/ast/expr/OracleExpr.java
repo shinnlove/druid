@@ -18,5 +18,6 @@ package com.alibaba.druid.sql.dialect.oracle.ast.expr;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.oracle.ast.OracleSQLObject;
 
+/** oracle 方言语法树中的 OracleExpr 契约，用作语法节点的类型标记。 */
 public interface OracleExpr extends SQLExpr, OracleSQLObject {
 }

@@ -26,6 +26,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 SELECT ITEM 语法节点，保存 connectByRoot、aliasHashCode64、aliasList 列表。 */
 public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
     protected boolean connectByRoot;
     protected transient long aliasHashCode64;
@@ -34,14 +35,17 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
     public SQLSelectItem() {
     }
 
+    /** 以 expr, null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLSelectItem(SQLExpr expr) {
         this(expr, null);
     }
 
+    /** 以 new SQLIntegerExpr(value), null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLSelectItem(int value) {
         this(new SQLIntegerExpr(value), null);
     }
 
+    /** 初始化 SQLSelectItem，保存表达式、别名。 */
     public SQLSelectItem(SQLExpr expr, String alias) {
         this.expr = expr;
         this.alias = alias;
@@ -51,6 +55,7 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         }
     }
 
+    /** 初始化 SQLSelectItem，保存 connectByRoot、表达式、别名。 */
     public SQLSelectItem(SQLExpr expr, String alias, boolean connectByRoot) {
         this.connectByRoot = connectByRoot;
         this.expr = expr;
@@ -61,6 +66,7 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         }
     }
 
+    /** 初始化 SQLSelectItem，保存 connectByRoot、表达式、aliasList 列表。 */
     public SQLSelectItem(SQLExpr expr, List<String> aliasList, boolean connectByRoot) {
         this.connectByRoot = connectByRoot;
         this.expr = expr;
@@ -82,6 +88,7 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         }
     }
 
+    /** 将当前 SQLSelectItem 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor v) {
         if (v.visit(this)) {
             if (expr != null) {
@@ -91,6 +98,7 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         v.endVisit(this);
     }
 
+    /** 比较节点时使用 connectByRoot、alias_hash、表达式等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -117,6 +125,7 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
                 : that.aliasList == null;
     }
 
+    /** 按表达式、别名、aliasList 列表组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = expr != null ? expr.hashCode() : 0;
@@ -127,20 +136,24 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         return result;
     }
 
+    /** 读取 SQLSelectItem 上保存的 connectByRoot 标志。 */
     public boolean isConnectByRoot() {
         return connectByRoot;
     }
 
+    /** 更新 connectByRoot，同一字段也在 SQLSelectItem、output 中使用。 */
     public void setConnectByRoot(boolean connectByRoot) {
         this.connectByRoot = connectByRoot;
     }
 
+    /** 新建 SQLSelectItem，交给 cloneTo 复制节点内容后返回。 */
     public SQLSelectItem clone() {
         SQLSelectItem x = new SQLSelectItem();
         cloneTo(x);
         return x;
     }
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     protected void cloneTo(SQLSelectItem x) {
         super.cloneTo(x);
         x.connectByRoot = connectByRoot;
@@ -158,6 +171,7 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         return match(hash);
     }
 
+    /** 本方法向 equals、hashCode 等本类调用点返回 long。 */
     public long alias_hash() {
         if (this.aliasHashCode64 == 0) {
             this.aliasHashCode64 = FnvHash.hashCode64(alias);
@@ -165,6 +179,7 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         return aliasHashCode64;
     }
 
+    /** 按 SQLAllColumnExpr、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 alias_hash、getParent。 */
     public boolean match(long alias_hash) {
         long hash = alias_hash();
 
@@ -213,10 +228,12 @@ public class SQLSelectItem extends SQLAliasedExpr implements SQLReplaceable {
         return false;
     }
 
+    /** 返回对象持有的 aliasList 集合，调用方取得的是同一个容器引用。 */
     public List<String> getAliasList() {
         return aliasList;
     }
 
+    /** 根据运行时类型分别处理 OracleSQLObject，对应分支可在此方法中定位。 */
     public String toString() {
         DbType dbType = null;
         if (parent instanceof OracleSQLObject) {

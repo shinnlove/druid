@@ -19,35 +19,45 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLLimit;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW RELAY LOG EVENTS 语句节点，保存 logName、FROM 子句中的数据来源、LIMIT 结果集范围。 */
 public class MySqlShowRelayLogEventsStatement extends MySqlStatementImpl implements MySqlShowStatement {
     private SQLExpr logName;
     private SQLExpr from;
     private SQLLimit limit;
 
+    /** 取得 logName 对应的 SQLExpr 子结构。 */
     public SQLExpr getLogName() {
         return logName;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 logName。 */
     public void setLogName(SQLExpr logName) {
         this.logName = logName;
     }
 
+    /** 取得 FROM 子句中的数据来源对应的 SQLExpr 子结构。 */
     public SQLExpr getFrom() {
         return from;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 FROM 子句中的数据来源。 */
     public void setFrom(SQLExpr from) {
         this.from = from;
     }
 
+    /** 取得 LIMIT 结果集范围对应的 SQLLimit 子结构。 */
     public SQLLimit getLimit() {
         return limit;
     }
 
+    /** 把传入的 SQLLimit 直接保存为 LIMIT 结果集范围。 */
     public void setLimit(SQLLimit limit) {
         this.limit = limit;
     }
 
+    /**
+     * 将当前 MySqlShowRelayLogEventsStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 logName、FROM 子句中的数据来源、LIMIT 结果集范围，最后回调 endVisit。
+     */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, logName);

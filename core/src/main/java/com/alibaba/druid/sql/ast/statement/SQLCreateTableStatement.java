@@ -34,6 +34,7 @@ import com.alibaba.druid.util.lang.Consumer;
 import java.math.BigDecimal;
 import java.util.*;
 
+/** 通用 SQL 的 CREATE TABLE 语句节点，保存特性位、表来源、列与约束的定义列表等。 */
 public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLStatement, SQLCreateStatement {
     protected int features;
     protected SQLExprTableSource tableSource;
@@ -89,6 +90,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         isAutoBucket = false;
     }
 
+    /** 将当前 SQLCreateTableStatement 交给 SQLASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor v) {
         if (v.visit(this)) {
@@ -97,6 +99,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         v.endVisit(this);
     }
 
+    /** 依次把表来源、列与约束的定义列表、inherits、查询节点等交给访问器，在当前节点内保持子项的遍历顺序。 */
     protected void acceptChild(SQLASTVisitor v) {
         this.acceptChild(v, tableSource);
         this.acceptChild(v, tableElementList);
@@ -121,17 +124,21 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.acceptChild(v, lifeCycle);
     }
 
+    /** 读取 SQLCreateTableStatement 上保存的 isAutoBucket 标志。 */
     public boolean isAutoBucket() {
         return isAutoBucket;
     }
 
+    /** 将 isAutoBucket 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAutoBucket(boolean autoBucket) {
         isAutoBucket = autoBucket;
     }
+    /** 取得存储引擎对应的 SQLExpr 子结构。 */
     public SQLExpr getEngine() {
         return engine;
     }
 
+    /** 设置存储引擎，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setEngine(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -139,10 +146,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.engine = x;
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return orderBy;
     }
 
+    /** 设置 ORDER BY 排序子句，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setOrderBy(SQLOrderBy orderBy) {
         if (orderBy != null) {
             orderBy.setParent(this);
@@ -150,10 +159,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.orderBy = orderBy;
     }
 
+    /** 取得注释对应的 SQLExpr 子结构。 */
     public SQLExpr getComment() {
         return comment;
     }
 
+    /** 设置注释，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setComment(SQLExpr comment) {
         if (comment != null) {
             comment.setParent(this);
@@ -161,6 +172,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.comment = comment;
     }
 
+    /** 本方法向 getTableName、getSchema 等本类调用点返回 SQLName。 */
     public SQLName getName() {
         if (tableSource == null) {
             return null;
@@ -177,6 +189,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return name.getSimpleName();
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr，对应分支可在此方法中定位。 */
     public String getSchema() {
         SQLName name = getName();
         if (name == null) {
@@ -197,18 +210,22 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         tableSource.setSchema(name);
     }
 
+    /** 由 this.setTableSource 完成当前操作。 */
     public void setName(SQLName name) {
         this.setTableSource(new SQLExprTableSource(name));
     }
 
+    /** 复用同名重载，实际传入 new SQLIdentifierExpr(name)。 */
     public void setName(String name) {
         this.setName(new SQLIdentifierExpr(name));
     }
 
+    /** 取得表来源对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getTableSource() {
         return tableSource;
     }
 
+    /** 设置表来源，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setTableSource(SQLExprTableSource tableSource) {
         if (tableSource != null) {
             tableSource.setParent(this);
@@ -221,10 +238,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         setTableSource(new SQLExprTableSource(name));
     }
 
+    /** 复用同名重载，实际传入 feature, true。 */
     public void config(Feature feature) {
         config(feature, true);
     }
 
+    /** 由 feature.isEnabled 完成返回值计算。 */
     public boolean isEnabled(Feature feature) {
         return feature.isEnabled(this.features);
     }
@@ -233,18 +252,22 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.features = feature.config(this.features, state);
     }
 
+    /** 由 Feature.Temporary.isEnabled 完成返回值计算。 */
     public boolean isTemporary() {
         return Feature.Temporary.isEnabled(features);
     }
 
+    /** 将传入配置转换为 Feature.Temporary.config(features, value) 后写入 features。 */
     public void setTemporary(boolean value) {
         this.features = Feature.Temporary.config(features, value);
     }
 
+    /** 返回对象持有的 tableElementList 集合，调用方取得的是同一个容器引用。 */
     public List<SQLTableElement> getTableElementList() {
         return tableElementList;
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition，对应分支可在此方法中定位。 */
     public SQLColumnDefinition getColumn(String columnName) {
         long hashCode64 = FnvHash.hashCode64(columnName);
 
@@ -260,6 +283,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition，对应分支可在此方法中定位。 */
     public List<SQLColumnDefinition> getColumnDefinitions() {
         ArrayList<SQLColumnDefinition> column = new ArrayList<SQLColumnDefinition>();
         for (SQLTableElement element : this.tableElementList) {
@@ -291,6 +315,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return comments;
     }
 
+    /** 根据运行时类型分别处理 MySqlPrimaryKey，对应分支可在此方法中定位。 */
     public List<String> getPrimaryKeyNames() {
         List<String> keys = new ArrayList<String>();
         for (SQLTableElement element : this.tableElementList) {
@@ -313,10 +338,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         addColumn(column);
     }
 
+    /** 复用同名重载，实际传入 new SQLColumnDefinition(name, dataType)。 */
     public void addColumn(String name, SQLDataType dataType) {
         addColumn(new SQLColumnDefinition(name, dataType));
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void addColumn(SQLColumnDefinition column) {
         if (column == null) {
             throw new IllegalArgumentException();
@@ -325,18 +352,22 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         tableElementList.add(column);
     }
 
+    /** 由 Feature.IfNotExists.isEnabled 完成返回值计算。 */
     public boolean isIfNotExists() {
         return Feature.IfNotExists.isEnabled(features);
     }
 
+    /** 将传入配置转换为 Feature.IfNotExists.config(this.features, value) 后写入 features。 */
     public void setIfNotExists(boolean value) {
         this.features = Feature.IfNotExists.config(this.features, value);
     }
 
+    /** 取得 inherits 对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getInherits() {
         return inherits;
     }
 
+    /** 设置 inherits，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setInherits(SQLExprTableSource inherits) {
         if (inherits != null) {
             inherits.setParent(this);
@@ -344,10 +375,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.inherits = inherits;
     }
 
+    /** 取得查询节点对应的 SQLSelect 子结构。 */
     public SQLSelect getSelect() {
         return select;
     }
 
+    /** 设置查询节点，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setSelect(SQLSelect select) {
         if (select != null) {
             select.setParent(this);
@@ -355,10 +388,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.select = select;
     }
 
+    /** 取得唯一性约束对应的 SQLUnique 子结构。 */
     public SQLUnique getUnique() {
         return unique;
     }
 
+    /** 设置唯一性约束，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setUnique(SQLUnique unique) {
         if (unique != null) {
             unique.setParent(this);
@@ -366,14 +401,17 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.unique = unique;
     }
 
+    /** 取得 LIKE 匹配条件对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getLike() {
         return like;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(like)。 */
     public void setLike(SQLName like) {
         this.setLike(new SQLExprTableSource(like));
     }
 
+    /** 设置 LIKE 匹配条件，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setLike(SQLExprTableSource like) {
         if (like != null) {
             like.setParent(this);
@@ -381,26 +419,32 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.like = like;
     }
 
+    /** 读取 SQLCreateTableStatement 上保存的 compress 标志。 */
     public Boolean getCompress() {
         return compress;
     }
 
+    /** 将 compress 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setCompress(Boolean compress) {
         this.compress = compress;
     }
 
+    /** 读取 SQLCreateTableStatement 上保存的 logging 标志。 */
     public Boolean getLogging() {
         return logging;
     }
 
+    /** 将 logging 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLogging(Boolean logging) {
         this.logging = logging;
     }
 
+    /** 取得 tablespace 对应的 SQLName 子结构。 */
     public SQLName getTablespace() {
         return tablespace;
     }
 
+    /** 设置 tablespace，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setTablespace(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -408,14 +452,17 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.tablespace = x;
     }
 
+    /** 取得分区子句对应的 SQLPartitionBy 子结构。 */
     public SQLPartitionBy getPartitioning() {
         return partitionBy;
     }
 
+    /** 取得 localPartitioning 对应的 SQLPartitionBy 子结构。 */
     public SQLPartitionBy getLocalPartitioning() {
         return this.localPartitioning;
     }
 
+    /** 设置分区子句，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setPartitionBy(SQLPartitionBy partitionBy) {
         if (partitionBy != null) {
             partitionBy.setParent(this);
@@ -424,16 +471,19 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.partitionBy = partitionBy;
     }
 
+    /** 取得 partitionOf 对应的 SQLPartitionOf 子结构。 */
     public SQLPartitionOf getPartitionOf() {
         return partitionOf;
     }
 
+    /** 设置 partitionOf，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setPartitionOf(SQLPartitionOf partitionOf) {
         if (partitionOf != null) {
             partitionOf.setParent(this);
         }
         this.partitionOf = partitionOf;
     }
+    /** 设置 localPartitioning，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setLocalPartitioning(SQLPartitionBy localPartitioning) {
         if (localPartitioning != null) {
             localPartitioning.setParent(this);
@@ -442,6 +492,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.localPartitioning = localPartitioning;
     }
 
+    /** 以子节点列表形式暴露表来源、列与约束的定义列表、inherits、查询节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -470,6 +521,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         }
     }
 
+    /** 本方法向 hasBodyBeforeComment 等本类调用点返回 List&lt;String&gt;。 */
     @SuppressWarnings("unchecked")
     public List<String> getBodyBeforeCommentsDirect() {
         if (attributes == null) {
@@ -488,6 +540,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return !comments.isEmpty();
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     public String computeName() {
         if (tableSource == null) {
             return null;
@@ -506,6 +559,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return findColumn(columName) != null;
     }
 
+    /** 本方法向 containsColumn、apply 等本类调用点返回 SQLColumnDefinition。 */
     public SQLColumnDefinition findColumn(String columName) {
         if (columName == null) {
             return null;
@@ -515,6 +569,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return findColumn(hash);
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition，对应分支可在此方法中定位。 */
     public SQLColumnDefinition findColumn(long columName_hash) {
         for (SQLTableElement element : tableElementList) {
             if (element instanceof SQLColumnDefinition) {
@@ -534,6 +589,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 按 SQLColumnPrimaryKey 等对象类型分派，相关处理可继续读 findPrimaryKey、getColumnDefinitions。 */
     public boolean isPrimaryColumn(String columnName) {
         SQLPrimaryKey pk = this.findPrimaryKey();
 
@@ -572,6 +628,8 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
     }
 
     /**
+     * 根据运行时类型分别处理 MySqlUnique、SQLIdentifierExpr、SQLMethodInvokeExpr 等，对应分支可在此方法中定位。
+     *
      * only for show columns
      */
     public boolean isMUL(String columnName) {
@@ -604,6 +662,8 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
     }
 
     /**
+     * 根据运行时类型分别处理 MySqlUnique、SQLIdentifierExpr、SQLMethodInvokeExpr，对应分支可在此方法中定位。
+     *
      * only for show columns
      */
     public boolean isUNI(String columnName) {
@@ -628,6 +688,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 MySqlUnique，对应分支可在此方法中定位。 */
     public MySqlUnique findUnique(String columnName) {
         for (SQLTableElement element : this.tableElementList) {
             if (element instanceof MySqlUnique) {
@@ -642,6 +703,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLUniqueConstraint、SQLIdentifierExpr、MySqlTableIndex，对应分支可在此方法中定位。 */
     public SQLTableElement findIndex(String columnName) {
         for (SQLTableElement element : tableElementList) {
             if (element instanceof SQLUniqueConstraint) {
@@ -676,6 +738,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition，对应分支可在此方法中定位。 */
     public void forEachColumn(Consumer<SQLColumnDefinition> columnConsumer) {
         if (columnConsumer == null) {
             return;
@@ -688,6 +751,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         }
     }
 
+    /** 根据运行时类型分别处理 SQLPrimaryKey，对应分支可在此方法中定位。 */
     public SQLPrimaryKey findPrimaryKey() {
         for (SQLTableElement element : this.tableElementList) {
             if (element instanceof SQLPrimaryKey) {
@@ -698,6 +762,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLForeignKeyConstraint，对应分支可在此方法中定位。 */
     public List<SQLForeignKeyConstraint> findForeignKey() {
         List<SQLForeignKeyConstraint> fkList = new ArrayList<SQLForeignKeyConstraint>();
         for (SQLTableElement element : this.tableElementList) {
@@ -708,6 +773,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return fkList;
     }
 
+    /** 根据运行时类型分别处理 SQLForeignKeyConstraint，对应分支可在此方法中定位。 */
     public boolean hashForeignKey() {
         for (SQLTableElement element : this.tableElementList) {
             if (element instanceof SQLForeignKeyConstraint) {
@@ -725,6 +791,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return isReferenced(tableName.getSimpleName());
     }
 
+    /** 根据运行时类型分别处理 SQLForeignKeyConstraint，对应分支可在此方法中定位。 */
     public boolean isReferenced(String tableName) {
         if (tableName == null) {
             return false;
@@ -746,6 +813,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLForeignKeyConstraint，对应分支可在此方法中定位。 */
     public SQLAlterTableStatement foreignKeyToAlterTable() {
         SQLAlterTableStatement stmt = new SQLAlterTableStatement();
         for (int i = this.tableElementList.size() - 1; i >= 0; --i) {
@@ -769,6 +837,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return stmt;
     }
 
+    /** 根据运行时类型分别处理 SQLCreateTableStatement、SQLForeignKeyConstraint、OracleCreateSynonymStatement，对应分支可在此方法中定位。 */
     public static void sort(List<SQLStatement> stmtList) {
         Map<String, SQLCreateTableStatement> tables = new HashMap<String, SQLCreateTableStatement>();
         Map<String, List<SQLCreateTableStatement>> referencedTables = new HashMap<String, List<SQLCreateTableStatement>>();
@@ -888,6 +957,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         }
     }
 
+    /** 按 SQLPropertyExpr、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 setName。 */
     public void simplify() {
         SQLName name = getName();
         if (name instanceof SQLPropertyExpr) {
@@ -920,6 +990,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         }
     }
 
+    /** 根据运行时类型分别处理 SQLUniqueConstraint、MySqlTableIndex，对应分支可在此方法中定位。 */
     public boolean apply(SQLDropIndexStatement x) {
         long indexNameHashCode64 = x.getIndexName().nameHashCode64();
 
@@ -978,6 +1049,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 本方法向 alterApply 等本类调用点返回 boolean。 */
     public boolean apply(SQLAlterTableStatement alter) {
         if (!SQLUtils.nameEquals(alter.getName(), this.getName())) {
             return false;
@@ -993,6 +1065,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return applyCount > 0;
     }
 
+    /** 按 SQLAlterTableDropColumnItem、SQLAlterTableAddColumn 等对象类型分派，相关处理可继续读 apply。 */
     protected boolean alterApply(SQLAlterTableItem item) {
         if (item instanceof SQLAlterTableDropColumnItem) {
             return apply((SQLAlterTableDropColumnItem) item);
@@ -1037,6 +1110,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
 
     // SQLAlterTableRenameColumn
 
+    /** 本方法向 alterApply 等本类调用点返回 boolean。 */
     private boolean apply(SQLAlterTableRenameColumn item) {
         int columnIndex = columnIndexOf(item.getColumn());
         if (columnIndex == -1) {
@@ -1065,6 +1139,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return true;
     }
 
+    /** 本方法向 alterApply 等本类调用点返回 boolean。 */
     private boolean apply(SQLAlterTableRename item) {
         SQLName name = item.getToName();
         if (name == null) {
@@ -1076,6 +1151,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLForeignKeyConstraint，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableDropForeignKey item) {
         for (int i = tableElementList.size() - 1; i >= 0; i--) {
             SQLTableElement e = tableElementList.get(i);
@@ -1090,6 +1166,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLUniqueConstraint，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableDropKey item) {
         for (int i = tableElementList.size() - 1; i >= 0; i--) {
             SQLTableElement e = tableElementList.get(i);
@@ -1104,6 +1181,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLConstraint，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableDropConstraint item) {
         for (int i = tableElementList.size() - 1; i >= 0; i--) {
             SQLTableElement e = tableElementList.get(i);
@@ -1117,6 +1195,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         }
         return false;
     }
+    /** 根据运行时类型分别处理 SQLConstraint，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableDropCheck item) {
         for (int i = tableElementList.size() - 1; i >= 0; i--) {
             SQLTableElement e = tableElementList.get(i);
@@ -1131,6 +1210,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLUniqueConstraint、MySqlTableIndex，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableDropIndex item) {
         for (int i = tableElementList.size() - 1; i >= 0; i--) {
             SQLTableElement e = tableElementList.get(i);
@@ -1152,6 +1232,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLPrimaryKey，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableDropPrimaryKey item) {
         for (int i = tableElementList.size() - 1; i >= 0; i--) {
             SQLTableElement e = tableElementList.get(i);
@@ -1163,6 +1244,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLConstraint，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableAddConstraint item) {
         SQLName name = item.getConstraint().getName();
         if (name != null) {
@@ -1181,6 +1263,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition、SQLUnique、MySqlTableIndex，对应分支可在此方法中定位。 */
     private boolean apply(SQLAlterTableDropColumnItem item) {
         for (SQLName column : item.getColumns()) {
             String columnName = column.getSimpleName();
@@ -1214,13 +1297,16 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return true;
     }
 
+    /** 本方法向 alterApply 等本类调用点返回 boolean。 */
     protected boolean apply(SQLAlterTableTruncatePartition item) {
         return false;
     }
+    /** 本方法向 alterApply 等本类调用点返回 boolean。 */
     protected boolean apply(SQLAlterTableAddIndex item) {
         return false;
     }
 
+    /** 按 SQLColumnDefinition 等对象类型分派，相关处理可继续读 columnIndexOf。 */
     private boolean apply(SQLAlterTableAddColumn item) {
         int startIndex = tableElementList.size();
         if (item.isFirst()) {
@@ -1264,6 +1350,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition，对应分支可在此方法中定位。 */
     protected int columnIndexOf(SQLName column) {
         if (column == null) {
             return -1;
@@ -1282,6 +1369,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return -1;
     }
 
+    /** 将当前节点内容复制到目标对象，表来源、inherits、查询节点等使用各自的 clone 复制。 */
     public void cloneTo(SQLCreateTableStatement x) {
         x.features = features;
 
@@ -1392,6 +1480,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
 
     }
 
+    /** 读取替换标志，结果来自当前对象的 replace 字段。 */
     public boolean isReplace() {
         return replace;
     }
@@ -1401,6 +1490,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.replace = replace;
     }
 
+    /** 读取 SQLCreateTableStatement 上保存的 ignore 标志。 */
     public boolean isIgnore() {
         return ignore;
     }
@@ -1410,18 +1500,22 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.ignore = ignore;
     }
 
+    /** 读取 SQLCreateTableStatement 上保存的 single 标志。 */
     public boolean isSingle() {
         return single;
     }
 
+    /** 将 single 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setSingle(boolean single) {
         this.single = single;
     }
 
+    /** 取得 storedAs 对应的 SQLExpr 子结构。 */
     public SQLExpr getStoredAs() {
         return storedAs;
     }
 
+    /** 设置 storedAs，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setStoredAs(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -1429,10 +1523,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.storedAs = x;
     }
 
+    /** 取得 storedBy 对应的 SQLExpr 子结构。 */
     public SQLExpr getStoredBy() {
         return storedBy;
     }
 
+    /** 设置 storedBy，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setStoredBy(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -1440,54 +1536,66 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.storedBy = x;
     }
 
+    /** 新建 SQLCreateTableStatement，交给 cloneTo 复制节点内容后返回。 */
     public SQLCreateTableStatement clone() {
         SQLCreateTableStatement x = new SQLCreateTableStatement(dbType);
         cloneTo(x);
         return x;
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this, dbType);
     }
 
+    /** 读取 SQLCreateTableStatement 上保存的 onCommitPreserveRows 标志。 */
     public boolean isOnCommitPreserveRows() {
         return onCommitPreserveRows;
     }
 
+    /** 将 onCommitPreserveRows 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setOnCommitPreserveRows(boolean onCommitPreserveRows) {
         this.onCommitPreserveRows = onCommitPreserveRows;
     }
 
     // for odps & hive
+    /** 由 Feature.External.isEnabled 完成返回值计算。 */
     public boolean isExternal() {
         return Feature.External.isEnabled(features);
     }
 
+    /** 将传入配置转换为 Feature.External.config(this.features, external) 后写入 features。 */
     public void setExternal(boolean external) {
         this.features = Feature.External.config(this.features, external);
     }
 
+    /** 取得 clusteringType 的 ClusteringType 表示，供解析后的节点读取使用。 */
     public ClusteringType getClusteringType() {
         return clusteringType;
     }
 
+    /** 用传入的 ClusteringType 替换当前 ClusteringType 属性引用。 */
     public void setClusteringType(ClusteringType clusteringType) {
         this.clusteringType = clusteringType;
     }
 
+    /** 返回对象持有的 clusteredBy 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectOrderByItem> getClusteredBy() {
         return clusteredBy;
     }
 
+    /** 追加 clusteredByItem，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void addClusteredByItem(SQLSelectOrderByItem item) {
         item.setParent(this);
         this.clusteredBy.add(item);
     }
 
+    /** 返回对象持有的 sortedBy 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectOrderByItem> getSortedBy() {
         return sortedBy;
     }
 
+    /** 追加 sortedByItem，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void addSortedByItem(SQLSelectOrderByItem item) {
         item.setParent(this);
         this.sortedBy.add(item);
@@ -1497,6 +1605,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return buckets;
     }
 
+    /** 将 buckets 数值保存在当前语法节点上，供访问该节点时读取。 */
     public void setBuckets(int buckets) {
         this.buckets = buckets;
     }
@@ -1505,14 +1614,17 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return shards;
     }
 
+    /** 将 shards 数值保存在当前语法节点上，供访问该节点时读取。 */
     public void setShards(int shards) {
         this.shards = shards;
     }
 
+    /** 返回对象持有的 partitionColumns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLColumnDefinition> getPartitionColumns() {
         return partitionColumns;
     }
 
+    /** 追加 partitionColumn，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void addPartitionColumn(SQLColumnDefinition column) {
         if (column != null) {
             column.setParent(this);
@@ -1520,10 +1632,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.partitionColumns.add(column);
     }
 
+    /** 返回对象持有的 tableOptions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getTableOptions() {
         return tableOptions;
     }
 
+    /** 返回对象持有的 tableOptions 集合，调用方取得的是同一个容器引用。 */
     @Deprecated
     public List<SQLAssignItem> getTblProperties() {
         return tableOptions;
@@ -1534,10 +1648,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         addOption(name, value);
     }
 
+    /** 取得 rowFormat 对应的 SQLExternalRecordFormat 子结构。 */
     public SQLExternalRecordFormat getRowFormat() {
         return rowFormat;
     }
 
+    /** 设置 rowFormat，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setRowFormat(SQLExternalRecordFormat x) {
         if (x != null) {
             x.setParent(this);
@@ -1545,18 +1661,22 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.rowFormat = x;
     }
 
+    /** 由 Feature.Dimension.isEnabled 完成返回值计算。 */
     public boolean isDimension() {
         return Feature.Dimension.isEnabled(features);
     }
 
+    /** 将传入配置转换为 Feature.Dimension.config(features, dimension) 后写入 features。 */
     public void setDimension(boolean dimension) {
         this.features = Feature.Dimension.config(features, dimension);
     }
 
+    /** 取得 location 对应的 SQLExpr 子结构。 */
     public SQLExpr getLocation() {
         return location;
     }
 
+    /** 设置 location，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setLocation(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -1564,12 +1684,14 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.location = x;
     }
 
+    /** 追加选项，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void addOption(String name, SQLExpr value) {
         SQLAssignItem assignItem = new SQLAssignItem(new SQLIdentifierExpr(name), value);
         assignItem.setParent(this);
         tableOptions.add(assignItem);
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public SQLExpr getOption(String name) {
         if (name == null) {
             return null;
@@ -1589,6 +1711,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public boolean removeOption(String name) {
         if (name == null) {
             return false;
@@ -1610,6 +1733,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public SQLExpr getTblProperty(String name) {
         if (name == null) {
             return null;
@@ -1629,6 +1753,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 按 SQLValuableExpr 等对象类型分派，相关处理可继续读 getOption。 */
     public Object getOptionValue(String name) {
         SQLExpr option = getOption(name);
         if (option instanceof SQLValuableExpr) {
@@ -1638,6 +1763,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 按 SQLValuableExpr 等对象类型分派，相关处理可继续读 getTblProperty。 */
     public Object getTblPropertyValue(String name) {
         SQLExpr option = getTblProperty(name);
         if (option instanceof SQLValuableExpr) {
@@ -1647,6 +1773,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 按 SQLValuableExpr 等对象类型分派，相关处理可继续读 getTblProperty、getOption。 */
     public Object getOptionOrTblPropertyValue(String name) {
         SQLExpr option = getTblProperty(name);
 
@@ -1664,10 +1791,12 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return null;
     }
 
+    /** 复用同名重载，实际传入 false。 */
     public boolean containsDuplicateColumnNames() {
         return containsDuplicateColumnNames(false);
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition，对应分支可在此方法中定位。 */
     public boolean containsDuplicateColumnNames(boolean throwException) {
         Map<Long, SQLTableElement> columnMap = new HashMap<Long, SQLTableElement>();
 
@@ -1689,14 +1818,17 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         return false;
     }
 
+    /** 返回 DDLObjectType.TABLE 这一固定标识。 */
     public DDLObjectType getDDLObjectType() {
         return DDLObjectType.TABLE;
     }
 
+    /** 取得 lifeCycle 对应的 SQLExpr 子结构。 */
     public SQLExpr getLifeCycle() {
         return lifeCycle;
     }
 
+    /** 设置 lifeCycle，并把传入子节点的父引用指向当前 SQLCreateTableStatement，使其能回溯所属语法结构。 */
     public void setLifeCycle(SQLExpr x) {
         if (x instanceof SQLNumberExpr) {
             Number number = ((SQLNumberExpr) x).getNumber();
@@ -1710,6 +1842,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         this.lifeCycle = x;
     }
 
+    /** 列举通用 SQL 节点的 Feature 取值，包括 Temporary、Global、Local 等。 */
     public enum Feature {
         Temporary(1),
         Global(1 << 1),
@@ -1726,6 +1859,7 @@ public class SQLCreateTableStatement extends SQLStatementImpl implements SQLDDLS
         Unlogged(1 << 12);
         public final int mask;
 
+        /** 初始化 Feature，保存 mask。 */
         Feature(int mask) {
             this.mask = mask;
         }

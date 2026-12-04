@@ -17,6 +17,7 @@ package com.alibaba.druid.proxy.jdbc;
 
 // compatible for druid 0.1.19
 public class TransactionInfo extends com.alibaba.druid.util.TransactionInfo {
+    /** 通过父类构造入口传递 id。 */
     public TransactionInfo(long id) {
         super(id);
     }

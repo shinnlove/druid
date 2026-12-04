@@ -24,24 +24,29 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 RELEASE SAVE POINT 语句节点，保存名称节点。 */
 public class SQLReleaseSavePointStatement extends SQLStatementImpl {
     private SQLExpr name;
 
     public SQLReleaseSavePointStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLReleaseSavePointStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 取得名称节点对应的 SQLExpr 子结构。 */
     public SQLExpr getName() {
         return name;
     }
 
+    /** 把传入的 SQLExpr 直接保存为名称节点。 */
     public void setName(SQLExpr name) {
         this.name = name;
     }
 
+    /** 将当前 SQLReleaseSavePointStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -50,6 +55,7 @@ public class SQLReleaseSavePointStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

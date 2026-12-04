@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 控制台共用的 Servlet，承接路径解析、资源响应和 JSON 回调。跟读 SQL 列表时，注意装载页面资源和读取 JSON 是浏览器发起的不同请求。 */
 @SuppressWarnings("serial")
 public abstract class ResourceServlet extends HttpServlet {
     private static final Log LOG = LogFactory.getLog(ResourceServlet.class);
@@ -52,6 +53,7 @@ public abstract class ResourceServlet extends HttpServlet {
         initAuthEnv();
     }
 
+    /** 本类 init 会调用此方法，处理其中的 initAuthEnv 步骤。 */
     private void initAuthEnv() {
         String paramUserName = getInitParameter(PARAM_NAME_USERNAME);
         if (!StringUtils.isEmpty(paramUserName)) {
@@ -109,6 +111,7 @@ public abstract class ResourceServlet extends HttpServlet {
         }
     }
 
+    /** 由 handler.isPermittedRequest 完成返回值计算。 */
     public boolean isPermittedRequest(String remoteAddress) {
         return handler.isPermittedRequest(remoteAddress);
     }
@@ -117,15 +120,18 @@ public abstract class ResourceServlet extends HttpServlet {
         return handler.resourcePath + fileName;
     }
 
+    /** 由 handler.returnResourceFile 完成当前操作。 */
     protected void returnResourceFile(String fileName, String uri, HttpServletResponse response)
             throws ServletException,
             IOException {
         handler.returnResourceFile(fileName, uri, response);
     }
 
+    /** 处理一次控制台请求，委托资源处理器解析路径，JSON 查询通过回调进入具体 Servlet 的 process。 */
     public void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String servletPath = request.getServletPath();
         handler.service(request, response, servletPath, new ProcessCallback() {
+            /** 由 ResourceServlet.this.process 完成返回值计算。 */
             @Override
             public String process(String url) {
                 return ResourceServlet.this.process(url);
@@ -133,28 +139,34 @@ public abstract class ResourceServlet extends HttpServlet {
         });
     }
 
+    /** 由 handler.containsUser 完成返回值计算。 */
     public boolean ContainsUser(HttpServletRequest request) {
         return handler.containsUser(request);
     }
 
+    /** 由 handler.checkLoginParam 完成返回值计算。 */
     public boolean checkLoginParam(HttpServletRequest request) {
         return handler.checkLoginParam(request);
     }
 
+    /** 由 handler.isRequireAuth 完成返回值计算。 */
     public boolean isRequireAuth() {
         return handler.isRequireAuth();
     }
 
+    /** 由 handler.isPermittedRequest 完成返回值计算。 */
     public boolean isPermittedRequest(HttpServletRequest request) {
         return handler.isPermittedRequest(request);
     }
 
+    /** 由 handler.getRemoteAddress 完成返回值计算。 */
     protected String getRemoteAddress(HttpServletRequest request) {
         return handler.getRemoteAddress(request);
     }
 
     protected abstract String process(String url);
 
+    /** 定义 ProcessCallback 的调用契约。从 process 可定位实现端需要提供的操作。 */
     public static interface ProcessCallback {
         String process(String url);
     }
@@ -170,10 +182,12 @@ public abstract class ResourceServlet extends HttpServlet {
 
         protected String remoteAddressHeader;
 
+        /** 初始化 ResourceHandler，保存 resourcePath。 */
         public ResourceHandler(String resourcePath) {
             this.resourcePath = resourcePath;
         }
 
+        /** 本类 service 会调用此方法，处理其中的 returnResourceFile 步骤。 */
         protected void returnResourceFile(String fileName, String uri, HttpServletResponse response)
                 throws ServletException,
                 IOException {
@@ -206,10 +220,12 @@ public abstract class ResourceServlet extends HttpServlet {
             response.getWriter().write(text);
         }
 
+        /** 本方法向 returnResourceFile 等本类调用点返回 String。 */
         protected String getFilePath(String fileName) {
             return resourcePath + fileName;
         }
 
+        /** 本方法向 service 等本类调用点返回 boolean。 */
         public boolean checkLoginParam(HttpServletRequest request) {
             String usernameParam = request.getParameter(PARAM_NAME_USERNAME);
             String passwordParam = request.getParameter(PARAM_NAME_PASSWORD);
@@ -221,6 +237,7 @@ public abstract class ResourceServlet extends HttpServlet {
             return false;
         }
 
+        /** 本方法向 isPermittedRequest 等本类调用点返回 String。 */
         protected String getRemoteAddress(HttpServletRequest request) {
             String remoteAddress = null;
 
@@ -235,20 +252,24 @@ public abstract class ResourceServlet extends HttpServlet {
             return remoteAddress;
         }
 
+        /** 本方法向 service 等本类调用点返回 boolean。 */
         public boolean containsUser(HttpServletRequest request) {
             HttpSession session = request.getSession(false);
             return session != null && session.getAttribute(SESSION_USER_KEY) != null;
         }
 
+        /** 以 username 不等于 null 为成立条件。 */
         public boolean isRequireAuth() {
             return username != null;
         }
 
+        /** 本方法向 service 等本类调用点返回 boolean。 */
         public boolean isPermittedRequest(HttpServletRequest request) {
             String remoteAddress = getRemoteAddress(request);
             return isPermittedRequest(remoteAddress);
         }
 
+        /** 本方法向 service 等本类调用点返回 boolean。 */
         public boolean isPermittedRequest(String remoteAddress) {
             boolean ipV6 = remoteAddress != null && remoteAddress.indexOf(':') != -1;
 
@@ -277,6 +298,7 @@ public abstract class ResourceServlet extends HttpServlet {
             return true;
         }
 
+        /** 处理 service 时通过 getContextPath、getRequestURI 等与关联对象交互。 */
         public void service(
                 HttpServletRequest request,
                 HttpServletResponse response,

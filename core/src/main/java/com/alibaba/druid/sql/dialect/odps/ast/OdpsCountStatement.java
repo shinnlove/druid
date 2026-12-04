@@ -25,6 +25,7 @@ import com.alibaba.druid.sql.dialect.odps.visitor.OdpsASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** odps 方言的 COUNT 语句节点，保存表节点、分区清单。 */
 public class OdpsCountStatement
         extends OdpsStatementImpl implements SQLAlterStatement {
     private SQLExprTableSource table;
@@ -35,6 +36,7 @@ public class OdpsCountStatement
         super.dbType = DbType.odps;
     }
 
+    /** 将当前 OdpsCountStatement 交给 OdpsASTVisitor。访问器要求继续时，依次访问表节点，最后回调 endVisit。 */
     @Override
     protected void accept0(OdpsASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -43,6 +45,7 @@ public class OdpsCountStatement
         visitor.endVisit(this);
     }
 
+    /** 取得表节点对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getTable() {
         return table;
     }
@@ -54,10 +57,12 @@ public class OdpsCountStatement
         this.table = table;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(table)。 */
     public void setTable(SQLName table) {
         this.setTable(new SQLExprTableSource(table));
     }
 
+    /** 返回对象持有的 partitions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartitions() {
         return partitions;
     }

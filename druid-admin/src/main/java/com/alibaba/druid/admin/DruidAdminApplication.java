@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 @SpringBootApplication
 @EnableConfigurationProperties(MonitorProperties.class)
 public class DruidAdminApplication {
+    /** 由 SpringApplication.run 完成当前操作。 */
     public static void main(String[] args) {
         SpringApplication.run(DruidAdminApplication.class, args);
     }
@@ -40,6 +41,7 @@ public class DruidAdminApplication {
     }
 
 
+    /** 本方法向 statViewServletRegistrationBean 等本类调用点返回 String。 */
     private String getUrlMappings(MonitorProperties properties) {
         String urlMapping = "/druid/*";
         if(StringUtils.isEmpty(properties.getContextPath())) {

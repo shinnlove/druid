@@ -17,6 +17,7 @@ package com.alibaba.druid.wall;
 
 import java.util.Properties;
 
+/** 定义 WallProviderStatLogger 的调用契约。从 log、configFromProperties 可定位实现端需要提供的操作。 */
 public interface WallProviderStatLogger {
     void log(WallProviderStatValue statValue);
 

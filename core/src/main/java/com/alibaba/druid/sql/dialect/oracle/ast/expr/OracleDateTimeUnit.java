@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.dialect.oracle.ast.expr;
 
+/** 列举 oracle 方言节点的 OracleDateTimeUnit 取值，包括 YEAR、MONTH、DAY 等。 */
 public enum OracleDateTimeUnit {
     YEAR, MONTH, DAY, HOUR, MINUTE, SECOND, TIMEZONE_HOURE, TIMEZONE_MINUTE, TIMEZONE_REGION, TIMEZONE_ABBR;
 

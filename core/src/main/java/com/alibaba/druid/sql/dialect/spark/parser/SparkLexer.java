@@ -21,6 +21,8 @@ import static com.alibaba.druid.sql.parser.DialectFeature.LexerFeature.ScanAlias
 import static com.alibaba.druid.sql.parser.DialectFeature.LexerFeature.ScanSQLTypeWithFrom;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 /**
+ * 为 spark 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。
+ *
  * @author peiheng.qph
  * @version $Id: AntsparkLexer.java, v 0.1 2018年09月14日 15:04 peiheng.qph Exp $
  */
@@ -79,22 +81,27 @@ public class SparkLexer extends HiveLexer {
         SPARK_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 SPARK_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return SPARK_KEYWORDS;
     }
 
+    /** 以 input, DbType.spark 委托给同类构造入口，复用其初始化逻辑。 */
     public SparkLexer(String input) {
         this(input, DbType.spark);
     }
 
+    /** 通过父类构造入口传递 input, dbType。 */
     public SparkLexer(String input, DbType dbType) {
         super(input, dbType);
     }
 
+    /** 构造时将 spark 方言传给父类作为解析或输出上下文。 */
     public SparkLexer(String input, SQLParserFeature... features) {
         super(input, DbType.spark, features);
     }
+    /** 通过父类构造入口传递 input, dbType, features。 */
     public SparkLexer(String input, DbType dbType, SQLParserFeature... features) {
         super(input, dbType, features);
     }

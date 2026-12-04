@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 
 import static com.alibaba.druid.util.JdbcSqlStatUtils.get;
 
+/** WebSessionStat 将 sessionId、正在执行数、最大并发数、requestCount 计数等保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 public class WebSessionStat {
     private static final Log LOG = LogFactory.getLog(WebSessionStat.class);
 
@@ -105,11 +106,13 @@ public class WebSessionStat {
     static final AtomicIntegerFieldUpdater<WebSessionStat> requestIntervalHistogram_10000000_more_Updater = AtomicIntegerFieldUpdater.newUpdater(WebSessionStat.class,
             "requestIntervalHistogram_10000000_more");
 
+    /** 初始化 WebSessionStat，保存 sessionId。 */
     public WebSessionStat(String sessionId) {
         super();
         this.sessionId = sessionId;
     }
 
+    /** 清除当前对象保存的 remoteAddresses、principal，开始下一轮使用或计数。 */
     public void reset() {
         concurrentMaxUpdater.set(this, 0);
         requestCountUpdater.set(this, 0);
@@ -141,14 +144,17 @@ public class WebSessionStat {
         return userAgent;
     }
 
+    /** 将 userAgent 文本写入当前 WebSessionStat 实例。 */
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
     }
 
+    /** 返回 sessionId 字段，同一属性也由 WebSessionStat 访问。 */
     public String getSessionId() {
         return sessionId;
     }
 
+    /** 读取 createTimeMillis 时间（毫秒），结果来自当前对象的 createTimeMillis 字段。 */
     public long getCreateTimeMillis() {
         return createTimeMillis;
     }
@@ -157,22 +163,27 @@ public class WebSessionStat {
         return principal;
     }
 
+    /** 将 principal 文本写入当前 WebSessionStat 实例。 */
     public void setPrincipal(String principal) {
         this.principal = principal;
     }
 
+    /** 更新 createTimeMillis 时间（毫秒），后续读取使用当前字段 createTimeMillis。 */
     public void setCreateTimeMillis(long createTimeMillis) {
         this.createTimeMillis = createTimeMillis;
     }
 
+    /** 读取 lastAccessTimeMillis 时间（毫秒），结果来自当前对象的 lastAccessTimeMillis 字段。 */
     public long getLastAccessTimeMillis() {
         return lastAccessTimeMillis;
     }
 
+    /** 返回 remoteAddresses 字段，同一属性也由 addRemoteAddress 访问。 */
     public String getRemoteAddress() {
         return remoteAddresses;
     }
 
+    /** 本类 beforeInvoke 会调用此方法，处理其中的 setLastAccessTimeMillis 步骤。 */
     public void setLastAccessTimeMillis(long lastAccessTimeMillis) {
         if (this.lastAccessTimeMillis > 0) {
             long interval = lastAccessTimeMillis - this.lastAccessTimeMillis;
@@ -181,6 +192,7 @@ public class WebSessionStat {
         this.lastAccessTimeMillis = lastAccessTimeMillis;
     }
 
+    /** 本类 setLastAccessTimeMillis 会调用此方法，处理其中的 requestIntervalHistogramRecord 步骤。 */
     private void requestIntervalHistogramRecord(long nanoSpan) {
         long millis = nanoSpan / 1000 / 1000;
 
@@ -205,6 +217,7 @@ public class WebSessionStat {
         }
     }
 
+    /** 通过 runningCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void beforeInvoke() {
         int running = runningCountUpdater.incrementAndGet(this);
 
@@ -227,15 +240,18 @@ public class WebSessionStat {
         }
     }
 
+    /** 通过 requestCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementRequestCount() {
         requestCountUpdater.incrementAndGet(this);
     }
 
+    /** 通过 runningCountUpdater 原子递减共享状态，供并发调用更新同一对象。 */
     public void afterInvoke(Throwable error, long nanos) {
         runningCountUpdater.decrementAndGet(this);
         reacord(nanos);
     }
 
+    /** 通过 requestTimeNanoUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void reacord(long nanos) {
         requestTimeNanoUpdater.addAndGet(this, nanos);
 
@@ -283,82 +299,102 @@ public class WebSessionStat {
         remoteAddresses += addedIp;
     }
 
+    /** 读取正在执行数，结果来自当前对象的 runningCount 字段。 */
     public int getRunningCount() {
         return this.runningCount;
     }
 
+    /** 读取最大并发数，结果来自当前对象的 concurrentMax 字段。 */
     public long getConcurrentMax() {
         return concurrentMax;
     }
 
+    /** 读取 requestCount 计数，结果来自当前对象的 requestCount 字段。 */
     public long getRequestCount() {
         return requestCount;
     }
 
+    /** 读取 requestErrorCount 计数，结果来自当前对象的 requestErrorCount 字段。 */
     public long getRequestErrorCount() {
         return requestErrorCount;
     }
 
+    /** 读取 requestTimeNano 纳秒值，结果来自当前对象的 requestTimeNano 字段。 */
     public long getRequestTimeNano() {
         return requestTimeNano;
     }
 
+    /** 通过 jdbcFetchRowCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcFetchRowCount(long delta) {
         jdbcFetchRowCountUpdater.addAndGet(this, delta);
     }
 
+    /** 读取 jdbcFetchRowCount 计数，结果来自当前对象的 jdbcFetchRowCount 字段。 */
     public long getJdbcFetchRowCount() {
         return jdbcFetchRowCount;
     }
 
+    /** 通过 jdbcUpdateCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcUpdateCount(long updateCount) {
         jdbcUpdateCountUpdater.addAndGet(this, updateCount);
     }
 
+    /** 读取 jdbcUpdateCount 计数，结果来自当前对象的 jdbcUpdateCount 字段。 */
     public long getJdbcUpdateCount() {
         return jdbcUpdateCount;
     }
 
+    /** 通过 jdbcExecuteCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcExecuteCount() {
         jdbcExecuteCountUpdater.incrementAndGet(this);
     }
 
+    /** 通过 jdbcExecuteCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcExecuteCount(long executeCount) {
         jdbcExecuteCountUpdater.addAndGet(this, executeCount);
     }
 
+    /** 读取 jdbcExecuteCount 计数，结果来自当前对象的 jdbcExecuteCount 字段。 */
     public long getJdbcExecuteCount() {
         return jdbcExecuteCount;
     }
 
+    /** 读取 jdbcExecuteTimeNano 纳秒值，结果来自当前对象的 jdbcExecuteTimeNano 字段。 */
     public long getJdbcExecuteTimeNano() {
         return jdbcExecuteTimeNano;
     }
 
+    /** 通过 jdbcExecuteTimeNanoUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcExecuteTimeNano(long nano) {
         jdbcExecuteTimeNanoUpdater.addAndGet(this, nano);
     }
 
+    /** 通过 jdbcCommitCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcCommitCount() {
         jdbcCommitCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 jdbcCommitCount 计数，结果来自当前对象的 jdbcCommitCount 字段。 */
     public long getJdbcCommitCount() {
         return jdbcCommitCount;
     }
 
+    /** 通过 jdbcCommitCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcCommitCount(long commitCount) {
         jdbcCommitCountUpdater.addAndGet(this, commitCount);
     }
 
+    /** 通过 jdbcRollbackCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcRollbackCount() {
         jdbcRollbackCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 jdbcRollbackCount 计数，结果来自当前对象的 jdbcRollbackCount 字段。 */
     public long getJdbcRollbackCount() {
         return jdbcRollbackCount;
     }
 
+    /** 通过 jdbcRollbackCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcRollbackCount(long rollbackCount) {
         jdbcRollbackCountUpdater.addAndGet(this, rollbackCount);
     }
@@ -382,6 +418,7 @@ public class WebSessionStat {
         return getValue(false).getStatData();
     }
 
+    /** 本方法向 getStatData 等本类调用点返回 WebSessionStatValue。 */
     public WebSessionStatValue getValue(boolean reset) {
         WebSessionStatValue val = new WebSessionStatValue();
 

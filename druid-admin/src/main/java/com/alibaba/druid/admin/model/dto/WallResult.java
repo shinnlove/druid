@@ -9,6 +9,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * WallResult 将 ResultCode、Content 保存在同一对象中，供相应的统计、配置或结果读取入口使用。
+ *
  * @author linchtech
  * @date 2020-09-17 18:18
  **/
@@ -20,6 +22,7 @@ public class WallResult {
     @JSONField(name = "Content")
     private ContentBean Content = new ContentBean();
 
+    /** 管理端使用 ContentBean 承载实例或监控结果，字段包括 checkCount 计数、hardCheckCount 计数、violationCount 计数等。 */
     @NoArgsConstructor
     @Data
     public static class ContentBean {
@@ -50,6 +53,7 @@ public class WallResult {
         @JSONField(name = "whiteList")
         private List<WhiteListBean> whiteList = new ArrayList<>();
 
+        /** 管理端使用 TablesBean 承载实例或监控结果，字段包括名称节点、selectCount 计数、实际读取行数等。 */
         @NoArgsConstructor
         @Data
         public static class TablesBean {
@@ -66,6 +70,7 @@ public class WallResult {
             private List<Integer> fetchRowCountHistogram;
         }
 
+        /** 管理端使用 FunctionsBean 承载实例或监控结果，字段包括名称节点、invokeCount 计数。 */
         @NoArgsConstructor
         @Data
         public static class FunctionsBean {
@@ -75,6 +80,7 @@ public class WallResult {
             private int invokeCount;
         }
 
+        /** 管理端使用 WhiteListBean 承载实例或监控结果，字段包括 SQL 文本、sample、executeCount 计数等。 */
         @NoArgsConstructor
         @Data
         public static class WhiteListBean {

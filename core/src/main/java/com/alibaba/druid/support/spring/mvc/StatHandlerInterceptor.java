@@ -82,6 +82,7 @@ public class StatHandlerInterceptor extends AbstractWebStatImpl implements Handl
         return true;
     }
 
+    /** 本方法向 preHandle 等本类调用点返回 WebAppStat。 */
     public WebAppStat getWebAppStat(HttpServletRequest request) {
         if (webAppStat != null) {
             return webAppStat;
@@ -140,15 +141,18 @@ public class StatHandlerInterceptor extends AbstractWebStatImpl implements Handl
         }
     }
 
+    /** 本方法向 preHandle 等本类调用点返回 String。 */
     public String getRequestURI(HttpServletRequest request) {
         return (String) request.getAttribute(HandlerMapping.PATH_WITHIN_HANDLER_MAPPING_ATTRIBUTE);
     }
 
+    /** 由 StatFilterContext.getInstance 完成当前操作。 */
     @Override
     public void afterPropertiesSet() throws Exception {
         StatFilterContext.getInstance().addContextListener(statFilterContextListener);
     }
 
+    /** 由 StatFilterContext.getInstance 完成当前操作。 */
     @Override
     public void destroy() throws Exception {
         StatFilterContext.getInstance().removeContextListener(statFilterContextListener);

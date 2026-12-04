@@ -33,6 +33,7 @@ import com.alibaba.druid.util.JdbcUtils;
 import java.util.List;
 
 public class PagerUtils {
+    /** 根据运行时类型分别处理 SQLSelectStatement，对应分支可在此方法中定位。 */
     public static String count(String sql, DbType dbType) {
         List<SQLStatement> stmtList = SQLUtils.parseStatements(sql, dbType);
 
@@ -50,6 +51,7 @@ public class PagerUtils {
         return count(selectStmt.getSelect(), dbType);
     }
 
+    /** 根据运行时类型分别处理 SQLSelectStatement，对应分支可在此方法中定位。 */
     public static String limit(String sql, DbType dbType, int offset, int count) {
         List<SQLStatement> stmtList = SQLUtils.parseStatements(sql, dbType);
 
@@ -68,6 +70,7 @@ public class PagerUtils {
         return limit(selectStmt.getSelect(), dbType, offset, count);
     }
 
+    /** 根据运行时类型分别处理 SQLSelectStatement，对应分支可在此方法中定位。 */
     public static String limit(String sql, DbType dbType, int offset, int count, boolean check) {
         List<SQLStatement> stmtList = SQLUtils.parseStatements(sql, dbType);
 
@@ -94,6 +97,7 @@ public class PagerUtils {
         return SQLUtils.toSQLString(select, dbType);
     }
 
+    /** 按 SQLSelectQueryBlock、SQLUnionQuery 等对象类型分派，相关处理可继续读 limitOracle、limitDB2。 */
     public static boolean limit(SQLSelect select, DbType dbType, int offset, int count, boolean check) {
         SQLSelectQuery query = select.getQuery();
 
@@ -115,6 +119,7 @@ public class PagerUtils {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLNumericLiteralExpr、SQLVariantRefExpr，对应分支可在此方法中定位。 */
     private static boolean limitUnion(SQLUnionQuery queryBlock, DbType dbType, int offset, int count, boolean check) {
         SQLLimit limit = queryBlock.getLimit();
         if (limit != null) {
@@ -180,6 +185,7 @@ public class PagerUtils {
         }
     }
 
+    /** 根据运行时类型分别处理 SQLNumericLiteralExpr，对应分支可在此方法中定位。 */
     private static boolean limitSQLQueryBlock(SQLSelectQueryBlock queryBlock,
                                               DbType dbType,
                                               int offset,
@@ -210,6 +216,7 @@ public class PagerUtils {
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLNumericLiteralExpr，对应分支可在此方法中定位。 */
     private static boolean limitDB2(SQLSelect select, DbType dbType, int offset, int count, boolean check) {
         SQLSelectQuery query = select.getQuery();
 
@@ -289,6 +296,7 @@ public class PagerUtils {
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLNumericLiteralExpr，对应分支可在此方法中定位。 */
     private static boolean limitSQLServer(SQLSelect select, DbType dbType, int offset, int count, boolean check) {
         SQLSelectQuery query = select.getQuery();
 
@@ -369,6 +377,7 @@ public class PagerUtils {
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLBinaryOpExpr、SQLIdentifierExpr 等，对应分支可在此方法中定位。 */
     private static boolean limitOracle(SQLSelect select, DbType dbType, int offset, int count, boolean check) {
         SQLSelectQuery query = select.getQuery();
 
@@ -443,6 +452,7 @@ public class PagerUtils {
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLNumericLiteralExpr、SQLVariantRefExpr，对应分支可在此方法中定位。 */
     private static boolean limitMySqlQueryBlock(SQLSelectQueryBlock queryBlock,
                                                 DbType dbType,
                                                 int offset,
@@ -478,6 +488,7 @@ public class PagerUtils {
         return true;
     }
 
+    /** 按 SQLSelectQueryBlock、SQLAllColumnExpr 等对象类型分派，相关处理可继续读 clearOrderBy、createCountItem。 */
     private static String count(SQLSelect select, DbType dbType) {
         if (select.getOrderBy() != null) {
             select.setOrderBy(null);
@@ -525,6 +536,7 @@ public class PagerUtils {
         throw new IllegalStateException();
     }
 
+    /** 构造 String 时会创建 SQLSubqueryTableSource、SQLSelect 等。 */
     private static String createCountUseSubQuery(SQLSelect select, DbType dbType) {
         SQLSelectQueryBlock countSelectQuery = createQueryBlock(dbType);
 
@@ -541,6 +553,7 @@ public class PagerUtils {
         return SQLUtils.toSQLString(countStmt, dbType);
     }
 
+    /** 构造 SQLSelectQueryBlock 时会创建 MySqlSelectQueryBlock、OracleSelectQueryBlock 等。 */
     private static SQLSelectQueryBlock createQueryBlock(DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -572,6 +585,7 @@ public class PagerUtils {
         }
     }
 
+    /** 构造 SQLSelectItem 时会创建 SQLAggregateExpr、SQLAllColumnExpr 等。 */
     private static SQLSelectItem createCountItem(DbType dbType) {
         SQLAggregateExpr countExpr = new SQLAggregateExpr("COUNT");
 
@@ -581,6 +595,7 @@ public class PagerUtils {
         return countItem;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLUnionQuery，对应分支可在此方法中定位。 */
     private static void clearOrderBy(SQLSelectQuery query) {
         if (query instanceof SQLSelectQueryBlock) {
             SQLSelectQueryBlock queryBlock = (SQLSelectQueryBlock) query;
@@ -601,6 +616,8 @@ public class PagerUtils {
     }
 
     /**
+     * 根据运行时类型分别处理 SQLSelectStatement、SQLSelectQueryBlock、MySqlSelectQueryBlock 等，对应分支可在此方法中定位。
+     *
      * Retrieves the limit value from the provided SQL query string based on the specified database type.
      *
      * @param sql    the SQL query string
@@ -682,9 +699,11 @@ public class PagerUtils {
         throw new FastsqlException("not supported. dbType : " + dbType);
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     private static class MySqlUnorderedLimitDetectVisitor extends MySqlASTVisitorAdapter {
         public int unorderedLimitCount;
 
+        /** 访问 MySqlSelectQueryBlock 时读取 ORDER BY 排序子句、LIMIT 结果集范围、FROM 子句中的数据来源，由此处理该语法分支。 */
         @Override
         public boolean visit(MySqlSelectQueryBlock x) {
             SQLOrderBy orderBy = x.getOrderBy();
@@ -712,9 +731,11 @@ public class PagerUtils {
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     private static class OracleUnorderedLimitDetectVisitor extends OracleASTVisitorAdapter {
         public int unorderedLimitCount;
 
+        /** 访问 SQLBinaryOpExpr 时读取左操作数、右操作数，由此处理该语法分支。 */
         @Override
         public boolean visit(SQLBinaryOpExpr x) {
             SQLExpr left = x.getLeft();
@@ -769,6 +790,7 @@ public class PagerUtils {
             return true;
         }
 
+        /** 访问 OracleSelectQueryBlock 时读取 FROM 子句中的数据来源、投影列清单，由此处理该语法分支。 */
         @Override
         public boolean visit(OracleSelectQueryBlock queryBlock) {
             boolean isExprTableSrc = queryBlock.getFrom() instanceof SQLExprTableSource;

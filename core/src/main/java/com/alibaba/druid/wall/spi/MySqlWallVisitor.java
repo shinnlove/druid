@@ -30,33 +30,40 @@ import com.alibaba.druid.wall.spi.WallVisitorUtils.WallTopStatementContext;
 import com.alibaba.druid.wall.violation.ErrorCode;
 import com.alibaba.druid.wall.violation.IllegalSQLObjectViolation;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class MySqlWallVisitor extends WallVisitorBase implements WallVisitor, MySqlASTVisitor {
+    /** 通过父类构造入口传递 provider。 */
     public MySqlWallVisitor(WallProvider provider) {
         super(provider);
     }
 
+    /** 读取保存在 DbType.mysql 的 DbType 值。 */
     @Override
     public DbType getDbType() {
         return DbType.mysql;
     }
 
+    /** 处理 MySqlSelectQueryBlock 节点时，将相应步骤交给 checkSelect。 */
     @Override
     public boolean visit(MySqlSelectQueryBlock x) {
         WallVisitorUtils.checkSelect(this, x);
         return true;
     }
 
+    /** 处理 MySqlDeleteStatement 节点时，将相应步骤交给 checkReadOnly。 */
     @Override
     public boolean visit(MySqlDeleteStatement x) {
         WallVisitorUtils.checkReadOnly(this, x.getFrom());
         return visit((SQLDeleteStatement) x);
     }
 
+    /** 复用同名重载，实际传入 (SQLUpdateStatement) x。 */
     @Override
     public boolean visit(MySqlUpdateStatement x) {
         return visit((SQLUpdateStatement) x);
     }
 
+    /** 复用同名重载，实际传入 (SQLInsertStatement) x。 */
     @Override
     public boolean visit(MySqlInsertStatement x) {
         return visit((SQLInsertStatement) x);
@@ -66,6 +73,7 @@ public class MySqlWallVisitor extends WallVisitorBase implements WallVisitor, My
         return true;
     }
 
+    /** 处理 SQLPropertyExpr 节点时，将相应步骤交给 checkVar、checkSqlExpr。 */
     public boolean visit(SQLPropertyExpr x) {
         if (x.getOwner() instanceof SQLVariantRefExpr) {
             SQLVariantRefExpr varExpr = (SQLVariantRefExpr) x.getOwner();
@@ -102,6 +110,7 @@ public class MySqlWallVisitor extends WallVisitorBase implements WallVisitor, My
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectItem、SQLAssignItem，对应分支可在此方法中定位。 */
     public boolean checkVar(SQLObject parent, String varName) {
         if (varName == null) {
             return false;
@@ -130,6 +139,7 @@ public class MySqlWallVisitor extends WallVisitorBase implements WallVisitor, My
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     public boolean isDeny(String varName) {
         if (varName.startsWith("@@")) {
             varName = varName.substring(2);
@@ -139,6 +149,7 @@ public class MySqlWallVisitor extends WallVisitorBase implements WallVisitor, My
         return config.getDenyVariants().contains(varName);
     }
 
+    /** 处理 SQLVariantRefExpr 节点时，将相应步骤交给 checkVar、checkSqlExpr。 */
     public boolean visit(SQLVariantRefExpr x) {
         String varName = x.getName();
         if (varName == null) {

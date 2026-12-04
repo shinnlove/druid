@@ -38,6 +38,8 @@ public class IPAddress implements Cloneable {
     // -------------------------------------------------------------------------
 
     /**
+     * 返回 ipAddress 字段，同一属性也由 hashCode 访问。
+     *
      * Return the integer representation of the IP address.
      *
      * @return The IP address.
@@ -114,6 +116,8 @@ public class IPAddress implements Cloneable {
     // -------------------------------------------------------------------------
 
     /**
+     * 处理 NoSuchElementException、NumberFormatException 等异常路径，方法中显式抛出的异常包括 IllegalArgumentException。
+     *
      * Convert a decimal-dotted notation representation of an IP address into an 32 bits interger value.
      *
      * @param ipAddressStr Decimal-dotted notation (xxx.xxx.xxx.xxx) of the IP address.
@@ -177,10 +181,12 @@ public class IPAddress implements Cloneable {
         return result;
     }
 
+    /** 读取保存在 this.ipAddress 的 int 值。 */
     public int hashCode() {
         return this.ipAddress;
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     public boolean equals(Object another) {
         return another instanceof IPAddress && ipAddress == ((IPAddress) another).ipAddress;
     }

@@ -11,17 +11,21 @@ import com.alibaba.druid.sql.parser.SQLSelectParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 starrocks 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class StarRocksSelectParser extends SQLSelectParser {
     public StarRocksSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
         dbType = DbType.starrocks;
     }
 
+    /** 构造 StarRocksExprParser 时会创建 StarRocksExprParser。 */
     protected StarRocksExprParser createExprParser() {
         return new StarRocksExprParser(lexer);
     }
 
     /**
+     * 解析 JOIN HINT 时识别 LBRACKET、RBRACKET 词法标记，本分支构造 SQLIdentifierExpr、SQLExprHint。
+     *
      * Parse StarRocks Join Hint.
      * <p>
      * StarRocks supports join hints using bracket syntax between the JOIN keyword and the right table:

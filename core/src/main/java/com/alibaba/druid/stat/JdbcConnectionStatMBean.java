@@ -17,6 +17,7 @@ package com.alibaba.druid.stat;
 
 import java.util.Date;
 
+/** 暴露 JdbcConnectionStat 的 JMX 管理契约。可从 getConnectCount、getCloseCount、getActiveMax 等查到具体可读属性或管理操作。 */
 public interface JdbcConnectionStatMBean {
     long getConnectCount();
 

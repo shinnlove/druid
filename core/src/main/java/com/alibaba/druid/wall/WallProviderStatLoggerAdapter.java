@@ -18,13 +18,16 @@ package com.alibaba.druid.wall;
 import java.util.Properties;
 
 public abstract class WallProviderStatLoggerAdapter implements WallProviderStatLogger {
+    /** 默认适配器为 WallProviderStatLoggerAdapter 保留空实现，扩展只需覆盖关心的回调。 */
     public WallProviderStatLoggerAdapter() {
     }
 
+    /** 默认适配器为 log 保留空实现，扩展只需覆盖关心的回调。 */
     @Override
     public void log(WallProviderStatValue statValue) {
     }
 
+    /** 默认适配器为 configFromProperties 保留空实现，扩展只需覆盖关心的回调。 */
     @Override
     public void configFromProperties(Properties properties) {
     }

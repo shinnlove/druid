@@ -19,12 +19,15 @@ import com.alibaba.druid.sql.dialect.h2.visitor.H2ASTVisitor;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** mysql 方言的 UNLOCK TABLES 语句节点。 */
 public class MySqlUnlockTablesStatement extends MySqlStatementImpl {
+    /** 将当前 MySqlUnlockTablesStatement 交给 MySqlASTVisitor，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 根据运行时类型分别处理 H2ASTVisitor，对应分支可在此方法中定位。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof H2ASTVisitor) {

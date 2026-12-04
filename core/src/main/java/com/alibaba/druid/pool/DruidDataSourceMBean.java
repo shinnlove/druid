@@ -21,6 +21,8 @@ import java.sql.SQLException;
 import java.util.Date;
 
 /**
+ * 暴露 DruidDataSource 的 JMX 管理契约。可从 getResetCount、isEnable、getUrl 等查到具体可读属性或管理操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface DruidDataSourceMBean extends DruidAbstractDataSourceMBean {

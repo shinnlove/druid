@@ -25,6 +25,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 通用 SQL 的 CLOSE 语句节点，保存 cursorName。
+ *
  * MySql cursor close statement
  *
  * @author zz [455910092@qq.com]
@@ -33,14 +35,17 @@ public class SQLCloseStatement extends SQLStatementImpl {
     //cursor name
     private SQLName cursorName;
 
+    /** 取得 cursorName 对应的 SQLName 子结构。 */
     public SQLName getCursorName() {
         return cursorName;
     }
 
+    /** 复用同名重载，实际传入 new SQLIdentifierExpr(cursorName)。 */
     public void setCursorName(String cursorName) {
         setCursorName(new SQLIdentifierExpr(cursorName));
     }
 
+    /** 设置 cursorName，并把传入子节点的父引用指向当前 SQLCloseStatement，使其能回溯所属语法结构。 */
     public void setCursorName(SQLName cursorName) {
         if (cursorName != null) {
             cursorName.setParent(this);
@@ -48,6 +53,7 @@ public class SQLCloseStatement extends SQLStatementImpl {
         this.cursorName = cursorName;
     }
 
+    /** 将当前 SQLCloseStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问 cursorName，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -57,6 +63,7 @@ public class SQLCloseStatement extends SQLStatementImpl {
 
     }
 
+    /** 按当前节点支持的结构返回子项，以便遍历者逐项处理。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>emptyList();

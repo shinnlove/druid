@@ -19,13 +19,16 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE SET TABLE SPACE 语法节点，保存 tableSpaceName。 */
 public class SQLAlterTableSetTableSpace extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLExpr tableSpaceName;
 
+    /** 取得 tableSpaceName 对应的 SQLExpr 子结构。 */
     public SQLExpr getTableSpaceName() {
         return tableSpaceName;
     }
 
+    /** 设置 tableSpaceName，并把传入子节点的父引用指向当前 SQLAlterTableSetTableSpace，使其能回溯所属语法结构。 */
     public void setTableSpaceName(SQLExpr tableSpaceName) {
         if (tableSpaceName != null) {
             tableSpaceName.setParent(this);
@@ -33,6 +36,7 @@ public class SQLAlterTableSetTableSpace extends SQLObjectImpl implements SQLAlte
         this.tableSpaceName = tableSpaceName;
     }
 
+    /** 将当前 SQLAlterTableSetTableSpace 交给 SQLASTVisitor。访问器要求继续时，依次访问 tableSpaceName，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

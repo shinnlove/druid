@@ -21,22 +21,27 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+/** 为测试或演示提供 MockPreparedStatement，使上层可以在可控的 JDBC 调用环境中运行。对象持有 sql。 */
 public class MockPreparedStatement extends PreparedStatementBase implements MockStatementBase, PreparedStatement {
     private final String sql;
 
+    /** 初始化 MockPreparedStatement，保存 SQL 文本。 */
     public MockPreparedStatement(MockConnection conn, String sql) {
         super(conn);
         this.sql = sql;
     }
 
+    /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
     public String getSql() {
         return sql;
     }
 
+    /** 本方法向 executeQuery、executeUpdate 等本类调用点返回 MockConnection。 */
     public MockConnection getConnection() throws SQLException {
         return (MockConnection) super.getConnection();
     }
 
+    /** 返回 MockResultSet 实例，供调用方继续使用。 */
     @Override
     public ResultSet executeQuery() throws SQLException {
         checkOpen();

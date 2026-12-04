@@ -30,6 +30,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * druid-admin 的监控查询服务。把配置或发现的实例与其监控响应关联，供集中展示使用。
+ *
  * @author linchtech
  * @date 2020-09-16 11:12
  **/
@@ -60,6 +62,8 @@ public class MonitorStatService implements DruidStatServiceMBean {
     private K8sDiscoveryClient k8sDiscoveryClient;
 
     /**
+     * 为集中查询建立服务节点索引。从节点信息可以取得目标实例的地址及端口。
+     *
      * 获取所有服务信息
      *
      * @return
@@ -103,6 +107,8 @@ public class MonitorStatService implements DruidStatServiceMBean {
     }
 
     /**
+     * 依据请求中的服务名筛选服务发现返回的实例，并登记实例标识与节点的对应关系。
+     *
      * 获取指定服务名的所有节点
      *
      * @param parameters
@@ -146,6 +152,7 @@ public class MonitorStatService implements DruidStatServiceMBean {
                 Function.identity(), (v1, v2) -> v2));
     }
 
+    /** 将 druid-admin 页面发起的请求分派到相应监控查询，集中查询时可读取多个实例。 */
     @Override
     public String service(String url) {
         Map<String, String> parameters = getParameters(url);
@@ -225,6 +232,7 @@ public class MonitorStatService implements DruidStatServiceMBean {
         return returnJSONResult(RESULT_CODE_ERROR, "Do not support this request, please contact with administrator.");
     }
 
+    /** 本方法向 service 等本类调用点返回 String。 */
     public static String returnJSONResult(int resultCode, Object content) {
         Map<String, Object> dataMap = new LinkedHashMap<String, Object>();
         dataMap.put("ResultCode", resultCode);
@@ -251,6 +259,7 @@ public class MonitorStatService implements DruidStatServiceMBean {
     }
 
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getSpringStatDataList(Map<String, String> parameters) {
         List<Map<String, Object>> array = SpringStatManager.getInstance().getMethodStatData();
         return comparatorOrderBy(array, parameters);
@@ -283,29 +292,36 @@ public class MonitorStatService implements DruidStatServiceMBean {
         return jsonObject.toJSONString();
     }
 
+    /** 由 WebAppStatManager.getInstance 完成返回值计算。 */
     private Map<String, Object> getWebURIStatData(String uri) {
         return WebAppStatManager.getInstance().getURIStatData(uri);
     }
 
+    /** 由 WebAppStatManager.getInstance 完成返回值计算。 */
     private Map<String, Object> getWebSessionStatData(String sessionId) {
         return WebAppStatManager.getInstance().getSessionStat(sessionId);
     }
 
+    /** 由 SpringStatManager.getInstance 完成返回值计算。 */
     private Map<String, Object> getSpringMethodStatData(String clazz, String method) {
         return SpringStatManager.getInstance().getMethodStatData(clazz, method);
     }
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getWebSessionStatDataList(Map<String, String> parameters) {
         List<Map<String, Object>> array = WebAppStatManager.getInstance().getSessionStatData();
         return comparatorOrderBy(array, parameters);
     }
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getWebAppStatDataList(Map<String, String> parameters) {
         List<Map<String, Object>> array = WebAppStatManager.getInstance().getWebAppStatData();
         return comparatorOrderBy(array, parameters);
     }
 
     /**
+     * 本方法向 service 等本类调用点返回 String。
+     *
      * 获取sql详情
      *
      * @param id
@@ -320,6 +336,7 @@ public class MonitorStatService implements DruidStatServiceMBean {
         return JSON.toJSONString(sqlDetailResult);
     }
 
+    /** 本方法向 service 等本类调用点返回 String。 */
     public String getPoolingConnectionInfoByDataSourceId(Integer id, String serviceId) {
         getAllServiceNodeMap();
         ServiceNode serviceNode = serviceIdMap.get(serviceId);
@@ -329,6 +346,8 @@ public class MonitorStatService implements DruidStatServiceMBean {
     }
 
     /**
+     * 按请求挑选实例并查询 SQL 统计，将各节点返回的 SQL 行整理为管理端响应。
+     *
      * SQL监控列表
      *
      * @param parameters
@@ -375,6 +394,8 @@ public class MonitorStatService implements DruidStatServiceMBean {
     }
 
     /**
+     * 逐个请求目标实例的数据源统计，再把各实例的返回内容整理成集中展示结果。
+     *
      * 数据源监控
      *
      * @param
@@ -409,6 +430,8 @@ public class MonitorStatService implements DruidStatServiceMBean {
 
 
     /**
+     * 结合目标节点与监控路径拼出远端请求地址，并处理需要带给目标实例的查询参数。
+     *
      * 拼接url
      *
      * @param parameters
@@ -435,6 +458,8 @@ public class MonitorStatService implements DruidStatServiceMBean {
     }
 
     /**
+     * 本方法向 service 等本类调用点返回 Map&lt;String, String&gt;。
+     *
      * 处理请求参数
      *
      * @param url
@@ -466,6 +491,7 @@ public class MonitorStatService implements DruidStatServiceMBean {
         return parameters;
     }
 
+    /** 本方法向 getSpringStatDataList、getWebURIStatDataList 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> comparatorOrderBy(List<Map<String, Object>> array, Map<String, String> parameters) {
         // when open the stat page before executing some sql
         if (array == null || array.isEmpty()) {

@@ -36,6 +36,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.Arrays;
 import java.util.List;
 
+/** 从词法输入构建 odps 方言的表达式节点。实现继承 HiveExprParser，重点读方言覆盖的解析入口。 */
 public class OdpsExprParser extends HiveExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -97,6 +98,7 @@ public class OdpsExprParser extends HiveExprParser {
         return sqlExpr;
     }
 
+    /** 以 LPAREN、COMMA、RPAREN 等标记区分语法分支。 */
     @Override
     protected SQLExpr primaryIn(SQLExpr sqlExpr) {
         String str = lexer.stringVal();
@@ -133,6 +135,7 @@ public class OdpsExprParser extends HiveExprParser {
         return sqlExpr;
     }
 
+    /** 按 SQLArrayExpr 等对象类型分派，相关处理可继续读 primary。 */
     @Override
     protected SQLExpr primaryColonColon(SQLExpr sqlExpr) {
         lexer.nextToken();
@@ -147,6 +150,7 @@ public class OdpsExprParser extends HiveExprParser {
         return sqlExpr;
     }
 
+    /** 处理 USING 对应的词法标记，内部用 identifierEquals 继续解析。 */
     @Override
     protected void methodRestUsing(SQLMethodInvokeExpr methodInvokeExpr) {
         if (lexer.identifierEquals(FnvHash.Constants.USING)) {
@@ -155,6 +159,7 @@ public class OdpsExprParser extends HiveExprParser {
             methodInvokeExpr.setUsing(using);
         }
     }
+    /** 以 LITERAL_INT、LITERAL_FLOAT、DOT 等标记区分语法分支。 */
     protected String doRestSpecific(SQLExpr expr) {
         String name = null;
         if ((lexer.token() == Token.LITERAL_INT || lexer.token() == Token.LITERAL_FLOAT)) {
@@ -181,6 +186,7 @@ public class OdpsExprParser extends HiveExprParser {
         return notRationalRest(expr, false);
     }
 
+    /** 解析 DATA TYPE COMPLEX 时识别 LT、COMMA、GT 词法标记。 */
     @Override
     protected void parseDataTypeComplex(StringBuilder typeName) {
         if (lexer.token() == Token.LT && dbType == DbType.odps) {
@@ -201,6 +207,7 @@ public class OdpsExprParser extends HiveExprParser {
         }
     }
 
+    /** 解析 COLUMN COMMENT LITERAL CHARS REST 时识别 LITERAL_ALIAS、LITERAL_CHARS 词法标记。 */
     @Override
     protected void parseColumnCommentLiteralCharsRest(StringBuilder stringVal) {
         for (; ; ) {
@@ -221,6 +228,7 @@ public class OdpsExprParser extends HiveExprParser {
         }
     }
 
+    /** 解析 ASSIGN ITEM DOT 时识别 DOT 词法标记。 */
     @Override
     protected void parseAssignItemDot() {
         if (lexer.token() == Token.DOT) {
@@ -235,6 +243,7 @@ public class OdpsExprParser extends HiveExprParser {
         }
     }
 
+    /** 解析 ASSIGN ITEM TBL PROPERTIES 时识别 LPAREN 词法标记，本分支构造 SQLListExpr、SQLIdentifierExpr。 */
     @Override
     protected boolean parseAssignItemTblProperties(SQLAssignItem item) {
         if (lexer.token() == Token.LPAREN) {
@@ -247,6 +256,7 @@ public class OdpsExprParser extends HiveExprParser {
         return false;
     }
 
+    /** 解析 ASSIGN ITEM SQL PROPERTY EXPR AND SUB 时识别 SUB、IDENTIFIER 词法标记。 */
     @Override
     protected SQLExpr parseAssignItemSQLPropertyExprAndSub(SQLExpr sqlExpr) {
         if (sqlExpr instanceof SQLPropertyExpr && lexer.token() == Token.SUB) {
@@ -263,6 +273,7 @@ public class OdpsExprParser extends HiveExprParser {
         return sqlExpr;
     }
 
+    /** 解析 ASSIGN ITEM SQL PROPERTY 时识别 LPAREN、RPAREN、BY 词法标记。 */
     @Override
     protected SQLExpr parseAssignItemSQLPropertyExpr(SQLExpr sqlExpr) {
         if (sqlExpr instanceof SQLPropertyExpr) {
@@ -302,6 +313,7 @@ public class OdpsExprParser extends HiveExprParser {
         return sqlExpr;
     }
 
+    /** 解析 ASSIGN ITEM SQL METHOD INVOKE 时处理当前语法分支，本分支构造 SQLPropertyExpr、SQLIdentifierExpr 等。 */
     @Override
     protected boolean parseAssignItemSQLMethodInvokeExpr(SQLExpr sqlExpr, SQLAssignItem item) {
         if (sqlExpr instanceof SQLMethodInvokeExpr) {
@@ -325,6 +337,7 @@ public class OdpsExprParser extends HiveExprParser {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSetStatement，对应分支可在此方法中定位。 */
     @Override
     protected void parseAssignItemEq(SQLObject parent) {
         if (parent instanceof SQLSetStatement || parent == null) {
@@ -334,6 +347,7 @@ public class OdpsExprParser extends HiveExprParser {
         }
     }
 
+    /** 解析 ASSIGN ITEM SQL IDENTIFIER EXPR AND VARIANT 时识别 IDENTIFIER 词法标记。 */
     @Override
     protected void parseAssignItemSQLIdentifierExprAndVariant(SQLIdentifierExpr ident) {
         if (lexer.identifierEquals(FnvHash.Constants.CLUSTER)
@@ -351,6 +365,7 @@ public class OdpsExprParser extends HiveExprParser {
             }
         }
     }
+    /** 解析 ASSIGN ITEM SQL IDENTIFIER 时识别 IDENTIFIER 词法标记。 */
     @Override
     protected void parseAssignItemSQLIdentifierExpr(SQLExpr sqlExpr) {
         if (sqlExpr instanceof SQLIdentifierExpr) {
@@ -367,6 +382,7 @@ public class OdpsExprParser extends HiveExprParser {
         }
     }
 
+    /** 解析 ASSIGN ITEM ON LITERAL FLOAT 时识别 LITERAL_FLOAT 词法标记，本分支构造 SQLIdentifierExpr。 */
     @Override
     protected SQLExpr parseAssignItemOnLiteralFloat(SQLExpr sqlExpr) {
         while (lexer.token() == Token.LITERAL_FLOAT && lexer.numberString().startsWith(".")) {
@@ -387,6 +403,7 @@ public class OdpsExprParser extends HiveExprParser {
         return sqlExpr;
     }
 
+    /** 解析 ASSIGN ITEM ON COMMA 时识别 COMMA、SET 词法标记，本分支构造 SQLListExpr。 */
     @Override
     protected void parseAssignItemOnComma(SQLExpr sqlExpr, SQLAssignItem item, SQLObject parent) {
         if (lexer.token() == Token.COMMA
@@ -410,6 +427,7 @@ public class OdpsExprParser extends HiveExprParser {
         }
     }
 
+    /** 初始化 OdpsExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public OdpsExprParser(Lexer lexer) {
         super(lexer);
         this.dbType = DbType.odps;
@@ -423,6 +441,7 @@ public class OdpsExprParser extends HiveExprParser {
         this.lexer.nextToken();
     }
 
+    /** 解析 ALIAS 时处理当前语法分支，本分支构造 SQLCharExpr。 */
     protected SQLExpr parseAliasExpr(String alias) {
         String chars = alias.substring(1, alias.length() - 1);
         return new SQLCharExpr(chars);
@@ -430,6 +449,7 @@ public class OdpsExprParser extends HiveExprParser {
 
     static final long GSONBUILDER = FnvHash.fnv1a_64_lower("GSONBUILDER");
 
+    /** 解析 SELECT ITEM 时识别 IDENTIFIER、LITERAL_CHARS、LITERAL_ALIAS 等词法标记，本分支构造 SQLDateTimeExpr、SQLDateExpr 等。 */
     @Override
     public SQLSelectItem parseSelectItem() {
         SQLExpr expr;
@@ -534,6 +554,7 @@ public class OdpsExprParser extends HiveExprParser {
         return item;
     }
 
+    /** 以 COLON、LITERAL_INT、LBRACKET、RBRACKET 等标记区分语法分支，内部用 primaryRest、identifierEquals 等继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (lexer.token() == Token.COLON) {
             lexer.nextToken();
@@ -766,6 +787,7 @@ public class OdpsExprParser extends HiveExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public SQLExpr relationalRest(SQLExpr expr) {
         if (lexer.identifierEquals("REGEXP")) {
             lexer.nextToken();
@@ -779,11 +801,13 @@ public class OdpsExprParser extends HiveExprParser {
         return super.relationalRest(expr);
     }
 
+    /** 构造 OdpsSelectParser 时会创建 OdpsSelectParser。 */
     @Override
     public OdpsSelectParser createSelectParser() {
         return new OdpsSelectParser(this);
     }
 
+    /** 以 SEMI、COLONEQ 等标记区分语法分支。 */
     @Override
     protected SQLExpr relationalRestEqeq(SQLExpr expr) {
         Lexer.SavePoint mark = lexer.mark();
@@ -807,6 +831,7 @@ public class OdpsExprParser extends HiveExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.Equality, rightExp, dbType);
     }
 
+    /** 处理 STRUCT 对应的词法标记。 */
     @Override
     protected SQLExpr methodRest(SQLExpr expr, boolean acceptLPAREN) {
         if (expr instanceof SQLIdentifierExpr) {
@@ -823,6 +848,7 @@ public class OdpsExprParser extends HiveExprParser {
         return super.methodRest(expr, acceptLPAREN);
     }
 
+    /** 本方法向 primaryRest 等本类调用点返回 SQLName。 */
     @Override
     public SQLName name() {
         SQLObject locationHolder = null;
@@ -840,6 +866,7 @@ public class OdpsExprParser extends HiveExprParser {
         return name;
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestVariant(SQLExpr expr) {
         return expr;
     }

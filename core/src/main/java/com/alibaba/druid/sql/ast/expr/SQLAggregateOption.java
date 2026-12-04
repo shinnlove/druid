@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.ast.expr;
 
+/** 列举通用 SQL 节点的 SQLAggregateOption 取值，包括 DISTINCT、ALL、UNIQUE 等。 */
 public enum SQLAggregateOption {
     DISTINCT,
     ALL,

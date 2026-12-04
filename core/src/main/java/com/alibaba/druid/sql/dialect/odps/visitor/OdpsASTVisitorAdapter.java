@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.odps.visitor;
 
 import com.alibaba.druid.sql.dialect.hive.visitor.HiveASTVisitorAdapter;
 
+/** 组合 odps 方言的访问器能力。由 HiveASTVisitorAdapter 提供基础实现。 */
 public class OdpsASTVisitorAdapter extends HiveASTVisitorAdapter implements OdpsASTVisitor {
 }

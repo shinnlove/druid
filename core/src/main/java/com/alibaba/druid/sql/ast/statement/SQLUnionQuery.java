@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.*;
 
+/** 通用 SQL 的 UNION QUERY 语法节点，保存 with、relations、运算符等。 */
 public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObject {
     protected SQLWithSubqueryClause with;
     private List<SQLSelectQuery> relations = new ArrayList<SQLSelectQuery>();
@@ -32,10 +33,12 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
     private SQLLimit limit;
     private DbType dbType;
 
+    /** 取得运算符对应的 SQLUnionOperator 子结构。 */
     public SQLUnionOperator getOperator() {
         return operator;
     }
 
+    /** 把传入的 SQLUnionOperator 直接保存为运算符。 */
     public void setOperator(SQLUnionOperator operator) {
         this.operator = operator;
     }
@@ -43,24 +46,29 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
     public SQLUnionQuery() {
     }
 
+    /** 初始化 SQLUnionQuery，保存数据库方言。 */
     public SQLUnionQuery(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 初始化 SQLUnionQuery，保存运算符。 */
     public SQLUnionQuery(SQLSelectQuery left, SQLUnionOperator operator, SQLSelectQuery right) {
         this.setLeft(left);
         this.operator = operator;
         this.setRight(right);
     }
 
+    /** 返回对象持有的 relations 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectQuery> getRelations() {
         return relations;
     }
 
+    /** 由 relations.isEmpty 完成返回值计算。 */
     public boolean isEmpty() {
         return relations.isEmpty();
     }
 
+    /** 追加 relation，并把传入子节点的父引用指向当前 SQLUnionQuery，使其能回溯所属语法结构。 */
     public void addRelation(SQLSelectQuery relation) {
         if (relation != null) {
             relation.setParent(this);
@@ -69,6 +77,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         relations.add(relation);
     }
 
+    /** 本方法向 getFirstQueryBlock、getChildren 等本类调用点返回 SQLSelectQuery。 */
     public SQLSelectQuery getLeft() {
         if (relations.isEmpty()) {
             return null;
@@ -76,6 +85,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         return relations.get(0);
     }
 
+    /** 设置左操作数，并把传入子节点的父引用指向当前 SQLUnionQuery，使其能回溯所属语法结构。 */
     public void setLeft(SQLSelectQuery left) {
         if (left != null) {
             left.setParent(this);
@@ -90,6 +100,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         }
     }
 
+    /** 本方法向 getChildren 等本类调用点返回 SQLSelectQuery。 */
     public SQLSelectQuery getRight() {
         if (relations.size() < 2) {
             return null;
@@ -101,6 +112,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         throw new UnsupportedOperationException("multi-union");
     }
 
+    /** 设置右操作数，并把传入子节点的父引用指向当前 SQLUnionQuery，使其能回溯所属语法结构。 */
     public void setRight(SQLSelectQuery right) {
         if (right != null) {
             right.setParent(this);
@@ -119,10 +131,12 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         }
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return orderBy;
     }
 
+    /** 设置 ORDER BY 排序子句，并把传入子节点的父引用指向当前 SQLUnionQuery，使其能回溯所属语法结构。 */
     public void setOrderBy(SQLOrderBy orderBy) {
         if (orderBy != null) {
             orderBy.setParent(this);
@@ -130,6 +144,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         this.orderBy = orderBy;
     }
 
+    /** 将当前 SQLUnionQuery 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -152,10 +167,12 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         visitor.endVisit(this);
     }
 
+    /** 取得 LIMIT 结果集范围对应的 SQLLimit 子结构。 */
     public SQLLimit getLimit() {
         return limit;
     }
 
+    /** 设置 LIMIT 结果集范围，并把传入子节点的父引用指向当前 SQLUnionQuery，使其能回溯所属语法结构。 */
     public void setLimit(SQLLimit limit) {
         if (limit != null) {
             limit.setParent(this);
@@ -163,6 +180,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         this.limit = limit;
     }
 
+    /** 构造 SQLUnionQuery 的副本，with、relation、ORDER BY 排序子句等使用各自的 clone 复制。 */
     public SQLUnionQuery clone() {
         SQLUnionQuery x = new SQLUnionQuery();
 
@@ -192,6 +210,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         return x;
     }
 
+    /** 按 SQLSelectQueryBlock、SQLUnionQuery 等对象类型分派，相关处理可继续读 getLeft。 */
     public SQLSelectQueryBlock getFirstQueryBlock() {
         SQLSelectQuery left = getLeft();
 
@@ -206,14 +225,17 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         return null;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 更新数据库方言，后续读取使用当前字段 dbType。 */
     public void setDbType(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     public boolean replace(SQLSelectQuery cmp, SQLSelectQuery target) {
         for (int i = 0; i < relations.size(); i++) {
             SQLSelectQuery r = relations.get(i);
@@ -229,6 +251,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         return false;
     }
 
+    /** 以子节点列表形式暴露右操作数、leftRight、leftLeft、左操作数，供外部统一遍历。 */
     public List<SQLSelectQuery> getChildren() {
         boolean bracket = this.parenthesized && !(parent instanceof SQLUnionQueryTableSource);
 
@@ -276,10 +299,12 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         return Arrays.asList(left, right);
     }
 
+    /** 取得 with 对应的 SQLWithSubqueryClause 子结构。 */
     public SQLWithSubqueryClause getWith() {
         return with;
     }
 
+    /** 设置 with，并把传入子节点的父引用指向当前 SQLUnionQuery，使其能回溯所属语法结构。 */
     public void setWith(SQLWithSubqueryClause x) {
         if (x != null) {
             x.setParent(this);
@@ -287,6 +312,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         this.with = x;
     }
 
+    /** 比较节点时使用 parenthesized、with、relations 等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -319,6 +345,7 @@ public class SQLUnionQuery extends SQLSelectQueryBase implements SQLDbTypedObjec
         return dbType == that.dbType;
     }
 
+    /** 按 with、relations、运算符等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = (parenthesized ? 1 : 0);

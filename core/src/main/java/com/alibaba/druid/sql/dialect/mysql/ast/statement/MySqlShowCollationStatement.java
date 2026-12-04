@@ -18,10 +18,12 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW COLLATION 语句节点，保存 WHERE 筛选条件、匹配模式。 */
 public class MySqlShowCollationStatement extends MySqlStatementImpl implements MySqlShowStatement {
     private SQLExpr where;
     private SQLExpr pattern;
 
+    /** 将当前 MySqlShowCollationStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 WHERE 筛选条件、匹配模式，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, where);
@@ -30,18 +32,22 @@ public class MySqlShowCollationStatement extends MySqlStatementImpl implements M
         visitor.endVisit(this);
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 WHERE 筛选条件。 */
     public void setWhere(SQLExpr where) {
         this.where = where;
     }
 
+    /** 取得匹配模式对应的 SQLExpr 子结构。 */
     public SQLExpr getPattern() {
         return pattern;
     }
 
+    /** 把传入的 SQLExpr 直接保存为匹配模式。 */
     public void setPattern(SQLExpr pattern) {
         this.pattern = pattern;
     }

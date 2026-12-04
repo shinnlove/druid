@@ -32,6 +32,7 @@ import com.alibaba.druid.util.MySqlUtils;
 import java.util.HashSet;
 import java.util.Set;
 
+/** 从词法输入构建 mysql 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class MySqlCreateTableParser extends SQLCreateTableParser {
     protected final Set<Long> supportOptions = new HashSet<>();
 
@@ -75,19 +76,23 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 通过父类构造入口传递 new MySqlExprParser(sql)。 */
     public MySqlCreateTableParser(String sql) {
         super(new MySqlExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public MySqlCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 本方法向 parseCreateTable、parseLocalPartitionBy 等本类调用点返回 MySqlExprParser。 */
     @Override
     public MySqlExprParser getExprParser() {
         return (MySqlExprParser) exprParser;
     }
 
+    /** 解析 CREATE TABLE 时识别 CREATE、HINT、TABLE 等词法标记，本分支构造 MySqlCreateTableStatement、MySqlSelectParser 等。 */
     public MySqlCreateTableStatement parseCreateTable() {
         MySqlCreateTableStatement stmt = new MySqlCreateTableStatement();
         if (lexer.hasComment() && lexer.isKeepComments()) {
@@ -563,6 +568,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return stmt;
     }
 
+    /** 解析 LOCAL PARTITION BY 时识别 PARTITION、BY、LPAREN 等词法标记，本分支构造 SQLPartitionByRange。 */
     public SQLPartitionBy parseLocalPartitionBy() {
         lexer.nextToken();
         accept(Token.PARTITION);
@@ -608,6 +614,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return partitionClause;
     }
 
+    /** 解析 OPTION 时识别 IDENTIFIER、EQ 词法标记。 */
     protected boolean parseOption(MySqlCreateTableStatement stmt) {
         if (lexer.token() == Token.IDENTIFIER
                 && supportOptions.contains(lexer.hashLCase())
@@ -625,6 +632,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return false;
     }
 
+    /** 解析 OPTIONS 时识别 COMMA、EQ、MERGE 等词法标记，本分支构造 SQLIdentifierExpr、SQLListExpr 等。 */
     protected void parseOptions(MySqlCreateTableStatement stmt) {
         for (; ; ) {
             if (lexer.token() == Token.COMMA) {
@@ -1029,6 +1037,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 PARTITION BY 时识别 BY、KEY、EQ 等词法标记，本分支构造 MySqlPartitionByKey、SQLPartitionByHash 等。 */
     public SQLPartitionBy parsePartitionBy() {
         lexer.nextToken();
         accept(Token.BY);
@@ -1169,6 +1178,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return partitionClause;
     }
 
+    /** 以 LPAREN、RPAREN、COMMA 等标记区分语法分支。 */
     protected SQLPartitionByRange partitionByRange1() {
         acceptIdentifier("RANGE");
 
@@ -1194,6 +1204,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return clause;
     }
 
+    /** 以 VALUE、LPAREN、RPAREN 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLPartitionByValue partitionByValue() {
         SQLPartitionByValue clause = new SQLPartitionByValue();
         if (lexer.identifierEquals(FnvHash.Constants.VALUE)) {
@@ -1208,6 +1219,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return clause;
     }
 
+    /** 以 RANGE、LPAREN、RPAREN、COMMA 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLPartitionByRange partitionByRange() {
         SQLPartitionByRange clause = new SQLPartitionByRange();
         if (lexer.identifierEquals(FnvHash.Constants.RANGE)) {
@@ -1245,6 +1257,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return clause;
     }
 
+    /** 以 PARTITIONS、TBPARTITIONS、DBPARTITIONS、PARTITION 等标记区分语法分支，内部用 identifierEquals、parseColumn 等继续解析。 */
     protected void partitionClauseRest(SQLPartitionBy clause) {
         if (lexer.identifierEquals(FnvHash.Constants.PARTITIONS)
                 || lexer.identifierEquals(FnvHash.Constants.TBPARTITIONS)
@@ -1460,6 +1473,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 TABLE OPTION CHARSET OR COLLATE 时识别 SET、EQ、IDENTIFIER 等词法标记，本分支构造 SQLIdentifierExpr、SQLCharExpr。 */
     private boolean parseTableOptionCharsetOrCollate(MySqlCreateTableStatement stmt) {
         if (lexer.identifierEquals("CHARACTER")) {
             lexer.nextToken();
@@ -1521,6 +1535,7 @@ public class MySqlCreateTableParser extends SQLCreateTableParser {
         return false;
     }
 
+    /** 解析 CONSTRAINT 时识别 CONSTRAINT、IDENTIFIER、KEY 等词法标记，本分支构造 MySqlKey、SQLCheck。 */
     protected SQLTableConstraint parseConstraint() {
         SQLName name = null;
         boolean hasConstaint = false;

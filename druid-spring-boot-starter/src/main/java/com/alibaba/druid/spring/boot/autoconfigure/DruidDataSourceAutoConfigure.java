@@ -37,6 +37,8 @@ import org.springframework.context.annotation.Import;
 import javax.sql.DataSource;
 
 /**
+ * 通过 Spring Boot 自动配置条件选择 Druid 数据源并导入监控相关配置。数据源、Web 统计过滤器和控制台 Servlet 各自有装配条件。
+ *
  * @author lihengming [89921218@qq.com]
  */
 @Configuration
@@ -54,6 +56,8 @@ public class DruidDataSourceAutoConfigure {
     private static final Logger LOGGER = LoggerFactory.getLogger(DruidDataSourceAutoConfigure.class);
 
     /**
+     * 返回 DruidDataSourceWrapper 实例，供调用方继续使用。
+     *
      * Not setting initMethod of annotation {@code @Bean} is to avoid failure when inspecting
      * the bean definition at the build time. The {@link DruidDataSource#init()} will be called
      * at the end of {@link DruidDataSourceWrapper#afterPropertiesSet()}.

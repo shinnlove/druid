@@ -20,35 +20,45 @@ import com.alibaba.druid.sql.ast.SQLLimit;
 import com.alibaba.druid.sql.ast.SQLOrderBy;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW SEQUENCES 语句节点，保存 ORDER BY 排序子句、WHERE 筛选条件、LIMIT 结果集范围。 */
 public class MySqlShowSequencesStatement extends MySqlStatementImpl implements MySqlShowStatement {
     private SQLOrderBy orderBy;
     private SQLExpr where;
     private SQLLimit limit;
 
+    /** 取得 LIMIT 结果集范围对应的 SQLLimit 子结构。 */
     public SQLLimit getLimit() {
         return limit;
     }
 
+    /** 把传入的 SQLLimit 直接保存为 LIMIT 结果集范围。 */
     public void setLimit(SQLLimit limit) {
         this.limit = limit;
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return orderBy;
     }
 
+    /** 把传入的 SQLOrderBy 直接保存为 ORDER BY 排序子句。 */
     public void setOrderBy(SQLOrderBy orderBy) {
         this.orderBy = orderBy;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 WHERE 筛选条件。 */
     public void setWhere(SQLExpr where) {
         this.where = where;
     }
 
+    /**
+     * 将当前 MySqlShowSequencesStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，最后回调 endVisit。
+     */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, where);

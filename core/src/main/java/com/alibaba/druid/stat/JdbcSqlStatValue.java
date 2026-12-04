@@ -27,6 +27,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+/** 把一条 SQL 的指标整理成供监控或采集使用的数值对象。getData 将内部字段映射成页面 JSON 所使用的列名。 */
 @MTable(name = "druid_sql")
 public class JdbcSqlStatValue {
     protected long id;
@@ -262,30 +263,37 @@ public class JdbcSqlStatValue {
         };
     }
 
+    /** 本方法向 getData 等本类调用点返回 long。 */
     public long getExecuteCount() {
         return executeErrorCount + executeSuccessCount;
     }
 
+    /** 从内部计时值换算 getExecuteMillisMax 所用单位，计算为 executeSpanNanoMax / (1000 * 1000)。 */
     public long getExecuteMillisMax() {
         return executeSpanNanoMax / (1000 * 1000);
     }
 
+    /** 从内部计时值换算 getExecuteMillisTotal 所用单位，计算为 executeSpanNanoTotal / (1000 * 1000)。 */
     public long getExecuteMillisTotal() {
         return executeSpanNanoTotal / (1000 * 1000);
     }
 
+    /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
     public String getSql() {
         return sql;
     }
 
+    /** 更新 SQL 文本，后续读取使用当前字段 sql。 */
     public void setSql(String sql) {
         this.sql = sql;
     }
 
+    /** 读取 SQL 哈希，结果来自当前对象的 sqlHash 字段。 */
     public long getSqlHash() {
         return sqlHash;
     }
 
+    /** 更新 SQL 哈希，后续读取使用当前字段 sqlHash。 */
     public void setSqlHash(long sqlHash) {
         this.sqlHash = sqlHash;
     }
@@ -294,22 +302,27 @@ public class JdbcSqlStatValue {
         return id;
     }
 
+    /** 将 id 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setId(long id) {
         this.id = id;
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public String getDataSource() {
         return dataSource;
     }
 
+    /** 更新数据源，后续读取使用当前字段 dataSource。 */
     public void setDataSource(String dataSource) {
         this.dataSource = dataSource;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 executeLastStartTime 数值。 */
     public long getExecuteLastStartTimeMillis() {
         return executeLastStartTime;
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getExecuteLastStartTime() {
         if (executeLastStartTime <= 0) {
             return null;
@@ -318,30 +331,37 @@ public class JdbcSqlStatValue {
         return new Date(executeLastStartTime);
     }
 
+    /** 将 executeLastStartTime 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteLastStartTime(long executeLastStartTime) {
         this.executeLastStartTime = executeLastStartTime;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 executeBatchSizeTotal 数值。 */
     public long getExecuteBatchSizeTotal() {
         return executeBatchSizeTotal;
     }
 
+    /** 将 executeBatchSizeTotal 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteBatchSizeTotal(long executeBatchSizeTotal) {
         this.executeBatchSizeTotal = executeBatchSizeTotal;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 executeBatchSizeMax 数值。 */
     public int getExecuteBatchSizeMax() {
         return executeBatchSizeMax;
     }
 
+    /** 将 executeBatchSizeMax 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteBatchSizeMax(int executeBatchSizeMax) {
         this.executeBatchSizeMax = executeBatchSizeMax;
     }
 
+    /** 读取执行成功数，结果来自当前对象的 executeSuccessCount 字段。 */
     public long getExecuteSuccessCount() {
         return executeSuccessCount;
     }
 
+    /** 更新执行成功数，后续读取使用当前字段 executeSuccessCount。 */
     public void setExecuteSuccessCount(long executeSuccessCount) {
         this.executeSuccessCount = executeSuccessCount;
     }
@@ -350,6 +370,7 @@ public class JdbcSqlStatValue {
         return executeSpanNanoTotal;
     }
 
+    /** 将 executeSpanNanoTotal 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteSpanNanoTotal(long executeSpanNanoTotal) {
         this.executeSpanNanoTotal = executeSpanNanoTotal;
     }
@@ -358,70 +379,87 @@ public class JdbcSqlStatValue {
         return executeSpanNanoMax;
     }
 
+    /** 将 executeSpanNanoMax 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteSpanNanoMax(long executeSpanNanoMax) {
         this.executeSpanNanoMax = executeSpanNanoMax;
     }
 
+    /** 读取正在执行数，结果来自当前对象的 runningCount 字段。 */
     public int getRunningCount() {
         return runningCount;
     }
 
+    /** 更新正在执行数，后续读取使用当前字段 runningCount。 */
     public void setRunningCount(int runningCount) {
         this.runningCount = runningCount;
     }
 
+    /** 读取最大并发数，结果来自当前对象的 concurrentMax 字段。 */
     public int getConcurrentMax() {
         return concurrentMax;
     }
 
+    /** 更新最大并发数，后续读取使用当前字段 concurrentMax。 */
     public void setConcurrentMax(int concurrentMax) {
         this.concurrentMax = concurrentMax;
     }
 
+    /** 读取 resultSetHoldTimeNano 纳秒值，结果来自当前对象的 resultSetHoldTimeNano 字段。 */
     public long getResultSetHoldTimeNano() {
         return resultSetHoldTimeNano;
     }
 
+    /** 更新 resultSetHoldTimeNano 纳秒值，后续读取使用当前字段 resultSetHoldTimeNano。 */
     public void setResultSetHoldTimeNano(long resultSetHoldTimeNano) {
         this.resultSetHoldTimeNano = resultSetHoldTimeNano;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 executeAndResultSetHoldTime 数值。 */
     public long getExecuteAndResultSetHoldTimeNano() {
         return executeAndResultSetHoldTime;
     }
 
+    /** 将 executeAndResultSetHoldTime 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteAndResultSetHoldTime(long executeAndResultSetHoldTime) {
         this.executeAndResultSetHoldTime = executeAndResultSetHoldTime;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 更新名称节点，后续读取使用当前字段 name。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 本方法向 getData 等本类调用点返回 String。 */
     public String getFile() {
         return file;
     }
 
+    /** 将 file 文本写入当前 JdbcSqlStatValue 实例。 */
     public void setFile(String file) {
         this.file = file;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public String getDbType() {
         return dbType;
     }
 
+    /** 更新数据库方言，后续读取使用当前字段 dbType。 */
     public void setDbType(String dbType) {
         this.dbType = dbType;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 executeNanoSpanMaxOccurTime 数值。 */
     public long getExecuteNanoSpanMaxOccurTimeMillis() {
         return executeNanoSpanMaxOccurTime;
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getExecuteNanoSpanMaxOccurTime() {
         if (executeNanoSpanMaxOccurTime <= 0) {
             return null;
@@ -429,6 +467,7 @@ public class JdbcSqlStatValue {
         return new Date(executeNanoSpanMaxOccurTime);
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getExecuteErrorLastTime() {
         if (executeErrorLastTime <= 0) {
             return null;
@@ -436,18 +475,22 @@ public class JdbcSqlStatValue {
         return new Date(executeErrorLastTime);
     }
 
+    /** 将 executeNanoSpanMaxOccurTime 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteNanoSpanMaxOccurTime(long executeNanoSpanMaxOccurTime) {
         this.executeNanoSpanMaxOccurTime = executeNanoSpanMaxOccurTime;
     }
 
+    /** 读取执行错误数，结果来自当前对象的 executeErrorCount 字段。 */
     public long getExecuteErrorCount() {
         return executeErrorCount;
     }
 
+    /** 更新执行错误数，后续读取使用当前字段 executeErrorCount。 */
     public void setExecuteErrorCount(long executeErrorCount) {
         this.executeErrorCount = executeErrorCount;
     }
 
+    /** 向调用方提供当前对象持有的 Throwable，底层引用保存在 executeErrorLast。 */
     public Throwable getExecuteErrorLast() {
         return executeErrorLast;
     }
@@ -462,50 +505,62 @@ public class JdbcSqlStatValue {
         }
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 executeErrorLastTime 数值。 */
     public long getExecuteErrorLastTimeMillis() {
         return executeErrorLastTime;
     }
 
+    /** 将 executeErrorLastTime 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setExecuteErrorLastTime(long executeErrorLastTime) {
         this.executeErrorLastTime = executeErrorLastTime;
     }
 
+    /** 读取更新行数，结果来自当前对象的 updateCount 字段。 */
     public long getUpdateCount() {
         return updateCount;
     }
 
+    /** 更新更新行数，后续读取使用当前字段 updateCount。 */
     public void setUpdateCount(long updateCount) {
         this.updateCount = updateCount;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 updateCountMax 数值。 */
     public long getUpdateCountMax() {
         return updateCountMax;
     }
 
+    /** 将 updateCountMax 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setUpdateCountMax(long updateCountMax) {
         this.updateCountMax = updateCountMax;
     }
 
+    /** 读取实际读取行数，结果来自当前对象的 fetchRowCount 字段。 */
     public long getFetchRowCount() {
         return fetchRowCount;
     }
 
+    /** 更新实际读取行数，后续读取使用当前字段 fetchRowCount。 */
     public void setFetchRowCount(long fetchRowCount) {
         this.fetchRowCount = fetchRowCount;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 fetchRowCountMax 数值。 */
     public long getFetchRowCountMax() {
         return fetchRowCountMax;
     }
 
+    /** 将 fetchRowCountMax 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setFetchRowCountMax(long fetchRowCountMax) {
         this.fetchRowCountMax = fetchRowCountMax;
     }
 
+    /** 读取 inTransactionCount 计数，结果来自当前对象的 inTransactionCount 字段。 */
     public long getInTransactionCount() {
         return inTransactionCount;
     }
 
+    /** 更新 inTransactionCount 计数，后续读取使用当前字段 inTransactionCount。 */
     public void setInTransactionCount(long inTransactionCount) {
         this.inTransactionCount = inTransactionCount;
     }
@@ -514,58 +569,72 @@ public class JdbcSqlStatValue {
         return lastSlowParameters;
     }
 
+    /** 将 lastSlowParameters 文本写入当前 JdbcSqlStatValue 实例。 */
     public void setLastSlowParameters(String lastSlowParameters) {
         this.lastSlowParameters = lastSlowParameters;
     }
 
+    /** 读取 clobOpenCount 计数，结果来自当前对象的 clobOpenCount 字段。 */
     public long getClobOpenCount() {
         return clobOpenCount;
     }
 
+    /** 更新 clobOpenCount 计数，后续读取使用当前字段 clobOpenCount。 */
     public void setClobOpenCount(long clobOpenCount) {
         this.clobOpenCount = clobOpenCount;
     }
 
+    /** 读取 blobOpenCount 计数，结果来自当前对象的 blobOpenCount 字段。 */
     public long getBlobOpenCount() {
         return blobOpenCount;
     }
 
+    /** 更新 blobOpenCount 计数，后续读取使用当前字段 blobOpenCount。 */
     public void setBlobOpenCount(long blobOpenCount) {
         this.blobOpenCount = blobOpenCount;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 readStringLength 数值。 */
     public long getReadStringLength() {
         return readStringLength;
     }
 
+    /** 将 readStringLength 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setReadStringLength(long readStringLength) {
         this.readStringLength = readStringLength;
     }
 
+    /** 读取 JdbcSqlStatValue 保存的 readBytesLength 数值。 */
     public long getReadBytesLength() {
         return readBytesLength;
     }
 
+    /** 将 readBytesLength 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setReadBytesLength(long readBytesLength) {
         this.readBytesLength = readBytesLength;
     }
 
+    /** 读取 inputStreamOpenCount 计数，结果来自当前对象的 inputStreamOpenCount 字段。 */
     public long getInputStreamOpenCount() {
         return inputStreamOpenCount;
     }
 
+    /** 更新 inputStreamOpenCount 计数，后续读取使用当前字段 inputStreamOpenCount。 */
     public void setInputStreamOpenCount(long inputStreamOpenCount) {
         this.inputStreamOpenCount = inputStreamOpenCount;
     }
 
+    /** 读取 readerOpenCount 计数，结果来自当前对象的 readerOpenCount 字段。 */
     public long getReaderOpenCount() {
         return readerOpenCount;
     }
 
+    /** 更新 readerOpenCount 计数，后续读取使用当前字段 readerOpenCount。 */
     public void setReaderOpenCount(long readerOpenCount) {
         this.readerOpenCount = readerOpenCount;
     }
 
+    /** 本方法向 getData 等本类调用点返回 long[]。 */
     public long[] getHistogramValues() {
         return new long[]{
                 //
@@ -580,6 +649,7 @@ public class JdbcSqlStatValue {
         };
     }
 
+    /** 本方法向 getData 等本类调用点返回 long[]。 */
     public long[] getFetchRowCountHistogramValues() {
         return new long[]{
                 //
@@ -592,6 +662,7 @@ public class JdbcSqlStatValue {
         };
     }
 
+    /** 本方法向 getData 等本类调用点返回 long[]。 */
     public long[] getUpdateCountHistogramValues() {
         return new long[]{
                 //
@@ -604,6 +675,7 @@ public class JdbcSqlStatValue {
         };
     }
 
+    /** 本方法向 getData 等本类调用点返回 long[]。 */
     public long[] getExecuteAndResultHoldTimeHistogramValues() {
         return new long[]{
                 //
@@ -618,14 +690,17 @@ public class JdbcSqlStatValue {
         };
     }
 
+    /** 从内部计时值换算 getResultSetHoldTimeMilis 所用单位，计算为 getResultSetHoldTimeNano() / (1000 * 1000)。 */
     public long getResultSetHoldTimeMilis() {
         return getResultSetHoldTimeNano() / (1000 * 1000);
     }
 
+    /** 从内部计时值换算 getExecuteAndResultSetHoldTimeMilis 所用单位，计算为 getExecuteAndResultSetHoldTimeNano() / (1000 * 1000)。 */
     public long getExecuteAndResultSetHoldTimeMilis() {
         return getExecuteAndResultSetHoldTimeNano() / (1000 * 1000);
     }
 
+    /** 生成可供读取的字段映射，包含 ID、DataSource、SQL、ExecuteCount 等。 */
     public Map<String, Object> getData() throws JMException {
         Map<String, Object> map = new HashMap<String, Object>(48);
 
@@ -699,6 +774,7 @@ public class JdbcSqlStatValue {
         return histogram_0_1;
     }
 
+    /** 将 histogram_0_1 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_0_1(long histogram_0_1) {
         this.histogram_0_1 = histogram_0_1;
     }
@@ -707,6 +783,7 @@ public class JdbcSqlStatValue {
         return histogram_1_10;
     }
 
+    /** 将 histogram_1_10 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_1_10(long histogram_1_10) {
         this.histogram_1_10 = histogram_1_10;
     }
@@ -715,6 +792,7 @@ public class JdbcSqlStatValue {
         return histogram_10_100;
     }
 
+    /** 将 histogram_10_100 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_10_100(int histogram_10_100) {
         this.histogram_10_100 = histogram_10_100;
     }
@@ -723,6 +801,7 @@ public class JdbcSqlStatValue {
         return histogram_100_1000;
     }
 
+    /** 将 histogram_100_1000 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_100_1000(int histogram_100_1000) {
         this.histogram_100_1000 = histogram_100_1000;
     }
@@ -731,6 +810,7 @@ public class JdbcSqlStatValue {
         return histogram_1000_10000;
     }
 
+    /** 将 histogram_1000_10000 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_1000_10000(int histogram_1000_10000) {
         this.histogram_1000_10000 = histogram_1000_10000;
     }
@@ -739,6 +819,7 @@ public class JdbcSqlStatValue {
         return histogram_10000_100000;
     }
 
+    /** 将 histogram_10000_100000 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_10000_100000(int histogram_10000_100000) {
         this.histogram_10000_100000 = histogram_10000_100000;
     }
@@ -747,6 +828,7 @@ public class JdbcSqlStatValue {
         return histogram_100000_1000000;
     }
 
+    /** 将 histogram_100000_1000000 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_100000_1000000(int histogram_100000_1000000) {
         this.histogram_100000_1000000 = histogram_100000_1000000;
     }
@@ -755,6 +837,7 @@ public class JdbcSqlStatValue {
         return histogram_1000000_more;
     }
 
+    /** 将 histogram_1000000_more 数值写入当前 JdbcSqlStatValue 实例。 */
     public void setHistogram_1000000_more(int histogram_1000000_more) {
         this.histogram_1000000_more = histogram_1000000_more;
     }

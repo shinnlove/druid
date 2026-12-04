@@ -8,13 +8,16 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 VALUES 表达式节点，保存值列表。 */
 public class SQLValuesExpr extends SQLExprImpl implements SQLReplaceable {
     private List<SQLListExpr> values = new ArrayList<SQLListExpr>();
 
+    /** 返回对象持有的 values 集合，调用方取得的是同一个容器引用。 */
     public List<SQLListExpr> getValues() {
         return values;
     }
 
+    /** 将当前 SQLValuesExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问值列表，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -23,6 +26,7 @@ public class SQLValuesExpr extends SQLExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 比较节点时使用值列表。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -37,11 +41,13 @@ public class SQLValuesExpr extends SQLExprImpl implements SQLReplaceable {
         return values.equals(that.values);
     }
 
+    /** 由 values.hashCode 完成返回值计算。 */
     @Override
     public int hashCode() {
         return values.hashCode();
     }
 
+    /** 构造 SQLValuesExpr 的副本，值使用各自的 clone 复制。 */
     @Override
     public SQLExpr clone() {
         SQLValuesExpr x = new SQLValuesExpr();
@@ -55,6 +61,7 @@ public class SQLValuesExpr extends SQLExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         for (int i = 0; i < values.size(); i++) {
@@ -67,6 +74,7 @@ public class SQLValuesExpr extends SQLExprImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 返回对象持有的 values 集合，调用方取得的是同一个容器引用。 */
     @Override
     public List getChildren() {
         return values;

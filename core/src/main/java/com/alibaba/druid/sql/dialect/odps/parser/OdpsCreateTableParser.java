@@ -27,15 +27,19 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 odps 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class OdpsCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new OdpsExprParser(sql)。 */
     public OdpsCreateTableParser(String sql) {
         super(new OdpsExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public OdpsCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 CREATE TABLE 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 OdpsCreateTableStatement、HiveInputOutputFormat 等。 */
     public SQLCreateTableStatement parseCreateTable() {
         OdpsCreateTableStatement stmt = new OdpsCreateTableStatement();
 

@@ -16,16 +16,19 @@ import com.alibaba.druid.sql.parser.*;
 import java.util.Arrays;
 import java.util.List;
 
+/** 从词法输入构建 snowflake 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class SnowflakeSelectParser extends SQLSelectParser {
     public SnowflakeSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
         dbType = DbType.snowflake;
     }
 
+    /** 构造 SQLExprParser 时会创建 SnowflakeExprParser。 */
     protected SQLExprParser createExprParser() {
         return new SnowflakeExprParser(lexer);
     }
 
+    /** 解析 TOP 时识别 TOP 词法标记，本分支构造 SQLLimit。 */
     @Override
     protected void parseTop(SQLSelectQueryBlock x) {
         // Support Snowflake SELECT TOP n syntax
@@ -38,6 +41,7 @@ public class SnowflakeSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 以 DISTINCT、ALL 等标记区分语法分支。 */
     protected void querySelectListBefore(SQLSelectQueryBlock x) {
         if (lexer.nextIf(Token.DISTINCT)) {
             x.setDistinct();
@@ -46,6 +50,7 @@ public class SnowflakeSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 以 TABLESAMPLE、VALUES 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     @Override
     protected String tableAlias(boolean must) {
         Token tok = lexer.token();
@@ -72,6 +77,7 @@ public class SnowflakeSelectParser extends SQLSelectParser {
         return super.tableAlias(must);
     }
 
+    /** 解析 SQL 时识别 LATERAL、LPAREN、SELECT 等词法标记，本分支构造 SQLSubqueryTableSource、SQLExprTableSource。 */
     @Override
     public SQLTableSource parseTableSource(boolean forFrom) {
         // Handle LATERAL as the start of a table source
@@ -109,6 +115,7 @@ public class SnowflakeSelectParser extends SQLSelectParser {
         return super.parseTableSource(forFrom);
     }
 
+    /** 解析 TABLE SOURCE REST 时识别 COMMA、LATERAL、LPAREN 等词法标记，本分支构造 SQLSubqueryTableSource、SQLExprTableSource 等。 */
     @Override
     public SQLTableSource parseTableSourceRest(SQLTableSource tableSource) {
         // Handle Time Travel: AT/BEFORE clause
@@ -176,6 +183,8 @@ public class SnowflakeSelectParser extends SQLSelectParser {
     }
 
     /**
+     * 解析 TIME TRAVEL 时识别 LPAREN、EQGT、RPAREN 词法标记。
+     *
      * Parse Snowflake Time Travel syntax: AT/BEFORE (TIMESTAMP | OFFSET | STATEMENT => value)
      */
     private SQLTableSource parseTimeTravel(SQLTableSource tableSource) {
@@ -200,6 +209,7 @@ public class SnowflakeSelectParser extends SQLSelectParser {
         return parseTableSourceRest(tableSource);
     }
 
+    /** 解析 LATERAL VIEW 时识别 VIEW、LPAREN、RPAREN 词法标记，本分支构造 SQLSubqueryTableSource、SQLJoinTableSource 等。 */
     @Override
     protected SQLTableSource parseLateralView(SQLTableSource tableSource) {
         // In Snowflake, LATERAL can be followed by:
@@ -253,11 +263,13 @@ public class SnowflakeSelectParser extends SQLSelectParser {
         return parseTableSourceRest(join);
     }
 
+    /** 由 Arrays.asList 完成返回值计算。 */
     @Override
     protected List<String> getReturningFunctions() {
         return Arrays.asList("GENERATE_SERIES", "FLATTEN", "GENERATOR", "RESULT_SCAN", "SPLIT_TO_TABLE");
     }
 
+    /** 解析 TABLE SOURCE SAMPLE 时识别 TABLESAMPLE、LPAREN、LITERAL_INT 等词法标记，本分支构造 SQLTableSampling。 */
     @Override
     public void parseTableSourceSample(SQLTableSource tableSource) {
         // Handle Snowflake SAMPLE / TABLESAMPLE syntax
@@ -306,6 +318,7 @@ public class SnowflakeSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 读取表来源，结果来自当前对象的 tableSource 字段。 */
     @Override
     protected SQLTableSource primaryTableSourceRest(SQLTableSource tableSource) {
         return tableSource;

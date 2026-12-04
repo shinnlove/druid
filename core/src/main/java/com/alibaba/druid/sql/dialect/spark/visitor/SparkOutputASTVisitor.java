@@ -22,20 +22,25 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 接收 spark 方言语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。
+ *
  * @author peiheng.qph
  * @version $Id: SparkOutputVisitor.java, v 0.1 2018年09月17日 10:40 peiheng.qph Exp $
  */
 public class SparkOutputASTVisitor extends HiveOutputVisitor implements SparkASTVisitor {
+    /** 通过父类构造入口传递 appender, dbType, dialect。 */
     public SparkOutputASTVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect) {
         super(appender, dbType, dialect);
     }
 
+    /** 构造时将 spark 方言传给父类作为解析或输出上下文。 */
     public SparkOutputASTVisitor(StringBuilder appender) {
         super(appender, DbType.spark, Spark.DIALECT);
     }
 
     //add using statment
 
+    /** 把 SQLCreateTableStatement 的访问分派到匹配的 visit 重载，由专门实现决定是否继续遍历。 */
     @Override
     public boolean visit(SQLCreateTableStatement x) {
         if (x instanceof SparkCreateTableStatement) {
@@ -44,6 +49,7 @@ public class SparkOutputASTVisitor extends HiveOutputVisitor implements SparkAST
         return super.visit(x);
     }
 
+    /** 输出 SparkCreateTableStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点、注释等，此分支使用 CREATE、TABLE IF NOT EXISTS 等关键字。 */
     @Override
     public boolean visit(SparkCreateTableStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -73,6 +79,7 @@ public class SparkOutputASTVisitor extends HiveOutputVisitor implements SparkAST
         return false;
     }
 
+    /** 将 USING 等 SQL 片段写入访问器的输出。 */
     protected void printUsing(SparkCreateTableStatement x) {
         if (x.getDatasource() != null) {
             println();
@@ -81,6 +88,7 @@ public class SparkOutputASTVisitor extends HiveOutputVisitor implements SparkAST
         }
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     protected void printTableOptions(SparkCreateTableStatement x) {
         Map<String, SQLObject> serdeProperties = x.getSerdeProperties();
         if (serdeProperties.size() > 0) {
@@ -97,6 +105,7 @@ public class SparkOutputASTVisitor extends HiveOutputVisitor implements SparkAST
         }
     }
 
+    /** 输出 SQLHexExpr 的 SQL 片段，涉及 hex。 */
     @Override
     public boolean visit(SQLHexExpr x) {
         if (this.parameterized) {
@@ -115,6 +124,7 @@ public class SparkOutputASTVisitor extends HiveOutputVisitor implements SparkAST
         return false;
     }
 
+    /** 输出 SparkCreateScanStatement 的 SQL 片段，涉及名称节点、ON 条件、USING 子句等，此分支使用 CREATE、SCAN 等关键字。 */
     public boolean visit(SparkCreateScanStatement x) {
         print0(ucase ? "CREATE " : "create ");
         print0(ucase ? "SCAN " : "scan ");
@@ -141,6 +151,7 @@ public class SparkOutputASTVisitor extends HiveOutputVisitor implements SparkAST
         return false;
     }
 
+    /** 输出 SparkCacheTableStatement 的 SQL 片段，涉及 lazy、名称节点、选项集合等，此分支使用 CACHE、TABLE 关键字。 */
     public boolean visit(SparkCacheTableStatement x) {
         print0(ucase ? "CACHE " : "cache ");
         if (x.isLazy()) {

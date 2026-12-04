@@ -18,6 +18,8 @@ package com.alibaba.druid.proxy.jdbc;
 import java.sql.CallableStatement;
 
 /**
+ * 定义 CallableStatementProxy 的调用契约。从 getRawObject 可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface CallableStatementProxy extends CallableStatement, PreparedStatementProxy {

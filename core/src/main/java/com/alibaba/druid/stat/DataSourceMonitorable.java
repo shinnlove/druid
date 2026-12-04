@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 定义 DataSourceMonitorable 的调用契约。从 resetStat、getInitStackTrace、getCompositeData 等可定位实现端需要提供的操作。
+ *
  * 外部数据要想能被使用druid sql 监控和防火墙， 需要实现此接口.
  *
  * 并在初始化调用DruidDataSourceStatManager.addDataSource，close 时调用DruidDataSourceStatManager.removeDataSource

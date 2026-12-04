@@ -20,7 +20,9 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.dialect.odps.visitor.OdpsASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** odps 方言的 OBJECT 语法节点。 */
 public abstract class OdpsObjectImpl extends SQLObjectImpl implements OdpsObject {
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         accept0((OdpsASTVisitor) visitor);
@@ -28,6 +30,7 @@ public abstract class OdpsObjectImpl extends SQLObjectImpl implements OdpsObject
 
     public abstract void accept0(OdpsASTVisitor visitor);
 
+    /** 由 SQLUtils.toOdpsString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toOdpsString(this);
     }

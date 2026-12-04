@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.filter.stat;
 
+/** 定义监听 JDBC 统计事件的回调。Web 或方法统计可以将这些事件归到当前调用。 */
 public interface StatFilterContextListener {
     void addUpdateCount(int updateCount);
 
@@ -30,14 +31,17 @@ public interface StatFilterContextListener {
 
     void pool_connect();
 
+    /** 声明 pool 的 close 回调，由过滤器链实现后续调度。 */
     void pool_close(long nanos);
 
     void physical_connection_connect();
 
+    /** 声明 physical 的 connection_close 回调，由过滤器链实现后续调度。 */
     void physical_connection_close(long nanos);
 
     void resultSet_open();
 
+    /** 声明 resultSet 的 close 回调，由过滤器链实现后续调度。 */
     void resultSet_close(long nanos);
 
     void clob_open();

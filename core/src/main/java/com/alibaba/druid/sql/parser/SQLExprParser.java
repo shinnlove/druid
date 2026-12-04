@@ -38,6 +38,7 @@ import java.util.List;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.Token.*;
 
+/** 解析表达式及其运算符优先级。语句解析器在列、谓词和函数参数等位置复用这些入口构建表达式节点。 */
 public class SQLExprParser extends SQLParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -62,26 +63,32 @@ public class SQLExprParser extends SQLParser {
 
     protected boolean allowIdentifierMethod = true;
 
+    /** 通过父类构造入口传递 sql。 */
     public SQLExprParser(String sql) {
         super(sql);
     }
 
+    /** 通过父类构造入口传递 sql, dbType, features。 */
     public SQLExprParser(String sql, DbType dbType, SQLParserFeature... features) {
         super(sql, dbType, features);
     }
 
+    /** 通过父类构造入口传递 lexer。 */
     public SQLExprParser(Lexer lexer) {
         super(lexer);
     }
 
+    /** 通过父类构造入口传递 lexer, dbType。 */
     public SQLExprParser(Lexer lexer, DbType dbType) {
         super(lexer, dbType);
     }
 
+    /** 将 allowIdentifierMethod 标志写入当前 SQLExprParser 实例。 */
     public void setAllowIdentifierMethod(boolean allowIdentifierMethod) {
         this.allowIdentifierMethod = allowIdentifierMethod;
     }
 
+    /** 以 STAR、DOT、EXCEPT、LPAREN 等标记区分语法分支，内部用 relationalRest 继续解析。 */
     public SQLExpr expr() {
         if (lexer.token == Token.STAR) {
             lexer.nextToken();
@@ -171,6 +178,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 从 exprRest 继续追踪语法处理时，可在 bitXorRest、multiplicativeRest 观察输入如何被消费。 */
     public SQLExpr exprRest(SQLExpr expr) {
         expr = bitXorRest(expr);
         expr = multiplicativeRest(expr);
@@ -188,14 +196,17 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 本方法向 multiplicative、multiplicativeRest 等本类调用点返回 SQLExpr。 */
     public final SQLExpr bitXor() {
         SQLExpr expr = primary();
         return bitXorRest(expr);
     }
 
+    /** 本方法向 bitXorRest 等本类调用点返回 SQLExpr。 */
     protected SQLExpr bitXorRestSUBGT() {
         return primary();
     }
+    /** 处理 EQ 对应的词法标记。 */
     public SQLExpr bitXorRest(SQLExpr expr) {
         Token token = lexer.token;
         switch (token) {
@@ -284,11 +295,13 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 本方法向 additive、additiveRest 等本类调用点返回 SQLExpr。 */
     public final SQLExpr multiplicative() {
         SQLExpr expr = bitXor();
         return multiplicativeRest(expr);
     }
 
+    /** 以 STAR、SLASH、PERCENT、DIV 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public SQLExpr multiplicativeRest(SQLExpr expr) {
         final Token token = lexer.token;
         if (token == Token.STAR) {
@@ -350,6 +363,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 SUB、LITERAL_INT 等标记区分语法分支。 */
     public SQLIntegerExpr integerExpr() {
         SQLIntegerExpr intExpr = null;
         if (lexer.token() == Token.SUB) {
@@ -362,12 +376,14 @@ public class SQLExprParser extends SQLParser {
         return intExpr;
     }
 
+    /** 处理 LITERAL_CHARS 对应的词法标记。 */
     public SQLCharExpr charExpr() {
         SQLCharExpr charExpr = new SQLCharExpr(lexer.stringVal());
         accept(Token.LITERAL_CHARS);
         return charExpr;
     }
 
+    /** 解析 INT VALUE 时识别 LITERAL_INT 词法标记。 */
     public int parseIntValue() {
         if (lexer.token == Token.LITERAL_INT) {
             Number number = this.lexer.integerValue();
@@ -379,6 +395,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 解析 ASSIGN ITEMS 时识别 COMMA 词法标记。 */
     public void parseAssignItems(List<? super SQLAssignItem> items, SQLObject parent, boolean variant) {
         for (; ; ) {
             SQLAssignItem item = parseAssignItem(variant, parent);
@@ -394,6 +411,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 以 VARCHAR、LITERAL_CHARS、CHAR 等标记区分语法分支。 */
     protected SQLExpr primaryIdentifierRest(long hash_lower, String ident) {
         SQLExpr sqlExpr = null;
         if (hash_lower == FnvHash.Constants.VARCHAR && lexer.token == Token.LITERAL_CHARS) {
@@ -416,51 +434,63 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryLiteralCharsRest(SQLExpr sqlExpr) {
         lexer.nextToken();
         return sqlExpr;
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryLiteralNCharsRest(SQLExpr sqlExpr) {
         return sqlExpr;
     }
 
+    /** 返回 SQLDefaultExpr 实例，供调用方继续使用。 */
     protected SQLExpr primaryDefaultRest() {
         return new SQLDefaultExpr();
     }
 
+    /** 返回 SQLIdentifierExpr 实例，供调用方继续使用。 */
     protected SQLExpr primarySubLiteralAliasRest() {
         return new SQLIdentifierExpr(lexer.stringVal());
     }
 
+    /** 由 lexer.nextToken 完成当前操作。 */
     protected void primaryQues() {
         lexer.nextToken();
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryCommon(SQLExpr sqlExpr) {
         throw new ParserException("ERROR. " + lexer.info());
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryAs(SQLExpr sqlExpr) {
         return sqlExpr;
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryDistinct(SQLExpr sqlExpr) {
         throw new ParserException("ERROR. " + lexer.info());
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryIn(SQLExpr sqlExpr) {
         throw new ParserException("ERROR. " + lexer.info());
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryOn(SQLExpr sqlExpr) {
         throw new ParserException("ERROR. " + lexer.info());
     }
 
+    /** 本方法向 primary 等本类调用点返回 SQLExpr。 */
     protected SQLExpr primaryColonColon(SQLExpr sqlExpr) {
         throw new ParserException("ERROR. " + lexer.info());
     }
 
+    /** 把当前位置的基本表达式解析成 AST，例如字面量、标识符、函数入口或带括号表达式。运算符的组合由后续解析层继续完成。 */
     public SQLExpr primary() {
         List<String> beforeComments = null;
         if (lexer.isKeepComments() && lexer.hasComment()) {
@@ -901,6 +931,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 RPAREN、COMMA、UNION、MINUS 等标记区分语法分支，内部用 queryRest 继续解析。 */
     private SQLExpr primaryLParen() {
         lexer.nextToken();
         if (lexer.token == Token.RPAREN) {
@@ -936,6 +967,7 @@ public class SQLExprParser extends SQLParser {
         return sqlExpr;
     }
 
+    /** 以 IDENTIFIER、LITERAL_ALIAS、LITERAL_CHARS、TRY_CAST 等标记区分语法分支，内部用 identifierEquals、parseDataType 等继续解析。 */
     private SQLExpr primaryIdentifier() {
         String ident = lexer.stringVal();
         long hash_lower = lexer.hashLCase();
@@ -1056,6 +1088,7 @@ public class SQLExprParser extends SQLParser {
         return identifierExpr;
     }
 
+    /** 以 IDENTIFIER、LITERAL_CHARS、VARIANT 等标记区分语法分支。 */
     private SQLExpr primaryVariant() {
         if (lexer.keepSourceLocation) {
             lexer.computeRowAndColumn();
@@ -1086,6 +1119,7 @@ public class SQLExprParser extends SQLParser {
         return varRefExpr;
     }
 
+    /** 以 WHEN、THEN、ELSE、END 等标记区分语法分支。 */
     private SQLExpr primaryCase() {
         SQLCaseExpr caseExpr = new SQLCaseExpr();
         lexer.nextToken();
@@ -1118,6 +1152,7 @@ public class SQLExprParser extends SQLParser {
         return caseExpr;
     }
 
+    /** 以 EXISTS、LPAREN、RPAREN、EQ 等标记区分语法分支，内部用 parseQueryPlanHint、relationalRest 等继续解析。 */
     private SQLExpr primaryNot() {
         lexer.nextToken();
         if (lexer.token == Token.EXISTS) {
@@ -1167,6 +1202,7 @@ public class SQLExprParser extends SQLParser {
         return sqlExpr;
     }
 
+    /** 以 LPAREN、LBRACKET、DOT、HINT 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     private SQLExpr primarySub() {
         lexer.nextToken();
         switch (lexer.token) {
@@ -1245,6 +1281,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 处理 HINT 对应的词法标记。 */
     private SQLExpr primaryPlus() {
         lexer.nextToken();
         switch (lexer.token) {
@@ -1288,6 +1325,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 以 TS、DATE、FN、RBRACE 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     private SQLExpr primaryLBrace() {
         lexer.nextToken();
         SQLExpr sqlExpr;
@@ -1330,6 +1368,7 @@ public class SQLExprParser extends SQLParser {
         return sqlExpr;
     }
 
+    /** 解析 ARRAY 时识别 LT、GT、LBRACKET 等词法标记，本分支构造 SQLArrayExpr、SQLIdentifierExpr。 */
     protected SQLExpr parseArrayExpr(String ident) {
         SQLExpr sqlExpr;
         SQLArrayExpr array = new SQLArrayExpr();
@@ -1350,6 +1389,7 @@ public class SQLExprParser extends SQLParser {
         return sqlExpr;
     }
 
+    /** 解析 CAST 时识别 LPAREN、AS、RPAREN 词法标记，本分支构造 SQLIdentifierExpr、SQLCastExpr。 */
     protected SQLExpr parseCast() {
         String castStr = lexer.stringVal();
         lexer.nextToken();
@@ -1377,16 +1417,19 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 本方法向 parseCast 等本类调用点返回 SQLCastExpr。 */
     protected SQLCastExpr parseCastFormat(SQLCastExpr cast) {
         return cast;
     }
 
+    /** 解析 QUERY 时处理当前语法分支，本分支构造 SQLQueryExpr。 */
     protected SQLExpr parseQueryExpr() {
         return new SQLQueryExpr(
                 createSelectParser()
                         .select());
     }
 
+    /** 解析 ALL 时识别 LPAREN、SELECT、VALUES 等词法标记，本分支构造 SQLIdentifierExpr、SQLAllExpr 等。 */
     protected SQLExpr parseAll() {
         SQLExpr sqlExpr;
         String str = lexer.stringVal();
@@ -1448,6 +1491,7 @@ public class SQLExprParser extends SQLParser {
         return sqlExpr;
     }
 
+    /** 解析 SOME 时识别 LPAREN、SELECT、VALUES 等词法标记，本分支构造 SQLIdentifierExpr、SQLMethodInvokeExpr 等。 */
     protected SQLExpr parseSome() {
         SQLExpr sqlExpr;
 
@@ -1481,6 +1525,7 @@ public class SQLExprParser extends SQLParser {
         return sqlExpr;
     }
 
+    /** 解析 ANY 时识别 LPAREN、SELECT、VALUES 等词法标记，本分支构造 SQLMethodInvokeExpr、SQLAnyExpr 等。 */
     protected SQLExpr parseAny() {
         SQLExpr sqlExpr;
         lexer.nextToken();
@@ -1510,10 +1555,12 @@ public class SQLExprParser extends SQLParser {
         return sqlExpr;
     }
 
+    /** 解析 ALIAS 时处理当前语法分支，本分支构造 SQLIdentifierExpr。 */
     protected SQLExpr parseAliasExpr(String alias) {
         return new SQLIdentifierExpr(alias);
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、IDENTIFIER 词法标记，本分支构造 SQLIdentifierExpr、SQLIntervalExpr 等。 */
     protected SQLExpr parseInterval() {
         String str = lexer.stringVal();
         accept(Token.INTERVAL);
@@ -1583,10 +1630,12 @@ public class SQLExprParser extends SQLParser {
         return intervalExpr;
     }
 
+    /** 构造 SQLSelectParser 时会创建 SQLSelectParser。 */
     public SQLSelectParser createSelectParser() {
         return new SQLSelectParser(this);
     }
 
+    /** 以 OF、CURRENT、FOR、NEXTVAL 等标记区分语法分支，内部用 primaryRest、identifierEquals 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (expr == null) {
             throw new ParserException("expr" + ", " + lexer.info());
@@ -1711,6 +1760,7 @@ public class SQLExprParser extends SQLParser {
         throw new ParserException("not supported.");
     }
 
+    /** 解析 MATCH 时识别 RPAREN、LPAREN、IN 等词法标记，本分支构造 SQLMatchAgainstExpr。 */
     protected SQLExpr parseMatch() {
         SQLMatchAgainstExpr matchAgainstExpr = new SQLMatchAgainstExpr();
 
@@ -1762,12 +1812,14 @@ public class SQLExprParser extends SQLParser {
         return primaryRest(matchAgainstExpr);
     }
 
+    /** 本方法向 methodRest 等本类调用点返回 SQLExpr。 */
     protected SQLExpr methodRestAllowIdentifierMethodSpecific(String methodName, long hash_lower, SQLMethodInvokeExpr methodInvokeExpr) {
         return null;
     }
 
     protected void methodRestUsing(SQLMethodInvokeExpr methodInvokeExpr) {
     }
+    /** 已有函数名或调用前缀时，补全实参及相关语法，组装函数表达式。 */
     protected SQLExpr methodRest(SQLExpr expr, boolean acceptLPAREN) {
         if (acceptLPAREN) {
             accept(Token.LPAREN);
@@ -2038,10 +2090,12 @@ public class SQLExprParser extends SQLParser {
         //throw new ParserException("not support token:" + lexer.token + ", " + lexer.info());
     }
 
+    /** 本方法向 dotRest 等本类调用点返回 String。 */
     protected String doRestSpecific(SQLExpr expr) {
         return null;
     }
 
+    /** 以 FROM、RPAREN 等标记区分语法分支。 */
     protected void aliasedItems(List<SQLAliasedExpr> items, SQLObject parent) {
         while (true) {
             SQLAliasedExpr aliasedExpr = aliasedExpr();
@@ -2058,10 +2112,12 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 返回 SQLAliasedExpr 实例，供调用方继续使用。 */
     public SQLAliasedExpr aliasedExpr() {
         return new SQLAliasedExpr(expr(), as());
     }
 
+    /** 以 LPAREN、RPAREN、IDENTIFIER、NEXTVAL 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     protected SQLExpr dotRest(SQLExpr expr) {
         if (lexer.nextIf(STAR)) {
             SQLAllColumnExpr allColumnExpr = new SQLAllColumnExpr();
@@ -2136,6 +2192,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 已有函数名或调用前缀时，补全实参及相关语法，组装函数表达式。 */
     private SQLExpr methodRest(SQLExpr expr, String name, boolean aggregate) {
         lexer.nextToken();
 
@@ -2205,14 +2262,17 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     public final SQLExpr groupComparisionRest(SQLExpr expr) {
         return expr;
     }
 
+    /** 复用同名重载，实际传入 exprCol, null。 */
     public final void names(Collection<SQLName> exprCol) {
         names(exprCol, null);
     }
 
+    /** 以 RBRACE、EOF、COMMA、NULL 等标记区分语法分支。 */
     public final void names(Collection<SQLName> exprCol, SQLObject parent) {
         if (lexer.token == Token.RBRACE) {
             return;
@@ -2241,18 +2301,22 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 复用同名重载，实际传入 exprCol, null。 */
     @Deprecated
     public final void exprList(Collection<SQLExpr> exprCol) {
         exprList(exprCol, null);
     }
 
+    /** 由 lexer.nextToken 完成当前操作。 */
     protected void exprListComma() {
         lexer.nextToken();
     }
 
+    /** 复用同名重载，实际传入 exprCol, parent, false。 */
     public final void exprList(Collection<SQLExpr> exprCol, SQLObject parent) {
         exprList(exprCol, parent, false);
     }
+    /** 以 RPAREN、RBRACKET、SEMI、EOF 等标记区分语法分支，内部用 parseDataType 继续解析。 */
     public final void exprList(Collection<SQLExpr> exprCol, SQLObject parent, boolean isNestDataType) {
         if (lexer.token == Token.RPAREN
                 || lexer.token == Token.RBRACKET
@@ -2293,6 +2357,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 name。 */
     public SQLIdentifierExpr identifier() {
         SQLName name = name();
         if (name instanceof SQLIdentifierExpr) {
@@ -2301,10 +2366,12 @@ public class SQLExprParser extends SQLParser {
         throw new ParserException("identifier excepted, " + lexer.info());
     }
 
+    /** 本方法向 name 等本类调用点返回 String。 */
     protected String nameCommon() {
         throw new ParserException("illegal name, " + lexer.info());
     }
 
+    /** 以 LITERAL_ALIAS、IDENTIFIER、LITERAL_CHARS、VARIANT 等标记区分语法分支。 */
     public SQLName name() {
         String identName;
         long hash = 0;
@@ -2491,6 +2558,7 @@ public class SQLExprParser extends SQLParser {
         return name;
     }
 
+    /** 以 DOT、KEY、LITERAL_ALIAS、IDENTIFIER 等标记区分语法分支。 */
     public SQLName nameRest(SQLName name) {
         if (lexer.token == Token.DOT) {
             lexer.nextToken();
@@ -2526,15 +2594,18 @@ public class SQLExprParser extends SQLParser {
         return name;
     }
 
+    /** 本方法向 methodRest 等本类调用点返回 boolean。 */
     public boolean isAggregateFunction(String word) {
         long hash_lower = FnvHash.fnv1a_64_lower(word);
         return isAggregateFunction(hash_lower);
     }
 
+    /** 本方法向 methodRest 等本类调用点返回 boolean。 */
     protected boolean isAggregateFunction(long hash_lower) {
         return Arrays.binarySearch(aggregateFunctionHashCodes, hash_lower) >= 0;
     }
 
+    /** 本方法向 methodRest 等本类调用点返回 String。 */
     protected String getAggregateFunction(long hash_lower) {
         int index = Arrays.binarySearch(aggregateFunctionHashCodes, hash_lower);
         if (index < 0) {
@@ -2543,6 +2614,7 @@ public class SQLExprParser extends SQLParser {
         return aggregateFunctions[index];
     }
 
+    /** 解析 AGGREGATE 时识别 ALL、DOT、DISTINCT 等词法标记，本分支构造 SQLAggregateExpr。 */
     protected SQLAggregateExpr parseAggregateExpr(String methodName) {
         SQLAggregateExpr aggregateExpr;
         if (lexer.token == Token.ALL) {
@@ -2628,6 +2700,7 @@ public class SQLExprParser extends SQLParser {
         return aggregateExpr;
     }
 
+    /** 以 LPAREN、WHERE、RPAREN 等标记区分语法分支。 */
     protected void filter(SQLAggregateExpr x) {
         Lexer.SavePoint mark = lexer.mark();
         lexer.nextToken();
@@ -2648,6 +2721,7 @@ public class SQLExprParser extends SQLParser {
         x.setFilter(filter);
     }
 
+    /** 处理 LPAREN 对应的词法标记。 */
     protected void over(SQLAggregateExpr aggregateExpr) {
         lexer.nextToken();
 
@@ -2662,6 +2736,7 @@ public class SQLExprParser extends SQLParser {
         aggregateExpr.setOver(over);
     }
 
+    /** 以 PARTITION、BY、LPAREN、RPAREN 等标记区分语法分支，内部用 identifierEquals、parseOrderBy 等继续解析。 */
     protected void over(SQLOver over) {
         lexer.nextToken();
 
@@ -2824,6 +2899,7 @@ public class SQLExprParser extends SQLParser {
         accept(Token.RPAREN);
     }
 
+    /** 解析 WINDOWING BOUND 时识别 CURRENT、ROW 词法标记。 */
     protected SQLOver.WindowingBound parseWindowingBound() {
         if (lexer.identifierEquals(FnvHash.Constants.PRECEDING)) {
             lexer.nextToken();
@@ -2853,10 +2929,12 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 本方法向 parseAggregateExpr 等本类调用点返回 SQLAggregateExpr。 */
     protected SQLAggregateExpr parseAggregateExprRest(SQLAggregateExpr aggregateExpr) {
         return aggregateExpr;
     }
 
+    /** 解析 ORDER BY 时识别 ORDER、BY 词法标记，本分支构造 SQLOrderBy。 */
     public SQLOrderBy parseOrderBy() {
         if (lexer.token == Token.ORDER) {
             SQLOrderBy orderBy = new SQLOrderBy();
@@ -2882,6 +2960,7 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 解析 Z ORDER BY 时识别 BY、ORDER 词法标记，本分支构造 SQLZOrderBy。 */
     public SQLZOrderBy parseZOrderBy() {
         if (lexer.identifierEquals("ZORDER")) {
             SQLZOrderBy orderBy = new SQLZOrderBy();
@@ -2907,6 +2986,7 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 解析 DISTRIBUTE BY 时识别 DISTRIBUTE、BY、ORDER 词法标记，本分支构造 SQLOrderBy。 */
     public SQLOrderBy parseDistributeBy() {
         if (lexer.token == Token.DISTRIBUTE || lexer.identifierEquals("DISTRIBUTE")) {
             SQLOrderBy orderBy = new SQLOrderBy();
@@ -2932,6 +3012,7 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 解析 SORT BY 时识别 SORT、BY、ORDER 词法标记，本分支构造 SQLOrderBy。 */
     public SQLOrderBy parseSortBy() {
         if (lexer.token == Token.SORT || lexer.identifierEquals(FnvHash.Constants.SORT)) {
             SQLOrderBy orderBy = new SQLOrderBy();
@@ -2957,6 +3038,7 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 解析 CLUSTER BY 时识别 BY、ORDER 词法标记，本分支构造 SQLOrderBy。 */
     public SQLOrderBy parseClusterBy() {
         if (lexer.identifierEquals(FnvHash.Constants.CLUSTER)) {
             SQLOrderBy orderBy = new SQLOrderBy();
@@ -2982,6 +3064,7 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 处理 COMMA 对应的词法标记，内部用 parseSelectOrderByItem 继续解析。 */
     public void orderBy(List<SQLSelectOrderByItem> items, SQLObject parent) {
         SQLSelectOrderByItem item = parseSelectOrderByItem();
         item.setParent(parent);
@@ -2993,6 +3076,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 解析 SELECT ORDER BY ITEM 时识别 LITERAL_ALIAS、LPAREN、ASC 等词法标记，本分支构造 SQLSelectOrderByItem。 */
     public SQLSelectOrderByItem parseSelectOrderByItem() {
         SQLSelectOrderByItem item = new SQLSelectOrderByItem();
 
@@ -3108,6 +3192,7 @@ public class SQLExprParser extends SQLParser {
 
     protected void parseUpdateSetItemLbracket(SQLUpdateSetItem item) {
     }
+    /** 解析 UPDATE SET ITEM 时识别 LPAREN、RPAREN、IDENTIFIER 等词法标记，本分支构造 SQLUpdateSetItem、SQLListExpr 等。 */
     public SQLUpdateSetItem parseUpdateSetItem() {
         SQLUpdateSetItem item = new SQLUpdateSetItem();
 
@@ -3161,6 +3246,7 @@ public class SQLExprParser extends SQLParser {
         return item;
     }
 
+    /** 处理 AMP 对应的词法标记。 */
     public final SQLExpr bitAnd() {
         SQLExpr expr = shift();
 
@@ -3171,6 +3257,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 处理 AMP 对应的词法标记。 */
     public final SQLExpr bitAndRest(SQLExpr expr) {
         while (lexer.token == Token.AMP) {
             lexer.nextToken();
@@ -3180,6 +3267,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 处理 BAR 对应的词法标记。 */
     public final SQLExpr bitOr() {
         SQLExpr expr = bitAnd();
 
@@ -3190,6 +3278,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 处理 BAR 对应的词法标记。 */
     public final SQLExpr bitOrRest(SQLExpr expr) {
         while (lexer.token == Token.BAR) {
             lexer.nextToken();
@@ -3205,6 +3294,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 GLOBAL、NOT、IN、COMMA 等标记区分语法分支，内部用 parseHints、primaryRest 等继续解析。 */
     public final SQLExpr inRest(SQLExpr expr) {
         boolean global = false;
 
@@ -3394,6 +3484,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 PLUS、BARBAR、CONCAT、SUB 等标记区分语法分支。 */
     public final SQLExpr additive() {
         SQLExpr expr = multiplicative();
 
@@ -3407,6 +3498,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 PLUS、HINT、BARBAR、CONCAT 等标记区分语法分支，内部用 parseHint 继续解析。 */
     public final SQLExpr additiveRest(SQLExpr expr) {
         Token token = lexer.token;
 
@@ -3439,6 +3531,7 @@ public class SQLExprParser extends SQLParser {
         );
     }
 
+    /** 以 LTLT、GTGT、GTGTGT 等标记区分语法分支。 */
     public final SQLExpr shift() {
         SQLExpr expr = additive();
         if (lexer.token == Token.LTLT || lexer.token == Token.GTGT || lexer.token == Token.GTGTGT) {
@@ -3447,6 +3540,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 LTLT、GTGT、GTGTGT 等标记区分语法分支。 */
     public SQLExpr shiftRest(SQLExpr expr) {
         SQLBinaryOperator operator = null;
         if (lexer.token == Token.LTLT) {
@@ -3469,6 +3563,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 AND、AMPAMP 等标记区分语法分支。 */
     public SQLExpr and() {
         SQLExpr expr = relational();
         if (lexer.token == Token.AND || lexer.token == Token.AMPAMP) {
@@ -3478,6 +3573,7 @@ public class SQLExprParser extends SQLParser {
     }
 
     //for ads
+    /** 解析 QUERY PLAN HINT 时识别 HINT、PLUS 词法标记，本分支构造 SQLCommentHint。 */
     public void parseQueryPlanHint(SQLExpr expr) {
         if (lexer.token == Token.HINT && (expr instanceof SQLInListExpr
                 || expr instanceof SQLBinaryOpExpr
@@ -3521,9 +3617,11 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 本方法向 andRest 等本类调用点返回 SQLBinaryOperator。 */
     protected SQLBinaryOperator andRestGetAndOperator() {
         return SQLBinaryOperator.BooleanAnd;
     }
+    /** 以 AND、AMPAMP、VARIANT 等标记区分语法分支，内部用 parseQueryPlanHint 继续解析。 */
     public SQLExpr andRest(SQLExpr expr) {
         for (; ; ) {
             if (expr instanceof SQLBinaryOpExpr) {
@@ -3605,6 +3703,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 处理 XOR 对应的词法标记。 */
     public SQLExpr xor() {
         SQLExpr expr = and();
         if (lexer.token == Token.XOR) {
@@ -3613,6 +3712,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 处理 XOR 对应的词法标记。 */
     public SQLExpr xorRest(SQLExpr expr) {
         for (; ; ) {
             if (lexer.token == Token.XOR) {
@@ -3628,6 +3728,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 以 OR、BARBAR 等标记区分语法分支。 */
     public SQLExpr or() {
         SQLExpr expr = xor();
         if (lexer.token == Token.OR || lexer.token == Token.BARBAR) {
@@ -3636,9 +3737,11 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 本方法向 orRest 等本类调用点返回 SQLBinaryOperator。 */
     protected SQLBinaryOperator orRestGetOrOperator() {
         return SQLBinaryOperator.Concat;
     }
+    /** 以 OR、BARBAR、VARIANT 等标记区分语法分支。 */
     public SQLExpr orRest(SQLExpr expr) {
         for (; ; ) {
             if (lexer.token == Token.OR) {
@@ -3698,47 +3801,58 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 从 relational 继续追踪语法处理时，可在 bitOr、relationalRest 观察输入如何被消费。 */
     public SQLExpr relational() {
         SQLExpr expr = bitOr();
 
         return relationalRest(expr);
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestQues(SQLExpr expr) {
         return expr;
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestBang(SQLExpr expr) {
         return expr;
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     protected SQLExpr relationalRestEqeq(SQLExpr expr) {
         lexer.nextToken();
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.EqEq, expr());
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestTilde(SQLExpr expr) {
         return expr;
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestTildeStar(SQLExpr expr) {
         return expr;
     }
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestBangTilde(SQLExpr expr) {
         return expr;
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestBangTildeStar(SQLExpr expr) {
         return expr;
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestTildeEq(SQLExpr expr) {
         return expr;
     }
 
+    /** 读取表达式，结果来自当前对象的 expr 字段。 */
     protected SQLExpr relationalRestIdentifierSimilar(SQLExpr expr) {
         return expr;
     }
+    /** 在已解析的左操作数上处理比较与谓词运算，消费后续 token 并组成新的表达式节点。 */
     public SQLExpr relationalRest(SQLExpr expr) {
         final SQLExpr initExpr = expr;
         SQLExpr rightExp = null;
@@ -4106,6 +4220,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 处理 IN 对应的词法标记。 */
     protected SQLExpr relationalRestVariant(SQLExpr expr) {
         String value = lexer.stringVal();
         lexer.nextToken();
@@ -4116,6 +4231,7 @@ public class SQLExprParser extends SQLParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.Blank, variantExpr, dbType);
     }
 
+    /** 以 ESCAPE、LPAREN、RPAREN、AND 等标记区分语法分支，内部用 queryRest、parseQueryPlanHint 等继续解析。 */
     public SQLExpr notRationalRest(SQLExpr expr, boolean global) {
         switch (lexer.token) {
             case LIKE:
@@ -4268,10 +4384,12 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 复用同名重载，实际传入 true。 */
     public SQLDataType parseDataType() {
         return parseDataType(true);
     }
 
+    /** 本方法向 parseDataType 等本类调用点返回 SQLDataType。 */
     protected SQLDataType parseDataTypeNested() {
         return null;
     }
@@ -4287,12 +4405,14 @@ public class SQLExprParser extends SQLParser {
     protected void parseDataTypeComplex(StringBuilder typeName) {
     }
 
+    /** 解析 DATA TYPE DATE 时处理当前语法分支，本分支构造 SQLDataTypeImpl。 */
     protected SQLDataType parseDataTypeDate(StringBuilder typeName, int sourceLine, int sourceColumn) {
         SQLDataType dataType = new SQLDataTypeImpl(typeName.toString());
         dataType.setDbType(dbType);
         dataType.setSource(sourceLine, sourceColumn);
         return dataType;
     }
+    /** 解析 DATA TYPE 时识别 DEFAULT、NOT、NULL 等词法标记，本分支构造 SQLMapDataType、SQLTableDataType 等。 */
     public SQLDataType parseDataType(boolean restrict) {
         if (lexer.keepSourceLocation) {
             lexer.computeRowAndColumn();
@@ -4515,6 +4635,7 @@ public class SQLExprParser extends SQLParser {
         return parseDataTypeRest(dataType);
     }
 
+    /** 解析 ARRAY DATA TYPE 时识别 LPAREN、RPAREN、LT 等词法标记，本分支构造 SQLArrayDataType。 */
     protected SQLArrayDataType parseArrayDataType() {
         lexer.nextToken();
 
@@ -4548,6 +4669,7 @@ public class SQLExprParser extends SQLParser {
         return array;
     }
 
+    /** 解析 DATA TYPE STRUCT 时识别 LT、COLON、COMMENT 等词法标记，本分支构造 SQLStructDataType、SQLIdentifierExpr。 */
     protected SQLStructDataType parseDataTypeStruct() {
         acceptIdentifier("STRUCT");
 
@@ -4594,6 +4716,7 @@ public class SQLExprParser extends SQLParser {
         return struct;
     }
 
+    /** 解析 DATA TYPE ROW 时识别 LPAREN、COMMA、RPAREN 等词法标记，本分支构造 SQLRowDataType、SQLIdentifierExpr。 */
     protected SQLRowDataType parseDataTypeRow() {
         SQLRowDataType struct = new SQLRowDataType(dbType);
         accept(Token.LPAREN);
@@ -4657,6 +4780,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 解析 DATA TYPE REST 时识别 LPAREN、RPAREN、WITH 等词法标记。 */
     protected SQLDataType parseDataTypeRest(SQLDataType dataType) {
         if (lexer.token == Token.LPAREN) {
             lexer.nextToken();
@@ -4706,11 +4830,13 @@ public class SQLExprParser extends SQLParser {
         return dataType;
     }
 
+    /** 本方法向 parseDataType 等本类调用点返回 boolean。 */
     protected boolean isCharType(String dataTypeName) {
         long hash = FnvHash.hashCode64(dataTypeName);
         return isCharType(hash);
     }
 
+    /** 以 CHAR、VARCHAR、NCHAR、NVARCHAR 等标记区分语法分支。 */
     protected boolean isCharType(long hash) {
         return hash == FnvHash.Constants.CHAR
                 || hash == FnvHash.Constants.VARCHAR
@@ -4724,6 +4850,7 @@ public class SQLExprParser extends SQLParser {
                 || hash == FnvHash.Constants.ENUM;
     }
 
+    /** 解析 CHAR TYPE REST 时识别 BINARY、SET、IDENTIFIER 等词法标记。 */
     protected SQLDataType parseCharTypeRest(SQLCharacterDataType charType) {
         if (lexer.token == Token.BINARY) {
             charType.setHasBinary(true);
@@ -4805,10 +4932,12 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 复用同名重载，实际传入 null。 */
     public SQLColumnDefinition parseColumn() {
         return parseColumn(null);
     }
 
+    /** 解析 COLUMN 时识别 IF、NOT、EXISTS 等词法标记。 */
     public SQLColumnDefinition parseColumn(SQLObject parent) {
         SQLColumnDefinition column = createColumnDefinition();
         column.setParent(parent);
@@ -4836,22 +4965,26 @@ public class SQLExprParser extends SQLParser {
         return parseColumnRest(column);
     }
 
+    /** 构造 SQLColumnDefinition 时会创建 SQLColumnDefinition。 */
     public SQLColumnDefinition createColumnDefinition() {
         SQLColumnDefinition column = new SQLColumnDefinition();
         column.setDbType(dbType);
         return column;
     }
 
+    /** 读取列节点，结果来自当前对象的 column 字段。 */
     protected SQLColumnDefinition parseColumnSpecific(SQLColumnDefinition column) {
         return column;
     }
 
+    /** 本方法向 parseColumnRest 等本类调用点返回 SQLExpr。 */
     protected SQLExpr parseColumnRestDefault() {
         return bitOr();
     }
 
     protected void parseColumnCommentLiteralCharsRest(StringBuilder stringVal) {
     }
+    /** 解析 COLUMN REST 时识别 NULL、HINT、KEY 等词法标记，本分支构造 SQLNotNullConstraint、SQLNullConstraint 等。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         switch (lexer.token) {
             case DEFAULT:
@@ -5087,6 +5220,7 @@ public class SQLExprParser extends SQLParser {
     protected void parseForeignKeyRest(SQLForeignKeyImpl foreignKey){
     }
 
+    /** 解析 IDENTITY 时识别 LPAREN、LITERAL_INT、COMMA 等词法标记。 */
     protected SQLColumnDefinition.Identity parseIdentity() {
         accept(Token.LPAREN);
         SQLColumnDefinition.Identity ident = new SQLColumnDefinition.Identity();
@@ -5112,6 +5246,7 @@ public class SQLExprParser extends SQLParser {
         return ident;
     }
 
+    /** 解析 REFERENCE 时识别 RPAREN、FULL、ON 等词法标记，本分支构造 SQLColumnReference。 */
     protected SQLColumnReference parseReference() {
         SQLColumnReference fk = new SQLColumnReference();
 
@@ -5160,6 +5295,7 @@ public class SQLExprParser extends SQLParser {
         return fk;
     }
 
+    /** 解析 REFERENCE OPTION 时识别 RESTRICT、SET、NULL 等词法标记。 */
     protected SQLForeignKeyImpl.Option parseReferenceOption() {
         SQLForeignKeyImpl.Option option;
         if (lexer.token() == Token.RESTRICT || lexer.identifierEquals(FnvHash.Constants.RESTRICT)) {
@@ -5196,6 +5332,7 @@ public class SQLExprParser extends SQLParser {
         return option;
     }
 
+    /** 解析 COLUMN CHECK 时识别 DISABLE、ENABLE、NOT 词法标记，本分支构造 SQLColumnCheck。 */
     protected SQLColumnCheck parseColumnCheck() {
         lexer.nextToken();
         SQLExpr expr = this.primary();
@@ -5236,6 +5373,7 @@ public class SQLExprParser extends SQLParser {
         return check;
     }
 
+    /** 解析 PRIMARY KEY 时识别 PRIMARY、KEY、LPAREN 等词法标记，本分支构造 SQLPrimaryKeyImpl。 */
     public SQLPrimaryKey parsePrimaryKey() {
         accept(Token.PRIMARY);
         accept(Token.KEY);
@@ -5260,6 +5398,7 @@ public class SQLExprParser extends SQLParser {
         return pk;
     }
 
+    /** 解析 UNIQUE 时识别 UNIQUE、LPAREN、RPAREN 等词法标记，本分支构造 SQLUnique。 */
     public SQLUnique parseUnique() {
         accept(Token.UNIQUE);
 
@@ -5298,6 +5437,8 @@ public class SQLExprParser extends SQLParser {
     }
 
     /**
+     * 解析 CONSTRAINT STATE OPTIONS 时识别 ENABLE、DISABLE 词法标记。
+     *
      * Parse constraint state options: ENABLE/DISABLE, VALIDATE/NOVALIDATE, RELY/NORELY.
      * Common across Oracle, base SQL, and other dialects.
      * Callers can use this to avoid duplicating the same if-else chain.
@@ -5346,6 +5487,7 @@ public class SQLExprParser extends SQLParser {
         return parsed;
     }
 
+    /** 解析 ASSIGN ITEM 时识别 LPAREN、RPAREN、COMMA 词法标记。 */
     public void parseAssignItem(List<SQLAssignItem> outList, SQLObject parent) {
         accept(Token.LPAREN);
         if (lexer.token() != Token.RPAREN) {
@@ -5363,10 +5505,12 @@ public class SQLExprParser extends SQLParser {
         accept(Token.RPAREN);
     }
 
+    /** 复用同名重载，实际传入 true, null。 */
     public SQLAssignItem parseAssignItem() {
         return parseAssignItem(true, null);
     }
 
+    /** 复用同名重载，实际传入 variant, null。 */
     public SQLAssignItem parseAssignItem(boolean variant) {
         return parseAssignItem(variant, null);
     }
@@ -5377,10 +5521,12 @@ public class SQLExprParser extends SQLParser {
     protected void parseAssignItemNcToBeExecuted() {
     }
 
+    /** 本方法向 parseAssignItem 等本类调用点返回 boolean。 */
     protected boolean parseAssignItemTblProperties(SQLAssignItem item) {
         return false;
     }
 
+    /** 本方法向 parseAssignItem 等本类调用点返回 SQLExpr。 */
     protected SQLExpr parseAssignItemSQLPropertyExprAndSub(SQLExpr sqlExpr) {
         return sqlExpr;
     }
@@ -5388,6 +5534,7 @@ public class SQLExprParser extends SQLParser {
     protected void parseAssignItemSQLIdentifierExpr(SQLExpr sqlExpr) {
     }
 
+    /** 本方法向 parseAssignItem 等本类调用点返回 SQLExpr。 */
     protected SQLExpr parseAssignItemSQLPropertyExpr(SQLExpr sqlExpr) {
         return sqlExpr;
     }
@@ -5395,25 +5542,31 @@ public class SQLExprParser extends SQLParser {
     protected void parseAssignItemSQLIdentifierExprAndVariant(SQLIdentifierExpr ident) {
     }
 
+    /** 本方法向 parseAssignItem 等本类调用点返回 boolean。 */
     protected boolean parseAssignItemSQLMethodInvokeExpr(SQLExpr sqlExpr, SQLAssignItem item) {
         return false;
     }
 
+    /** 由 lexer.nextToken 完成当前操作。 */
     protected void parseAssignItemEq(SQLObject parent) {
         lexer.nextToken();
     }
 
+    /** 本方法向 parseAssignItem 等本类调用点返回 SQLExpr。 */
     protected SQLExpr parseAssignItemOnLiteralFloat(SQLExpr sqlExpr) {
         return sqlExpr;
     }
 
+    /** 本方法向 parseAssignItem 等本类调用点返回 SQLExpr。 */
     protected SQLExpr parseAssignItemOnColon(SQLExpr sqlExpr) {
         return sqlExpr;
     }
 
+    /** 由 item.setValue 完成当前操作。 */
     protected void parseAssignItemOnComma(SQLExpr sqlExpr, SQLAssignItem item, SQLObject parent) {
         item.setValue(sqlExpr);
     }
+    /** 解析 ASSIGN ITEM 时识别 COLONEQ、TRUE、ON 等词法标记，本分支构造 SQLAssignItem、SQLIdentifierExpr 等。 */
     public SQLAssignItem parseAssignItem(boolean variant, SQLObject parent) {
         SQLAssignItem item = new SQLAssignItem();
         parseAssignItemDot();
@@ -5504,12 +5657,14 @@ public class SQLExprParser extends SQLParser {
         return item;
     }
 
+    /** 本方法向 inRest、parseDataType 等本类调用点返回 List&lt;SQLCommentHint&gt;。 */
     public List<SQLCommentHint> parseHints() {
         List<SQLCommentHint> hints = new ArrayList<SQLCommentHint>();
         parseHints(hints);
         return hints;
     }
 
+    /** 解析 HINTS 时识别 HINT 词法标记，本分支构造 SQLCommentHint。 */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void parseHints(List hints) {
         while (lexer.token == Token.HINT) {
@@ -5535,6 +5690,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 解析 HINT 时处理当前语法分支，本分支构造 SQLCommentHint。 */
     public SQLCommentHint parseHint() {
         String text = lexer.stringVal();
         SQLCommentHint hint;
@@ -5557,10 +5713,12 @@ public class SQLExprParser extends SQLParser {
         return hint;
     }
 
+    /** 由 indexDefinition.setName 完成当前操作。 */
     protected void parseIndexSpecific(SQLIndexDefinition indexDefinition) {
         indexDefinition.setName(name());
     }
 
+    /** 解析 INDEX OPTIONS 时识别 COMMENT 词法标记。 */
     protected void parseIndexOptions(SQLIndexDefinition indexDefinition) {
         while (true) {
             if (lexer.token() == Token.COMMENT) {
@@ -5572,6 +5730,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 解析 INDEX 时识别 CONSTRAINT、IDENTIFIER、FULLTEXT 等词法标记，本分支构造 SQLExprTableSource。 */
     public void parseIndex(SQLIndexDefinition indexDefinition) {
         if (lexer.token() == Token.CONSTRAINT) {
             indexDefinition.setHasConstraint(true);
@@ -5634,6 +5793,7 @@ public class SQLExprParser extends SQLParser {
         parseIndexOptions(indexDefinition);
     }
 
+    /** 解析 CONSTRAINT 时识别 IDENTIFIER 词法标记。 */
     public SQLConstraint parseConstraint() {
         SQLName name = null;
 
@@ -5689,6 +5849,7 @@ public class SQLExprParser extends SQLParser {
         return constraint;
     }
 
+    /** 解析 CHECK 时识别 CHECK、LPAREN、RPAREN 词法标记。 */
     public SQLCheck parseCheck() {
         accept(Token.CHECK);
         SQLCheck check = createCheck();
@@ -5701,6 +5862,7 @@ public class SQLExprParser extends SQLParser {
         return check;
     }
 
+    /** 解析 DEFAULT 时识别 DEFAULT、LPAREN、RPAREN 等词法标记，本分支构造 SQLDefault。 */
     public SQLDefault parseDefault() {
         accept(Token.DEFAULT);
         SQLDefault sqlDefault = new SQLDefault();
@@ -5731,10 +5893,12 @@ public class SQLExprParser extends SQLParser {
         return sqlDefault;
     }
 
+    /** 构造 SQLCheck 时会创建 SQLCheck。 */
     protected SQLCheck createCheck() {
         return new SQLCheck();
     }
 
+    /** 解析 FOREIGN KEY 时识别 FOREIGN、KEY、LPAREN 等词法标记。 */
     public SQLForeignKeyConstraint parseForeignKey() {
         accept(Token.FOREIGN);
         accept(Token.KEY);
@@ -5783,10 +5947,12 @@ public class SQLExprParser extends SQLParser {
         return fk;
     }
 
+    /** 构造 SQLForeignKeyImpl 时会创建 SQLForeignKeyImpl。 */
     protected SQLForeignKeyImpl createForeignKey() {
         return new SQLForeignKeyImpl();
     }
 
+    /** 解析 SELECT ITEM REST 时识别 LITERAL_CHARS 词法标记，本分支构造 SQLTimestampExpr、SQLDateTimeExpr。 */
     protected SQLExpr parseSelectItemRest(String ident, long hash_lower) {
         SQLExpr expr = null;
         if (FnvHash.Constants.TIMESTAMP == hash_lower
@@ -5829,6 +5995,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 本方法向 parseSelectItem 等本类调用点返回 Pair&lt;String, SQLExpr&gt;。 */
     protected Pair<String, SQLExpr> parseSelectItemIdentifier(SQLExpr expr) {
         String as = lexer.stringVal();
         if (isEnabled(SQLParserFeature.IgnoreNameQuotes) && as.length() > 1) {
@@ -5838,10 +6005,12 @@ public class SQLExprParser extends SQLParser {
         return Pair.of(as, expr);
     }
 
+    /** 由 this.methodRest 完成返回值计算。 */
     protected SQLExpr parseSelectItemMethod(SQLExpr expr) {
         return this.methodRest(expr, true);
     }
 
+    /** 本方法向 parseSelectItem 等本类调用点返回 String。 */
     protected String parseSelectItemAlias(String alias) {
         boolean specialChar = false;
         for (int i = 0; i < alias.length(); ++i) {
@@ -5856,6 +6025,7 @@ public class SQLExprParser extends SQLParser {
         }
         return alias;
     }
+    /** 解析 SELECT ITEM 时识别 IDENTIFIER、LPAREN、LITERAL_CHARS 等词法标记，本分支构造 SQLIdentifierExpr、SQLDateExpr 等。 */
     public SQLSelectItem parseSelectItem() {
         SQLExpr expr;
         boolean connectByRoot = false;
@@ -6193,6 +6363,7 @@ public class SQLExprParser extends SQLParser {
         return selectItem;
     }
 
+    /** 解析 PARTITION 时识别 PARTITION、LPAREN、RPAREN 等词法标记，本分支构造 SQLPartitionSingle、SQLPartitionBatch。 */
     public SQLPartition parsePartition() {
         if (lexer.nextIf(Token.PARTITION)) {
             SQLPartitionSingle partitionDef = new SQLPartitionSingle();
@@ -6221,6 +6392,7 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 解析 PARTITION SPEC 时识别 PARTITION、LPAREN、EQ 等词法标记，本分支构造 SQLPartitionSpec。 */
     public SQLPartitionSpec parsePartitionSpec() {
         SQLPartitionSpec spec = new SQLPartitionSpec();
         accept(Token.PARTITION);
@@ -6250,6 +6422,7 @@ public class SQLExprParser extends SQLParser {
         return spec;
     }
 
+    /** 解析 PARTITION BY 时识别 BY、LPAREN、RPAREN 词法标记，本分支构造 SQLPartitionByValue。 */
     public SQLPartitionBy parsePartitionBy() {
         lexer.nextToken();
         accept(Token.BY);
@@ -6275,6 +6448,7 @@ public class SQLExprParser extends SQLParser {
         return partitionClause;
     }
 
+    /** 解析 GROUPING SET 时识别 SET、LPAREN、RPAREN 词法标记，本分支构造 SQLGroupingSetExpr、SQLIdentifierExpr。 */
     public SQLExpr parseGroupingSet() {
         String tmp = lexer.stringVal();
         acceptIdentifier("GROUPING");
@@ -6296,6 +6470,7 @@ public class SQLExprParser extends SQLParser {
         return expr;
     }
 
+    /** 解析 PARTITION VALUES 时识别 VALUES、IN、LPAREN 等词法标记，本分支构造 SQLPartitionValue、SQLIdentifierExpr。 */
     public SQLPartitionValue parsePartitionValues() {
         SQLPartitionValue values = null;
         if (lexer.nextIf(Token.VALUES)) {
@@ -6329,6 +6504,7 @@ public class SQLExprParser extends SQLParser {
         return values;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     protected static boolean isIdent(SQLExpr expr, String name) {
         if (expr instanceof SQLIdentifierExpr) {
             SQLIdentifierExpr identExpr = (SQLIdentifierExpr) expr;
@@ -6337,6 +6513,7 @@ public class SQLExprParser extends SQLParser {
         return false;
     }
 
+    /** 解析 LIMIT 时识别 LIMIT、LITERAL_INT、COMMA 等词法标记，本分支构造 SQLLimit、SQLIntegerExpr。 */
     public SQLLimit parseLimit() {
         if (lexer.token != Token.LIMIT) {
             return null;
@@ -6400,10 +6577,12 @@ public class SQLExprParser extends SQLParser {
         return limit;
     }
 
+    /** 复用同名重载，实际传入 idx, idx。 */
     public void parseIndexRest(SQLIndex idx) {
         parseIndexRest(idx, idx);
     }
 
+    /** 解析 INDEX REST 时识别 LPAREN、COMMA、RPAREN 词法标记。 */
     public void parseIndexRest(SQLIndex idx, SQLObject parent) {
         accept(Token.LPAREN);
         for (; ; ) {
@@ -6445,6 +6624,7 @@ public class SQLExprParser extends SQLParser {
         }
     }
 
+    /** 解析 ROW FORMAT 时识别 AS、BY、ESCAPE 词法标记，本分支构造 SQLExternalRecordFormat、SQLCharExpr。 */
     public SQLExternalRecordFormat parseRowFormat() {
         lexer.nextToken();
         acceptIdentifier("FORMAT");
@@ -6536,6 +6716,7 @@ public class SQLExprParser extends SQLParser {
         return format;
     }
 
+    /** 解析 TOP 时识别 TOP、LPAREN、LITERAL_INT 等词法标记，本分支构造 SQLTop。 */
     public SQLTop parseTop() {
         if (lexer.token() == Token.TOP) {
             SQLTop top = new SQLTop();
@@ -6571,6 +6752,7 @@ public class SQLExprParser extends SQLParser {
         return null;
     }
 
+    /** 以 LPAREN、GTGT、RPAREN 等标记区分语法分支。 */
     protected SQLStructExpr struct() {
         SQLStructExpr structExpr = new SQLStructExpr();
         accept(Token.LPAREN);

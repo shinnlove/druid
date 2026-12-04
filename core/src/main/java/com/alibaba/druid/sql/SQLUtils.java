@@ -92,6 +92,7 @@ import java.util.TimeZone;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+/** 向调用方提供 SQL 解析、格式化和语法树操作。通过 DbType 和选项选择具体解析器或访问器。 */
 public class SQLUtils {
     private static final SQLParserFeature[] FORMAT_DEFAULT_FEATURES = {
             SQLParserFeature.KeepComments,
@@ -104,18 +105,22 @@ public class SQLUtils {
 
     private static final Log LOG = LogFactory.getLog(SQLUtils.class);
 
+    /** 复用同名重载，实际传入 sqlObject, DbType.valueOf(dbType)。 */
     public static String toSQLString(SQLObject sqlObject, String dbType) {
         return toSQLString(sqlObject, DbType.valueOf(dbType));
     }
 
+    /** 复用同名重载，实际传入 sqlObject, dbType, null, null。 */
     public static String toSQLString(SQLObject sqlObject, DbType dbType) {
         return toSQLString(sqlObject, dbType, null, null);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, dbType, option, null。 */
     public static String toSQLString(SQLObject sqlObject, DbType dbType, FormatOption option) {
         return toSQLString(sqlObject, dbType, option, null);
     }
 
+    /** 本方法向 format 等本类调用点返回 String。 */
     public static String toSQLString(SQLObject sqlObject,
                                      DbType dbType,
                                      FormatOption option,
@@ -147,6 +152,7 @@ public class SQLUtils {
         return sql;
     }
 
+    /** 按 SQLStatement、MySqlObject 等对象类型分派，相关处理可继续读 toMySqlString。 */
     public static String toSQLString(SQLObject obj) {
         if (obj instanceof SQLStatement) {
             SQLStatement stmt = (SQLStatement) obj;
@@ -164,6 +170,7 @@ public class SQLUtils {
         return sql;
     }
 
+    /** 复用同名重载，实际传入 sqlObject, null。 */
     public static String toOdpsString(SQLObject sqlObject) {
         return toOdpsString(sqlObject, null);
     }
@@ -176,6 +183,7 @@ public class SQLUtils {
         return toSQLString(sqlObject, DbType.odps, option);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, null。 */
     public static String toAntsparkString(SQLObject sqlObject) {
         return toAntsparkString(sqlObject, null);
     }
@@ -184,6 +192,7 @@ public class SQLUtils {
         return toSQLString(sqlObject, DbType.spark, option);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, (FormatOption) null。 */
     public static String toMySqlString(SQLObject sqlObject) {
         return toMySqlString(sqlObject, (FormatOption) null);
     }
@@ -196,6 +205,7 @@ public class SQLUtils {
         return toMySqlString(sqlObject, (FormatOption) null);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, new FormatOption(features)。 */
     public static String toMySqlString(SQLObject sqlObject, VisitorFeature... features) {
         return toMySqlString(sqlObject, new FormatOption(features));
     }
@@ -207,6 +217,7 @@ public class SQLUtils {
         return null;
     }
 
+    /** 本方法向 toMySqlStringIfNotNull 等本类调用点返回 String。 */
     public static String toMySqlString(SQLObject sqlObject, FormatOption option) {
         return toSQLString(sqlObject, DbType.mysql, option);
     }
@@ -235,6 +246,7 @@ public class SQLUtils {
         return format(sql, DbType.odps);
     }
 
+    /** 复用同名重载，实际传入 sql, null。 */
     public static String formatPresto(String sql) {
         return formatPresto(sql, null);
     }
@@ -262,6 +274,7 @@ public class SQLUtils {
         return format(sql, DbType.sqlserver);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, null。 */
     public static String toOracleString(SQLObject sqlObject) {
         return toOracleString(sqlObject, null);
     }
@@ -270,6 +283,7 @@ public class SQLUtils {
         return toSQLString(sqlObject, DbType.oracle, option);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, null。 */
     public static String toPGString(SQLObject sqlObject) {
         return toPGString(sqlObject, null);
     }
@@ -278,6 +292,7 @@ public class SQLUtils {
         return toSQLString(sqlObject, DbType.postgresql, option);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, null。 */
     public static String toDB2String(SQLObject sqlObject) {
         return toDB2String(sqlObject, null);
     }
@@ -286,6 +301,7 @@ public class SQLUtils {
         return toSQLString(sqlObject, DbType.db2, option);
     }
 
+    /** 复用同名重载，实际传入 sqlObject, null。 */
     public static String toSQLServerString(SQLObject sqlObject) {
         return toSQLServerString(sqlObject, null);
     }
@@ -298,6 +314,7 @@ public class SQLUtils {
         return format(sql, DbType.postgresql, option);
     }
 
+    /** 本方法向 toMySqlExpr、addCondition 等本类调用点返回 SQLExpr。 */
     public static SQLExpr toSQLExpr(String sql, DbType dbType) {
         SQLExprParser parser = SQLParserUtils.createExprParser(sql, dbType);
         SQLExpr expr = parser.expr();
@@ -353,35 +370,43 @@ public class SQLUtils {
         return selectItem;
     }
 
+    /** 本方法向 translateOracleToMySql 等本类调用点返回 List&lt;SQLStatement&gt;。 */
     public static List<SQLStatement> toStatementList(String sql, DbType dbType) {
         SQLStatementParser parser = SQLParserUtils.createSQLStatementParser(sql, dbType);
         return parser.parseStatementList();
     }
 
+    /** 复用同名重载，实际传入 sql, null。 */
     public static SQLExpr toSQLExpr(String sql) {
         return toSQLExpr(sql, null);
     }
 
+    /** 复用同名重载，实际传入 sql, DbType.of(dbType)。 */
     public static String format(String sql, String dbType) {
         return format(sql, DbType.of(dbType));
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null, null。 */
     public static String format(String sql, DbType dbType) {
         return format(sql, dbType, null, null);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null, option。 */
     public static String format(String sql, DbType dbType, FormatOption option) {
         return format(sql, dbType, null, option);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, parameters, null。 */
     public static String format(String sql, DbType dbType, List<Object> parameters) {
         return format(sql, dbType, parameters, null);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, parameters, option, FORMAT_DEFAULT_FEATURES。 */
     public static String format(String sql, DbType dbType, List<Object> parameters, FormatOption option) {
         return format(sql, dbType, parameters, option, FORMAT_DEFAULT_FEATURES);
     }
 
+    /** 本方法向 formatPresto 等本类调用点返回 String。 */
     public static String format(String sql, DbType dbType, List<Object> parameters, FormatOption option,
                                 SQLParserFeature[] features) {
         try {
@@ -394,18 +419,22 @@ public class SQLUtils {
         }
     }
 
+    /** 复用同名重载，实际传入 statementList, dbType, (List&lt;Object&gt;) null。 */
     public static String toSQLString(List<SQLStatement> statementList, DbType dbType) {
         return toSQLString(statementList, dbType, (List<Object>) null);
     }
 
+    /** 复用同名重载，实际传入 statementList, dbType, null, option。 */
     public static String toSQLString(List<SQLStatement> statementList, DbType dbType, FormatOption option) {
         return toSQLString(statementList, dbType, null, option);
     }
 
+    /** 复用同名重载，实际传入 statementList, dbType, parameters, null。 */
     public static String toSQLString(List<SQLStatement> statementList, DbType dbType, List<Object> parameters) {
         return toSQLString(statementList, dbType, parameters, null);
     }
 
+    /** 复用同名重载，实际传入 statementList, dbType, parameters, option, null。 */
     public static String toSQLString(
             List<SQLStatement> statementList,
             DbType dbType,
@@ -415,6 +444,7 @@ public class SQLUtils {
         return toSQLString(statementList, dbType, parameters, option, null);
     }
 
+    /** 复用同名重载，实际传入 statementList, dbType, (List&lt;Object&gt;) null, null, visitor。 */
     public static String toSQLString(List<SQLStatement> statementList, DbType dbType, SQLASTOutputVisitor visitor) {
         return toSQLString(statementList, dbType, (List<Object>) null, null, visitor);
     }
@@ -435,6 +465,7 @@ public class SQLUtils {
         return toSQLString(statementList, dbType, parameters, tableMapping, visitor);
     }
 
+    /** 根据运行时类型分别处理 SQLSetStatement，对应分支可在此方法中定位。 */
     public static String toSQLString(
             List<SQLStatement> statementList,
             DbType dbType,
@@ -514,10 +545,12 @@ public class SQLUtils {
         return visitor.toString();
     }
 
+    /** 本方法向 toSQLString 等本类调用点返回 SQLASTOutputVisitor。 */
     public static SQLASTOutputVisitor createOutputVisitor(StringBuilder out, DbType dbType) {
         return createFormatOutputVisitor(out, null, dbType);
     }
 
+    /** 构造 SQLASTOutputVisitor 时会创建 OracleOutputVisitor、MySqlOutputVisitor 等。 */
     public static SQLASTOutputVisitor createFormatOutputVisitor(
             StringBuilder out,
             List<SQLStatement> statementList,
@@ -609,19 +642,23 @@ public class SQLUtils {
         }
     }
 
+    /** 复用同名重载，实际传入 dbType。 */
     @Deprecated
     public static SchemaStatVisitor createSchemaStatVisitor(List<SQLStatement> statementList, DbType dbType) {
         return createSchemaStatVisitor(dbType);
     }
 
+    /** 复用同名重载，实际传入 (SchemaRepository) null, dbType。 */
     public static SchemaStatVisitor createSchemaStatVisitor(DbType dbType) {
         return createSchemaStatVisitor((SchemaRepository) null, dbType);
     }
 
+    /** 复用同名重载，实际传入 repository, repository.getDbType()。 */
     public static SchemaStatVisitor createSchemaStatVisitor(SchemaRepository repository) {
         return createSchemaStatVisitor(repository, repository.getDbType());
     }
 
+    /** 构造 SchemaStatVisitor 时会创建 SchemaRepository、SchemaStatVisitor 等。 */
     public static SchemaStatVisitor createSchemaStatVisitor(SchemaRepository repository, DbType dbType) {
         if (repository == null) {
             repository = new SchemaRepository(dbType);
@@ -673,10 +710,12 @@ public class SQLUtils {
         }
     }
 
+    /** 复用同名重载，实际传入 sql, DbType.of(dbType), features。 */
     public static List<SQLStatement> parseStatements(String sql, String dbType, SQLParserFeature... features) {
         return parseStatements(sql, DbType.of(dbType), features);
     }
 
+    /** 解析 STATEMENTS 时识别 EOF 词法标记。 */
     public static List<SQLStatement> parseStatements(String sql, DbType dbType, SQLParserFeature... features) {
         SQLStatementParser parser = SQLParserUtils.createSQLStatementParser(sql, dbType, features);
         List<SQLStatement> stmtList = new ArrayList<SQLStatement>();
@@ -687,6 +726,7 @@ public class SQLUtils {
         return stmtList;
     }
 
+    /** 解析 STATEMENTS 时识别 EOF 词法标记。 */
     public static List<SQLStatement> parseStatements(String sql, DbType dbType, boolean keepComments) {
         SQLStatementParser parser = SQLParserUtils.createSQLStatementParser(sql, dbType, keepComments);
         List<SQLStatement> stmtList = parser.parseStatementList();
@@ -696,14 +736,17 @@ public class SQLUtils {
         return stmtList;
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, new SQLParserFeature[0]。 */
     public static List<SQLStatement> parseStatements(String sql, String dbType) {
         return parseStatements(sql, dbType, new SQLParserFeature[0]);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, new SQLParserFeature[0]。 */
     public static List<SQLStatement> parseStatements(String sql, DbType dbType) {
         return parseStatements(sql, dbType, new SQLParserFeature[0]);
     }
 
+    /** 解析 SINGLE 时识别 EOF 词法标记。 */
     public static SQLStatement parseSingleStatement(String sql, DbType dbType, boolean keepComments) {
         SQLStatementParser parser = SQLParserUtils.createSQLStatementParser(sql, dbType, keepComments);
         List<SQLStatement> stmtList = parser.parseStatementList();
@@ -718,10 +761,12 @@ public class SQLUtils {
         return stmtList.get(0);
     }
 
+    /** 复用同名重载，实际传入 sql, DbType.of(dbType), features。 */
     public static SQLStatement parseSingleStatement(String sql, String dbType, SQLParserFeature... features) {
         return parseSingleStatement(sql, DbType.of(dbType), features);
     }
 
+    /** 解析 SINGLE 时识别 EOF 词法标记。 */
     public static SQLStatement parseSingleStatement(String sql, DbType dbType, SQLParserFeature... features) {
         SQLStatementParser parser = SQLParserUtils.createSQLStatementParser(sql, dbType, features);
         List<SQLStatement> stmtList = parser.parseStatementList();
@@ -736,6 +781,7 @@ public class SQLUtils {
         return stmtList.get(0);
     }
 
+    /** 本方法向 convertTimeZone 等本类调用点返回 SQLStatement。 */
     public static SQLStatement parseSingleMysqlStatement(String sql) {
         return parseSingleStatement(sql, DbType.mysql, false);
     }
@@ -782,6 +828,7 @@ public class SQLUtils {
         return sql.toString();
     }
 
+    /** 由 SQLBinaryOpExpr.split 完成返回值计算。 */
     public static List<SQLExpr> split(SQLBinaryOpExpr x) {
         return SQLBinaryOpExpr.split(x);
     }
@@ -842,6 +889,7 @@ public class SQLUtils {
         return toSQLString(stmt, dbType);
     }
 
+    /** 按 SQLSelectStatement、SQLSelectQueryBlock 等对象类型分派，相关处理可继续读 buildCondition。 */
     public static void addCondition(SQLStatement stmt, SQLBinaryOperator op, SQLExpr condition, boolean left) {
         if (stmt instanceof SQLSelectStatement) {
             SQLSelectQuery query = ((SQLSelectStatement) stmt).getSelect().getQuery();
@@ -877,6 +925,7 @@ public class SQLUtils {
         throw new IllegalArgumentException("add condition not support " + stmt.getClass().getName());
     }
 
+    /** 构造 SQLExpr 时会创建 SQLBinaryOpExpr。 */
     public static SQLExpr buildCondition(SQLBinaryOperator op, SQLExpr condition, boolean left, SQLExpr where) {
         if (where == null) {
             return condition;
@@ -891,6 +940,7 @@ public class SQLUtils {
         return newCondition;
     }
 
+    /** 复用同名重载，实际传入 selectSql, expr, alias, false, dbType。 */
     public static String addSelectItem(String selectSql, String expr, String alias, DbType dbType) {
         return addSelectItem(selectSql, expr, alias, false, dbType);
     }
@@ -899,6 +949,7 @@ public class SQLUtils {
         acceptBinaryOpExprGroup(sql, dbType, consumer, e -> e.getOperator() == SQLBinaryOperator.BooleanOr);
     }
 
+    /** 本类 acceptBooleanOr 会调用此方法，处理其中的 acceptBinaryOpExprGroup 步骤。 */
     public static void acceptBinaryOpExprGroup(String sql,
                                                DbType dbType,
                                                Consumer<SQLBinaryOpExprGroup> consumer,
@@ -1618,31 +1669,37 @@ public class SQLUtils {
         switch (dbType) {
             case odps:
                 visitor = new OdpsASTVisitorAdapter() {
+                    /** 访问 SQLSelectStatement 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(SQLSelectStatement x) {
                         return false;
                     }
 
+                    /** 访问 SQLCreateTableStatement 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(SQLCreateTableStatement x) {
                         return false;
                     }
 
+                    /** 访问 OdpsCreateTableStatement 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(OdpsCreateTableStatement x) {
                         return false;
                     }
 
+                    /** 访问 SQLSelectQueryBlock 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(SQLSelectQueryBlock x) {
                         return false;
                     }
 
+                    /** 访问 OdpsSelectQueryBlock 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(OdpsSelectQueryBlock x) {
                         return false;
                     }
 
+                    /** 处理 SQLInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
                     @Override
                     public boolean visit(SQLInsertStatement x) {
                         if (filter == null || filter.test(x)) {
@@ -1651,6 +1708,7 @@ public class SQLUtils {
                         return false;
                     }
 
+                    /** 处理 HiveInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
                     @Override
                     public boolean visit(HiveInsertStatement x) {
                         if (filter == null || filter.test(x)) {
@@ -1659,6 +1717,7 @@ public class SQLUtils {
                         return false;
                     }
 
+                    /** 处理 HiveInsert 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
                     @Override
                     public boolean visit(HiveInsert x) {
                         if (filter == null || filter.test(x)) {
@@ -1670,16 +1729,19 @@ public class SQLUtils {
                 break;
             case hive:
                 visitor = new HiveASTVisitorAdapter() {
+                    /** 访问 SQLSelectStatement 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(SQLSelectStatement x) {
                         return false;
                     }
 
+                    /** 访问 SQLCreateTableStatement 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(SQLCreateTableStatement x) {
                         return false;
                     }
 
+                    /** 处理 SQLInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
                     @Override
                     public boolean visit(SQLInsertStatement x) {
                         if (filter == null || filter.test(x)) {
@@ -1688,6 +1750,7 @@ public class SQLUtils {
                         return false;
                     }
 
+                    /** 处理 HiveInsertStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
                     @Override
                     public boolean visit(HiveInsertStatement x) {
                         if (filter == null || filter.test(x)) {
@@ -1696,6 +1759,7 @@ public class SQLUtils {
                         return false;
                     }
 
+                    /** 处理 HiveInsert 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
                     @Override
                     public boolean visit(HiveInsert x) {
                         if (filter == null || filter.test(x)) {
@@ -1707,11 +1771,13 @@ public class SQLUtils {
                 break;
             default:
                 visitor = new SQLASTVisitorAdapter() {
+                    /** 访问 SQLSelectStatement 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(SQLSelectStatement x) {
                         return false;
                     }
 
+                    /** 访问 SQLCreateTableStatement 后结束本层的自动下钻。 */
                     @Override
                     public boolean visit(SQLCreateTableStatement x) {
                         return false;
@@ -1753,6 +1819,7 @@ public class SQLUtils {
         return toSQLString(stmt, dbType);
     }
 
+    /** 根据运行时类型分别处理 SQLSelectStatement、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public static void addSelectItem(SQLStatement stmt, SQLExpr expr, String alias, boolean first) {
         if (expr == null) {
             return;
@@ -1792,10 +1859,12 @@ public class SQLUtils {
             this.features = VisitorFeature.of(features);
         }
 
+        /** 以 ucase, true 委托给同类构造入口，复用其初始化逻辑。 */
         public FormatOption(boolean ucase) {
             this(ucase, true);
         }
 
+        /** 以 ucase, prettyFormat, false 委托给同类构造入口，复用其初始化逻辑。 */
         public FormatOption(boolean ucase, boolean prettyFormat) {
             this(ucase, prettyFormat, false);
         }
@@ -1842,10 +1911,12 @@ public class SQLUtils {
             features = VisitorFeature.config(features, feature, state);
         }
 
+        /** 由 v.setFeatures 完成当前操作。 */
         public void configTo(SQLASTOutputVisitor v) {
             v.setFeatures(features);
         }
 
+        /** 由 VisitorFeature.isEnabled 完成返回值计算。 */
         public final boolean isEnabled(VisitorFeature feature) {
             return VisitorFeature.isEnabled(this.features, feature);
         }
@@ -1881,6 +1952,7 @@ public class SQLUtils {
         return buf.hashCode();
     }
 
+    /** 返回 SQLBinaryOpExpr、SQLUnaryExpr 实例，具体类型取决于当前分支。 */
     public static SQLExpr not(SQLExpr expr) {
         if (expr instanceof SQLBinaryOpExpr) {
             SQLBinaryOpExpr binaryOpExpr = (SQLBinaryOpExpr) expr;
@@ -1934,6 +2006,7 @@ public class SQLUtils {
         return new SQLUnaryExpr(SQLUnaryOperator.Not, expr);
     }
 
+    /** 复用同名重载，实际传入 name, null。 */
     public static String normalize(String name) {
         return normalize(name, null);
     }
@@ -1946,10 +2019,12 @@ public class SQLUtils {
         return _normalize(name, dbType, false);
     }
 
+    /** 复用同名重载，实际传入 name, dbType, isForced, true。 */
     private static String _normalize(String name, DbType dbType, boolean isForced) {
         return _normalize(name, dbType, isForced, true);
     }
 
+    /** 本方法向 normalize 等本类调用点返回 String。 */
     private static String _normalize(String name, DbType dbType, boolean isForced, boolean isTrimmed) {
         if (name == null) {
             return null;
@@ -2030,6 +2105,7 @@ public class SQLUtils {
         return normalize_a.equalsIgnoreCase(normalize_b);
     }
 
+    /** 根据运行时类型分别处理 SQLLiteralExpr、SQLVariantRefExpr、SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public static boolean isValue(SQLExpr expr) {
         if (expr instanceof SQLLiteralExpr) {
             return true;
@@ -2053,6 +2129,7 @@ public class SQLUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition、SQLCastExpr，对应分支可在此方法中定位。 */
     public static boolean replaceInParent(SQLDataType expr, SQLDataType target) {
         SQLObject parent = expr.getParent();
         if (parent instanceof SQLColumnDefinition) {
@@ -2065,6 +2142,7 @@ public class SQLUtils {
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLReplaceable，对应分支可在此方法中定位。 */
     public static boolean replaceInParent(SQLExpr expr, SQLExpr target) {
         if (expr == null) {
             return false;
@@ -2079,6 +2157,7 @@ public class SQLUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectStatement、SQLSubqueryTableSource、SQLInsertStatement，对应分支可在此方法中定位。 */
     public static boolean replaceInParent(SQLSelect cmp, SQLSelect dest) {
         SQLObject parent = cmp.getParent();
         if (parent instanceof SQLSelectStatement) {
@@ -2094,6 +2173,7 @@ public class SQLUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLJoinTableSource，对应分支可在此方法中定位。 */
     public static boolean replaceInParent(SQLTableSource cmp, SQLTableSource dest) {
         if (cmp == null) {
             return false;
@@ -2117,6 +2197,7 @@ public class SQLUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLUnionQuery、SQLSelect，对应分支可在此方法中定位。 */
     public static boolean replaceInParent(SQLSelectQuery cmp, SQLSelectQuery dest) {
         if (cmp == null) {
             return false;
@@ -2137,6 +2218,7 @@ public class SQLUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLBlockStatement，对应分支可在此方法中定位。 */
     public static boolean replaceInParent(SQLStatement cmp, SQLStatement dest) {
         if (cmp == null) {
             return false;
@@ -2177,6 +2259,8 @@ public class SQLUtils {
     }
 
     /**
+     * 根据运行时类型分别处理 SQLSelectStatement、SQLSelectQueryBlock、SQLDumpStatement 等，对应分支可在此方法中定位。
+     *
      * @param query
      * @param dbType
      * @return 0：sql.toString, 1:
@@ -2228,6 +2312,7 @@ public class SQLUtils {
         return limit;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectStatement、SQLDumpStatement、MySqlSelectIntoStatement 等，对应分支可在此方法中定位。 */
     public static SQLLimit getLimit(SQLStatement statement, DbType dbType) {
         if (statement instanceof SQLSelectStatement) {
             SQLSelectQueryBlock queryBlock = ((SQLSelectStatement) statement).getSelect().getQueryBlock();
@@ -2273,6 +2358,7 @@ public class SQLUtils {
         return stmt;
     }
 
+    /** 根据运行时类型分别处理 SQLInsertStatement，对应分支可在此方法中定位。 */
     public static List<SQLInsertStatement> splitInsertValues(DbType dbType, String insertSql, int size) {
         SQLStatement statement = SQLUtils.parseStatements(insertSql, dbType, false).get(0);
         if (!(statement instanceof SQLInsertStatement)) {
@@ -2320,6 +2406,7 @@ public class SQLUtils {
         return c == '`' || c == '\'' || c == '"';
     }
 
+    /** 由 str.replace 完成返回值计算。 */
     public static String removeQuote(String str) {
         return str.replace("`", "").replace("'", "").replace("\"", "");
     }
@@ -2332,20 +2419,24 @@ public class SQLUtils {
         private final String stringVal;
         private final int pos;
 
+        /** 初始化 TokenInfo，保存词法标记、stringVal、pos。 */
         public TokenInfo(Token token, String stringVal, int pos) {
             this.token = token;
             this.stringVal = stringVal;
             this.pos = pos;
         }
 
+        /** 读取词法标记，结果来自当前对象的 token 字段。 */
         public Token getToken() {
             return token;
         }
 
+        /** 返回 stringVal 字段，同一属性也由 TokenInfo 访问。 */
         public String getStringVal() {
             return stringVal;
         }
 
+        /** 返回 pos 字段，同一属性也由 TokenInfo 访问。 */
         public int getPos() {
             return pos;
         }
@@ -2358,6 +2449,7 @@ public class SQLUtils {
             return token + "(" + stringVal + ")@" + pos;
         }
 
+        /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -2376,6 +2468,7 @@ public class SQLUtils {
             return stringVal != null ? stringVal.equals(tokenInfo.stringVal) : tokenInfo.stringVal == null;
         }
 
+        /** 按词法标记、stringVal 组合哈希值，供基于哈希的集合使用。 */
         @Override
         public int hashCode() {
             int result = token != null ? token.hashCode() : 0;
@@ -2386,6 +2479,8 @@ public class SQLUtils {
     }
 
     /**
+     * 复用同名重载，实际传入 sql, dbType, false。
+     *
      * Get all tokens from SQL parsing based on dialect type, including their string values
      *
      * @param sql    SQL statement to parse
@@ -2397,6 +2492,8 @@ public class SQLUtils {
     }
 
     /**
+     * 返回 ArrayList 实例，供调用方继续使用。
+     *
      * Get all tokens from SQL parsing based on dialect type, including their string values
      *
      * @param sql    SQL statement to parse
@@ -2438,6 +2535,8 @@ public class SQLUtils {
     }
 
     /**
+     * 构造 TokenInfo 时会创建 String、TokenInfo。
+     *
      * Create a TokenInfo object from the current lexer state
      */
     private static TokenInfo createTokenInfo(Token token, Lexer lexer) {
@@ -2460,6 +2559,8 @@ public class SQLUtils {
     }
 
     /**
+     * 复用同名重载，实际传入 sql, DbType.of(dbType), false。
+     *
      * Get all tokens from SQL parsing based on dialect type (overloaded method with String dbType)
      *
      * @param sql    SQL statement to parse
@@ -2471,6 +2572,8 @@ public class SQLUtils {
     }
 
     /**
+     * 复用同名重载，实际传入 sql, DbType.of(dbType), keepComments。
+     *
      * Get all tokens from SQL parsing based on dialect type (overloaded method with String dbType)
      *
      * @param sql    SQL statement to parse
@@ -2502,6 +2605,8 @@ public class SQLUtils {
     }
 
     /**
+     * 本方法向 calculateTokenLevenshteinDistance 等本类调用点返回 int。
+     *
      * Calculate Levenshtein distance between two token sequences
      */
     private static int calculateLevenshteinDistance(List<TokenInfo> tokens1, List<TokenInfo> tokens2) {
@@ -2546,6 +2651,8 @@ public class SQLUtils {
     }
 
     /**
+     * 本方法向 calculateLevenshteinDistance 等本类调用点返回 boolean。
+     *
      * Check if two tokens are equal.
      * For IDENTIFIER, PROPERTY, and LITERAL_INT tokens, stringVal must also match.
      */
@@ -2584,17 +2691,21 @@ public class SQLUtils {
     }
 
     /**
+     * 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。
+     *
      * Helper class to hold token sequence and string value map
      */
     static class TimeZoneVisitor extends SQLASTVisitorAdapter {
         private TimeZone from;
         private TimeZone to;
 
+        /** 初始化 TimeZoneVisitor，保存 FROM 子句中的数据来源、to。 */
         public TimeZoneVisitor(TimeZone from, TimeZone to) {
             this.from = from;
             this.to = to;
         }
 
+        /** 访问 SQLTimestampExpr 时读取 date，由此处理该语法分支。 */
         public boolean visit(SQLTimestampExpr x) {
             SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 

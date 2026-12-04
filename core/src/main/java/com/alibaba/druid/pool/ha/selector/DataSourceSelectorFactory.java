@@ -18,6 +18,8 @@ package com.alibaba.druid.pool.ha.selector;
 import com.alibaba.druid.pool.ha.HighAvailableDataSource;
 
 /**
+ * 在多数据源选择流程中提供 DataSourceSelectorFactory。入口包括 getSelector。
+ *
  * A Factory pattern for DataSourceSelector.
  *
  * @author DigitalSonic

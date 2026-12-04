@@ -29,6 +29,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 CREATE TABLE GROUP 语句节点，保存名称节点、IF NOT EXISTS 标志、partitionNum。 */
 public class SQLCreateTableGroupStatement extends SQLStatementImpl implements SQLCreateStatement {
     protected SQLName name;
     protected boolean ifNotExists;
@@ -37,10 +38,12 @@ public class SQLCreateTableGroupStatement extends SQLStatementImpl implements SQ
     public SQLCreateTableGroupStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLCreateTableGroupStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr，对应分支可在此方法中定位。 */
     public String getSchemaName() {
         if (name instanceof SQLPropertyExpr) {
             return SQLUtils.toMySqlString(((SQLPropertyExpr) name).getOwner());
@@ -54,6 +57,7 @@ public class SQLCreateTableGroupStatement extends SQLStatementImpl implements SQ
         }
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr、SQLIdentifierExpr、SQLCharExpr，对应分支可在此方法中定位。 */
     public String getTableGroupName() {
         if (name instanceof SQLPropertyExpr) {
             return ((SQLPropertyExpr) name).getName();
@@ -65,10 +69,12 @@ public class SQLCreateTableGroupStatement extends SQLStatementImpl implements SQ
         return null;
     }
 
+    /** 取得 partitionNum 对应的 SQLExpr 子结构。 */
     public SQLExpr getPartitionNum() {
         return partitionNum;
     }
 
+    /** 设置 partitionNum，并把传入子节点的父引用指向当前 SQLCreateTableGroupStatement，使其能回溯所属语法结构。 */
     public void setPartitionNum(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -76,6 +82,7 @@ public class SQLCreateTableGroupStatement extends SQLStatementImpl implements SQ
         this.partitionNum = x;
     }
 
+    /** 将当前 SQLCreateTableGroupStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -84,6 +91,7 @@ public class SQLCreateTableGroupStatement extends SQLStatementImpl implements SQ
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -93,18 +101,22 @@ public class SQLCreateTableGroupStatement extends SQLStatementImpl implements SQ
         return children;
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 把传入的 SQLName 直接保存为名称节点。 */
     public void setName(SQLName name) {
         this.name = name;
     }
 
+    /** 读取 IF NOT EXISTS 标志，结果来自当前对象的 ifNotExists 字段。 */
     public boolean isIfNotExists() {
         return ifNotExists;
     }
 
+    /** 更新 IF NOT EXISTS 标志，后续读取使用当前字段 ifNotExists。 */
     public void setIfNotExists(boolean ifNotExists) {
         this.ifNotExists = ifNotExists;
     }

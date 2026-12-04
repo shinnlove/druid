@@ -41,15 +41,18 @@ public class FromSubqueryResolver extends OracleASTVisitorAdapter {
 
     private int viewNameSeed = 1;
 
+    /** 初始化 FromSubqueryResolver，保存 targetList 列表、viewName。 */
     public FromSubqueryResolver(List<SQLStatement> targetList, String viewName) {
         this.targetList = targetList;
         this.viewName = viewName;
     }
 
+    /** 把 OracleSelectSubqueryTableSource 的访问分派到匹配的 visit 重载，由专门实现决定是否继续遍历。 */
     public boolean visit(OracleSelectSubqueryTableSource x) {
         return visit((SQLSubqueryTableSource) x);
     }
 
+    /** 访问 SQLSubqueryTableSource 时读取别名、查询节点，由此处理该语法分支。 */
     public boolean visit(SQLSubqueryTableSource x) {
         String subViewName = generateSubViewName();
 
@@ -80,6 +83,7 @@ public class FromSubqueryResolver extends OracleASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLExprTableSource 时读取表达式，由此处理该语法分支。 */
     public boolean visit(SQLExprTableSource x) {
         SQLExpr expr = x.getExpr();
         if (expr instanceof SQLIdentifierExpr) {
@@ -93,10 +97,12 @@ public class FromSubqueryResolver extends OracleASTVisitorAdapter {
         return false;
     }
 
+    /** 把 OracleSelectTableReference 的访问分派到匹配的 visit 重载，由专门实现决定是否继续遍历。 */
     public boolean visit(OracleSelectTableReference x) {
         return visit((SQLExprTableSource) x);
     }
 
+    /** 本方法向 visit 等本类调用点返回 String。 */
     private String generateSubViewName() {
         return this.viewName + "_" + targetList.size();
     }

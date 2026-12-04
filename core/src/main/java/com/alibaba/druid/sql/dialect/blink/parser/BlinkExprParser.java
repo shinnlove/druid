@@ -7,6 +7,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 blink 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class BlinkExprParser extends SQLExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -33,6 +34,7 @@ public class BlinkExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 BlinkExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public BlinkExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;

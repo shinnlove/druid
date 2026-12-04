@@ -19,9 +19,11 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 SHOW ROLE 语句节点，保存 grant。 */
 public class SQLShowRoleStatement extends SQLStatementImpl implements SQLShowStatement {
     private SQLName grant;
 
+    /** 将当前 SQLShowRoleStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问 grant，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -30,10 +32,12 @@ public class SQLShowRoleStatement extends SQLStatementImpl implements SQLShowSta
         visitor.endVisit(this);
     }
 
+    /** 取得 grant 对应的 SQLName 子结构。 */
     public SQLName getGrant() {
         return grant;
     }
 
+    /** 设置 grant，并把传入子节点的父引用指向当前 SQLShowRoleStatement，使其能回溯所属语法结构。 */
     public void setGrant(SQLName x) {
         if (x != null) {
             x.setParent(this);

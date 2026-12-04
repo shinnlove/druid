@@ -36,30 +36,37 @@ public class MonitorContext {
     public MonitorContext() {
     }
 
+    /** 向调用方提供当前对象持有的 Date，底层引用保存在 collectTime。 */
     public Date getCollectTime() {
         return collectTime;
     }
 
+    /** 用传入的 Date 替换当前 CollectTime 属性引用。 */
     public void setCollectTime(Date collectTime) {
         this.collectTime = collectTime;
     }
 
+    /** 向调用方提供当前对象持有的 Date，底层引用保存在 startTime。 */
     public Date getStartTime() {
         return startTime;
     }
 
+    /** 用传入的 Date 替换当前 StartTime 属性引用。 */
     public void setStartTime(Date startTime) {
         this.startTime = startTime;
     }
 
+    /** 返回对象持有的 attributes 映射，调用方取得的是同一个容器引用。 */
     public Map<String, Object> getAttributes() {
         return attributes;
     }
 
+    /** 返回 pid 字段，同一属性也由 setPID 访问。 */
     public int getPID() {
         return pid;
     }
 
+    /** 更新 pid，同一字段也在 setPid 中使用。 */
     public void setPID(int pid) {
         this.pid = pid;
     }
@@ -68,14 +75,17 @@ public class MonitorContext {
         return host;
     }
 
+    /** 将 host 文本写入当前 MonitorContext 实例。 */
     public void setHost(String host) {
         this.host = host;
     }
 
+    /** 返回 pid 字段，同一属性也由 setPID 访问。 */
     public int getPid() {
         return pid;
     }
 
+    /** 更新 pid，同一字段也在 setPID 中使用。 */
     public void setPid(int pid) {
         this.pid = pid;
     }
@@ -84,6 +94,7 @@ public class MonitorContext {
         return domain;
     }
 
+    /** 将 domain 文本写入当前 MonitorContext 实例。 */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -92,6 +103,7 @@ public class MonitorContext {
         return app;
     }
 
+    /** 将 app 文本写入当前 MonitorContext 实例。 */
     public void setApp(String app) {
         this.app = app;
     }
@@ -100,6 +112,7 @@ public class MonitorContext {
         return cluster;
     }
 
+    /** 将 cluster 文本写入当前 MonitorContext 实例。 */
     public void setCluster(String cluster) {
         this.cluster = cluster;
     }

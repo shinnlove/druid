@@ -13,6 +13,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 starrocks 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class StarRocksExprParser extends SQLExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -43,10 +44,12 @@ public class StarRocksExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 通过父类构造入口传递 sql, dbType, features。 */
     public StarRocksExprParser(String sql, DbType dbType, SQLParserFeature... features) {
         super(sql, dbType, features);
     }
 
+    /** 初始化 StarRocksExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public StarRocksExprParser(Lexer lexer) {
         super(lexer, DbType.starrocks);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -63,6 +66,7 @@ public class StarRocksExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 通过父类构造入口传递 lexer, dbType。 */
     public StarRocksExprParser(Lexer lexer, DbType dbType) {
         super(lexer, dbType);
     }
@@ -72,6 +76,7 @@ public class StarRocksExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 解析 COLUMN REST 时识别 AS、USING、COMMENT 词法标记，本分支构造 SQLCharExpr。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         String text = lexer.stringVal();
         for (int i = 0; i < AGGREGATE_FUNCTIONS.length; ++i) {
@@ -106,6 +111,7 @@ public class StarRocksExprParser extends SQLExprParser {
         return super.parseColumnRest(column);
     }
 
+    /** 构造 SQLSelectParser 时会创建 StarRocksSelectParser。 */
     @Override
     public SQLSelectParser createSelectParser() {
         return new StarRocksSelectParser(this, null);

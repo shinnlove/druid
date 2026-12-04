@@ -19,6 +19,7 @@ package com.alibaba.druid.stat;
 public class JdbcTraceManager implements JdbcTraceManagerMBean {
     private static final JdbcTraceManager instance = new JdbcTraceManager();
 
+    /** 向调用方提供当前对象持有的 JdbcTraceManager，底层引用保存在 instance。 */
     public static JdbcTraceManager getInstance() {
         return instance;
     }

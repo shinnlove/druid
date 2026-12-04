@@ -34,6 +34,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 postgresql 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class PGExprParser extends SQLExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -67,6 +68,7 @@ public class PGExprParser extends SQLExprParser {
         this.dbType = DbType.postgresql;
     }
 
+    /** 初始化 PGExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public PGExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -74,6 +76,7 @@ public class PGExprParser extends SQLExprParser {
         this.dbType = DbType.postgresql;
     }
 
+    /** 解析 DATA TYPE 时识别 TYPE 词法标记。 */
     @Override
     public SQLDataType parseDataType() {
         if (lexer.token() == Token.TYPE) {
@@ -82,6 +85,7 @@ public class PGExprParser extends SQLExprParser {
         return super.parseDataType();
     }
 
+    /** 解析 DATA TYPE REST 时识别 LBRACKET、RBRACKET 词法标记，本分支构造 SQLArrayDataType。 */
     protected SQLDataType parseDataTypeRest(SQLDataType dataType) {
         dataType = super.parseDataTypeRest(dataType);
 
@@ -94,10 +98,12 @@ public class PGExprParser extends SQLExprParser {
         return dataType;
     }
 
+    /** 构造 PGSelectParser 时会创建 PGSelectParser。 */
     public PGSelectParser createSelectParser() {
         return new PGSelectParser(this);
     }
 
+    /** 以 INT4、RPAREN、VARBIT 等标记区分语法分支。 */
     @Override
     protected SQLExpr methodRestAllowIdentifierMethodSpecific(String methodName, long hash_lower, SQLMethodInvokeExpr methodInvokeExpr) {
         if (hash_lower == FnvHash.Constants.INT4) {
@@ -117,6 +123,7 @@ public class PGExprParser extends SQLExprParser {
         return null;
     }
 
+    /** 处理 LPAREN 对应的词法标记。 */
     @Override
     protected SQLExpr primaryOn(SQLExpr sqlExpr) {
         String methodName = lexer.stringVal();
@@ -128,6 +135,7 @@ public class PGExprParser extends SQLExprParser {
         throw new ParserException("ERROR. " + lexer.info());
     }
 
+    /** 以 IDENTIFIER、LITERAL_ALIAS、LITERAL_CHARS 等标记区分语法分支。 */
     @Override
     protected SQLExpr primaryLiteralCharsRest(SQLExpr sqlExpr) {
         Lexer.SavePoint savePoint = lexer.mark();
@@ -164,6 +172,7 @@ public class PGExprParser extends SQLExprParser {
         return SQLBinaryOperator.PG_And;
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr relationalRestTilde(SQLExpr expr) {
         lexer.nextToken();
@@ -172,6 +181,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.POSIX_Regular_Match, rightExp, dbType);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr relationalRestTildeStar(SQLExpr expr) {
         lexer.nextToken();
@@ -179,6 +189,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.POSIX_Regular_Match_Insensitive, rightExp, dbType);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr relationalRestQues(SQLExpr expr) {
         lexer.nextToken();
@@ -187,6 +198,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.JSONContains, rightExp, dbType);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr relationalRestBangTilde(SQLExpr expr) {
         lexer.nextToken();
@@ -194,6 +206,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.POSIX_Regular_Not_Match, rightExp, dbType);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr relationalRestBangTildeStar(SQLExpr expr) {
         lexer.nextToken();
@@ -201,6 +214,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.POSIX_Regular_Not_Match_POSIX_Regular_Match_Insensitive, rightExp, dbType);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr relationalRestTildeEq(SQLExpr expr) {
         lexer.nextToken();
@@ -208,6 +222,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.SAME_AS, rightExp, dbType);
     }
 
+    /** 处理 TO 对应的词法标记。 */
     @Override
     protected SQLExpr relationalRestIdentifierSimilar(SQLExpr expr) {
         lexer.nextToken();
@@ -216,6 +231,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.SIMILAR_TO, rightExp, dbType);
     }
 
+    /** 处理 PRECISION 对应的词法标记，内部用 identifierEquals 继续解析。 */
     @Override
     protected void parseDataTypeDouble(StringBuilder typeName) {
         if (lexer.identifierEquals(FnvHash.Constants.PRECISION)) {
@@ -224,6 +240,7 @@ public class PGExprParser extends SQLExprParser {
         }
     }
 
+    /** 解析 SELECT ITEM REST 时处理当前语法分支，本分支构造 SQLBinaryOpExpr、SQLIdentifierExpr。 */
     @Override
     protected SQLExpr parseSelectItemRest(String ident, long hash_lower) {
         SQLExpr expr;
@@ -247,6 +264,7 @@ public class PGExprParser extends SQLExprParser {
         return expr;
     }
 
+    /** 以 IDENTIFIER、ARRAY、LPAREN、LBRACKET 等标记区分语法分支，内部用 identifierEquals、primaryRest 继续解析。 */
     public SQLExpr primary() {
         if (lexer.token() == Token.IDENTIFIER && lexer.identifierEquals("VARIADIC")) {
             // postgresql variadic function argument, e.g. func(VARIADIC ARRAY[...]) (issue #6393).
@@ -345,6 +363,7 @@ public class PGExprParser extends SQLExprParser {
         return super.primary();
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、LITERAL_CHARS、LITERAL_INT 等词法标记，本分支构造 SQLIntervalExpr、SQLIdentifierExpr 等。 */
     @Override
     protected SQLExpr parseInterval() {
         accept(Token.INTERVAL);
@@ -384,6 +403,7 @@ public class PGExprParser extends SQLExprParser {
         return intervalExpr;
     }
 
+    /** 以 GT、GTGT 等标记区分语法分支。 */
     private SQLExpr tryParseJsonPathOperator(SQLExpr expr) {
         String name;
         if (expr instanceof SQLIdentifierExpr) {
@@ -419,6 +439,7 @@ public class PGExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, jsonPathOp, rightExp, dbType);
     }
 
+    /** 以 COLONCOLON、LBRACKET、RBRACKET、COMMA 等标记区分语法分支，内部用 parseDataType、primaryRest 等继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (lexer.nextIf(Token.COLONCOLON)) {
             SQLDataType dataType = this.parseDataType();
@@ -627,6 +648,7 @@ public class PGExprParser extends SQLExprParser {
         return alias;
     }
 
+    /** 解析 COLUMN REST 时识别 BY、DEFAULT、AS 等词法标记。 */
     @Override
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         column = super.parseColumnRest(column);
@@ -652,6 +674,7 @@ public class PGExprParser extends SQLExprParser {
         return column;
     }
 
+    /** 解析 IDENTITY 时识别 LPAREN、BY、LITERAL_INT 等词法标记。 */
     @Override
     protected SQLColumnDefinition.Identity parseIdentity() {
         SQLColumnDefinition.Identity identity = new SQLColumnDefinition.Identity();

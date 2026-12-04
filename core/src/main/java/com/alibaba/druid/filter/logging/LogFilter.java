@@ -78,6 +78,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
 
     protected DataSourceProxy dataSource;
 
+    /** 以 System.getProperties() 委托给同类构造入口，复用其初始化逻辑。 */
     public LogFilter() {
         this(System.getProperties());
     }
@@ -86,6 +87,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         configFromProperties(properties);
     }
 
+    /** 读取 druid.log.conn、druid.log.stmt、druid.log.rs 等配置项，更改当前实例相应的选项。 */
     public void configFromProperties(Properties properties) {
         if (properties == null) {
             return;
@@ -158,26 +160,32 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         //configFromProperties(System.getProperties());
     }
 
+    /** 读取 connectionLogErrorEnabled 开关，结果来自当前对象的 connectionLogErrorEnabled 字段。 */
     public boolean isConnectionLogErrorEnabled() {
         return connectionLogErrorEnabled;
     }
 
+    /** 本方法向 resultSet_close 等本类调用点返回 boolean。 */
     public boolean isResultSetCloseAfterLogEnabled() {
         return isResultSetLogEnabled() && resultSetCloseAfterLogEnable;
     }
 
+    /** 更新 resultSetCloseAfterLogEnable 开关，后续读取使用当前字段 resultSetCloseAfterLogEnable。 */
     public void setResultSetCloseAfterLogEnabled(boolean resultSetCloseAfterLogEnable) {
         this.resultSetCloseAfterLogEnable = resultSetCloseAfterLogEnable;
     }
 
+    /** 更新 connectionLogErrorEnabled 开关，后续读取使用当前字段 connectionLogErrorEnabled。 */
     public void setConnectionLogErrorEnabled(boolean connectionLogErrorEnabled) {
         this.connectionLogErrorEnabled = connectionLogErrorEnabled;
     }
 
+    /** 读取 resultSetLogErrorEnabled 开关，结果来自当前对象的 resultSetLogErrorEnabled 字段。 */
     public boolean isResultSetLogErrorEnabled() {
         return resultSetLogErrorEnabled;
     }
 
+    /** 更新 resultSetLogErrorEnabled 开关，后续读取使用当前字段 resultSetLogErrorEnabled。 */
     public void setResultSetLogErrorEnabled(boolean resultSetLogErrorEnabled) {
         this.resultSetLogErrorEnabled = resultSetLogErrorEnabled;
     }
@@ -186,6 +194,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isConnectionLogEnabled() && connectionConnectBeforeLogEnable;
     }
 
+    /** 更新 connectionConnectBeforeLogEnable 开关，后续读取使用当前字段 connectionConnectBeforeLogEnable。 */
     public void setConnectionConnectBeforeLogEnabled(boolean beforeConnectionConnectLogEnable) {
         this.connectionConnectBeforeLogEnable = beforeConnectionConnectLogEnable;
     }
@@ -198,10 +207,12 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isConnectionLogEnabled() && connectionRollbackAfterLogEnable;
     }
 
+    /** 更新 connectionRollbackAfterLogEnable 开关，后续读取使用当前字段 connectionRollbackAfterLogEnable。 */
     public void setConnectionRollbackAfterLogEnabled(boolean connectionRollbackAfterLogEnable) {
         this.connectionRollbackAfterLogEnable = connectionRollbackAfterLogEnable;
     }
 
+    /** 更新 connectionCloseAfterLogEnable 开关，后续读取使用当前字段 connectionCloseAfterLogEnable。 */
     public void setConnectionCloseAfterLogEnabled(boolean afterConnectionCloseLogEnable) {
         this.connectionCloseAfterLogEnable = afterConnectionCloseLogEnable;
     }
@@ -210,6 +221,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isConnectionLogEnabled() && connectionCommitAfterLogEnable;
     }
 
+    /** 更新 connectionCommitAfterLogEnable 开关，后续读取使用当前字段 connectionCommitAfterLogEnable。 */
     public void setConnectionCommitAfterLogEnabled(boolean afterConnectionCommitLogEnable) {
         this.connectionCommitAfterLogEnable = afterConnectionCommitLogEnable;
     }
@@ -218,6 +230,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isConnectionLogEnabled() && connectionConnectAfterLogEnable;
     }
 
+    /** 更新 connectionConnectAfterLogEnable 开关，后续读取使用当前字段 connectionConnectAfterLogEnable。 */
     public void setConnectionConnectAfterLogEnabled(boolean afterConnectionConnectLogEnable) {
         this.connectionConnectAfterLogEnable = afterConnectionConnectLogEnable;
     }
@@ -226,6 +239,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isResultSetLogEnabled() && resultSetNextAfterLogEnable;
     }
 
+    /** 更新 resultSetNextAfterLogEnable 开关，后续读取使用当前字段 resultSetNextAfterLogEnable。 */
     public void setResultSetNextAfterLogEnabled(boolean afterResultSetNextLogEnable) {
         this.resultSetNextAfterLogEnable = afterResultSetNextLogEnable;
     }
@@ -234,6 +248,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isResultSetLogEnabled() && resultSetOpenAfterLogEnable;
     }
 
+    /** 更新 resultSetOpenAfterLogEnable 开关，后续读取使用当前字段 resultSetOpenAfterLogEnable。 */
     public void setResultSetOpenAfterLogEnabled(boolean afterResultSetOpenLogEnable) {
         this.resultSetOpenAfterLogEnable = afterResultSetOpenLogEnable;
     }
@@ -242,6 +257,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementCloseAfterLogEnable;
     }
 
+    /** 更新 statementCloseAfterLogEnable 开关，后续读取使用当前字段 statementCloseAfterLogEnable。 */
     public void setStatementCloseAfterLogEnabled(boolean afterStatementCloseLogEnable) {
         this.statementCloseAfterLogEnable = afterStatementCloseLogEnable;
     }
@@ -250,6 +266,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementCreateAfterLogEnable;
     }
 
+    /** 更新 statementCreateAfterLogEnable 开关，后续读取使用当前字段 statementCreateAfterLogEnable。 */
     public void setStatementCreateAfterLogEnabled(boolean afterStatementCreateLogEnable) {
         this.statementCreateAfterLogEnable = afterStatementCreateLogEnable;
     }
@@ -258,6 +275,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementExecuteBatchAfterLogEnable;
     }
 
+    /** 更新 statementExecuteBatchAfterLogEnable 开关，后续读取使用当前字段 statementExecuteBatchAfterLogEnable。 */
     public void setStatementExecuteBatchAfterLogEnabled(boolean afterStatementExecuteBatchLogEnable) {
         this.statementExecuteBatchAfterLogEnable = afterStatementExecuteBatchLogEnable;
     }
@@ -266,6 +284,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementExecuteAfterLogEnable;
     }
 
+    /** 更新 statementExecuteAfterLogEnable 开关，后续读取使用当前字段 statementExecuteAfterLogEnable。 */
     public void setStatementExecuteAfterLogEnabled(boolean afterStatementExecuteLogEnable) {
         this.statementExecuteAfterLogEnable = afterStatementExecuteLogEnable;
     }
@@ -274,6 +293,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementExecuteQueryAfterLogEnable;
     }
 
+    /** 更新 statementExecuteQueryAfterLogEnable 开关，后续读取使用当前字段 statementExecuteQueryAfterLogEnable。 */
     public void setStatementExecuteQueryAfterLogEnabled(boolean afterStatementExecuteQueryLogEnable) {
         this.statementExecuteQueryAfterLogEnable = afterStatementExecuteQueryLogEnable;
     }
@@ -282,14 +302,17 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementExecuteUpdateAfterLogEnable;
     }
 
+    /** 更新 statementExecuteUpdateAfterLogEnable 开关，后续读取使用当前字段 statementExecuteUpdateAfterLogEnable。 */
     public void setStatementExecuteUpdateAfterLogEnabled(boolean afterStatementExecuteUpdateLogEnable) {
         this.statementExecuteUpdateAfterLogEnable = afterStatementExecuteUpdateLogEnable;
     }
 
+    /** 读取 statementExecutableSqlLogEnable 开关，结果来自当前对象的 statementExecutableSqlLogEnable 字段。 */
     public boolean isStatementExecutableSqlLogEnable() {
         return statementExecutableSqlLogEnable;
     }
 
+    /** 更新 statementExecutableSqlLogEnable 开关，后续读取使用当前字段 statementExecutableSqlLogEnable。 */
     public void setStatementExecutableSqlLogEnable(boolean statementExecutableSqlLogEnable) {
         this.statementExecutableSqlLogEnable = statementExecutableSqlLogEnable;
     }
@@ -298,6 +321,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementPrepareCallAfterLogEnable;
     }
 
+    /** 更新 statementPrepareCallAfterLogEnable 开关，后续读取使用当前字段 statementPrepareCallAfterLogEnable。 */
     public void setStatementPrepareCallAfterLogEnabled(boolean afterStatementPrepareCallLogEnable) {
         this.statementPrepareCallAfterLogEnable = afterStatementPrepareCallLogEnable;
     }
@@ -306,78 +330,97 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return isStatementLogEnabled() && statementPrepareAfterLogEnable;
     }
 
+    /** 更新 statementPrepareAfterLogEnable 开关，后续读取使用当前字段 statementPrepareAfterLogEnable。 */
     public void setStatementPrepareAfterLogEnabled(boolean afterStatementPrepareLogEnable) {
         this.statementPrepareAfterLogEnable = afterStatementPrepareLogEnable;
     }
 
+    /** 读取 dataSourceLogEnabled 开关，结果来自当前对象的 dataSourceLogEnabled 字段。 */
     public boolean isDataSourceLogEnabled() {
         return dataSourceLogEnabled;
     }
 
+    /** 更新 dataSourceLogEnabled 开关，后续读取使用当前字段 dataSourceLogEnabled。 */
     public void setDataSourceLogEnabled(boolean dataSourceLogEnabled) {
         this.dataSourceLogEnabled = dataSourceLogEnabled;
     }
 
+    /** 读取 connectionLogEnabled 开关，结果来自当前对象的 connectionLogEnabled 字段。 */
     public boolean isConnectionLogEnabled() {
         return connectionLogEnabled;
     }
 
+    /** 更新 connectionLogEnabled 开关，后续读取使用当前字段 connectionLogEnabled。 */
     public void setConnectionLogEnabled(boolean connectionLogEnabled) {
         this.connectionLogEnabled = connectionLogEnabled;
     }
 
+    /** 读取 statementLogEnabled 开关，结果来自当前对象的 statementLogEnabled 字段。 */
     public boolean isStatementLogEnabled() {
         return statementLogEnabled;
     }
 
+    /** 更新 statementLogEnabled 开关，后续读取使用当前字段 statementLogEnabled。 */
     public void setStatementLogEnabled(boolean statementLogEnabled) {
         this.statementLogEnabled = statementLogEnabled;
     }
 
+    /** 读取 statementLogErrorEnabled 开关，结果来自当前对象的 statementLogErrorEnabled 字段。 */
     public boolean isStatementLogErrorEnabled() {
         return statementLogErrorEnabled;
     }
 
+    /** 更新 statementLogErrorEnabled 开关，后续读取使用当前字段 statementLogErrorEnabled。 */
     public void setStatementLogErrorEnabled(boolean statementLogErrorEnabled) {
         this.statementLogErrorEnabled = statementLogErrorEnabled;
     }
 
+    /** 读取 resultSetLogEnabled 开关，结果来自当前对象的 resultSetLogEnabled 字段。 */
     public boolean isResultSetLogEnabled() {
         return resultSetLogEnabled;
     }
 
+    /** 更新 resultSetLogEnabled 开关，后续读取使用当前字段 resultSetLogEnabled。 */
     public void setResultSetLogEnabled(boolean resultSetLogEnabled) {
         this.resultSetLogEnabled = resultSetLogEnabled;
     }
 
+    /** 本方法向 logParameter 等本类调用点返回 boolean。 */
     public boolean isStatementParameterSetLogEnabled() {
         return isStatementLogEnabled() && statementParameterSetLogEnable;
     }
 
+    /** 更新 statementParameterSetLogEnable 开关，后续读取使用当前字段 statementParameterSetLogEnable。 */
     public void setStatementParameterSetLogEnabled(boolean statementParameterSetLogEnable) {
         this.statementParameterSetLogEnable = statementParameterSetLogEnable;
     }
 
+    /** 本方法向 preparedStatement_clearParameters、statement_clearBatch 等本类调用点返回 boolean。 */
     public boolean isStatementParameterClearLogEnable() {
         return isStatementLogEnabled() && statementParameterClearLogEnable;
     }
 
+    /** 更新 statementParameterClearLogEnable 开关，后续读取使用当前字段 statementParameterClearLogEnable。 */
     public void setStatementParameterClearLogEnable(boolean statementParameterClearLogEnable) {
         this.statementParameterClearLogEnable = statementParameterClearLogEnable;
     }
 
+    /** 读取保存在 this.statementSqlFormatOption 的 FormatOption 值。 */
     public FormatOption getStatementSqlFormatOption() {
         return this.statementSqlFormatOption;
     }
 
+    /** 用传入的 FormatOption 替换当前 StatementSqlFormatOption 属性引用。 */
     public void setStatementSqlFormatOption(FormatOption formatOption) {
         this.statementSqlFormatOption = formatOption;
     }
 
+    /** 读取 LogFilter 上保存的 statementLogSqlPrettyFormat 标志。 */
     public boolean isStatementSqlPrettyFormat() {
         return this.statementLogSqlPrettyFormat;
     }
 
+    /** 更新 statementLogSqlPrettyFormat，同一字段也在 isStatementSqlPrettyFormat 中使用。 */
     public void setStatementSqlPrettyFormat(boolean statementSqlPrettyFormat) {
         this.statementLogSqlPrettyFormat = statementSqlPrettyFormat;
     }
@@ -515,6 +558,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         }
     }
 
+    /** 通过内部 statement 转发 setLastExecuteStartNano，保持底层 JDBC 对象的行为。 */
     @Override
     protected void statementExecuteBatchBefore(StatementProxy statement) {
         statement.setLastExecuteStartNano();
@@ -585,6 +629,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         }
     }
 
+    /** 本类 statementExecuteAfter、statementExecuteBatchAfter 等会调用此方法，处理其中的 logExecutableSql 步骤。 */
     private void logExecutableSql(StatementProxy statement, String sql) {
         if ((!isStatementExecutableSqlLogEnable()) || !isStatementLogEnabled()) {
             return;
@@ -817,10 +862,12 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         }
     }
 
+    /** 复用同名重载，实际传入 resultSet.getStatementProxy()。 */
     private String stmtId(ResultSetProxy resultSet) {
         return stmtId(resultSet.getStatementProxy());
     }
 
+    /** 本方法向 statement_close、statementExecuteAfter 等本类调用点返回 String。 */
     private String stmtId(StatementProxy statement) {
         StringBuilder buf = new StringBuilder();
         if (statement instanceof CallableStatementProxy) {
@@ -944,11 +991,13 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         chain.statement_clearBatch(statement);
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) {
         return iface == this.getClass() || iface == LogFilter.class;
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) {
@@ -958,6 +1007,7 @@ public abstract class LogFilter extends FilterEventAdapter implements LogFilterM
         return null;
     }
 
+    /** 本方法向 connection_setSavepoint、connection_rollback 等本类调用点返回 String。 */
     protected String savepointToString(Savepoint savePoint) {
         String savePointString = null;
         try {

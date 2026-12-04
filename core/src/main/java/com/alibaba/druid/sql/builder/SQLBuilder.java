@@ -16,5 +16,6 @@
 
 package com.alibaba.druid.sql.builder;
 
+/** 提供 SQLBuilder 的 SQL 构建能力。 */
 public interface SQLBuilder {
 }

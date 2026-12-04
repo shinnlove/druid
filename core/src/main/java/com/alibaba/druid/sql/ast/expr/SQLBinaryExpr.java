@@ -24,6 +24,7 @@ import java.math.BigInteger;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 BINARY 表达式节点，保存文本、val。 */
 public class SQLBinaryExpr extends SQLExprImpl implements SQLLiteralExpr, SQLValuableExpr {
     private String text;
 
@@ -32,11 +33,13 @@ public class SQLBinaryExpr extends SQLExprImpl implements SQLLiteralExpr, SQLVal
     public SQLBinaryExpr() {
     }
 
+    /** 初始化 SQLBinaryExpr，保存文本。 */
     public SQLBinaryExpr(String value) {
         super();
         this.text = value;
     }
 
+    /** 读取文本，结果来自当前对象的 text 字段。 */
     public String getText() {
         return text;
     }
@@ -72,10 +75,12 @@ public class SQLBinaryExpr extends SQLExprImpl implements SQLLiteralExpr, SQLVal
         return val;
     }
 
+    /** 更新文本，后续读取使用当前字段 text。 */
     public void setValue(String value) {
         this.text = value;
     }
 
+    /** 将当前 SQLBinaryExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     public void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
 
@@ -88,6 +93,7 @@ public class SQLBinaryExpr extends SQLExprImpl implements SQLLiteralExpr, SQLVal
         buf.append('\'');
     }
 
+    /** 按文本组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -96,15 +102,18 @@ public class SQLBinaryExpr extends SQLExprImpl implements SQLLiteralExpr, SQLVal
         return result;
     }
 
+    /** 构造 SQLBinaryExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLBinaryExpr clone() {
         return new SQLBinaryExpr(text);
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
     }
 
+    /** 比较节点时使用文本。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

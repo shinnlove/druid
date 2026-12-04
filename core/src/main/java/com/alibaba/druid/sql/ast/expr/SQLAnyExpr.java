@@ -26,6 +26,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 ANY 表达式节点，保存子查询。 */
 public class SQLAnyExpr extends SQLExprImpl {
     public SQLSelect subQuery;
 
@@ -36,6 +37,7 @@ public class SQLAnyExpr extends SQLExprImpl {
         setSubQuery(select);
     }
 
+    /** 构造 SQLAnyExpr 的副本，子查询使用各自的 clone 复制。 */
     public SQLAnyExpr clone() {
         SQLAnyExpr x = new SQLAnyExpr();
         if (subQuery != null) {
@@ -44,10 +46,12 @@ public class SQLAnyExpr extends SQLExprImpl {
         return x;
     }
 
+    /** 取得子查询对应的 SQLSelect 子结构。 */
     public SQLSelect getSubQuery() {
         return this.subQuery;
     }
 
+    /** 设置子查询，并把传入子节点的父引用指向当前 SQLAnyExpr，使其能回溯所属语法结构。 */
     public void setSubQuery(SQLSelect x) {
         if (x != null) {
             x.setParent(this);
@@ -55,6 +59,7 @@ public class SQLAnyExpr extends SQLExprImpl {
         this.subQuery = x;
     }
 
+    /** 将当前 SQLAnyExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -66,10 +71,12 @@ public class SQLAnyExpr extends SQLExprImpl {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露子查询，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.subQuery);
     }
 
+    /** 按子查询组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -78,6 +85,7 @@ public class SQLAnyExpr extends SQLExprImpl {
         return result;
     }
 
+    /** 比较节点时使用子查询。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

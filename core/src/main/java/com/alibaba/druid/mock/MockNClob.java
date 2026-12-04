@@ -17,5 +17,6 @@ package com.alibaba.druid.mock;
 
 import java.sql.NClob;
 
+/** 为测试或演示提供 MockNClob，使上层可以在可控的 JDBC 调用环境中运行。 */
 public class MockNClob extends MockClob implements NClob {
 }

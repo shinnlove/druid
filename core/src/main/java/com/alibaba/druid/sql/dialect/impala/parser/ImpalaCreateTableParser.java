@@ -8,7 +8,9 @@ import com.alibaba.druid.sql.dialect.impala.stmt.ImpalaCreateTableStatement;
 import com.alibaba.druid.sql.parser.*;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 impala 方言的建表节点。实现继承 HiveCreateTableParser，重点读方言覆盖的解析入口。 */
 public class ImpalaCreateTableParser extends HiveCreateTableParser {
+    /** 返回 ImpalaCreateTableParser 实例，供调用方继续使用。 */
     @Override
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new ImpalaCreateTableParser(this.exprParser);
@@ -24,10 +26,12 @@ public class ImpalaCreateTableParser extends HiveCreateTableParser {
         dbType = DbType.impala;
     }
 
+    /** 构造 ImpalaCreateTableStatement 时会创建 ImpalaCreateTableStatement。 */
     protected ImpalaCreateTableStatement newCreateStatement() {
         return new ImpalaCreateTableStatement();
     }
 
+    /** 解析 CREATE TABLE REST 时识别 PARTITIONED、BY、LPAREN 等词法标记，本分支构造 SQLExprTableSource。 */
     @Override
     protected void parseCreateTableRest(SQLCreateTableStatement createTable) {
         ImpalaCreateTableStatement stmt = (ImpalaCreateTableStatement) createTable;
@@ -174,6 +178,7 @@ public class ImpalaCreateTableParser extends HiveCreateTableParser {
         }
     }
 
+    /** 解析 PARTITION BY 时识别 PARTITION、BY、LPAREN 等词法标记，本分支构造 SQLPartitionByHash。 */
     public SQLPartitionBy parsePartitionBy() {
         if (lexer.nextIf(Token.PARTITION)) {
             accept(Token.BY);
@@ -211,6 +216,7 @@ public class ImpalaCreateTableParser extends HiveCreateTableParser {
         return null;
     }
 
+    /** 以 LPAREN、COMMA、RPAREN 等标记区分语法分支，内部用 parsePartition 继续解析。 */
     private SQLPartitionByRange partitionByRange() {
         SQLPartitionByRange rangePartition = new SQLPartitionByRange();
         accept(Token.LPAREN);
@@ -239,6 +245,7 @@ public class ImpalaCreateTableParser extends HiveCreateTableParser {
         return rangePartition;
     }
 
+    /** 本方法向 partitionByRange 等本类调用点返回 ImpalaExprParser。 */
     @Override
     public ImpalaExprParser getExprParser() {
         return (ImpalaExprParser) exprParser;

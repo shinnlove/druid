@@ -10,6 +10,7 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 doris 方言的建表节点。实现继承 StarRocksCreateTableParser，重点读方言覆盖的解析入口。 */
 public class DorisCreateTableParser
         extends StarRocksCreateTableParser {
     public DorisCreateTableParser(SQLExprParser exprParser) {
@@ -17,6 +18,7 @@ public class DorisCreateTableParser
         dbType = DbType.doris;
     }
 
+    /** 解析 PARTITION BY 时识别 PARTITION、BY、LPAREN 等词法标记，本分支构造 SQLPartitionByRange、SQLPartitionByList 等。 */
     public SQLPartitionBy parsePartitionBy() {
         if (lexer.nextIf(Token.PARTITION)) {
             accept(Token.BY);

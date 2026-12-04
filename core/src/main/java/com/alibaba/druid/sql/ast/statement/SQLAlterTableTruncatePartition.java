@@ -23,23 +23,28 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE TRUNCATE PARTITION 语法节点，保存分区清单、partitionValues。 */
 public class SQLAlterTableTruncatePartition extends SQLObjectImpl implements SQLAlterTableItem {
     private final List<SQLName> partitions = new ArrayList<SQLName>(4);
     private final List<SQLExpr> partitionValues = new ArrayList<>(4);
 
+    /** 返回对象持有的 partitions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getPartitions() {
         return partitions;
     }
 
+    /** 追加 partitionValue，并把传入子节点的父引用指向当前 SQLAlterTableTruncatePartition，使其能回溯所属语法结构。 */
     public void addPartitionValue(SQLExpr partitionValue) {
         if (partitionValue != null) {
             partitionValue.setParent(this);
         }
         this.partitionValues.add(partitionValue);
     }
+    /** 返回对象持有的 partitionValues 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getPartitionValues() {
         return partitionValues;
     }
+    /** 追加分区定义，并把传入子节点的父引用指向当前 SQLAlterTableTruncatePartition，使其能回溯所属语法结构。 */
     public void addPartition(SQLName partition) {
         if (partition != null) {
             partition.setParent(this);
@@ -47,6 +52,7 @@ public class SQLAlterTableTruncatePartition extends SQLObjectImpl implements SQL
         this.partitions.add(partition);
     }
 
+    /** 将当前 SQLAlterTableTruncatePartition 交给 SQLASTVisitor。访问器要求继续时，依次访问分区清单，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

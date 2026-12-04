@@ -19,10 +19,12 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 SHOW GRANTS 语句节点，保存用户标识、ON 条件。 */
 public class SQLShowGrantsStatement extends SQLStatementImpl implements SQLShowStatement {
     protected SQLExpr user;
     protected SQLExpr on;
 
+    /** 将当前 SQLShowGrantsStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问用户标识，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -31,10 +33,12 @@ public class SQLShowGrantsStatement extends SQLStatementImpl implements SQLShowS
         visitor.endVisit(this);
     }
 
+    /** 取得用户标识对应的 SQLExpr 子结构。 */
     public SQLExpr getUser() {
         return user;
     }
 
+    /** 设置用户标识，并把传入子节点的父引用指向当前 SQLShowGrantsStatement，使其能回溯所属语法结构。 */
     public void setUser(SQLExpr user) {
         if (user != null) {
             user.setParent(this);
@@ -42,10 +46,12 @@ public class SQLShowGrantsStatement extends SQLStatementImpl implements SQLShowS
         this.user = user;
     }
 
+    /** 取得 ON 条件对应的 SQLExpr 子结构。 */
     public SQLExpr getOn() {
         return on;
     }
 
+    /** 设置 ON 条件，并把传入子节点的父引用指向当前 SQLShowGrantsStatement，使其能回溯所属语法结构。 */
     public void setOn(SQLExpr x) {
         if (x != null) {
             x.setParent(this);

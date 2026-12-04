@@ -26,6 +26,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 UPDATE 语句节点，保存 with、子项列表、WHERE 筛选条件等。 */
 public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceable {
     protected SQLWithSubqueryClause with; // for pg
 
@@ -44,16 +45,19 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
 
     public SQLUpdateStatement() {
     }
+    /** 取得 LIMIT 结果集范围对应的 SQLLimit 子结构。 */
     public SQLLimit getLimit() {
         return limit;
     }
 
+    /** 设置 LIMIT 结果集范围，并把传入子节点的父引用指向当前 SQLUpdateStatement，使其能回溯所属语法结构。 */
     public void setLimit(SQLLimit limit) {
         if (limit != null) {
             limit.setParent(this);
         }
         this.limit = limit;
     }
+    /** 将当前节点内容复制到目标对象，with、WHERE 筛选条件、表来源等使用各自的 clone 复制。 */
     public void cloneTo(SQLUpdateStatement x) {
         x.dbType = dbType;
         x.afterSemi = afterSemi;
@@ -92,24 +96,29 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         }
     }
 
+    /** 新建 SQLUpdateStatement，交给 cloneTo 复制节点内容后返回。 */
     public SQLUpdateStatement clone() {
         SQLUpdateStatement x = new SQLUpdateStatement();
         cloneTo(x);
         return x;
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLUpdateStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 取得表来源对应的 SQLTableSource 子结构。 */
     public SQLTableSource getTableSource() {
         return tableSource;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(expr)。 */
     public void setTableSource(SQLExpr expr) {
         this.setTableSource(new SQLExprTableSource(expr));
     }
 
+    /** 设置表来源，并把传入子节点的父引用指向当前 SQLUpdateStatement，使其能回溯所属语法结构。 */
     public void setTableSource(SQLTableSource tableSource) {
         if (tableSource != null) {
             tableSource.setParent(this);
@@ -117,10 +126,12 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         this.tableSource = tableSource;
     }
 
+    /** 复用同名重载，实际传入 false。 */
     public SQLName getTableName() {
         return this.getTableName(false);
     }
 
+    /** 根据 SQLExprTableSource、SQLJoinTableSource 等节点类型提取名称。 */
     public SQLName getTableName(boolean lastFlag) {
         if (tableSource instanceof SQLExprTableSource) {
             return ((SQLExprTableSource) tableSource).getName();
@@ -137,6 +148,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLExprTableSource、SQLJoinTableSource，对应分支可在此方法中定位。 */
     private SQLName getLastTableName(SQLTableSource tableSource) {
         SQLTableSource left = ((SQLJoinTableSource) tableSource).getLeft();
         if (left instanceof SQLExprTableSource) {
@@ -147,18 +159,22 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return null;
     }
 
+    /** 返回对象持有的 partitions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartitions() {
         return partitions;
     }
 
+    /** 更新分区清单，后续读取使用当前字段 partitions。 */
     public void setPartitions(List<SQLAssignItem> partitions) {
         this.partitions = partitions;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 设置 WHERE 筛选条件，并把传入子节点的父引用指向当前 SQLUpdateStatement，使其能回溯所属语法结构。 */
     public void setWhere(SQLExpr where) {
         if (where != null) {
             where.setParent(this);
@@ -166,10 +182,12 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         this.where = where;
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<SQLUpdateSetItem> getItems() {
         return items;
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 SQLUpdateStatement，使其能回溯所属语法结构。 */
     public void addItem(SQLUpdateSetItem item) {
         this.items.add(item);
         item.setParent(this);
@@ -183,10 +201,12 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return returning;
     }
 
+    /** 取得 FROM 子句中的数据来源对应的 SQLTableSource 子结构。 */
     public SQLTableSource getFrom() {
         return from;
     }
 
+    /** 设置 FROM 子句中的数据来源，并把传入子节点的父引用指向当前 SQLUpdateStatement，使其能回溯所属语法结构。 */
     public void setFrom(SQLTableSource from) {
         if (from != null) {
             from.setParent(this);
@@ -194,6 +214,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         this.from = from;
     }
 
+    /** 将当前 SQLUpdateStatement 交给 SQLASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -202,6 +223,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         visitor.endVisit(this);
     }
 
+    /** 本类 accept0 会调用此方法，处理其中的 acceptChild 步骤。 */
     protected void acceptChild(SQLASTVisitor visitor) {
         if (with != null) {
             with.accept(visitor);
@@ -231,6 +253,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         }
     }
 
+    /** 以子节点列表形式暴露表来源、FROM 子句中的数据来源、子项列表、WHERE 筛选条件等，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
         if (tableSource != null) {
@@ -249,6 +272,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return children;
     }
 
+    /** 按原子节点引用定位可替换项，可更新 WHERE 筛选条件、父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (where == expr) {
@@ -269,10 +293,12 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return false;
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return orderBy;
     }
 
+    /** 设置 ORDER BY 排序子句，并把传入子节点的父引用指向当前 SQLUpdateStatement，使其能回溯所属语法结构。 */
     public void setOrderBy(SQLOrderBy orderBy) {
         if (orderBy != null) {
             orderBy.setParent(this);
@@ -280,10 +306,12 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         this.orderBy = orderBy;
     }
 
+    /** 取得 with 对应的 SQLWithSubqueryClause 子结构。 */
     public SQLWithSubqueryClause getWith() {
         return with;
     }
 
+    /** 设置 with，并把传入子节点的父引用指向当前 SQLUpdateStatement，使其能回溯所属语法结构。 */
     public void setWith(SQLWithSubqueryClause with) {
         if (with != null) {
             with.setParent(this);
@@ -291,6 +319,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         this.with = with;
     }
 
+    /** 本类 addWhere 会调用此方法，处理其中的 addCondition 步骤。 */
     public void addCondition(String conditionSql) {
         if (conditionSql == null || conditionSql.length() == 0) {
             return;
@@ -300,6 +329,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         addCondition(condition);
     }
 
+    /** 本类 addWhere 会调用此方法，处理其中的 addCondition 步骤。 */
     public void addCondition(SQLExpr expr) {
         if (expr == null) {
             return;
@@ -318,6 +348,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return removeCondition(condition);
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExprGroup、SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public boolean removeCondition(SQLExpr condition) {
         if (condition == null) {
             return false;
@@ -369,6 +400,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return false;
     }
 
+    /** 比较节点时使用 with、子项列表、WHERE 筛选条件等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -401,6 +433,7 @@ public class SQLUpdateStatement extends SQLStatementImpl implements SQLReplaceab
         return orderBy != null ? orderBy.equals(that.orderBy) : that.orderBy == null;
     }
 
+    /** 按 with、子项列表、WHERE 筛选条件等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = with != null ? with.hashCode() : 0;

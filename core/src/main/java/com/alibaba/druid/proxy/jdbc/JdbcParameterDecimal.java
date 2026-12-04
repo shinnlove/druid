@@ -26,10 +26,12 @@ public final class JdbcParameterDecimal implements JdbcParameter {
     public static JdbcParameterDecimal ZERO = new JdbcParameterDecimal(BigDecimal.ZERO);
     public static JdbcParameterDecimal TEN = new JdbcParameterDecimal(BigDecimal.TEN);
 
+    /** 初始化 JdbcParameterDecimal，保存值。 */
     private JdbcParameterDecimal(BigDecimal value) {
         this.value = value;
     }
 
+    /** 返回 JdbcParameterDecimal 实例，供调用方继续使用。 */
     public static JdbcParameterDecimal valueOf(BigDecimal x) {
         if (x == null) {
             return NULL;
@@ -46,6 +48,7 @@ public final class JdbcParameterDecimal implements JdbcParameter {
         return new JdbcParameterDecimal(x);
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     @Override
     public Object getValue() {
         return value;
@@ -61,6 +64,7 @@ public final class JdbcParameterDecimal implements JdbcParameter {
         return null;
     }
 
+    /** 返回 Types.DECIMAL 这一固定标识。 */
     @Override
     public int getSqlType() {
         return Types.DECIMAL;

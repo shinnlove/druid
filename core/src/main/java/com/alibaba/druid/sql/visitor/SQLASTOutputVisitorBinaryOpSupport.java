@@ -30,13 +30,16 @@ import com.alibaba.druid.sql.ast.statement.SQLSelectQueryBlock;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 组合通用 SQL 的访问器能力。由调用方根据访问目的选择相应实现。 */
 class SQLASTOutputVisitorBinaryOpSupport {
     private final SQLASTOutputVisitor visitor;
 
+    /** 初始化 SQLASTOutputVisitorBinaryOpSupport，保存访问器。 */
     SQLASTOutputVisitorBinaryOpSupport(SQLASTOutputVisitor visitor) {
         this.visitor = visitor;
     }
 
+    /** 将 AND 等 SQL 片段写入访问器的输出。 */
     boolean visitBetweenExpr(SQLBetweenExpr x) {
         final SQLExpr testExpr = x.getTestExpr();
         final SQLExpr beginExpr = x.getBeginExpr();
@@ -87,6 +90,7 @@ class SQLASTOutputVisitorBinaryOpSupport {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLBinaryOpExprGroup、SQLBinaryOpExpr 等，对应分支可在此方法中定位。 */
     boolean visitBinaryOpExprGroup(SQLBinaryOpExprGroup x) {
         SQLObject parent = x.getParent();
         SQLBinaryOperator operator = x.getOperator();

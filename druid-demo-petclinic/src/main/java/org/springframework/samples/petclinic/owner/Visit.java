@@ -49,18 +49,22 @@ public class Visit extends BaseEntity {
 		this.date = LocalDate.now();
 	}
 
+	/** 读取保存在 this.date 的 LocalDate 值。 */
 	public LocalDate getDate() {
 		return this.date;
 	}
 
+	/** 用传入的 LocalDate 替换当前 Date 属性引用。 */
 	public void setDate(LocalDate date) {
 		this.date = date;
 	}
 
+	/** 读取保存在 this.description 的 String 值。 */
 	public String getDescription() {
 		return this.description;
 	}
 
+	/** 将 description 文本写入当前 Visit 实例。 */
 	public void setDescription(String description) {
 		this.description = description;
 	}

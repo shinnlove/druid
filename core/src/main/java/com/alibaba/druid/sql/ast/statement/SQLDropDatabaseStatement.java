@@ -25,6 +25,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 DROP DATABASE 语句节点，保存数据库名、IF EXISTS 标志、restrict 等。 */
 public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDropStatement, SQLReplaceable {
     private SQLExpr database;
     private boolean ifExists;
@@ -37,10 +38,12 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
     public SQLDropDatabaseStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLDropDatabaseStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLDropDatabaseStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问数据库名，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -53,6 +56,7 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         return (SQLName) database;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     public String getDatabaseName() {
         if (database == null) {
             return null;
@@ -65,10 +69,12 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         return null;
     }
 
+    /** 取得数据库名对应的 SQLExpr 子结构。 */
     public SQLExpr getDatabase() {
         return database;
     }
 
+    /** 设置数据库名，并把传入子节点的父引用指向当前 SQLDropDatabaseStatement，使其能回溯所属语法结构。 */
     public void setDatabase(SQLExpr database) {
         if (database != null) {
             database.setParent(this);
@@ -76,6 +82,7 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         this.database = database;
     }
 
+    /** 设置数据库名，并把传入子节点的父引用指向当前 SQLDropDatabaseStatement，使其能回溯所属语法结构。 */
     public void setDatabase(String database) {
         SQLExpr expr = SQLUtils.toSQLExpr(database);
 
@@ -88,6 +95,7 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         this.database = expr;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr、SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public String getServer() {
         if (database instanceof SQLPropertyExpr) {
             SQLExpr owner = ((SQLPropertyExpr) database).getOwner();
@@ -103,6 +111,7 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         return null;
     }
 
+    /** 设置 server，并把传入子节点的父引用指向当前 SQLDropDatabaseStatement，使其能回溯所属语法结构。 */
     public boolean setServer(String server) {
         if (database == null) {
             return false;
@@ -130,14 +139,17 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         return false;
     }
 
+    /** 读取 IF EXISTS 标志，结果来自当前对象的 ifExists 字段。 */
     public boolean isIfExists() {
         return ifExists;
     }
 
+    /** 更新 IF EXISTS 标志，后续读取使用当前字段 ifExists。 */
     public void setIfExists(boolean ifExists) {
         this.ifExists = ifExists;
     }
 
+    /** 以子节点列表形式暴露数据库名，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -147,6 +159,7 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         return children;
     }
 
+    /** 按原子节点引用定位可替换项，可更新数据库名。 */
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (database == expr) {
             setDatabase(target);
@@ -156,6 +169,7 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         return false;
     }
 
+    /** 读取 SQLDropDatabaseStatement 上保存的 restrict 标志。 */
     public Boolean getRestrict() {
         return restrict;
     }
@@ -167,26 +181,32 @@ public class SQLDropDatabaseStatement extends SQLStatementImpl implements SQLDro
         return restrict;
     }
 
+    /** 将 restrict 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setRestrict(boolean restrict) {
         this.restrict = restrict;
     }
 
+    /** 读取级联标志，结果来自当前对象的 cascade 字段。 */
     public boolean isCascade() {
         return cascade;
     }
 
+    /** 更新级联标志，后续读取使用当前字段 cascade。 */
     public void setCascade(boolean cascade) {
         this.cascade = cascade;
     }
 
+    /** 读取 SQLDropDatabaseStatement 上保存的 physical 标志。 */
     public boolean isPhysical() {
         return physical;
     }
 
+    /** 将 physical 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setPhysical(boolean physical) {
         this.physical = physical;
     }
 
+    /** 返回 DDLObjectType.DATABASE 这一固定标识。 */
     @Override
     public DDLObjectType getDDLObjectType() {
         return DDLObjectType.DATABASE;

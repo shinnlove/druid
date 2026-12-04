@@ -23,9 +23,11 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 LPAD 函数语义。从 eval 可查看实参处理。 */
 public class Lpad implements Function {
     public static final Lpad instance = new Lpad();
 
+    /** 为 SQL 函数 LPAD 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         List<SQLExpr> params = x.getArguments();
         int paramSize = params.size();

@@ -13,11 +13,13 @@ public class BalancedClickhouseDriverNative implements java.sql.Driver {
     private final String url;
     private BalancedClickhouseDataSource dataSource;
 
+    /** 初始化 BalancedClickhouseDriverNative，保存连接地址。 */
     public BalancedClickhouseDriverNative(final String url, Properties properties) {
         this.url = url;
         this.dataSource = new BalancedClickhouseDataSource(url, properties);
     }
 
+    /** 处理 connect 时通过 getConnection 与关联对象交互。 */
     @Override
     public Connection connect(String url, Properties info) throws SQLException {
         if (!acceptsURL(url)) {
@@ -27,6 +29,7 @@ public class BalancedClickhouseDriverNative implements java.sql.Driver {
         return dataSource.getConnection();
     }
 
+    /** 由 this.url.equals 完成返回值计算。 */
     @Override
     public boolean acceptsURL(String url) throws SQLException {
         return this.url.equals(url);

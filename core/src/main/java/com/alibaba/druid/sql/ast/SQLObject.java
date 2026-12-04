@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.List;
 import java.util.Map;
 
+/** 通用 SQL 语法树中的 SQLObject 契约，调用方可通过 getSourceColumn、getSourceLine、setSource 等操作相应节点。 */
 public interface SQLObject {
     default int getSourceColumn() {
         return 0;

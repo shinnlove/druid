@@ -22,6 +22,7 @@ import com.alibaba.druid.util.StringUtils;
 import java.io.Serializable;
 import java.sql.Connection;
 
+/** 为 PG 连接提供存活校验，供池在创建、借出或归还的相应策略中调用。 */
 public class PGValidConnectionChecker extends ValidConnectionCheckerAdapter implements ValidConnectionChecker, Serializable {
     private static final long serialVersionUID = -2227528634302168877L;
 
@@ -32,6 +33,8 @@ public class PGValidConnectionChecker extends ValidConnectionCheckerAdapter impl
     }
 
     /**
+     * 校验 PG 连接的可用性，检查过程会调用 isClosed。
+     *
      * pgsql Driver 9.0以及以下版本不支持setQueryTimeout，可通过设置validationQueryTimeout小于0兼容低版本
      */
     public boolean isValidConnection(Connection conn,

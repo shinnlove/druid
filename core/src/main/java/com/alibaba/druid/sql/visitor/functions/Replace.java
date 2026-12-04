@@ -26,6 +26,8 @@ import java.util.List;
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
 /**
+ * 在表达式求值访问器中实现 REPLACE 函数语义。从 eval 可查看实参处理。
+ *
  * @author lizongbo
  * @see <a href="https://github.com/alibaba/druid/issues/5477">Issue来源</a>
  * @see <a href="https://dev.mysql.com/doc/refman/8.0/en/string-functions.html#function_replace">mysql replace函数</a>
@@ -33,6 +35,7 @@ import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 public class Replace implements Function {
     public static final Replace instance = new Replace();
 
+    /** 为 SQL 函数 REPLACE 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         if (x.getArguments().size() != 3) {
             return SQLEvalVisitor.EVAL_ERROR;

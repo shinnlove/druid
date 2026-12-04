@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.ast;
 
+/** 通用 SQL 语法树中的 SQLSetQuantifier 契约，用作语法节点的类型标记。 */
 public interface SQLSetQuantifier {
     // SQL 92
     public static final int ALL = 1;

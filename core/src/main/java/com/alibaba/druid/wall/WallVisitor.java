@@ -28,6 +28,7 @@ import com.alibaba.druid.wall.violation.IllegalSQLObjectViolation;
 
 import java.util.List;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public interface WallVisitor extends SQLASTVisitor {
     WallConfig getConfig();
 
@@ -39,6 +40,7 @@ public interface WallVisitor extends SQLASTVisitor {
 
     boolean isDenyTable(String name);
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     default String toSQL(SQLObject obj) {
         return SQLUtils.toSQLString(obj, getDbType());
     }
@@ -67,21 +69,25 @@ public interface WallVisitor extends SQLASTVisitor {
         return true;
     }
 
+    /** 由 WallVisitorUtils.check 完成返回值计算。 */
     default boolean visit(SQLBinaryOpExpr x) {
         return WallVisitorUtils.check(this, x);
     }
 
+    /** 处理 SQLMethodInvokeExpr 节点时，将相应步骤交给 checkFunction。 */
     default boolean visit(SQLMethodInvokeExpr x) {
         WallVisitorUtils.checkFunction(this, x);
         return true;
     }
 
+    /** 处理 SQLSelectQueryBlock 节点时，将相应步骤交给 checkSelect。 */
     default boolean visit(SQLSelectQueryBlock x) {
         WallVisitorUtils.checkSelect(this, x);
 
         return true;
     }
 
+    /** 处理 SQLSelectGroupByClause 节点时，将相应步骤交给 checkHaving。 */
     default boolean visit(SQLSelectGroupByClause x) {
         WallVisitorUtils.checkHaving(this, x.getHaving());
         return true;
@@ -113,6 +119,7 @@ public interface WallVisitor extends SQLASTVisitor {
         return true;
     }
 
+    /** 处理 SQLUpdateStatement 节点时，将相应步骤交给 checkUpdate。 */
     default boolean visit(SQLUpdateStatement x) {
         WallVisitorUtils.initWallTopStatementContext();
         WallVisitorUtils.checkUpdate(this, x);
@@ -120,10 +127,12 @@ public interface WallVisitor extends SQLASTVisitor {
         return true;
     }
 
+    /** 由 WallVisitorUtils.clearWallTopStatementContext 完成当前操作。 */
     default void endVisit(SQLUpdateStatement x) {
         WallVisitorUtils.clearWallTopStatementContext();
     }
 
+    /** 处理 SQLInsertStatement 节点时，将相应步骤交给 checkInsert。 */
     default boolean visit(SQLInsertStatement x) {
         WallVisitorUtils.initWallTopStatementContext();
         WallVisitorUtils.checkInsert(this, x);
@@ -131,15 +140,18 @@ public interface WallVisitor extends SQLASTVisitor {
         return true;
     }
 
+    /** 由 WallVisitorUtils.clearWallTopStatementContext 完成当前操作。 */
     default void endVisit(SQLInsertStatement x) {
         WallVisitorUtils.clearWallTopStatementContext();
     }
 
+    /** 处理 SQLDeleteStatement 节点时，将相应步骤交给 checkDelete。 */
     default boolean visit(SQLDeleteStatement x) {
         WallVisitorUtils.checkDelete(this, x);
         return true;
     }
 
+    /** 由 WallVisitorUtils.preVisitCheck 完成当前操作。 */
     default void preVisit(SQLObject x) {
         WallVisitorUtils.preVisitCheck(this, x);
     }
@@ -165,6 +177,7 @@ public interface WallVisitor extends SQLASTVisitor {
         return true;
     }
 
+    /** 由 WallVisitorUtils.clearWallTopStatementContext 完成当前操作。 */
     default void endVisit(SQLSelectStatement x) {
         WallVisitorUtils.clearWallTopStatementContext();
     }
@@ -179,6 +192,7 @@ public interface WallVisitor extends SQLASTVisitor {
         return true;
     }
 
+    /** 访问过程中复用 getConfig、getViolations 处理本分支的数据。 */
     default boolean visit(SQLIdentifierExpr x) {
         WallConfig config = getConfig();
         String name = x.getName();
@@ -190,14 +204,17 @@ public interface WallVisitor extends SQLASTVisitor {
         return true;
     }
 
+    /** 由 WallVisitorUtils.checkUnion 完成返回值计算。 */
     default boolean visit(SQLUnionQuery x) {
         return WallVisitorUtils.checkUnion(this, x);
     }
 
+    /** 由 WallVisitorUtils.clearWallTopStatementContext 完成当前操作。 */
     default void endVisit(SQLDeleteStatement x) {
         WallVisitorUtils.clearWallTopStatementContext();
     }
 
+    /** 按 SQLNumericLiteralExpr 等对象类型分派，相关处理可继续读 getProvider、getViolations。 */
     default boolean visit(SQLLimit x) {
         if (x.getRowCount() instanceof SQLNumericLiteralExpr) {
             WallContext context = WallContext.current();

@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 连接借出期间的 Statement 门面。这里跟踪业务打开的结果集、转发 JDBC 调用，并将执行错误交给所属连接判断后续处置。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class DruidPooledStatement extends PoolableWrapper implements Statement {
@@ -39,6 +41,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
     protected int fetchRowPeak = -1;
     protected int exceptionCount;
 
+    /** 初始化 DruidPooledStatement，保存 conn、stmt。 */
     public DruidPooledStatement(DruidPooledConnection conn, Statement stmt) {
         super(stmt);
 
@@ -46,6 +49,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         this.stmt = stmt;
     }
 
+    /** 本类 executeQuery、getResultSet 等会调用此方法，处理其中的 addResultSetTrace 步骤。 */
     protected void addResultSetTrace(ResultSet resultSet) {
         if (resultSetTrace == null) {
             resultSetTrace = new ArrayList<ResultSet>(1);
@@ -75,6 +79,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         return fetchRowPeak;
     }
 
+    /** 按 DruidPooledPreparedStatement 等对象类型分派，相关处理可继续读 handleSocketTimeout。 */
     protected SQLException checkException(Throwable error) throws SQLException {
         String sql = null;
         if (this instanceof DruidPooledPreparedStatement) {
@@ -87,6 +92,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         return conn.handleException(error, sql);
     }
 
+    /** 本方法向 executeQuery、executeUpdate 等本类调用点返回 SQLException。 */
     protected SQLException checkException(Throwable error, String sql) throws SQLException {
         handleSocketTimeout(error);
 
@@ -94,6 +100,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         return conn.handleException(error, sql);
     }
 
+    /** 根据运行时类型分别处理 DruidDataSource、SQLException、SocketTimeoutException，对应分支可在此方法中定位。 */
     protected void handleSocketTimeout(Throwable error) throws SQLException {
         if (this.conn == null
                 || this.conn.transactionInfo != null
@@ -164,14 +171,17 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 向调用方提供当前对象持有的 DruidPooledConnection，底层引用保存在 conn。 */
     public DruidPooledConnection getPoolableConnection() {
         return conn;
     }
 
+    /** 向调用方提供当前对象持有的 Statement，底层引用保存在 stmt。 */
     public Statement getStatement() {
         return stmt;
     }
 
+    /** 执行依赖底层语句的操作之前检查池化句柄是否已关闭，避免继续使用已经释放的语句。 */
     protected void checkOpen() throws SQLException {
         if (closed) {
             Throwable disableError = null;
@@ -187,6 +197,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 本类 close 会调用此方法，处理其中的 clearResultSet 步骤。 */
     protected void clearResultSet() {
         if (resultSetTrace == null) {
             return;
@@ -204,6 +215,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         resultSetTrace.clear();
     }
 
+    /** 本类 execute 会调用此方法，处理其中的 incrementExecuteCount 步骤。 */
     public void incrementExecuteCount() {
         final DruidPooledConnection conn = this.getPoolableConnection();
         if (conn == null) {
@@ -223,6 +235,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         dataSource.incrementExecuteCount();
     }
 
+    /** 本类 executeBatch 会调用此方法，处理其中的 incrementExecuteBatchCount 步骤。 */
     public void incrementExecuteBatchCount() {
         final DruidPooledConnection conn = this.getPoolableConnection();
         if (conn == null) {
@@ -246,6 +259,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         dataSource.incrementExecuteBatchCount();
     }
 
+    /** 本类 executeUpdate 会调用此方法，处理其中的 incrementExecuteUpdateCount 步骤。 */
     public void incrementExecuteUpdateCount() {
         final DruidPooledConnection conn = this.getPoolableConnection();
         if (conn == null) {
@@ -265,6 +279,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         dataSource.incrementExecuteUpdateCount();
     }
 
+    /** 本类 executeQuery 会调用此方法，处理其中的 incrementExecuteQueryCount 步骤。 */
     public void incrementExecuteQueryCount() {
         final DruidPooledConnection conn = this.conn;
         if (conn == null) {
@@ -284,10 +299,12 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         dataSource.executeQueryCount++;
     }
 
+    /** 通过内部 conn 转发 transactionRecord，保持底层 JDBC 对象的行为。 */
     protected void transactionRecord(String sql) throws SQLException {
         conn.transactionRecord(sql);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeQuery 等。 */
     @Override
     public final ResultSet executeQuery(String sql) throws SQLException {
         checkOpen();
@@ -316,6 +333,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeUpdate 等。 */
     @Override
     public final int executeUpdate(String sql) throws SQLException {
         checkOpen();
@@ -335,6 +353,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 本类 executeQuery、executeUpdate 等会调用此方法，处理其中的 errorCheck 步骤。 */
     protected final void errorCheck(Throwable t) {
         String errorClassName = t.getClass().getName();
         if (errorClassName.endsWith(".CommunicationsException")
@@ -371,6 +390,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeUpdate 等。 */
     @Override
     public final int executeUpdate(String sql, int autoGeneratedKeys) throws SQLException {
         checkOpen();
@@ -390,6 +410,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeUpdate 等。 */
     @Override
     public final int executeUpdate(String sql, int[] columnIndexes) throws SQLException {
         checkOpen();
@@ -409,6 +430,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeUpdate 等。 */
     @Override
     public final int executeUpdate(String sql, String[] columnNames) throws SQLException {
         checkOpen();
@@ -428,6 +450,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、execute 等。 */
     @Override
     public final boolean execute(String sql, int autoGeneratedKeys) throws SQLException {
         checkOpen();
@@ -447,6 +470,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、execute 等。 */
     @Override
     public final boolean execute(String sql, int[] columnIndexes) throws SQLException {
         checkOpen();
@@ -466,6 +490,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、execute 等。 */
     @Override
     public final boolean execute(String sql, String[] columnNames) throws SQLException {
         checkOpen();
@@ -485,6 +510,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getMaxFieldSize。 */
     @Override
     public int getMaxFieldSize() throws SQLException {
         checkOpen();
@@ -496,6 +522,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 处理 close 时通过 close 与关联对象交互。 */
     @Override
     public void close() throws SQLException {
         if (this.closed) {
@@ -514,6 +541,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setMaxFieldSize。 */
     @Override
     public void setMaxFieldSize(int max) throws SQLException {
         checkOpen();
@@ -525,6 +553,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getMaxRows。 */
     @Override
     public final int getMaxRows() throws SQLException {
         checkOpen();
@@ -536,6 +565,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setMaxRows。 */
     @Override
     public void setMaxRows(int max) throws SQLException {
         checkOpen();
@@ -547,6 +577,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setEscapeProcessing。 */
     @Override
     public final void setEscapeProcessing(boolean enable) throws SQLException {
         checkOpen();
@@ -558,6 +589,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getQueryTimeout。 */
     @Override
     public final int getQueryTimeout() throws SQLException {
         checkOpen();
@@ -569,6 +601,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setQueryTimeout。 */
     @Override
     public void setQueryTimeout(int seconds) throws SQLException {
         checkOpen();
@@ -580,6 +613,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 cancel。 */
     @Override
     public final void cancel() throws SQLException {
         checkOpen();
@@ -591,6 +625,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getWarnings。 */
     @Override
     public final SQLWarning getWarnings() throws SQLException {
         checkOpen();
@@ -602,6 +637,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 clearWarnings。 */
     @Override
     public final void clearWarnings() throws SQLException {
         checkOpen();
@@ -613,6 +649,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setCursorName。 */
     @Override
     public final void setCursorName(String name) throws SQLException {
         checkOpen();
@@ -624,6 +661,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 execute。 */
     @Override
     public final boolean execute(String sql) throws SQLException {
         checkOpen();
@@ -640,6 +678,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getResultSet。 */
     @Override
     public final ResultSet getResultSet() throws SQLException {
         checkOpen();
@@ -659,6 +698,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getUpdateCount。 */
     @Override
     public final int getUpdateCount() throws SQLException {
         checkOpen();
@@ -670,6 +710,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getMoreResults。 */
     @Override
     public final boolean getMoreResults() throws SQLException {
         checkOpen();
@@ -691,6 +732,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setFetchDirection。 */
     @Override
     public void setFetchDirection(int direction) throws SQLException {
         checkOpen();
@@ -702,6 +744,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getFetchDirection。 */
     @Override
     public final int getFetchDirection() throws SQLException {
         checkOpen();
@@ -713,6 +756,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setFetchSize。 */
     @Override
     public void setFetchSize(int rows) throws SQLException {
         checkOpen();
@@ -724,6 +768,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getFetchSize。 */
     @Override
     public final int getFetchSize() throws SQLException {
         checkOpen();
@@ -735,6 +780,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getResultSetConcurrency。 */
     @Override
     public final int getResultSetConcurrency() throws SQLException {
         checkOpen();
@@ -746,6 +792,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getResultSetType。 */
     @Override
     public final int getResultSetType() throws SQLException {
         checkOpen();
@@ -757,6 +804,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 addBatch。 */
     @Override
     public final void addBatch(String sql) throws SQLException {
         checkOpen();
@@ -770,6 +818,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 调用底层语句的 clearBatch，异常统一送入 checkException 判定并向上返回。 */
     @Override
     public final void clearBatch() throws SQLException {
         if (closed) {
@@ -783,6 +832,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeBatch 等。 */
     @Override
     public int[] executeBatch() throws SQLException {
         checkOpen();
@@ -808,6 +858,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         return conn;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getMoreResults。 */
     @Override
     public final boolean getMoreResults(int current) throws SQLException {
         checkOpen();
@@ -829,6 +880,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getGeneratedKeys。 */
     @Override
     public final ResultSet getGeneratedKeys() throws SQLException {
         checkOpen();
@@ -846,6 +898,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getResultSetHoldability。 */
     @Override
     public final int getResultSetHoldability() throws SQLException {
         checkOpen();
@@ -857,6 +910,7 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         }
     }
 
+    /** 读取 DruidPooledStatement 上保存的 closed 标志。 */
     @Override
     public final boolean isClosed() throws SQLException {
         return closed;
@@ -871,19 +925,23 @@ public class DruidPooledStatement extends PoolableWrapper implements Statement {
         throw new SQLException("not support");
     }
 
+    /** 此实现对 isPoolable 固定返回 false，调用方据此选择相应的处理分支。 */
     @Override
     public final boolean isPoolable() throws SQLException {
         return false;
     }
 
+    /** 通过内部 stmt 转发 toString，保持底层 JDBC 对象的行为。 */
     public String toString() {
         return stmt.toString();
     }
 
+    /** 通过内部 stmt 转发 closeOnCompletion，保持底层 JDBC 对象的行为。 */
     public void closeOnCompletion() throws SQLException {
         stmt.closeOnCompletion();
     }
 
+    /** 通过内部 stmt 转发 isCloseOnCompletion，保持底层 JDBC 对象的行为。 */
     public boolean isCloseOnCompletion() throws SQLException {
         return stmt.isCloseOnCompletion();
     }

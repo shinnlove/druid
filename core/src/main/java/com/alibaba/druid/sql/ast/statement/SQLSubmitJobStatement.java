@@ -23,10 +23,12 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 SUBMIT JOB 语句节点，保存 await、statment。 */
 public class SQLSubmitJobStatement extends SQLStatementImpl {
     private boolean await;
     private SQLStatement statment;
 
+    /** 将当前 SQLSubmitJobStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问 statment，最后回调 endVisit。 */
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, statment);
@@ -34,6 +36,7 @@ public class SQLSubmitJobStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 statment，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         ArrayList<SQLObject> children = new ArrayList<SQLObject>();
@@ -41,22 +44,27 @@ public class SQLSubmitJobStatement extends SQLStatementImpl {
         return children;
     }
 
+    /** 读取 SQLSubmitJobStatement 上保存的 await 标志。 */
     public boolean isAwait() {
         return await;
     }
 
+    /** 将 await 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAwait(boolean await) {
         this.await = await;
     }
 
+    /** 取得 statment 对应的 SQLStatement 子结构。 */
     public SQLStatement getStatment() {
         return statment;
     }
 
+    /** 把传入的 SQLStatement 直接保存为 statment。 */
     public void setStatment(SQLStatement statment) {
         this.statment = statment;
     }
 
+    /** 构造 SQLSubmitJobStatement 的副本，statment 使用各自的 clone 复制。 */
     public SQLSubmitJobStatement clone() {
         SQLSubmitJobStatement x = new SQLSubmitJobStatement();
 

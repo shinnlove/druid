@@ -20,11 +20,13 @@ public class MySqlInsertReader implements Closeable {
 
     private MySqlInsertStatement statement;
 
+    /** 初始化 MySqlInsertReader，保存 in。 */
     public MySqlInsertReader(Reader in) {
         this.in = in;
 
     }
 
+    /** 解析 SQL 时处理当前语法分支，本分支构造 MySqlStatementParser。 */
     public MySqlInsertStatement parseStatement() throws IOException {
         in.read(buf);
         String text = new String(buf);
@@ -37,6 +39,7 @@ public class MySqlInsertReader implements Closeable {
         return statement;
     }
 
+    /** 读取语句对象，结果来自当前对象的 statement 字段。 */
     public MySqlInsertStatement getStatement() {
         return statement;
     }
@@ -49,6 +52,7 @@ public class MySqlInsertReader implements Closeable {
         return false;
     }
 
+    /** 由 JdbcUtils.close 完成当前操作。 */
     @Override
     public void close() {
         JdbcUtils.close(in);

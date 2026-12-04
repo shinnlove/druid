@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.hive.visitor;
 
 import com.alibaba.druid.sql.visitor.SQLASTVisitorAdapter;
 
+/** 组合 hive 方言的访问器能力。由 SQLASTVisitorAdapter 提供基础实现。 */
 public class HiveASTVisitorAdapter extends SQLASTVisitorAdapter implements HiveASTVisitor {
 }

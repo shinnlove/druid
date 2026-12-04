@@ -44,6 +44,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
 /**
+ * JDBC Driver 入口。使用 Druid 包装 URL 的调用方可经 DriverManager 到达这里，再按配置选择代理数据源和真实驱动。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class DruidDriver implements Driver, DruidDriverMBean {
@@ -115,18 +117,22 @@ public class DruidDriver implements Driver, DruidDriverMBean {
     public DruidDriver() {
     }
 
+    /** 向调用方提供当前对象持有的 DruidDriver，底层引用保存在 instance。 */
     public static DruidDriver getInstance() {
         return instance;
     }
 
+    /** 通过 dataSourceIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public static int createDataSourceId() {
         return dataSourceIdSeed.incrementAndGet();
     }
 
+    /** 通过 sqlStatIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public static int createSqlStatId() {
         return sqlStatIdSeed.incrementAndGet();
     }
 
+    /** 本方法向 connect 等本类调用点返回 boolean。 */
     @Override
     public boolean acceptsURL(String url) throws SQLException {
         if (url == null) {
@@ -140,6 +146,7 @@ public class DruidDriver implements Driver, DruidDriverMBean {
         return false;
     }
 
+    /** 通过 connectCount 原子递增共享状态，供并发调用更新同一对象。 */
     @Override
     public Connection connect(String url, Properties info) throws SQLException {
         if (!acceptsURL(url)) {
@@ -200,6 +207,7 @@ public class DruidDriver implements Driver, DruidDriverMBean {
         return dataSource;
     }
 
+    /** 本方法向 getDataSource 等本类调用点返回 DataSourceProxyConfig。 */
     public static DataSourceProxyConfig parseConfig(String url, Properties info) throws SQLException {
         String restUrl = url.substring(DEFAULT_PREFIX.length());
         DataSourceProxyConfig config = new DataSourceProxyConfig();
@@ -249,6 +257,7 @@ public class DruidDriver implements Driver, DruidDriverMBean {
         return config;
     }
 
+    /** 处理 InstantiationException、IllegalAccessException 等异常路径，方法中显式抛出的异常包括 SQLException。 */
     public static Driver createDriver(final String className) throws SQLException {
         Class<?> rawDriverClass = Utils.loadClass(className);
 
@@ -268,16 +277,19 @@ public class DruidDriver implements Driver, DruidDriverMBean {
         return rawDriver;
     }
 
+    /** 读取保存在 this.majorVersion 的 int 值。 */
     @Override
     public int getMajorVersion() {
         return this.majorVersion;
     }
 
+    /** 读取保存在 this.minorVersion 的 int 值。 */
     @Override
     public int getMinorVersion() {
         return this.minorVersion;
     }
 
+    /** 处理 getPropertyInfo 时通过 getRawDriver、getConfig 与关联对象交互。 */
     @Override
     public DriverPropertyInfo[] getPropertyInfo(String url, Properties info) throws SQLException {
         DataSourceProxyImpl dataSource = getDataSource(url, info);
@@ -289,6 +301,7 @@ public class DruidDriver implements Driver, DruidDriverMBean {
         return true;
     }
 
+    /** 由 connectCount.get 完成返回值计算。 */
     @Override
     public long getConnectCount() {
         return connectCount.get();
@@ -298,24 +311,29 @@ public class DruidDriver implements Driver, DruidDriverMBean {
         return acceptPrefix;
     }
 
+    /** 由 proxyDataSources.keySet 完成返回值计算。 */
     @Override
     public String[] getDataSourceUrls() {
         return proxyDataSources.keySet().toArray(new String[proxyDataSources.size()]);
     }
 
+    /** 向调用方提供当前对象持有的 ConcurrentMap&lt;String, DataSourceProxyImpl&gt;，底层引用保存在 proxyDataSources。 */
     public static ConcurrentMap<String, DataSourceProxyImpl> getProxyDataSources() {
         return proxyDataSources;
     }
 
+    /** 此实现没有提供该操作，调用 getParentLogger 会抛出 SQLFeatureNotSupportedException。 */
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 由 connectCount.set 完成当前操作。 */
     @Override
     public void resetStat() {
         connectCount.set(0);
     }
 
+    /** 由 VERSION.getVersionNumber 完成返回值计算。 */
     @Override
     public String getDruidVersion() {
         return VERSION.getVersionNumber();

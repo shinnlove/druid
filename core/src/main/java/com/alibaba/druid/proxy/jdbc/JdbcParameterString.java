@@ -23,10 +23,12 @@ public final class JdbcParameterString implements JdbcParameter {
 
     public static final JdbcParameterString empty = new JdbcParameterString("");
 
+    /** 初始化 JdbcParameterString，保存值。 */
     public JdbcParameterString(String value) {
         this.value = value;
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     @Override
     public Object getValue() {
         return value;
@@ -42,6 +44,7 @@ public final class JdbcParameterString implements JdbcParameter {
         return null;
     }
 
+    /** 返回 Types.VARCHAR 这一固定标识。 */
     @Override
     public int getSqlType() {
         return Types.VARCHAR;

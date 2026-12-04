@@ -22,14 +22,17 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE SET SERDE 语法节点，保存 serde、serdeProperties。 */
 public class SQLAlterTableSetSerde extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLExpr serde;
     private List<SQLAssignItem> serdeProperties = new ArrayList<>();
 
+    /** 取得 serde 对应的 SQLExpr 子结构。 */
     public SQLExpr getSerde() {
         return serde;
     }
 
+    /** 设置 serde，并把传入子节点的父引用指向当前 SQLAlterTableSetSerde，使其能回溯所属语法结构。 */
     public void setSerde(SQLExpr serde) {
         if (serde != null) {
             serde.setParent(this);
@@ -37,15 +40,18 @@ public class SQLAlterTableSetSerde extends SQLObjectImpl implements SQLAlterTabl
         this.serde = serde;
     }
 
+    /** 返回对象持有的 serdeProperties 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getSerdeProperties() {
         return serdeProperties;
     }
 
+    /** 追加 serdeProperties，并把传入子节点的父引用指向当前 SQLAlterTableSetSerde，使其能回溯所属语法结构。 */
     public void addSerdeProperties(SQLAssignItem item) {
         item.setParent(this);
         this.serdeProperties.add(item);
     }
 
+    /** 将当前 SQLAlterTableSetSerde 交给 SQLASTVisitor。访问器要求继续时，依次访问 serde、serdeProperties，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

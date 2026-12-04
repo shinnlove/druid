@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.dialect.db2.visitor.DB2ASTVisitor;
 import com.alibaba.druid.sql.dialect.db2.visitor.DB2OutputVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** db2 方言的 SELECT QUERY BLOCK 语法节点，保存 isolation、lockRequest、forReadOnly 等。 */
 public class DB2SelectQueryBlock extends SQLSelectQueryBlock implements DB2Object {
     private Isolation isolation;
 
@@ -33,6 +34,7 @@ public class DB2SelectQueryBlock extends SQLSelectQueryBlock implements DB2Objec
 
     private SQLExpr optimizeFor;
 
+    /** 将通用访问器分派到 DB2ASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof DB2ASTVisitor) {
@@ -43,6 +45,9 @@ public class DB2SelectQueryBlock extends SQLSelectQueryBlock implements DB2Objec
         super.accept0(visitor);
     }
 
+    /**
+     * 将当前 DB2SelectQueryBlock 交给 DB2ASTVisitor。访问器要求继续时，依次访问投影列清单、FROM 子句中的数据来源、WHERE 筛选条件、GROUP BY 分组子句，最后回调 endVisit。
+     */
     @Override
     public void accept0(DB2ASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -59,46 +64,57 @@ public class DB2SelectQueryBlock extends SQLSelectQueryBlock implements DB2Objec
         dbType = DbType.db2;
     }
 
+    /** 取得 isolation 的 Isolation 表示，供解析后的节点读取使用。 */
     public Isolation getIsolation() {
         return isolation;
     }
 
+    /** 用传入的 Isolation 替换当前 Isolation 属性引用。 */
     public void setIsolation(Isolation isolation) {
         this.isolation = isolation;
     }
 
+    /** 取得 lockRequest 的 LockRequest 表示，供解析后的节点读取使用。 */
     public LockRequest getLockRequest() {
         return lockRequest;
     }
 
+    /** 用传入的 LockRequest 替换当前 LockRequest 属性引用。 */
     public void setLockRequest(LockRequest lockRequest) {
         this.lockRequest = lockRequest;
     }
 
+    /** 读取 DB2SelectQueryBlock 上保存的 forReadOnly 标志。 */
     public boolean isForReadOnly() {
         return forReadOnly;
     }
 
+    /** 将 forReadOnly 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setForReadOnly(boolean forReadOnly) {
         this.forReadOnly = forReadOnly;
     }
 
+    /** 取得 optimizeFor 对应的 SQLExpr 子结构。 */
     public SQLExpr getOptimizeFor() {
         return optimizeFor;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 optimizeFor。 */
     public void setOptimizeFor(SQLExpr optimizeFor) {
         this.optimizeFor = optimizeFor;
     }
 
+    /** 列举 db2 方言节点的 Isolation 取值，包括 RR、RS、CS 等。 */
     public static enum Isolation {
         RR, RS, CS, UR
     }
 
+    /** 列举 db2 方言节点的 LockRequest 取值，包括 SHARE、UPDATE、EXCLUSIVE。 */
     public static enum LockRequest {
         SHARE, UPDATE, EXCLUSIVE;
     }
 
+    /** 此实现没有提供该操作，调用 limit 会抛出 UnsupportedOperationException。 */
     public void limit(int rowCount, int offset) {
         if (offset <= 0) {
             setFirst(new SQLIntegerExpr(rowCount));
@@ -107,6 +123,7 @@ public class DB2SelectQueryBlock extends SQLSelectQueryBlock implements DB2Objec
         }
     }
 
+    /** 由 this.accept 完成当前操作。 */
     public void output(StringBuilder buf) {
         this.accept(
                 new DB2OutputVisitor(buf)

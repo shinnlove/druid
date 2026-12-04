@@ -36,32 +36,40 @@ import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 import java.math.BigDecimal;
 
 /**
+ * 将 presto 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。
+ *
  * presto 的输出的视图信息
  *
  * @author zhangcanlong
  * @since 2022-01-07
  */
 public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoASTVisitor {
+    /** 以 appender, DbType.presto 委托给同类构造入口，复用其初始化逻辑。 */
     public PrestoOutputVisitor(StringBuilder appender) {
         this(appender, DbType.presto);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, Presto.DIALECT。 */
     public PrestoOutputVisitor(StringBuilder appender, DbType dbType) {
         super(appender, dbType, Presto.DIALECT);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, dialect。 */
     public PrestoOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect) {
         super(appender, dbType, dialect);
     }
 
+    /** 以 appender, DbType.presto, Presto.DIALECT, parameterized 委托给同类构造入口，复用其初始化逻辑。 */
     public PrestoOutputVisitor(StringBuilder appender, boolean parameterized) {
         this(appender, DbType.presto, Presto.DIALECT, parameterized);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, dialect, parameterized。 */
     public PrestoOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect, boolean parameterized) {
         super(appender, dbType, dialect, parameterized);
     }
 
+    /** 输出 SQLLimit 的 SQL 片段，涉及偏移量、行数。 */
     @Override
     public boolean visit(SQLLimit x) {
         if (x.getOffset() != null) {
@@ -73,6 +81,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 SQLDecimalExpr 的 SQL 片段，涉及值。 */
     public boolean visit(SQLDecimalExpr x) {
         BigDecimal value = x.getValue();
         print0(ucase ? "DECIMAL '" : "decimal '");
@@ -82,6 +91,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 SQLCreateTableStatement 的 SQL 片段。 */
     @Override
     public boolean visit(SQLCreateTableStatement x) {
         /*
@@ -109,6 +119,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 访问过程中复用 print、println 处理本分支的数据。 */
     @Override
     protected void printTableOption(SQLExpr name, SQLExpr value, int index) {
         if (index != 0) {
@@ -121,6 +132,9 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         value.accept(this);
     }
 
+    /**
+     * 输出 PrestoAlterFunctionStatement 的 SQL 片段，涉及名称节点、calledOnNullInput、returnsNullOnNullInput，此分支使用 ALTER FUNCTION 关键字。
+     */
     @Override
     public boolean visit(PrestoAlterFunctionStatement x) {
         print0(ucase ? "ALTER FUNCTION " : "alter function ");
@@ -136,6 +150,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 PrestoAlterSchemaStatement 的 SQL 片段，涉及模式名、newName，此分支使用 ALTER SCHEMA 关键字。 */
     @Override
     public boolean visit(PrestoAlterSchemaStatement x) {
         print0(ucase ? "ALTER SCHEMA " : "alter achema ");
@@ -146,6 +161,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     @Override
     protected void printTableOptionsPrefix(SQLCreateTableStatement x) {
         println();
@@ -154,6 +170,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         println();
     }
 
+    /** 输出 SQLArrayExpr 的 SQL 片段，涉及表达式、值列表，此分支使用 ARRAY 关键字。 */
     @Override
     public boolean visit(SQLArrayExpr x) {
         SQLExpr expr = x.getExpr();
@@ -172,6 +189,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 PrestoPrepareStatement 的 SQL 片段，涉及名称节点、查询节点、insert，此分支使用 PREPARE 关键字。 */
     @Override
     public boolean visit(PrestoPrepareStatement x) {
         print0(ucase ? "PREPARE " : "prepare ");
@@ -185,6 +203,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 PrestoExecuteStatement 的 SQL 片段，涉及 statementName、参数列表，此分支使用 EXECUTE 关键字。 */
     @Override
     public boolean visit(PrestoExecuteStatement x) {
         print0(ucase ? "EXECUTE " : "execute ");
@@ -196,6 +215,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 PrestoDeallocatePrepareStatement 的 SQL 片段，涉及 statementName，此分支使用 DEALLOCATE PREPARE 关键字。 */
     @Override
     public boolean visit(PrestoDeallocatePrepareStatement x) {
         print0(ucase ? "DEALLOCATE PREPARE " : "deallocate prepare ");
@@ -203,6 +223,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 PrestoColumnWith 的 SQL 片段，涉及 properties。 */
     @Override
     public boolean visit(PrestoColumnWith x) {
         print0(ucase ? "WITH(" : "with(");
@@ -211,6 +232,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 输出 PrestoDateTimeExpr 的 SQL 片段，涉及表达式、timeZone。 */
     @Override
     public boolean visit(PrestoDateTimeExpr x) {
         x.getExpr().accept(this);
@@ -220,6 +242,7 @@ public class PrestoOutputVisitor extends SQLASTOutputVisitor implements PrestoAS
         return false;
     }
 
+    /** 将 ARRAY 等 SQL 片段写入访问器的输出。 */
     public void printArrayExprPrefix() {
         print0(ucase ? "ARRAY" : "array");
     }

@@ -16,7 +16,9 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.List;
 
+/** 从词法输入构建 impala 方言的表达式节点。实现继承 HiveExprParser，重点读方言覆盖的解析入口。 */
 public class ImpalaExprParser extends HiveExprParser {
+    /** 通过父类构造入口传递 lexer。 */
     public ImpalaExprParser(Lexer lexer) {
         super(lexer);
     }
@@ -26,6 +28,7 @@ public class ImpalaExprParser extends HiveExprParser {
         dbType = DbType.impala;
     }
 
+    /** 处理 COMPRESSION 对应的词法标记，内部用 parseColumnRest 继续解析。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.nextIfIdentifier("ENCODING")) {
             column.setEncode(this.expr());
@@ -42,6 +45,7 @@ public class ImpalaExprParser extends HiveExprParser {
         return super.parseColumnRest(column);
     }
 
+    /** 解析 PARTITION 时识别 PARTITION、LITERAL_INT、LT 等词法标记，本分支构造 SQLPartitionSingle、SQLIntegerExpr 等。 */
     public SQLPartitionSingle parsePartition() {
         accept(Token.PARTITION);
         SQLPartitionSingle partitionDef = new SQLPartitionSingle();
@@ -104,6 +108,7 @@ public class ImpalaExprParser extends HiveExprParser {
         return partitionDef;
     }
 
+    /** 本方法向 parsePartition 等本类调用点返回 SQLPartitionValue.Operator。 */
     private SQLPartitionValue.Operator getOperator(Token token) {
         switch (token) {
             case LT:
@@ -115,6 +120,7 @@ public class ImpalaExprParser extends HiveExprParser {
         }
     }
 
+    /** 解析 HINTS 时识别 LBRACKET、RBRACKET 词法标记，本分支构造 SQLExprHint。 */
     @Override
     public void parseHints(List hints) {
         if (lexer.token() == Token.LBRACKET) {

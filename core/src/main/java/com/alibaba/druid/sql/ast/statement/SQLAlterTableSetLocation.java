@@ -19,13 +19,16 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE SET LOCATION 语法节点，保存 location。 */
 public class SQLAlterTableSetLocation extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLExpr location;
 
+    /** 取得 location 对应的 SQLExpr 子结构。 */
     public SQLExpr getLocation() {
         return location;
     }
 
+    /** 设置 location，并把传入子节点的父引用指向当前 SQLAlterTableSetLocation，使其能回溯所属语法结构。 */
     public void setLocation(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -33,6 +36,7 @@ public class SQLAlterTableSetLocation extends SQLObjectImpl implements SQLAlterT
         this.location = x;
     }
 
+    /** 将当前 SQLAlterTableSetLocation 交给 SQLASTVisitor。访问器要求继续时，依次访问 location，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

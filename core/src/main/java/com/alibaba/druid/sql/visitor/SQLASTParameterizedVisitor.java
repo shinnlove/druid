@@ -28,47 +28,57 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.List;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class SQLASTParameterizedVisitor extends SQLASTVisitorAdapter {
     protected DbType dbType;
 
     protected List<Object> parameters;
     private int replaceCount;
 
+    /** 初始化 SQLASTParameterizedVisitor，保存数据库方言。 */
     public SQLASTParameterizedVisitor(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 读取 replaceCount 计数，结果来自当前对象的 replaceCount 字段。 */
     public int getReplaceCount() {
         return this.replaceCount;
     }
 
+    /** 累计 replaceCount 计数，更新 SQLASTParameterizedVisitor 上的本次统计。 */
     public void incrementReplaceCunt() {
         replaceCount++;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 初始化 SQLASTParameterizedVisitor，保存数据库方言、参数列表。 */
     public SQLASTParameterizedVisitor(DbType dbType, List<Object> parameters) {
         this.dbType = dbType;
         this.parameters = parameters;
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<Object> getParameters() {
         return parameters;
     }
 
+    /** 更新参数列表，后续读取使用当前字段 parameters。 */
     public void setParameters(List<Object> parameters) {
         this.parameters = parameters;
     }
 
+    /** 处理 SQLTimestampExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLTimestampExpr x) {
         parameterizeAndExportPara(x);
         return false;
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 parameterizeAndExportPara 步骤。 */
     public void parameterizeAndExportPara(SQLExpr x) {
         SQLVariantRefExpr variantRefExpr = new SQLVariantRefExpr("?");
         variantRefExpr.setIndex(this.replaceCount);
@@ -78,6 +88,7 @@ public class SQLASTParameterizedVisitor extends SQLASTVisitorAdapter {
         ExportParameterVisitorUtils.exportParameter(this.parameters, x);
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 parameterize 步骤。 */
     public void parameterize(SQLExpr x) {
         SQLVariantRefExpr variantRefExpr = new SQLVariantRefExpr("?");
         variantRefExpr.setIndex(this.replaceCount);
@@ -86,12 +97,14 @@ public class SQLASTParameterizedVisitor extends SQLASTVisitorAdapter {
         incrementReplaceCunt();
     }
 
+    /** 处理 SQLCharExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLCharExpr x) {
         parameterizeAndExportPara(x);
         return false;
     }
 
+    /** 处理 SQLIntegerExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLIntegerExpr x) {
         SQLObject parent = x.getParent();
@@ -102,6 +115,7 @@ public class SQLASTParameterizedVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 访问 SQLMethodInvokeExpr 时读取实参列表、trimOption、FROM 子句中的数据来源，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLMethodInvokeExpr x) {
         List<SQLExpr> arguments = x.getArguments();
@@ -121,12 +135,14 @@ public class SQLASTParameterizedVisitor extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 处理 SQLNCharExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLNCharExpr x) {
         parameterizeAndExportPara(x);
         return false;
     }
 
+    /** 处理 SQLNullExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLNullExpr x) {
         SQLObject parent = x.getParent();
@@ -147,12 +163,14 @@ public class SQLASTParameterizedVisitor extends SQLASTVisitorAdapter {
         return false;
     }
 
+    /** 处理 SQLNumberExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLNumberExpr x) {
         parameterizeAndExportPara(x);
         return false;
     }
 
+    /** 处理 SQLHexExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLHexExpr x) {
         parameterizeAndExportPara(x);

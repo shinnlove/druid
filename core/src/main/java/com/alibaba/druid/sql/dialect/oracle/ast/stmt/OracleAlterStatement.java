@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.oracle.ast.stmt;
 
 import com.alibaba.druid.sql.ast.statement.SQLAlterStatement;
 
+/** oracle 方言语法树中的 OracleAlterStatement 契约，用作语法节点的类型标记。 */
 public interface OracleAlterStatement extends SQLAlterStatement, OracleStatement {
 }

@@ -18,6 +18,7 @@ package com.alibaba.druid.util;
 public class ServletPathMatcher implements PatternMatcher {
     private static final ServletPathMatcher INSTANCE = new ServletPathMatcher();
 
+    /** 读取保存在 INSTANCE 的 ServletPathMatcher 值。 */
     public static ServletPathMatcher getInstance() {
         return INSTANCE;
     }

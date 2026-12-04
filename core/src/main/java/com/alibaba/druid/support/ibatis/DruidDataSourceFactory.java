@@ -19,9 +19,11 @@ import javax.sql.DataSource;
 
 import java.util.Map;
 
+/** 为 iBATIS 的 DataSourceFactory 契约适配 Druid 数据源，initialize 将配置 Map 转交给连接池工厂。 */
 public class DruidDataSourceFactory implements com.ibatis.sqlmap.engine.datasource.DataSourceFactory {
     private DataSource dataSource;
 
+    /** 处理 RuntimeException 等异常路径，方法中显式抛出的异常包括 RuntimeException。 */
     @SuppressWarnings("rawtypes")
     public void initialize(Map map) {
         try {
@@ -33,6 +35,7 @@ public class DruidDataSourceFactory implements com.ibatis.sqlmap.engine.datasour
         }
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public DataSource getDataSource() {
         return dataSource;
     }

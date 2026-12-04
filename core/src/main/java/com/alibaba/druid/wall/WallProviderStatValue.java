@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** WallProviderStatValue 将名称节点、checkCount 计数、hardCheckCount 计数、violationCount 计数等保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 @MTable(name = "druid_wall")
 public class WallProviderStatValue {
     @MField(aggregate = AggregateType.None)
@@ -53,82 +54,102 @@ public class WallProviderStatValue {
     public WallProviderStatValue() {
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 更新名称节点，后续读取使用当前字段 name。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 读取 checkCount 计数，结果来自当前对象的 checkCount 字段。 */
     public long getCheckCount() {
         return checkCount;
     }
 
+    /** 更新 checkCount 计数，后续读取使用当前字段 checkCount。 */
     public void setCheckCount(long checkCount) {
         this.checkCount = checkCount;
     }
 
+    /** 读取 hardCheckCount 计数，结果来自当前对象的 hardCheckCount 字段。 */
     public long getHardCheckCount() {
         return hardCheckCount;
     }
 
+    /** 更新 hardCheckCount 计数，后续读取使用当前字段 hardCheckCount。 */
     public void setHardCheckCount(long hardCheckCount) {
         this.hardCheckCount = hardCheckCount;
     }
 
+    /** 读取 violationCount 计数，结果来自当前对象的 violationCount 字段。 */
     public long getViolationCount() {
         return violationCount;
     }
 
+    /** 更新 violationCount 计数，后续读取使用当前字段 violationCount。 */
     public void setViolationCount(long violationCount) {
         this.violationCount = violationCount;
     }
 
+    /** 读取 whiteListHitCount 计数，结果来自当前对象的 whiteListHitCount 字段。 */
     public long getWhiteListHitCount() {
         return whiteListHitCount;
     }
 
+    /** 更新 whiteListHitCount 计数，后续读取使用当前字段 whiteListHitCount。 */
     public void setWhiteListHitCount(long whiteListHitCount) {
         this.whiteListHitCount = whiteListHitCount;
     }
 
+    /** 读取 blackListHitCount 计数，结果来自当前对象的 blackListHitCount 字段。 */
     public long getBlackListHitCount() {
         return blackListHitCount;
     }
 
+    /** 更新 blackListHitCount 计数，后续读取使用当前字段 blackListHitCount。 */
     public void setBlackListHitCount(long blackListHitCount) {
         this.blackListHitCount = blackListHitCount;
     }
 
+    /** 读取 syntaxErrorCount 计数，结果来自当前对象的 syntaxErrorCount 字段。 */
     public long getSyntaxErrorCount() {
         return syntaxErrorCount;
     }
 
+    /** 更新 syntaxErrorCount 计数，后续读取使用当前字段 syntaxErrorCount。 */
     public void setSyntaxErrorCount(long syntaxErrorCount) {
         this.syntaxErrorCount = syntaxErrorCount;
     }
 
+    /** 读取 violationEffectRowCount 计数，结果来自当前对象的 violationEffectRowCount 字段。 */
     public long getViolationEffectRowCount() {
         return violationEffectRowCount;
     }
 
+    /** 更新 violationEffectRowCount 计数，后续读取使用当前字段 violationEffectRowCount。 */
     public void setViolationEffectRowCount(long violationEffectRowCount) {
         this.violationEffectRowCount = violationEffectRowCount;
     }
 
+    /** 返回对象持有的 tables 集合，调用方取得的是同一个容器引用。 */
     public List<WallTableStatValue> getTables() {
         return tables;
     }
 
+    /** 返回对象持有的 functions 集合，调用方取得的是同一个容器引用。 */
     public List<WallFunctionStatValue> getFunctions() {
         return functions;
     }
 
+    /** 返回对象持有的 whiteList 集合，调用方取得的是同一个容器引用。 */
     public List<WallSqlStatValue> getWhiteList() {
         return whiteList;
     }
 
+    /** 返回对象持有的 blackList 集合，调用方取得的是同一个容器引用。 */
     public List<WallSqlStatValue> getBlackList() {
         return blackList;
     }

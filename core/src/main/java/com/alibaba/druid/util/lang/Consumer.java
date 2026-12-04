@@ -16,6 +16,8 @@
 package com.alibaba.druid.util.lang;
 
 /**
+ * 定义 Consumer 的调用契约。从 accept 可定位实现端需要提供的操作。
+ *
  * Created by wenshao on 20/06/2017.
  */
 public interface Consumer<T> {

@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.TreeSet;
 
+/** 通用 SQL 的 SELECT QUERY BLOCK 语法节点，保存 with、distionOption、投影列清单等。 */
 public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplaceable, SQLDbTypedObject {
     // for bigquery
     protected SQLWithSubqueryClause with;
@@ -75,18 +76,22 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
     public SQLSelectQueryBlock() {
     }
 
+    /** 初始化 SQLSelectQueryBlock，保存数据库方言。 */
     public SQLSelectQueryBlock(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 取得 INTO 目标对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getInto() {
         return into;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(into)。 */
     public void setInto(SQLExpr into) {
         this.setInto(new SQLExprTableSource(into));
     }
 
+    /** 设置 INTO 目标，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setInto(SQLExprTableSource into) {
         if (into != null) {
             into.setParent(this);
@@ -94,10 +99,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.into = into;
     }
 
+    /** 取得 GROUP BY 分组子句对应的 SQLSelectGroupByClause 子结构。 */
     public SQLSelectGroupByClause getGroupBy() {
         return this.groupBy;
     }
 
+    /** 设置 GROUP BY 分组子句，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setGroupBy(SQLSelectGroupByClause x) {
         if (x != null) {
             x.setParent(this);
@@ -105,10 +112,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.groupBy = x;
     }
 
+    /** 返回对象持有的 windows 集合，调用方取得的是同一个容器引用。 */
     public List<SQLWindow> getWindows() {
         return windows;
     }
 
+    /** 追加 window，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addWindow(SQLWindow x) {
         if (x != null) {
             x.setParent(this);
@@ -119,10 +128,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.windows.add(x);
     }
 
+    /** 取得 qualify 对应的 SQLExpr 子结构。 */
     public SQLExpr getQualify() {
         return qualify;
     }
 
+    /** 设置 qualify，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setQualify(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -130,10 +141,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.qualify = x;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return this.where;
     }
 
+    /** 设置 WHERE 筛选条件，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setWhere(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -141,6 +154,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.where = x;
     }
 
+    /** 追加 WHERE 筛选条件，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addWhere(SQLExpr condition) {
         if (condition == null) {
             return;
@@ -212,6 +226,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         where.setParent(this);
     }
 
+    /** 追加 whereForDynamicFilter，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addWhereForDynamicFilter(SQLExpr condition) {
         if (condition == null) {
             return;
@@ -306,10 +321,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         groupBy.addHaving(condition);
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return orderBy;
     }
 
+    /** 设置 ORDER BY 排序子句，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setOrderBy(SQLOrderBy orderBy) {
         if (orderBy != null) {
             orderBy.setParent(this);
@@ -333,6 +350,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         }
     }
 
+    /** 追加 ORDER BY 排序子句，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addOrderBy(SQLSelectOrderByItem orderByItem) {
         if (orderByItem == null) {
             return;
@@ -346,6 +364,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         orderBy.addItem(orderByItem);
     }
 
+    /** 根据运行时类型分别处理 SQLIntegerExpr，对应分支可在此方法中定位。 */
     public boolean containsOrderBy(SQLSelectOrderByItem orderByItem) {
         if (orderByItem == null || this.orderBy == null) {
             return false;
@@ -404,10 +423,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.orderBy.addItem(orderBy);
     }
 
+    /** 取得 orderBySiblings 对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBySiblings() {
         return orderBySiblings;
     }
 
+    /** 设置 orderBySiblings，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setOrderBySiblings(SQLOrderBy orderBySiblings) {
         if (orderBySiblings != null) {
             orderBySiblings.setParent(this);
@@ -415,10 +436,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.orderBySiblings = orderBySiblings;
     }
 
+    /** 读取保存在 this.distionOption 的 int 值。 */
     public int getDistionOption() {
         return this.distionOption;
     }
 
+    /** 更新 distionOption，同一字段也在 setDistinct、isDistinct 中使用。 */
     public void setDistionOption(int distionOption) {
         this.distionOption = distionOption;
     }
@@ -427,6 +450,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.distionOption = SQLSetQuantifier.DISTINCT;
     }
 
+    /** 以 this.distionOption 等于 SQLSetQuantifier.DISTINCT 为成立条件。 */
     public boolean isDistinct() {
         return this.distionOption == SQLSetQuantifier.DISTINCT;
     }
@@ -441,14 +465,17 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         }
     }
 
+    /** 返回对象持有的 selectList 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectItem> getSelectList() {
         return this.selectList;
     }
 
+    /** 由 this.selectList.get 完成返回值计算。 */
     public SQLSelectItem getSelectItem(int i) {
         return this.selectList.get(i);
     }
 
+    /** 追加 selectItem，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addSelectItem(SQLSelectItem item) {
         this.selectList.add(item);
         item.setParent(this);
@@ -465,13 +492,16 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.addSelectItem(new SQLSelectItem(expr, alias));
     }
 
+    /** 复用同名重载，实际传入 new SQLSelectItem(expr, alias)。 */
     public void addSelectItem(SQLExpr expr, String alias) {
         this.addSelectItem(new SQLSelectItem(expr, alias));
     }
 
+    /** 通用 SQL 的 AGGREGATION STAT VISITOR 语法节点，保存 aggregation。 */
     private static class AggregationStatVisitor extends SQLASTVisitorAdapter {
         private boolean aggregation;
 
+        /** 处理 SQLAggregateExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(SQLAggregateExpr x) {
             aggregation = true;
             return false;
@@ -487,14 +517,17 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return v.aggregation;
     }
 
+    /** 取得 FROM 子句中的数据来源对应的 SQLTableSource 子结构。 */
     public SQLTableSource getFrom() {
         return this.from;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(from)。 */
     public void setFrom(SQLExpr from) {
         setFrom(new SQLExprTableSource(from));
     }
 
+    /** 设置 FROM 子句中的数据来源，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setFrom(SQLTableSource from) {
         if (from != null) {
             from.setParent(this);
@@ -510,10 +543,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.setFrom(new SQLSelect(queryBlock), alias);
     }
 
+    /** 返回对象持有的 commentsAfterFrom 集合，调用方取得的是同一个容器引用。 */
     public List<String> getCommentsAfterFrom() {
         return commentsAfterFrom;
     }
 
+    /** 将 commentsAfterFrom 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setCommentsAfterFrom(List<String> commentsAfterFrom) {
         this.commentsAfterFrom = commentsAfterFrom;
     }
@@ -540,42 +575,52 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.setFrom(from);
     }
 
+    /** 读取 SQLSelectQueryBlock 上保存的 forUpdate 标志。 */
     public boolean isForUpdate() {
         return forUpdate;
     }
 
+    /** 将 forUpdate 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setForUpdate(boolean forUpdate) {
         this.forUpdate = forUpdate;
     }
 
+    /** 读取 SQLSelectQueryBlock 上保存的 noWait 标志。 */
     public boolean isNoWait() {
         return noWait;
     }
 
+    /** 将 noWait 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setNoWait(boolean noWait) {
         this.noWait = noWait;
     }
 
+    /** 读取 SQLSelectQueryBlock 上保存的 skipLocked 标志。 */
     public boolean isSkipLocked() {
         return skipLocked;
     }
 
+    /** 将 skipLocked 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setSkipLocked(boolean skipLocked) {
         this.skipLocked = skipLocked;
     }
 
+    /** 读取 SQLSelectQueryBlock 上保存的 forShare 标志。 */
     public boolean isForShare() {
         return forShare;
     }
 
+    /** 将 forShare 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setForShare(boolean forShare) {
         this.forShare = forShare;
     }
 
+    /** 取得 waitTime 对应的 SQLExpr 子结构。 */
     public SQLExpr getWaitTime() {
         return waitTime;
     }
 
+    /** 设置 waitTime，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setWaitTime(SQLExpr waitTime) {
         if (waitTime != null) {
             waitTime.setParent(this);
@@ -583,10 +628,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.waitTime = waitTime;
     }
 
+    /** 取得 LIMIT 结果集范围对应的 SQLLimit 子结构。 */
     public SQLLimit getLimit() {
         return limit;
     }
 
+    /** 设置 LIMIT 结果集范围，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setLimit(SQLLimit limit) {
         if (limit != null) {
             limit.setParent(this);
@@ -633,18 +680,22 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.limit.setOffset(offset);
     }
 
+    /** 读取 SQLSelectQueryBlock 上保存的 prior 标志。 */
     public boolean isPrior() {
         return prior;
     }
 
+    /** 将 prior 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setPrior(boolean prior) {
         this.prior = prior;
     }
 
+    /** 取得 startWith 对应的 SQLExpr 子结构。 */
     public SQLExpr getStartWith() {
         return this.startWith;
     }
 
+    /** 设置 startWith，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setStartWith(SQLExpr startWith) {
         if (startWith != null) {
             startWith.setParent(this);
@@ -652,10 +703,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.startWith = startWith;
     }
 
+    /** 取得 connectBy 对应的 SQLExpr 子结构。 */
     public SQLExpr getConnectBy() {
         return this.connectBy;
     }
 
+    /** 设置 connectBy，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setConnectBy(SQLExpr connectBy) {
         if (connectBy != null) {
             connectBy.setParent(this);
@@ -663,10 +716,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.connectBy = connectBy;
     }
 
+    /** 读取 SQLSelectQueryBlock 上保存的 noCycle 标志。 */
     public boolean isNoCycle() {
         return this.noCycle;
     }
 
+    /** 将 noCycle 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setNoCycle(boolean noCycle) {
         this.noCycle = noCycle;
     }
@@ -679,10 +734,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return distributeBy;
     }
 
+    /** 返回对象持有的 distributeBy 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectOrderByItem> getDistributeByDirect() {
         return distributeBy;
     }
 
+    /** 追加 distributeBy，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addDistributeBy(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -696,6 +753,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         distributeBy.add(new SQLSelectOrderByItem(x));
     }
 
+    /** 追加 distributeBy，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addDistributeBy(SQLSelectOrderByItem item) {
         if (distributeBy == null) {
             distributeBy = new ArrayList<SQLSelectOrderByItem>();
@@ -713,10 +771,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return sortBy;
     }
 
+    /** 返回对象持有的 sortBy 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectOrderByItem> getSortByDirect() {
         return sortBy;
     }
 
+    /** 追加 sortBy，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addSortBy(SQLSelectOrderByItem item) {
         if (sortBy == null) {
             sortBy = new ArrayList<SQLSelectOrderByItem>();
@@ -727,6 +787,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.sortBy.add(item);
     }
 
+    /** 将当前 SQLSelectQueryBlock 交给 SQLASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -735,6 +796,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         visitor.endVisit(this);
     }
 
+    /** 本类 accept0 会调用此方法，处理其中的 acceptChild 步骤。 */
     protected void acceptChild(SQLASTVisitor v) {
         if (with != null) {
             with.accept(v);
@@ -809,6 +871,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         }
     }
 
+    /** 比较节点时使用 distionOption、prior、noCycle 等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -892,6 +955,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return hints != null ? hints.equals(that.hints) : that.hints == null;
     }
 
+    /** 按投影列清单、FROM 子句中的数据来源、INTO 目标等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = distionOption;
@@ -1000,6 +1064,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return dbType == that.dbType;
     }
 
+    /** 新建 SQLSelectQueryBlock，交给 cloneTo 复制节点内容后返回。 */
     public SQLSelectQueryBlock clone() {
         SQLSelectQueryBlock x = new SQLSelectQueryBlock(dbType);
         cloneTo(x);
@@ -1030,6 +1095,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         }
     }
 
+    /** 将当前节点内容复制到目标对象，with、提示元素、FROM 子句中的数据来源等使用各自的 clone 复制。 */
     public void cloneTo(SQLSelectQueryBlock x) {
         x.parenthesized = parenthesized;
         x.distionOption = distionOption;
@@ -1143,6 +1209,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         }
     }
 
+    /** 本方法向 getMappJoinTableSources 等本类调用点返回 SQLTableSource。 */
     public SQLTableSource findTableSource(String alias) {
         if (from == null) {
             return null;
@@ -1157,6 +1224,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return from.findTableSourceWithColumn(column);
     }
 
+    /** 按 SQLExprTableSource、SQLName 等对象类型分派，相关处理可继续读 findSelectItem。 */
     public SQLTableSource findTableSourceWithColumn(long columnHash) {
         if (from == null) {
             return null;
@@ -1176,6 +1244,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return tableSource;
     }
 
+    /** 按原子节点引用定位可替换项，可更新 WHERE 筛选条件、startWith、connectBy 等。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         boolean isReplaced = false;
@@ -1233,6 +1302,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return isReplaced;
     }
 
+    /** 本方法向 replace 等本类调用点返回 boolean。 */
     protected <T extends SQLObject> boolean replaceList(List<T> exprList, T expr, T target) {
         boolean isReplaced = false;
         if (exprList == null) {
@@ -1248,6 +1318,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return isReplaced;
     }
 
+    /** 本方法向 findTableSourceWithColumn、findSelectItemAndComputeDataType 等本类调用点返回 SQLSelectItem。 */
     public SQLSelectItem findSelectItem(String ident) {
         if (ident == null) {
             return null;
@@ -1266,6 +1337,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return findSelectItemAndComputeDataType(hash);
     }
 
+    /** 按 SQLSubqueryTableSource、SQLExprTableSource 等对象类型分派，相关处理可继续读 findSelectItem、hasAllColumnSelectItem。 */
     public SQLDataType findSelectItemAndComputeDataType(long identHash) {
         SQLSelectItem selectItem = findSelectItem(identHash);
         if (selectItem != null) {
@@ -1294,6 +1366,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLAllColumnExpr、SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public boolean hasAllColumnSelectItem() {
         for (SQLSelectItem selectItem : selectList) {
             if (selectItem.getExpr() instanceof SQLAllColumnExpr) {
@@ -1312,6 +1385,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLAllColumnExpr、SQLJoinTableSource、SQLPropertyExpr，对应分支可在此方法中定位。 */
     public SQLSelectItem findSelectItem(long identHash) {
         for (SQLSelectItem item : this.selectList) {
             if (item.match(identHash)) {
@@ -1359,10 +1433,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return null;
     }
 
+    /** 复用同名重载，实际传入 true。 */
     public boolean selectItemHasAllColumn() {
         return selectItemHasAllColumn(true);
     }
 
+    /** 根据运行时类型分别处理 SQLAllColumnExpr、SQLPropertyExpr、SQLSubqueryTableSource，对应分支可在此方法中定位。 */
     public boolean selectItemHasAllColumn(boolean recursive) {
         for (SQLSelectItem item : this.selectList) {
             SQLExpr expr = item.getExpr();
@@ -1385,6 +1461,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLAllColumnExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     public SQLSelectItem findAllColumnSelectItem() {
         SQLSelectItem allColumnItem = null;
         for (SQLSelectItem item : this.selectList) {
@@ -1411,6 +1488,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return from.findColumn(hash);
     }
 
+    /** 按 SQLColumnDefinition、SQLSelectItem 等对象类型分派，相关处理可继续读 resolveColum。 */
     public SQLColumnDefinition findColumn(long columnNameHash) {
         SQLObject object = resolveColum(columnNameHash);
         if (object instanceof SQLColumnDefinition) {
@@ -1424,6 +1502,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return null;
     }
 
+    /** 按 SQLAllColumnExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 findSelectItem、getParent。 */
     public SQLObject resolveColum(long columnNameHash) {
         final SQLSelectItem selectItem = findSelectItem(columnNameHash);
         if (selectItem != null) {
@@ -1493,6 +1572,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return removeCondition(condition);
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExprGroup、SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public boolean removeCondition(SQLExpr condition) {
         if (condition == null) {
             return false;
@@ -1555,6 +1635,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         setLimit(limit);
     }
 
+    /** 读取 cachedSelectList 列表，结果来自当前对象的 cachedSelectList 字段。 */
     public String getCachedSelectList() {
         return cachedSelectList;
     }
@@ -1564,18 +1645,22 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.cachedSelectListHash = cachedSelectListHash;
     }
 
+    /** 返回 cachedSelectListHash 字段，同一属性也由 setCachedSelectList 访问。 */
     public long getCachedSelectListHash() {
         return cachedSelectListHash;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 更新数据库方言，后续读取使用当前字段 dbType。 */
     public void setDbType(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 返回对象持有的 hints 集合，调用方取得的是同一个容器引用。 */
     public List<SQLCommentHint> getHintsDirect() {
         return hints;
     }
@@ -1587,6 +1672,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return hints;
     }
 
+    /** 更新提示列表，后续读取使用当前字段 hints。 */
     public void setHints(List<SQLCommentHint> hints) {
         this.hints = hints;
     }
@@ -1599,6 +1685,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return hints.size();
     }
 
+    /** 根据运行时类型分别处理 SQLSelect、SQLUnionQuery，对应分支可在此方法中定位。 */
     public boolean replaceInParent(SQLSelectQuery x) {
         if (parent instanceof SQLSelect) {
             ((SQLSelect) parent).setQuery(x);
@@ -1621,10 +1708,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return clusterBy;
     }
 
+    /** 返回对象持有的 clusterBy 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectOrderByItem> getClusterByDirect() {
         return clusterBy;
     }
 
+    /** 追加 clusterBy，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void addClusterBy(SQLSelectOrderByItem item) {
         if (clusterBy == null) {
             clusterBy = new ArrayList<SQLSelectOrderByItem>();
@@ -1635,6 +1724,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         this.clusterBy.add(item);
     }
 
+    /** 根据运行时类型分别处理 OdpsUDTFSQLSelectItem、SQLAllColumnExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     public List<String> computeSelecteListAlias() {
         List<String> aliasList = new ArrayList<String>();
 
@@ -1656,6 +1746,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return aliasList;
     }
 
+    /** 按 SQLMethodInvokeExpr 等对象类型分派，相关处理可继续读 findTableSource。 */
     public List<SQLTableSource> getMappJoinTableSources() {
         if (hints == null) {
             return Collections.emptyList();
@@ -1689,6 +1780,7 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return tableSources;
     }
 
+    /** 根据运行时类型分别处理 SQLMethodInvokeExpr，对应分支可在此方法中定位。 */
     public boolean clearMapJoinHint() {
         if (hints == null) {
             return false;
@@ -1712,10 +1804,12 @@ public class SQLSelectQueryBlock extends SQLSelectQueryBase implements SQLReplac
         return removeCount > 0;
     }
 
+    /** 取得 with 对应的 SQLWithSubqueryClause 子结构。 */
     public SQLWithSubqueryClause getWith() {
         return with;
     }
 
+    /** 设置 with，并把传入子节点的父引用指向当前 SQLSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setWith(SQLWithSubqueryClause x) {
         if (x != null) {
             x.setParent(this);

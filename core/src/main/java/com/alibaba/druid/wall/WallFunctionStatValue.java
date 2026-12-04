@@ -22,6 +22,7 @@ import com.alibaba.druid.support.monitor.annotation.MTable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/** WallFunctionStatValue 将名称节点、invokeCount 计数保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 @MTable(name = "druid_wall_function")
 public class WallFunctionStatValue {
     @MField(groupBy = true, aggregate = AggregateType.None)
@@ -33,22 +34,27 @@ public class WallFunctionStatValue {
     public WallFunctionStatValue() {
     }
 
+    /** 初始化 WallFunctionStatValue，保存名称节点。 */
     public WallFunctionStatValue(String name) {
         this.name = name;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 更新名称节点，后续读取使用当前字段 name。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 读取 invokeCount 计数，结果来自当前对象的 invokeCount 字段。 */
     public long getInvokeCount() {
         return invokeCount;
     }
 
+    /** 更新 invokeCount 计数，后续读取使用当前字段 invokeCount。 */
     public void setInvokeCount(long invokeCount) {
         this.invokeCount = invokeCount;
     }

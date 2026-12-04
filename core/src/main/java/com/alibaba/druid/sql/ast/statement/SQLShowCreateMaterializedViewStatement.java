@@ -24,16 +24,19 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 SHOW CREATE MATERIALIZED VIEW 语句节点，保存名称节点。 */
 public class SQLShowCreateMaterializedViewStatement extends SQLStatementImpl implements SQLShowStatement {
     private SQLExpr name;
 
     public SQLShowCreateMaterializedViewStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLShowCreateMaterializedViewStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLShowCreateMaterializedViewStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -42,10 +45,12 @@ public class SQLShowCreateMaterializedViewStatement extends SQLStatementImpl imp
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLExpr 子结构。 */
     public SQLExpr getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLShowCreateMaterializedViewStatement，使其能回溯所属语法结构。 */
     public void setName(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -53,6 +58,7 @@ public class SQLShowCreateMaterializedViewStatement extends SQLStatementImpl imp
         this.name = x;
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

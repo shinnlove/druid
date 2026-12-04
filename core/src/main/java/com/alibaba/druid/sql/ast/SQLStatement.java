@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.visitor.VisitorFeature;
 
 import java.util.List;
 
+/** 通用 SQL 语法树中的 SQLStatement 契约，调用方可通过 getDbType、isAfterSemi、setAfterSemi 等操作相应节点。 */
 public interface SQLStatement extends SQLObject, SQLDbTypedObject {
     DbType getDbType();
 

@@ -17,6 +17,7 @@ package com.alibaba.druid.wall;
 
 import java.util.Set;
 
+/** 暴露 WallConfig 的 JMX 管理契约。可从 isInited、getDir、setDir 等查到具体可读属性或管理操作。 */
 public interface WallConfigMBean {
     boolean isInited();
 

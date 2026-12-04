@@ -30,28 +30,35 @@ import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
 /**
+ * 从词法输入构建 presto 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。
+ *
  * presto的 选择解析器
  * <p>
  * author zhangcanlong
  * date 2022/01/11
  */
 public class PrestoSelectParser extends SQLSelectParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public PrestoSelectParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public PrestoSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 以 new PrestoExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public PrestoSelectParser(String sql) {
         this(new PrestoExprParser(sql));
     }
 
+    /** 构造 SQLExprParser 时会创建 PrestoExprParser。 */
     protected SQLExprParser createExprParser() {
         return new PrestoExprParser(this.lexer);
     }
 
+    /** 以 LPAREN、RPAREN、VALUES、TABLE 等标记区分语法分支，内部用 queryRest、parseTableSource 等继续解析。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (this.lexer.token() == Token.LPAREN) {
@@ -145,6 +152,7 @@ public class PrestoSelectParser extends SQLSelectParser {
         return this.queryRest(queryBlock, acceptUnion);
     }
 
+    /** 解析 FETCH 时识别 OFFSET、LIMIT、FETCH 等词法标记。 */
     @Override
     public void parseFetchClause(SQLSelectQueryBlock queryBlock) {
         // 如果是presto，则先解析 offset 再解析limit

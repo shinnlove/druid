@@ -25,22 +25,27 @@ import com.alibaba.druid.sql.dialect.odps.ast.OdpsSelectQueryBlock;
 import com.alibaba.druid.sql.parser.*;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 odps 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class OdpsSelectParser extends SQLSelectParser {
+    /** 初始化 OdpsSelectParser，保存 exprParser。 */
     public OdpsSelectParser(SQLExprParser exprParser) {
         super(exprParser.getLexer());
         this.exprParser = exprParser;
     }
 
+    /** 初始化 OdpsSelectParser，保存 exprParser、selectListCache。 */
     public OdpsSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser.getLexer());
         this.exprParser = exprParser;
         this.selectListCache = selectListCache;
     }
 
+    /** 构造 SQLSelectQueryBlock 时会创建 OdpsSelectQueryBlock。 */
     protected SQLSelectQueryBlock createSelectQueryBlock() {
         return new OdpsSelectQueryBlock();
     }
 
+    /** 以 LPAREN、RPAREN、FROM、SELECT 等标记区分语法分支，内部用 queryRest、parseFrom 等继续解析。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == Token.LPAREN) {
@@ -241,6 +246,7 @@ public class OdpsSelectParser extends SQLSelectParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 解析 SQL 时识别 NULL、HINT、TABLE 等词法标记，本分支构造 SQLExprTableSource、SQLIdentifierExpr。 */
     public SQLTableSource parseTableSource() {
         if (lexer.token() == Token.NULL) {
             String str = lexer.stringVal();
@@ -271,6 +277,7 @@ public class OdpsSelectParser extends SQLSelectParser {
         return tableSource;
     }
 
+    /** 以 LATERAL、VIEW 等标记区分语法分支，内部用 identifierEquals、parseLateralView 继续解析。 */
     protected SQLTableSource primaryTableSourceRest(SQLTableSource tableSource) {
         if (lexer.identifierEquals(FnvHash.Constants.LATERAL) || lexer.token() == Token.LATERAL) {
             Lexer.SavePoint mark = lexer.mark();

@@ -17,6 +17,7 @@ package com.alibaba.druid.support.logging;
 
 import java.lang.reflect.Constructor;
 
+/** 接入 LogFactory 所对应的日志实现，让 Druid 通过公共日志接口报告连接池与监控事件。 */
 @SuppressWarnings("rawtypes")
 public class LogFactory {
     private static Constructor logConstructor;
@@ -83,6 +84,7 @@ public class LogFactory {
         }
     }
 
+    /** 复用同名重载，实际传入 clazz.getName()。 */
     public static Log getLog(Class clazz) {
         return getLog(clazz.getName());
     }

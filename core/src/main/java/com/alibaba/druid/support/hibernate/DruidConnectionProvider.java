@@ -34,22 +34,26 @@ public class DruidConnectionProvider implements ConnectionProvider, Configurable
         dataSource = new DruidDataSource();
     }
 
+    /** 由 dataSource.isWrapperFor 完成返回值计算。 */
     @SuppressWarnings("rawtypes")
     @Override
     public boolean isUnwrappableAs(Class unwrapType) {
         return dataSource.isWrapperFor(unwrapType);
     }
 
+    /** 由 dataSource.unwrap 完成返回值计算。 */
     @Override
     public <T> T unwrap(Class<T> unwrapType) {
         return dataSource.unwrap(unwrapType);
     }
 
+    /** 由 dataSource.getConnection 完成返回值计算。 */
     @Override
     public Connection getConnection() throws SQLException {
         return dataSource.getConnection();
     }
 
+    /** 通过内部 conn 转发 close，保持底层 JDBC 对象的行为。 */
     @Override
     public void closeConnection(Connection conn) throws SQLException {
         conn.close();
@@ -60,6 +64,7 @@ public class DruidConnectionProvider implements ConnectionProvider, Configurable
         return false;
     }
 
+    /** 处理 SQLException 等异常路径，方法中显式抛出的异常包括 IllegalArgumentException。 */
     @SuppressWarnings("rawtypes")
     @Override
     public void configure(Map configurationValues) {
@@ -70,6 +75,7 @@ public class DruidConnectionProvider implements ConnectionProvider, Configurable
         }
     }
 
+    /** 由 dataSource.close 完成当前操作。 */
     @Override
     public void stop() {
         dataSource.close();

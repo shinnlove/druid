@@ -18,6 +18,7 @@ package com.alibaba.druid.support.profile;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/** ProfileEntryStatValue 将 parentName、名称节点、类型标记、executeCount 计数等保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 public class ProfileEntryStatValue {
     private String parentName;
     private String name;
@@ -25,46 +26,57 @@ public class ProfileEntryStatValue {
     private long executeCount;
     private long executeTimeNanos;
 
+    /** 读取 ProfileEntryStatValue 保存的 parentName 字符串。 */
     public String getParentName() {
         return parentName;
     }
 
+    /** 将 parentName 文本写入当前 ProfileEntryStatValue 实例。 */
     public void setParentName(String parentName) {
         this.parentName = parentName;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 更新名称节点，后续读取使用当前字段 name。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 读取类型标记，结果来自当前对象的 type 字段。 */
     public String getType() {
         return type;
     }
 
+    /** 更新类型标记，后续读取使用当前字段 type。 */
     public void setType(String type) {
         this.type = type;
     }
 
+    /** 读取 executeCount 计数，结果来自当前对象的 executeCount 字段。 */
     public long getExecuteCount() {
         return executeCount;
     }
 
+    /** 更新 executeCount 计数，后续读取使用当前字段 executeCount。 */
     public void setExecuteCount(long executeCount) {
         this.executeCount = executeCount;
     }
 
+    /** 读取 executeTimeNanos 纳秒值，结果来自当前对象的 executeTimeNanos 字段。 */
     public long getExecuteTimeNanos() {
         return executeTimeNanos;
     }
 
+    /** 更新 executeTimeNanos 纳秒值，后续读取使用当前字段 executeTimeNanos。 */
     public void setExecuteTimeNanos(long executeTimeNanos) {
         this.executeTimeNanos = executeTimeNanos;
     }
 
+    /** 生成可供读取的字段映射，包含 Name、Parent、Type、ExecuteCount 等。 */
     public Map<String, Object> getData() {
         Map<String, Object> entryData = new LinkedHashMap<String, Object>();
 

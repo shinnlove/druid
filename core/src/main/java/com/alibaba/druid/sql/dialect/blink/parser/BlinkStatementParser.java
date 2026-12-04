@@ -20,15 +20,19 @@ import com.alibaba.druid.sql.parser.SQLCreateTableParser;
 import com.alibaba.druid.sql.parser.SQLParserFeature;
 import com.alibaba.druid.sql.parser.SQLStatementParser;
 
+/** 从词法输入构建 blink 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class BlinkStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new BlinkExprParser(sql)。 */
     public BlinkStatementParser(String sql) {
         super(new BlinkExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new BlinkExprParser(sql, features)。 */
     public BlinkStatementParser(String sql, SQLParserFeature... features) {
         super(new BlinkExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new BlinkExprParser(lexer)。 */
     public BlinkStatementParser(Lexer lexer) {
         super(new BlinkExprParser(lexer));
     }
@@ -37,6 +41,7 @@ public class BlinkStatementParser extends SQLStatementParser {
 //        return new H2SelectParser(this.exprParser, selectListCache);
 //    }
 
+    /** 返回 BlinkCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new BlinkCreateTableParser(this.exprParser);
     }

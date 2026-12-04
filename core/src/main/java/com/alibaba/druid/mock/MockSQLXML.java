@@ -25,6 +25,7 @@ import java.io.Writer;
 import java.sql.SQLException;
 import java.sql.SQLXML;
 
+/** 为测试或演示提供 MockSQLXML，使上层可以在可控的 JDBC 调用环境中运行。 */
 public class MockSQLXML implements SQLXML {
     @Override
     public void free() throws SQLException {

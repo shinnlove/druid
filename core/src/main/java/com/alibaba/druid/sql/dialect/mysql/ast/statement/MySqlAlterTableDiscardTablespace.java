@@ -21,7 +21,9 @@ import com.alibaba.druid.sql.dialect.mysql.ast.MySqlObjectImpl;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** mysql 方言的 ALTER TABLE DISCARD TABLESPACE 语法节点。 */
 public class MySqlAlterTableDiscardTablespace extends MySqlObjectImpl implements SQLAlterTableItem, MySqlObject {
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof MySqlASTVisitor) {
@@ -31,6 +33,7 @@ public class MySqlAlterTableDiscardTablespace extends MySqlObjectImpl implements
         }
     }
 
+    /** 将当前 MySqlAlterTableDiscardTablespace 交给 MySqlASTVisitor，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);

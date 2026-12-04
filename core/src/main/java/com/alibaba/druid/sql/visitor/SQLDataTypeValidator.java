@@ -57,6 +57,7 @@ public class SQLDataTypeValidator extends SQLASTVisitorAdapter {
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition，对应分支可在此方法中定位。 */
     public void validate(SQLDataType x) {
         long hash = x.nameHashCode64();
         if (Arrays.binarySearch(supportTypeHashCodes, hash) < 0) {
@@ -77,6 +78,7 @@ public class SQLDataTypeValidator extends SQLASTVisitorAdapter {
     private static String[] hiveTypes;
     private static String[] mysqlTypes;
 
+    /** 返回 SQLDataTypeValidator 实例，供调用方继续使用。 */
     public static SQLDataTypeValidator of(DbType dbType) {
         Set<String> typeSet = null;
         String[] types = null;

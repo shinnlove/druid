@@ -17,6 +17,7 @@ package com.alibaba.druid.proxy.jdbc;
 
 import java.sql.NClob;
 
+/** 定义 NClobProxy 的调用契约。从 getRawNClob 可定位实现端需要提供的操作。 */
 public interface NClobProxy extends ClobProxy, NClob {
     NClob getRawNClob();
 }

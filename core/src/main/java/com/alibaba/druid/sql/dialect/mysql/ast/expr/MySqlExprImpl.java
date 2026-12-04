@@ -19,17 +19,21 @@ import com.alibaba.druid.sql.ast.SQLCommentHint;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.ast.MySqlObjectImpl;
 
+/** mysql 方言的 EXPR 表达式节点，保存提示元素。 */
 public abstract class MySqlExprImpl extends MySqlObjectImpl implements SQLExpr {
     protected SQLCommentHint hint;
 
+    /** 此实现没有提供该操作，调用 clone 会抛出 UnsupportedOperationException。 */
     public SQLExpr clone() {
         throw new UnsupportedOperationException();
     }
 
+    /** 取得提示元素对应的 SQLCommentHint 子结构。 */
     public SQLCommentHint getHint() {
         return hint;
     }
 
+    /** 把传入的 SQLCommentHint 直接保存为提示元素。 */
     public void setHint(SQLCommentHint hint) {
         this.hint = hint;
     }

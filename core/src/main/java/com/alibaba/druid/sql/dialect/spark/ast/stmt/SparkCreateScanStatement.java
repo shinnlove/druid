@@ -30,20 +30,24 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** spark 方言的 CREATE SCAN 语句节点，保存名称节点、ON 条件、USING 子句等。 */
 public class SparkCreateScanStatement extends SQLStatementImpl implements SQLCreateStatement {
     private SQLName name;
     private SQLExprTableSource on;
     protected SQLExpr using;
     protected List<SQLAssignItem> options = new ArrayList<SQLAssignItem>();
 
+    /** 构造时将 spark 方言传给父类作为解析或输出上下文。 */
     public SparkCreateScanStatement() {
         super(DbType.spark);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SparkCreateScanStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName name) {
         if (name != null) {
             name.setParent(this);
@@ -51,10 +55,12 @@ public class SparkCreateScanStatement extends SQLStatementImpl implements SQLCre
         this.name = name;
     }
 
+    /** 取得 ON 条件对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getOn() {
         return on;
     }
 
+    /** 设置 ON 条件，并把传入子节点的父引用指向当前 SparkCreateScanStatement，使其能回溯所属语法结构。 */
     public void setOn(SQLExprTableSource on) {
         if (on != null) {
             on.setParent(this);
@@ -62,14 +68,17 @@ public class SparkCreateScanStatement extends SQLStatementImpl implements SQLCre
         this.on = on;
     }
 
+    /** 复用同名重载，实际传入 new SQLExprTableSource(on)。 */
     public void setOn(SQLName on) {
         this.setOn(new SQLExprTableSource(on));
     }
 
+    /** 取得 USING 子句对应的 SQLExpr 子结构。 */
     public SQLExpr getUsing() {
         return using;
     }
 
+    /** 设置 USING 子句，并把传入子节点的父引用指向当前 SparkCreateScanStatement，使其能回溯所属语法结构。 */
     public void setUsing(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -77,21 +86,25 @@ public class SparkCreateScanStatement extends SQLStatementImpl implements SQLCre
         this.using = x;
     }
 
+    /** 返回对象持有的 options 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getOptions() {
         return options;
     }
 
+    /** 追加选项，并把传入子节点的父引用指向当前 SparkCreateScanStatement，使其能回溯所属语法结构。 */
     public void addOption(SQLAssignItem item) {
         item.setParent(this);
         this.options.add(item);
     }
 
+    /** 追加选项，并把传入子节点的父引用指向当前 SparkCreateScanStatement，使其能回溯所属语法结构。 */
     public void addOption(String name, SQLExpr value) {
         SQLAssignItem assignItem = new SQLAssignItem(new SQLIdentifierExpr(name), value);
         assignItem.setParent(this);
         addOption(assignItem);
     }
 
+    /** 将通用访问器分派到 SparkASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor v) {
         if (v instanceof SparkASTVisitor) {
@@ -101,6 +114,7 @@ public class SparkCreateScanStatement extends SQLStatementImpl implements SQLCre
         }
     }
 
+    /** 将当前 SparkCreateScanStatement 交给 SparkASTVisitor。访问器要求继续时，依次访问名称节点、ON 条件，最后回调 endVisit。 */
     public void accept0(SparkASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, name);
@@ -109,6 +123,7 @@ public class SparkCreateScanStatement extends SQLStatementImpl implements SQLCre
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露名称节点、ON 条件，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

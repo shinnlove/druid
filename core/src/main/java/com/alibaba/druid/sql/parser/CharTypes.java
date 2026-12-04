@@ -135,6 +135,8 @@ public class CharTypes {
     }
 
     /**
+     * 本方法向 trim 等本类调用点返回 boolean。
+     *
      * @return false if {@link LayoutCharacters#EOI}
      */
     public static boolean isWhitespace(char c) {

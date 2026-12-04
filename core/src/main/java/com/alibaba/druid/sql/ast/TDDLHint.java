@@ -12,11 +12,13 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 TDDL HINT 语法节点，保存 functions、json、类型标记。 */
 public class TDDLHint extends SQLCommentHint {
     private List<Function> functions = new ArrayList<Function>();
     private String json;
     private Type type = Type.Unknown;
 
+    /** 返回对象持有的 functions 集合，调用方取得的是同一个容器引用。 */
     public List<Function> getFunctions() {
         return functions;
     }
@@ -274,45 +276,55 @@ public class TDDLHint extends SQLCommentHint {
         return json;
     }
 
+    /** 读取类型标记，结果来自当前对象的 type 字段。 */
     public Type getType() {
         return type;
     }
 
+    /** 通用 SQL 的 FUNCTION 语法节点，保存名称节点、实参列表。 */
     public static class Function {
         private final String name;
         private final List<Argument> arguments = new ArrayList<Argument>();
 
+        /** 初始化 Function，保存名称节点。 */
         public Function(String name) {
             this.name = name;
         }
 
+        /** 读取名称节点，结果来自当前对象的 name 字段。 */
         public String getName() {
             return name;
         }
 
+        /** 返回对象持有的 arguments 集合，调用方取得的是同一个容器引用。 */
         public List<Argument> getArguments() {
             return arguments;
         }
     }
 
+    /** 通用 SQL 的 ARGUMENT 语法节点，保存名称节点、值。 */
     public static class Argument {
         private final SQLExpr name;
         private final SQLExpr value;
 
+        /** 初始化 Argument，保存名称节点、值。 */
         public Argument(SQLExpr name, SQLExpr value) {
             this.name = name;
             this.value = value;
         }
 
+        /** 取得名称节点对应的 SQLExpr 子结构。 */
         public SQLExpr getName() {
             return name;
         }
 
+        /** 取得值对应的 SQLExpr 子结构。 */
         public SQLExpr getValue() {
             return value;
         }
     }
 
+    /** 列举通用 SQL 节点的 Type 取值，包括 Function、JSON、Unknown。 */
     public static enum Type {
         Function,
         JSON,

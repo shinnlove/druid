@@ -24,10 +24,12 @@ public class LocalResultSet extends ResultSetBase {
     private int rowIndex = -1;
     private List<Object[]> rows = new ArrayList<Object[]>();
 
+    /** 通过父类构造入口传递 statement。 */
     public LocalResultSet(Statement statement) {
         super(statement);
     }
 
+    /** 返回对象持有的 rows 集合，调用方取得的是同一个容器引用。 */
     public List<Object[]> getRows() {
         return rows;
     }

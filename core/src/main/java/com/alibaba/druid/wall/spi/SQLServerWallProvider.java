@@ -26,6 +26,8 @@ import com.alibaba.druid.wall.WallProvider;
 import com.alibaba.druid.wall.WallVisitor;
 
 /**
+ * 将 SQLServer 方言的解析和访问规则接入 Wall 检查流程。
+ *
  * SQLServerProvider
  *
  * @author RaymondXiu
@@ -34,14 +36,17 @@ import com.alibaba.druid.wall.WallVisitor;
 public class SQLServerWallProvider extends WallProvider {
     public static final String DEFAULT_CONFIG_DIR = "META-INF/druid/wall/sqlserver";
 
+    /** 以 new WallConfig(DEFAULT_CONFIG_DIR) 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLServerWallProvider() {
         this(new WallConfig(DEFAULT_CONFIG_DIR));
     }
 
+    /** 构造时将 sqlserver 方言传给父类作为解析或输出上下文。 */
     public SQLServerWallProvider(WallConfig config) {
         super(config, DbType.sqlserver);
     }
 
+    /** 构造 SQLStatementParser 时会创建 SQLServerStatementParser。 */
     @Override
     public SQLStatementParser createParser(String sql) {
         return new SQLServerStatementParser(sql, SQLParserFeature.EnableSQLBinaryOpExprGroup);
@@ -52,6 +57,7 @@ public class SQLServerWallProvider extends WallProvider {
         return new com.alibaba.druid.wall.spi.SQLServerWallVisitor(this);
     }
 
+    /** 构造 ExportParameterVisitor 时会创建 MSSQLServerExportParameterVisitor。 */
     @Override
     public ExportParameterVisitor createExportParameterVisitor() {
         return new MSSQLServerExportParameterVisitor();

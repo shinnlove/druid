@@ -21,9 +21,11 @@ import com.alibaba.druid.pool.ExceptionSorter;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/** 实现 Mock 的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。 */
 public class MockExceptionSorter implements ExceptionSorter {
     private static final MockExceptionSorter instance = new MockExceptionSorter();
 
+    /** 向调用方提供当前对象持有的 MockExceptionSorter，底层引用保存在 instance。 */
     public static final MockExceptionSorter getInstance() {
         return instance;
     }

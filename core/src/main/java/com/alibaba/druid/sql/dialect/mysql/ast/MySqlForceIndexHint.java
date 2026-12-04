@@ -17,10 +17,12 @@ package com.alibaba.druid.sql.dialect.mysql.ast;
 
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 FORCE INDEX HINT 语法节点。 */
 public class MySqlForceIndexHint extends MySqlIndexHintImpl {
     public MySqlForceIndexHint() {
     }
 
+    /** 将当前 MySqlForceIndexHint 交给 MySqlASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -29,6 +31,7 @@ public class MySqlForceIndexHint extends MySqlIndexHintImpl {
         visitor.endVisit(this);
     }
 
+    /** 新建 MySqlForceIndexHint，交给 cloneTo 复制节点内容后返回。 */
     public MySqlForceIndexHint clone() {
         MySqlForceIndexHint x = new MySqlForceIndexHint();
         cloneTo(x);

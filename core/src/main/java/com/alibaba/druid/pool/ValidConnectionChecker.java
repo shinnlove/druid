@@ -18,6 +18,7 @@ package com.alibaba.druid.pool;
 import java.sql.Connection;
 import java.util.Properties;
 
+/** 为连接提供存活校验，供池在创建、借出或归还的相应策略中调用。 */
 public interface ValidConnectionChecker {
     boolean isValidConnection(Connection c, String query, int validationQueryTimeout) throws Exception;
 

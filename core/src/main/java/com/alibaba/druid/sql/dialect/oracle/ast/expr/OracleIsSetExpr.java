@@ -25,16 +25,19 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** oracle 方言的 IS SET 表达式节点，保存 nestedTable。 */
 public class OracleIsSetExpr extends SQLExprImpl implements OracleExpr, SQLReplaceable {
     private SQLExpr nestedTable;
 
     public OracleIsSetExpr() {
     }
 
+    /** 初始化 OracleIsSetExpr，保存 nestedTable。 */
     public OracleIsSetExpr(SQLExpr nestedTable) {
         this.nestedTable = nestedTable;
     }
 
+    /** 构造 OracleIsSetExpr 的副本，nestedTable 使用各自的 clone 复制。 */
     public OracleIsSetExpr clone() {
         OracleIsSetExpr x = new OracleIsSetExpr();
         if (nestedTable != null) {
@@ -43,6 +46,7 @@ public class OracleIsSetExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         return x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新 nestedTable。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.nestedTable == expr) {
@@ -52,10 +56,12 @@ public class OracleIsSetExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         return false;
     }
 
+    /** 取得 nestedTable 对应的 SQLExpr 子结构。 */
     public SQLExpr getNestedTable() {
         return nestedTable;
     }
 
+    /** 设置 nestedTable，并把传入子节点的父引用指向当前 OracleIsSetExpr，使其能回溯所属语法结构。 */
     public void setNestedTable(SQLExpr nestedTable) {
         if (nestedTable != null) {
             nestedTable.setParent(this);
@@ -63,11 +69,13 @@ public class OracleIsSetExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         this.nestedTable = nestedTable;
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         this.accept0((OracleASTVisitor) visitor);
     }
 
+    /** 将当前 OracleIsSetExpr 交给 OracleASTVisitor。访问器要求继续时，依次访问 nestedTable，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -76,11 +84,13 @@ public class OracleIsSetExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 nestedTable，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.nestedTable);
     }
 
+    /** 按 nestedTable 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -89,6 +99,7 @@ public class OracleIsSetExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         return result;
     }
 
+    /** 比较节点时使用 nestedTable。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

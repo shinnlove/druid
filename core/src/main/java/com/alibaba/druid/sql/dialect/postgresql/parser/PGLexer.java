@@ -27,6 +27,7 @@ import static com.alibaba.druid.sql.parser.DialectFeature.LexerFeature.*;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.Token.LITERAL_CHARS;
 
+/** 为 postgresql 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class PGLexer extends Lexer {
     public static final Keywords PG_KEYWORDS;
     public static final DialectFeature PG_FEATURE = new DialectFeature(
@@ -86,11 +87,13 @@ public class PGLexer extends Lexer {
         PG_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 PG_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return PG_KEYWORDS;
     }
 
+    /** 初始化 PGLexer，保存 keepComments。 */
     public PGLexer(String input, SQLParserFeature... features) {
         super(input, true);
         this.keepComments = true;
@@ -100,6 +103,7 @@ public class PGLexer extends Lexer {
         }
     }
 
+    /** 从 scanString 继续追踪语法处理时，可在 isEOF、lexError 观察输入如何被消费。 */
     protected void scanString() {
         mark = pos;
         boolean hasSpecial = false;
@@ -191,6 +195,7 @@ public class PGLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 POUNDGTGT、POUNDGT、POUND 词法标记。 */
     public void scanSharp() {
         scanChar();
         if (ch == '>') {
@@ -206,6 +211,7 @@ public class PGLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 MONKEYS_AT_AT、MONKEYS_AT_GT、VARIANT 词法标记。 */
     protected void scanVariable_at() {
         if (ch != '@') {
             throw new ParserException("illegal variable. " + info());
@@ -245,6 +251,7 @@ public class PGLexer extends Lexer {
         token = Token.VARIANT;
     }
 
+    /** 以 QUESQUESBAR、QUESQUES、QUES、QUESBAR 等标记区分语法分支。 */
     protected void nextTokenQues() {
         if (ch == '?') {
             scanChar();

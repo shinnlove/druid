@@ -29,6 +29,8 @@ import java.sql.*;
 import java.util.*;
 
 /**
+ * 汇集驱动识别与 JDBC 资源管理工具。连接池启动时从这里根据 URL 推断数据库类型或驱动类名。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public final class JdbcUtils implements JdbcConstants {
@@ -65,6 +67,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 本类 executeUpdate、execute 等会调用此方法，处理其中的 close 步骤。 */
     public static void close(Connection x) {
         if (x == null) {
             return;
@@ -83,6 +86,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 根据运行时类型分别处理 java，对应分支可在此方法中定位。 */
     public static void close(Statement x) {
         if (x == null) {
             return;
@@ -104,6 +108,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 本类 executeUpdate、execute 等会调用此方法，处理其中的 close 步骤。 */
     public static void close(ResultSet x) {
         if (x == null) {
             return;
@@ -115,6 +120,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 本类 executeUpdate、execute 等会调用此方法，处理其中的 close 步骤。 */
     public static void close(Closeable x) {
         if (x == null) {
             return;
@@ -127,6 +133,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 本类 executeUpdate、execute 等会调用此方法，处理其中的 close 步骤。 */
     public static void close(Blob x) {
         if (x == null) {
             return;
@@ -139,6 +146,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 本类 executeUpdate、execute 等会调用此方法，处理其中的 close 步骤。 */
     public static void close(Clob x) {
         if (x == null) {
             return;
@@ -151,14 +159,17 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 复用同名重载，实际传入 rs, System.out。 */
     public static void printResultSet(ResultSet rs) throws SQLException {
         printResultSet(rs, System.out);
     }
 
+    /** 复用同名重载，实际传入 rs, out, true, "\t"。 */
     public static void printResultSet(ResultSet rs, PrintStream out) throws SQLException {
         printResultSet(rs, out, true, "\t");
     }
 
+    /** 根据运行时类型分别处理 byte，对应分支可在此方法中定位。 */
     public static void printResultSet(ResultSet rs,
                                       PrintStream out,
                                       boolean printHeader,
@@ -559,6 +570,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 本方法向 getDbType 等本类调用点返回 DbType。 */
     public static DbType getDbTypeRaw(String rawUrl, String driverClassName) {
         if (rawUrl == null) {
             return null;
@@ -701,10 +713,12 @@ public final class JdbcUtils implements JdbcConstants {
         return dbType.name();
     }
 
+    /** 复用同名重载，实际传入 null, driverClassName。 */
     public static Driver createDriver(String driverClassName) throws SQLException {
         return createDriver(null, driverClassName);
     }
 
+    /** 处理 ClassNotFoundException、IllegalAccessException 等异常路径，方法中显式抛出的异常包括 SQLException。 */
     public static Driver createDriver(ClassLoader classLoader, String driverClassName) throws SQLException {
         Class<?> clazz = null;
         if (classLoader != null) {
@@ -743,6 +757,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 复用同名重载，实际传入 dataSource, sql, Arrays.asList(parameters)。 */
     public static int executeUpdate(DataSource dataSource, String sql, Object... parameters) throws SQLException {
         return executeUpdate(dataSource, sql, Arrays.asList(parameters));
     }
@@ -774,10 +789,12 @@ public final class JdbcUtils implements JdbcConstants {
         return updateCount;
     }
 
+    /** 复用同名重载，实际传入 dataSource, sql, Arrays.asList(parameters)。 */
     public static void execute(DataSource dataSource, String sql, Object... parameters) throws SQLException {
         execute(dataSource, sql, Arrays.asList(parameters));
     }
 
+    /** 本类 insertToTable 会调用此方法，处理其中的 execute 步骤。 */
     public static void execute(DataSource dataSource, String sql, List<Object> parameters) throws SQLException {
         Connection conn = null;
         try {
@@ -788,10 +805,12 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 复用同名重载，实际传入 conn, sql, Collections.emptyList()。 */
     public static void execute(Connection conn, String sql) throws SQLException {
         execute(conn, sql, Collections.emptyList());
     }
 
+    /** 本类 insertToTable 会调用此方法，处理其中的 execute 步骤。 */
     public static void execute(Connection conn, String sql, List<Object> parameters) throws SQLException {
         PreparedStatement stmt = null;
 
@@ -806,6 +825,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 复用同名重载，实际传入 dataSource, sql, Arrays.asList(parameters)。 */
     public static List<Map<String, Object>> executeQuery(DataSource dataSource, String sql, Object... parameters)
             throws SQLException {
         return executeQuery(dataSource, sql, Arrays.asList(parameters));
@@ -880,6 +900,7 @@ public final class JdbcUtils implements JdbcConstants {
         execute(conn, sql, parameters);
     }
 
+    /** 本方法向 insertToTable 等本类调用点返回 String。 */
     public static String makeInsertToTableSql(String tableName, Collection<String> names) {
         StringBuilder sql = new StringBuilder() //
                 .append("insert into ") //
@@ -950,6 +971,7 @@ public final class JdbcUtils implements JdbcConstants {
         throw new SQLException("show tables dbType not support for " + dbType);
     }
 
+    /** 复用同名重载，实际传入 conn, dbType, true, true。 */
     public static String getCreateTableScript(Connection conn, DbType dbType) throws SQLException {
         return getCreateTableScript(conn, dbType, true, true);
     }
@@ -976,6 +998,7 @@ public final class JdbcUtils implements JdbcConstants {
                 || driverClassName.equals(JdbcConstants.MYSQL_DRIVER_REPLICATE);
     }
 
+    /** 由 DbType.oracle.name 完成返回值计算。 */
     public static boolean isOracleDbType(String dbType) {
         return DbType.oracle.name().equals(dbType) || //
                 DbType.oceanbase_oracle.name().equals(dbType) || //
@@ -988,11 +1011,13 @@ public final class JdbcUtils implements JdbcConstants {
                 DbType.ali_oracle == dbType;
     }
 
+    /** 复用同名重载，实际传入  DbType.of(dbTypeName)。 */
     public static boolean isMysqlDbType(String dbTypeName) {
         return isMysqlDbType(
                 DbType.of(dbTypeName));
     }
 
+    /** 本方法向 showTables、getCreateTableScript 等本类调用点返回 boolean。 */
     public static boolean isMysqlDbType(DbType dbType) {
         if (dbType == null) {
             return false;
@@ -1015,6 +1040,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 复用同名重载，实际传入  DbType.of(dbTypeName) 。 */
     public static boolean isPgsqlDbType(String dbTypeName) {
         return isPgsqlDbType(
                 DbType.of(dbTypeName)
@@ -1039,6 +1065,7 @@ public final class JdbcUtils implements JdbcConstants {
         }
     }
 
+    /** 复用同名重载，实际传入  DbType.of(dbTypeName)。 */
     public static boolean isSqlserverDbType(String dbTypeName) {
         return isSqlserverDbType(
                 DbType.of(dbTypeName));

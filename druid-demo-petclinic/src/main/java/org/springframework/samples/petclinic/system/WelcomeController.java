@@ -19,6 +19,7 @@ package org.springframework.samples.petclinic.system;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/** 示例应用的 Web 控制器，处理 / 等请求。 */
 @Controller
 class WelcomeController {
 

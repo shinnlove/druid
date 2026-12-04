@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 通用 SQL 的 GROUPING SET 表达式节点，保存参数列表、hasPrefixComma。
+ *
  * AST node for the {@code GROUPING SETS(...)} expression inside a
  * {@code GROUP BY} clause.
  *
@@ -46,6 +48,7 @@ public class SQLGroupingSetExpr extends SQLExprImpl implements SQLReplaceable {
      */
     private boolean hasPrefixComma = true;
 
+    /** 构造 SQLGroupingSetExpr 的副本，p 使用各自的 clone 复制。 */
     public SQLGroupingSetExpr clone() {
         SQLGroupingSetExpr x = new SQLGroupingSetExpr();
         for (SQLExpr p : parameters) {
@@ -57,18 +60,22 @@ public class SQLGroupingSetExpr extends SQLExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 读取 SQLGroupingSetExpr 上保存的 hasPrefixComma 标志。 */
     public boolean isHasPrefixComma() {
         return hasPrefixComma;
     }
 
+    /** 更新 hasPrefixComma，同一字段也在 clone 中使用。 */
     public void setHasPrefixComma(boolean hasPrefixComma) {
         this.hasPrefixComma = hasPrefixComma;
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getParameters() {
         return parameters;
     }
 
+    /** 追加参数，并把传入子节点的父引用指向当前 SQLGroupingSetExpr，使其能回溯所属语法结构。 */
     public void addParameter(SQLExpr parameter) {
         if (parameter != null) {
             parameter.setParent(this);
@@ -76,6 +83,7 @@ public class SQLGroupingSetExpr extends SQLExprImpl implements SQLReplaceable {
         this.parameters.add(parameter);
     }
 
+    /** 将当前 SQLGroupingSetExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问参数列表，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -84,11 +92,13 @@ public class SQLGroupingSetExpr extends SQLExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     @Override
     public List getChildren() {
         return this.parameters;
     }
 
+    /** 按参数列表组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -98,6 +108,7 @@ public class SQLGroupingSetExpr extends SQLExprImpl implements SQLReplaceable {
         return result;
     }
 
+    /** 比较节点时使用参数列表、hasPrefixComma。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -119,6 +130,7 @@ public class SQLGroupingSetExpr extends SQLExprImpl implements SQLReplaceable {
         return true;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         for (int i = 0; i < parameters.size(); i++) {

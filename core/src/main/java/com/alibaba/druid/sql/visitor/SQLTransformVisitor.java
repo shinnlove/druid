@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.visitor;
 
 /**
+ * 组合通用 SQL 的访问器能力。由调用方根据访问目的选择相应实现。
+ *
  * Created by wenshao on 16/07/2017.
  */
 public interface SQLTransformVisitor extends SQLASTVisitor {

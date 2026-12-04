@@ -10,6 +10,8 @@ import static com.alibaba.druid.sql.parser.CharTypes.isIdentifierChar;
 import static com.alibaba.druid.sql.parser.Token.LITERAL_CHARS;
 
 /**
+ * 为 dm 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。
+ *
  * Lexer for Dameng (DM) database SQL dialect.
  *
  * <p>Extends the base {@link Lexer} with DM-specific keywords and Oracle-compatible
@@ -79,11 +81,13 @@ public class DmLexer extends Lexer {
         DM_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 DM_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return DM_KEYWORDS;
     }
 
+    /** 初始化 DmLexer，保存 keepComments。 */
     public DmLexer(String input, SQLParserFeature... features) {
         super(input, true);
         this.keepComments = true;
@@ -93,6 +97,7 @@ public class DmLexer extends Lexer {
         }
     }
 
+    /** 从 scanString 继续追踪语法处理时，可在 isEOF、lexError 观察输入如何被消费。 */
     @Override
     protected void scanString() {
         mark = pos;
@@ -141,6 +146,7 @@ public class DmLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 MONKEYS_AT_AT、VARIANT 词法标记。 */
     @Override
     protected void scanVariable_at() {
         if (ch != '@') {

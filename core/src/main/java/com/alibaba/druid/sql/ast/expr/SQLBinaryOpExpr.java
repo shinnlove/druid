@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/** 通用 SQL 的 BINARY OP 表达式节点，保存左操作数、右操作数、运算符等。 */
 public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Serializable, SQLDbTypedObject, Comparable<SQLBinaryOpExpr> {
     private static final long serialVersionUID = 1L;
     protected SQLExpr left;
@@ -42,10 +43,12 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
     public SQLBinaryOpExpr() {
     }
 
+    /** 初始化 SQLBinaryOpExpr，保存数据库方言。 */
     public SQLBinaryOpExpr(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 初始化 SQLBinaryOpExpr，保存左操作数、右操作数、运算符。 */
     public SQLBinaryOpExpr(SQLExpr left, SQLBinaryOperator operator, SQLExpr right) {
         if (left != null) {
             left.setParent(this);
@@ -71,6 +74,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         }
     }
 
+    /** 初始化 SQLBinaryOpExpr，保存左操作数、右操作数、运算符等。 */
     public SQLBinaryOpExpr(SQLExpr left, SQLBinaryOperator operator, SQLExpr right, DbType dbType) {
         if (left != null) {
             left.setParent(this);
@@ -98,6 +102,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         this.dbType = dbType;
     }
 
+    /** 初始化 SQLBinaryOpExpr，保存左操作数、右操作数、运算符。 */
     public SQLBinaryOpExpr(SQLExpr left, SQLExpr right, SQLBinaryOperator operator) {
         if (left != null) {
             left.setParent(this);
@@ -110,18 +115,22 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         this.operator = operator;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 更新数据库方言，后续读取使用当前字段 dbType。 */
     public void setDbType(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 取得左操作数对应的 SQLExpr 子结构。 */
     public SQLExpr getLeft() {
         return this.left;
     }
 
+    /** 设置左操作数，并把传入子节点的父引用指向当前 SQLBinaryOpExpr，使其能回溯所属语法结构。 */
     public void setLeft(SQLExpr left) {
         if (left != null) {
             left.setParent(this);
@@ -129,10 +138,12 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         this.left = left;
     }
 
+    /** 取得右操作数对应的 SQLExpr 子结构。 */
     public SQLExpr getRight() {
         return this.right;
     }
 
+    /** 设置右操作数，并把传入子节点的父引用指向当前 SQLBinaryOpExpr，使其能回溯所属语法结构。 */
     public void setRight(SQLExpr right) {
         if (right != null) {
             right.setParent(this);
@@ -140,14 +151,17 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         this.right = right;
     }
 
+    /** 取得运算符对应的 SQLBinaryOperator 子结构。 */
     public SQLBinaryOperator getOperator() {
         return this.operator;
     }
 
+    /** 把传入的 SQLBinaryOperator 直接保存为运算符。 */
     public void setOperator(SQLBinaryOperator operator) {
         this.operator = operator;
     }
 
+    /** 将当前 SQLBinaryOpExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (left != null) {
@@ -161,11 +175,13 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露左操作数，供外部统一遍历。 */
     @Override
     public List getChildren() {
         return Arrays.asList(this.left, this.right);
     }
 
+    /** 按左操作数、运算符、右操作数组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -176,6 +192,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return result;
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -191,12 +208,14 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return equals((SQLBinaryOpExpr) obj);
     }
 
+    /** 比较节点时使用运算符、左操作数、右操作数。 */
     public boolean equals(SQLBinaryOpExpr other) {
         return operator == other.operator
                 && SQLExprUtils.equals(left, other.left)
                 && SQLExprUtils.equals(right, other.right);
     }
 
+    /** 本方法向 contains 等本类调用点返回 boolean。 */
     public boolean equalsIgoreOrder(SQLBinaryOpExpr other) {
         if (this == other) {
             return true;
@@ -215,6 +234,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
                 && Utils.equals(this.right, other.left));
     }
 
+    /** 将当前节点内容复制到目标对象，左操作数、右操作数、提示元素使用各自的 clone 复制。 */
     protected void cloneTo(SQLBinaryOpExpr x) {
         super.cloneTo(x);
         if (left != null) {
@@ -233,16 +253,19 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         x.setParenthesized(parenthesized);
     }
 
+    /** 新建 SQLBinaryOpExpr，交给 cloneTo 复制节点内容后返回。 */
     public SQLBinaryOpExpr clone() {
         SQLBinaryOpExpr x = new SQLBinaryOpExpr();
         cloneTo(x);
         return x;
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this, getDbType());
     }
 
+    /** 本方法向 andIfNotExists 等本类调用点返回 SQLExpr。 */
     public static SQLExpr combine(List<? extends SQLExpr> items, SQLBinaryOperator op) {
         if (items == null || op == null) {
             return null;
@@ -267,10 +290,12 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return expr;
     }
 
+    /** 复用同名重载，实际传入 x, x.getOperator()。 */
     public static List<SQLExpr> split(SQLBinaryOpExpr x) {
         return split(x, x.getOperator());
     }
 
+    /** 返回 ArrayList 实例，供调用方继续使用。 */
     public static List<SQLExpr> split(SQLExpr x, SQLBinaryOperator op) {
         if (x instanceof SQLBinaryOpExprGroup) {
             SQLBinaryOpExprGroup group = (SQLBinaryOpExprGroup) x;
@@ -298,6 +323,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return groupList;
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public static void split(List<SQLExpr> outList, SQLExpr expr, SQLBinaryOperator op) {
         if (expr == null) {
             return;
@@ -374,6 +400,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         }
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLExpr and(SQLExpr a, SQLExpr b) {
         if (a == null) {
             return b;
@@ -416,10 +443,12 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return new SQLBinaryOpExpr(a, SQLBinaryOperator.BooleanAnd, b);
     }
 
+    /** 复用同名重载，实际传入 and(a, b), c。 */
     public static SQLExpr and(SQLExpr a, SQLExpr b, SQLExpr c) {
         return and(and(a, b), c);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLExpr or(SQLExpr a, SQLExpr b) {
         if (a == null) {
             return b;
@@ -458,6 +487,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return first;
     }
 
+    /** 按 SQLBinaryOpExpr 等对象类型分派，相关处理可继续读 split、combine。 */
     public static SQLExpr andIfNotExists(SQLExpr a, SQLExpr b) {
         if (a == null) {
             return b;
@@ -491,14 +521,17 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return combine(groupListA, SQLBinaryOperator.BooleanAnd);
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLBinaryOpExpr isNotNull(SQLExpr expr) {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.IsNot, new SQLNullExpr());
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLBinaryOpExpr isNull(SQLExpr expr) {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.Is, new SQLNullExpr());
     }
 
+    /** 按原子节点引用定位可替换项，可更新左操作数、右操作数。 */
     public boolean replace(SQLExpr expr, SQLExpr target) {
         SQLObject parent = getParent();
 
@@ -550,6 +583,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return null;
     }
 
+    /** 按 SQLBinaryOpExpr 等对象类型分派，相关处理可继续读 equalsIgoreOrder。 */
     public boolean contains(SQLExpr item) {
         if (item instanceof SQLBinaryOpExpr) {
             if (this.equalsIgoreOrder((SQLBinaryOpExpr) item)) {
@@ -562,6 +596,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return false;
     }
 
+    /** 返回 SQLDataTypeImpl 实例，供调用方继续使用。 */
     public SQLDataType computeDataType() {
         if (operator == null) {
             return null;
@@ -640,6 +675,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         }
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr、SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public boolean conditionContainsTable(String alias) {
         if (left == null || right == null) {
             return false;
@@ -666,6 +702,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public boolean conditionContainsColumn(String column) {
         if (left == null || right == null) {
             return false;
@@ -685,6 +722,8 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
     }
 
     /**
+     * 按 SQLBinaryOpExpr 等对象类型分派，相关处理可继续读 mergeEqual。
+     *
      * Merges the given SQLBinaryOpExpr with its parent using a parameterized visitor.
      *
      * @param v the parameterized visitor used for merging
@@ -767,6 +806,8 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
     }
 
     /**
+     * 返回对象持有的 mergedList 集合，调用方取得的是同一个容器引用。
+     *
      * Retrieves the merged list of SQLObjects.
      *
      * @return the merged list of SQLObjects
@@ -776,6 +817,8 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
     }
 
     /**
+     * 根据运行时类型分别处理 SQLBinaryOpExpr、SQLLiteralExpr、SQLVariantRefExpr，对应分支可在此方法中定位。
+     *
      * Determines whether two SQL expressions can be merged based on equality.
      *
      * @param a the first SQL expression to compare
@@ -832,6 +875,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
                 && right instanceof SQLLiteralExpr;
     }
 
+    /** 根据运行时类型分别处理 SQLLiteralExpr、SQLName，对应分支可在此方法中定位。 */
     public boolean isNameAndLiteral() {
         return (left instanceof SQLLiteralExpr
                 && right instanceof SQLName)
@@ -869,6 +913,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
                 && left instanceof SQLLiteralExpr;
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLBinaryOpExpr conditionEq(String column, String value) {
         return new SQLBinaryOpExpr(
                 SQLUtils.toSQLExpr(column),
@@ -876,6 +921,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         );
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLBinaryOpExpr conditionEq(String column, int value) {
         return new SQLBinaryOpExpr(
                 SQLUtils.toSQLExpr(column),
@@ -884,6 +930,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         );
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLBinaryOpExpr conditionLike(String column, String value) {
         return new SQLBinaryOpExpr(
                 SQLUtils.toSQLExpr(column),
@@ -892,6 +939,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         );
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLBinaryOpExpr conditionLike(String column, SQLExpr value) {
         return new SQLBinaryOpExpr(
                 SQLUtils.toSQLExpr(column),
@@ -900,6 +948,7 @@ public class SQLBinaryOpExpr extends SQLExprImpl implements SQLReplaceable, Seri
         );
     }
 
+    /** 返回 SQLBinaryOpExpr 实例，供调用方继续使用。 */
     public static SQLBinaryOpExpr eq(SQLExpr a, SQLExpr b) {
         return new SQLBinaryOpExpr(a, SQLBinaryOperator.Equality, b);
     }

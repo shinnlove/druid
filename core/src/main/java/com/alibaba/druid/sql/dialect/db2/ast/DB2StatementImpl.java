@@ -20,11 +20,14 @@ import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.dialect.db2.visitor.DB2ASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** db2 方言的 STATEMENT 语句节点。 */
 public abstract class DB2StatementImpl extends SQLStatementImpl implements DB2Object {
+    /** 构造时将 db2 方言传给父类作为解析或输出上下文。 */
     public DB2StatementImpl() {
         super(DbType.db2);
     }
 
+    /** 将通用访问器分派到 DB2ASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof DB2ASTVisitor) {

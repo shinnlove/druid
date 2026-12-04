@@ -18,6 +18,7 @@ package com.alibaba.druid.support.logging;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+/** 接入 JakartaCommonsLoggingImpl 所对应的日志实现，让 Druid 通过公共日志接口报告连接池与监控事件。 */
 public class JakartaCommonsLoggingImpl implements com.alibaba.druid.support.logging.Log {
     private Log log;
 
@@ -27,6 +28,8 @@ public class JakartaCommonsLoggingImpl implements com.alibaba.druid.support.logg
     private int debugCount;
 
     /**
+     * 初始化 JakartaCommonsLoggingImpl，保存 log。
+     *
      * @param log the Log instance to be used for logging
      * @since 0.2.1
      */
@@ -38,6 +41,7 @@ public class JakartaCommonsLoggingImpl implements com.alibaba.druid.support.logg
         log = LogFactory.getLog(loggerName);
     }
 
+    /** 由 log.isDebugEnabled 完成返回值计算。 */
     public boolean isDebugEnabled() {
         return log.isDebugEnabled();
     }
@@ -73,11 +77,13 @@ public class JakartaCommonsLoggingImpl implements com.alibaba.druid.support.logg
         warnCount++;
     }
 
+    /** 读取 warnCount 计数，结果来自当前对象的 warnCount 字段。 */
     @Override
     public int getWarnCount() {
         return warnCount;
     }
 
+    /** 读取 errorCount 计数，结果来自当前对象的 errorCount 字段。 */
     public int getErrorCount() {
         return errorCount;
     }
@@ -90,6 +96,7 @@ public class JakartaCommonsLoggingImpl implements com.alibaba.druid.support.logg
         debugCount++;
     }
 
+    /** 由 log.isInfoEnabled 完成返回值计算。 */
     @Override
     public boolean isInfoEnabled() {
         return log.isInfoEnabled();
@@ -101,20 +108,24 @@ public class JakartaCommonsLoggingImpl implements com.alibaba.druid.support.logg
         infoCount++;
     }
 
+    /** 读取 infoCount 计数，结果来自当前对象的 infoCount 字段。 */
     @Override
     public int getInfoCount() {
         return infoCount;
     }
 
+    /** 由 log.isWarnEnabled 完成返回值计算。 */
     @Override
     public boolean isWarnEnabled() {
         return log.isWarnEnabled();
     }
 
+    /** 读取 debugCount 计数，结果来自当前对象的 debugCount 字段。 */
     public int getDebugCount() {
         return debugCount;
     }
 
+    /** 由 log.isErrorEnabled 完成返回值计算。 */
     @Override
     public boolean isErrorEnabled() {
         return log.isErrorEnabled();

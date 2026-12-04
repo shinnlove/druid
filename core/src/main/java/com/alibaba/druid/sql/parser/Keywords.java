@@ -180,10 +180,12 @@ public class Keywords {
         }
     }
 
+    /** 复用同名重载，实际传入 token。 */
     public boolean containsValue(Token token) {
         return this.keywords.containsValue(token);
     }
 
+    /** 初始化 Keywords，保存关键字表。 */
     public Keywords(Map<String, Token> keywords) {
         this.keywords = keywords;
 
@@ -220,6 +222,7 @@ public class Keywords {
 //        return keywords.get(key);
     }
 
+    /** 返回对象持有的 keywords 映射，调用方取得的是同一个容器引用。 */
     public Map<String, Token> getKeywords() {
         return keywords;
     }

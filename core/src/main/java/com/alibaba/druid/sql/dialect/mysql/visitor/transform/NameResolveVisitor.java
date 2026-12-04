@@ -25,9 +25,12 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitorAdapter;
 import com.alibaba.druid.util.FnvHash;
 
 /**
+ * 接收 mysql 方言语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。
+ *
  * Created by wenshao on 26/07/2017.
  */
 public class NameResolveVisitor extends OracleASTVisitorAdapter {
+    /** 访问 SQLIdentifierExpr 时读取 resolvedColumn、名称节点，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLIdentifierExpr x) {
         SQLObject parent = x.getParent();
@@ -99,6 +102,7 @@ public class NameResolveVisitor extends OracleASTVisitorAdapter {
         return true;
     }
 
+    /** 访问 SQLPropertyExpr 时读取 ownernName，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLPropertyExpr x) {
         String ownerName = x.getOwnernName();
@@ -128,6 +132,8 @@ public class NameResolveVisitor extends OracleASTVisitorAdapter {
     }
 
     /**
+     * 根据运行时类型分别处理 SQLIdentifierExpr、SQLSubqueryTableSource、SQLSelectQueryBlock，对应分支可在此方法中定位。
+     *
      * 是否是 rownum 或者 rownum 别名
      *
      * @param x      x 是否是 rownum 或者 rownum 别名
@@ -159,6 +165,8 @@ public class NameResolveVisitor extends OracleASTVisitorAdapter {
     }
 
     /**
+     * 根据运行时类型分别处理 SQLIdentifierExpr、SQLSubqueryTableSource、SQLSelectQueryBlock，对应分支可在此方法中定位。
+     *
      * 是否是 select item 字段的别名
      *
      * @param x      x 是否是 select item 字段的别名

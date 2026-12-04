@@ -16,6 +16,8 @@
 package com.alibaba.druid.filter.logging;
 
 /**
+ * 暴露 CommonsLogFilter 的 JMX 管理契约。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface CommonsLogFilterMBean extends LogFilterMBean {

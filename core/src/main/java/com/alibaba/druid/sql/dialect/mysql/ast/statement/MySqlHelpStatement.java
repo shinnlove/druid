@@ -18,17 +18,21 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 HELP 语句节点，保存 content。 */
 public class MySqlHelpStatement extends MySqlStatementImpl {
     private SQLExpr content;
 
+    /** 取得 content 对应的 SQLExpr 子结构。 */
     public SQLExpr getContent() {
         return content;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 content。 */
     public void setContent(SQLExpr content) {
         this.content = content;
     }
 
+    /** 将当前 MySqlHelpStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 content，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, content);

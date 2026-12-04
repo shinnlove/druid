@@ -22,10 +22,12 @@ import java.util.Date;
 public final class JdbcParameterDate implements JdbcParameter {
     private final Date value;
 
+    /** 初始化 JdbcParameterDate，保存值。 */
     public JdbcParameterDate(Date value) {
         this.value = value;
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     @Override
     public Object getValue() {
         return value;
@@ -41,6 +43,7 @@ public final class JdbcParameterDate implements JdbcParameter {
         return null;
     }
 
+    /** 返回 Types.DATE 这一固定标识。 */
     @Override
     public int getSqlType() {
         return Types.DATE;

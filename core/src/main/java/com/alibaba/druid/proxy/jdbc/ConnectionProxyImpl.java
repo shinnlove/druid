@@ -25,6 +25,8 @@ import java.util.Properties;
 import java.util.concurrent.Executor;
 
 /**
+ * JDBC 连接代理，保留数据源和底层连接。创建语句、提交或回滚等操作可以重新进入数据源的过滤器链。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionProxy {
@@ -44,6 +46,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
 
     private long lastValidateTimeMillis;
 
+    /** 初始化 ConnectionProxyImpl，保存数据源、连接对象、properties。 */
     public ConnectionProxyImpl(DataSourceProxy dataSource, Connection connection, Properties properties, long id) {
         super(connection, id);
         this.dataSource = dataSource;
@@ -52,26 +55,32 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         this.connectedTime = System.currentTimeMillis();
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getConnectedTime() {
         return new Date(connectedTime);
     }
 
+    /** 向调用方提供当前对象持有的 Properties，底层引用保存在 properties。 */
     public Properties getProperties() {
         return properties;
     }
 
+    /** 读取连接对象，结果来自当前对象的 connection 字段。 */
     public Connection getConnectionRaw() {
         return connection;
     }
 
+    /** 读取连接对象，结果来自当前对象的 connection 字段。 */
     public Connection getRawObject() {
         return connection;
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public DataSourceProxy getDirectDataSource() {
         return this.dataSource;
     }
 
+    /** 构造 FilterChainImpl 时会创建 FilterChainImpl。 */
     public FilterChainImpl createChain() {
         FilterChainImpl chain = this.filterChain;
         if (chain == null) {
@@ -83,11 +92,13 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return chain;
     }
 
+    /** 本类 clearWarnings、close 等会调用此方法，处理其中的 recycleFilterChain 步骤。 */
     public void recycleFilterChain(FilterChainImpl chain) {
         chain.reset();
         this.filterChain = chain;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_clearWarnings 执行，finally 中归还链对象。 */
     @Override
     public void clearWarnings() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -95,6 +106,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_close 执行，finally 中归还链对象。 */
     @Override
     public void close() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -103,6 +115,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_commit 执行，finally 中归还链对象。 */
     @Override
     public void commit() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -114,6 +127,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createArrayOf 执行，finally 中归还链对象。 */
     @Override
     public Array createArrayOf(String typeName, Object[] elements) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -122,6 +136,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createBlob 执行，finally 中归还链对象。 */
     @Override
     public Blob createBlob() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -130,6 +145,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createClob 执行，finally 中归还链对象。 */
     @Override
     public Clob createClob() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -138,6 +154,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createNClob 执行，finally 中归还链对象。 */
     @Override
     public NClob createNClob() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -146,6 +163,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createSQLXML 执行，finally 中归还链对象。 */
     @Override
     public SQLXML createSQLXML() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -154,6 +172,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createStatement 执行，finally 中归还链对象。 */
     @Override
     public Statement createStatement() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -162,6 +181,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createStatement 执行，finally 中归还链对象。 */
     @Override
     public Statement createStatement(int resultSetType, //
                                      int resultSetConcurrency //
@@ -172,6 +192,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createStatement 执行，finally 中归还链对象。 */
     @Override
     public Statement createStatement(int resultSetType, //
                                      int resultSetConcurrency, //
@@ -184,6 +205,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_createStruct 执行，finally 中归还链对象。 */
     @Override
     public Struct createStruct(String typeName, Object[] attributes) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -192,6 +214,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getAutoCommit 执行，finally 中归还链对象。 */
     @Override
     public boolean getAutoCommit() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -200,6 +223,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getCatalog 执行，finally 中归还链对象。 */
     @Override
     public String getCatalog() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -208,6 +232,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getClientInfo 执行，finally 中归还链对象。 */
     @Override
     public Properties getClientInfo() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -216,6 +241,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getClientInfo 执行，finally 中归还链对象。 */
     @Override
     public String getClientInfo(String name) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -224,6 +250,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getHoldability 执行，finally 中归还链对象。 */
     @Override
     public int getHoldability() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -232,6 +259,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getMetaData 执行，finally 中归还链对象。 */
     @Override
     public DatabaseMetaData getMetaData() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -240,6 +268,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getTransactionIsolation 执行，finally 中归还链对象。 */
     @Override
     public int getTransactionIsolation() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -248,6 +277,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getTypeMap 执行，finally 中归还链对象。 */
     @Override
     public Map<String, Class<?>> getTypeMap() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -256,6 +286,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getWarnings 执行，finally 中归还链对象。 */
     @Override
     public SQLWarning getWarnings() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -264,6 +295,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_isClosed 执行，finally 中归还链对象。 */
     @Override
     public boolean isClosed() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -272,6 +304,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_isReadOnly 执行，finally 中归还链对象。 */
     @Override
     public boolean isReadOnly() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -280,6 +313,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_isValid 执行，finally 中归还链对象。 */
     @Override
     public boolean isValid(int timeout) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -288,6 +322,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_nativeSQL 执行，finally 中归还链对象。 */
     @Override
     public String nativeSQL(String sql) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -296,6 +331,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareCall 执行，finally 中归还链对象。 */
     @Override
     public CallableStatement prepareCall(String sql) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -304,6 +340,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareCall 执行，finally 中归还链对象。 */
     @Override
     public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -312,6 +349,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareCall 执行，finally 中归还链对象。 */
     @Override
     public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency,
                                          int resultSetHoldability) throws SQLException {
@@ -322,6 +360,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareStatement 执行，finally 中归还链对象。 */
     @Override
     public PreparedStatement prepareStatement(String sql) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -330,6 +369,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareStatement 执行，finally 中归还链对象。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int autoGeneratedKeys) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -338,6 +378,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareStatement 执行，finally 中归还链对象。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int[] columnIndexes) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -346,6 +387,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareStatement 执行，finally 中归还链对象。 */
     @Override
     public PreparedStatement prepareStatement(String sql, String[] columnNames) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -354,6 +396,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareStatement 执行，finally 中归还链对象。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency)
             throws SQLException {
@@ -363,6 +406,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_prepareStatement 执行，finally 中归还链对象。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency,
                                               int resultSetHoldability) throws SQLException {
@@ -373,6 +417,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_releaseSavepoint 执行，finally 中归还链对象。 */
     @Override
     public void releaseSavepoint(Savepoint savepoint) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -380,6 +425,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_rollback 执行，finally 中归还链对象。 */
     @Override
     public void rollback() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -390,6 +436,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         }
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_rollback 执行，finally 中归还链对象。 */
     @Override
     public void rollback(Savepoint savepoint) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -400,6 +447,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         }
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setAutoCommit 执行，finally 中归还链对象。 */
     @Override
     public void setAutoCommit(boolean autoCommit) throws SQLException {
         if (!autoCommit) {
@@ -417,6 +465,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setCatalog 执行，finally 中归还链对象。 */
     @Override
     public void setCatalog(String catalog) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -424,6 +473,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setClientInfo 执行，finally 中归还链对象。 */
     @Override
     public void setClientInfo(Properties properties) throws SQLClientInfoException {
         FilterChainImpl chain = createChain();
@@ -431,6 +481,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setClientInfo 执行，finally 中归还链对象。 */
     @Override
     public void setClientInfo(String name, String value) throws SQLClientInfoException {
         FilterChainImpl chain = createChain();
@@ -438,6 +489,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setHoldability 执行，finally 中归还链对象。 */
     @Override
     public void setHoldability(int holdability) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -445,6 +497,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setReadOnly 执行，finally 中归还链对象。 */
     @Override
     public void setReadOnly(boolean readOnly) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -452,6 +505,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setSavepoint 执行，finally 中归还链对象。 */
     @Override
     public Savepoint setSavepoint() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -460,6 +514,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return savepoint;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setSavepoint 执行，finally 中归还链对象。 */
     @Override
     public Savepoint setSavepoint(String name) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -468,6 +523,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return savepoint;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setTransactionIsolation 执行，finally 中归还链对象。 */
     @Override
     public void setTransactionIsolation(int level) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -475,6 +531,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setTypeMap 执行，finally 中归还链对象。 */
     @Override
     public void setTypeMap(Map<String, Class<?>> map) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -482,12 +539,14 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setSchema 执行，finally 中归还链对象。 */
     public void setSchema(String schema) throws SQLException {
         FilterChainImpl chain = createChain();
         chain.connection_setSchema(this, schema);
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getSchema 执行，finally 中归还链对象。 */
     public String getSchema() throws SQLException {
         FilterChainImpl chain = createChain();
         String schema = chain.connection_getSchema(this);
@@ -495,18 +554,21 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return schema;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_abort 执行，finally 中归还链对象。 */
     public void abort(Executor executor) throws SQLException {
         FilterChainImpl chain = createChain();
         chain.connection_abort(this, executor);
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_setNetworkTimeout 执行，finally 中归还链对象。 */
     public void setNetworkTimeout(Executor executor, int milliseconds) throws SQLException {
         FilterChainImpl chain = createChain();
         chain.connection_setNetworkTimeout(this, executor, milliseconds);
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 connection_getNetworkTimeout 执行，finally 中归还链对象。 */
     public int getNetworkTimeout() throws SQLException {
         FilterChainImpl chain = createChain();
         int networkTimeout = chain.connection_getNetworkTimeout(this);
@@ -514,6 +576,7 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return networkTimeout;
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     public <T> T unwrap(Class<T> iface) throws SQLException {
         if (iface == this.getClass() || iface == ConnectionProxy.class) {
@@ -523,21 +586,25 @@ public class ConnectionProxyImpl extends WrapperProxyImpl implements ConnectionP
         return super.unwrap(iface);
     }
 
+    /** 向调用方提供当前对象持有的 TransactionInfo，底层引用保存在 transactionInfo。 */
     @Override
     public TransactionInfo getTransactionInfo() {
         return transactionInfo;
     }
 
+    /** 读取 closeCount 计数，结果来自当前对象的 closeCount 字段。 */
     @Override
     public int getCloseCount() {
         return closeCount;
     }
 
+    /** 读取 lastValidateTimeMillis 时间（毫秒），结果来自当前对象的 lastValidateTimeMillis 字段。 */
     @Override
     public long getLastValidateTimeMillis() {
         return lastValidateTimeMillis;
     }
 
+    /** 更新 lastValidateTimeMillis 时间（毫秒），后续读取使用当前字段 lastValidateTimeMillis。 */
     public void setLastValidateTimeMillis(long lastValidateTimeMillis) {
         this.lastValidateTimeMillis = lastValidateTimeMillis;
     }

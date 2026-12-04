@@ -24,15 +24,19 @@ import com.alibaba.druid.sql.dialect.hive.stmt.HiveCreateTableStatement;
 import com.alibaba.druid.sql.parser.*;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 hive 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class HiveCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public HiveCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 new HiveExprParser(lexer)。 */
     public HiveCreateTableParser(Lexer lexer) {
         super(new HiveExprParser(lexer));
     }
 
+    /** 以 EXTERNAL、TEMPORARY 等标记区分语法分支。 */
     protected void createTableBefore(SQLCreateTableStatement stmt) {
         if (lexer.nextIfIdentifier(FnvHash.Constants.EXTERNAL)) {
             stmt.setExternal(true);
@@ -47,6 +51,7 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 以 LPAREN、IDENTIFIER、LITERAL_ALIAS、PRIMARY 等标记区分语法分支，内部用 parseColumn、parseConstraint 等继续解析。 */
     protected void createTableBody(SQLCreateTableStatement stmt) {
         if (lexer.token() == Token.LPAREN) {
             lexer.nextToken();
@@ -90,6 +95,7 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 以 SELECT、AS 等标记区分语法分支。 */
     protected void createTableQuery(SQLCreateTableStatement stmt) {
         if (lexer.token() == Token.SELECT || lexer.token() == Token.AS) {
             if (lexer.token() == Token.AS) {
@@ -100,6 +106,7 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 CREATE TABLE WITH SERDER PROPERTIE 时识别 WITH、LPAREN、EQ 等词法标记。 */
     protected void parseCreateTableWithSerderPropertie(HiveCreateTableStatement stmt) {
         if (lexer.token() == Token.WITH) {
             lexer.nextToken();
@@ -124,6 +131,7 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 CREATE TABLE REST 时识别 EQ、USING、LPAREN 等词法标记，本分支构造 SQLListExpr、HiveInputOutputFormat 等。 */
     protected void parseCreateTableRest(SQLCreateTableStatement createTable) {
         HiveCreateTableStatement stmt = (HiveCreateTableStatement) createTable;
         if (lexer.nextIfIdentifier(FnvHash.Constants.ENGINE)) {
@@ -354,6 +362,7 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 OPTIONS 时识别 LPAREN、DOT、EQ 等词法标记。 */
     protected void parseOptions(SQLCreateTableStatement stmt) {
         lexer.nextToken();
         accept(Token.LPAREN);
@@ -383,6 +392,7 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         accept(Token.RPAREN);
     }
 
+    /** 解析 LIKE 时识别 SELECT、LPAREN 词法标记，本分支构造 SQLExprTableSource。 */
     protected void parseLike(HiveCreateTableStatement stmt) {
         lexer.nextToken();
 
@@ -399,6 +409,7 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 SORTED BY 时识别 BY、LPAREN、COMMA 等词法标记。 */
     protected void parseSortedBy(HiveCreateTableStatement stmt) {
         lexer.nextToken();
         accept(Token.BY);
@@ -415,21 +426,25 @@ public class HiveCreateTableParser extends SQLCreateTableParser {
         accept(Token.RPAREN);
     }
 
+    /** 从 parseRowFormat 继续追踪语法处理时，可在 getExprParser、parseCreateTableWithSerderPropertie 观察输入如何被消费。 */
     protected void parseRowFormat(HiveCreateTableStatement stmt) {
         SQLExternalRecordFormat format = this.getExprParser().parseRowFormat();
         stmt.setRowFormat(format);
         parseCreateTableWithSerderPropertie(stmt);
     }
 
+    /** 本方法向 parseRowFormat 等本类调用点返回 HiveExprParser。 */
     @Override
     public HiveExprParser getExprParser() {
         return (HiveExprParser) exprParser;
     }
 
+    /** 构造 HiveCreateTableStatement 时会创建 HiveCreateTableStatement。 */
     protected HiveCreateTableStatement newCreateStatement() {
         return new HiveCreateTableStatement();
     }
 
+    /** 构造 SQLSelectParser 时会创建 HiveSelectParser。 */
     public SQLSelectParser createSQLSelectParser() {
         return new HiveSelectParser(this.exprParser, selectListCache);
     }

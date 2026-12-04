@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.visitor.functions.Function;
 
 import java.util.List;
 
+/** 组合通用 SQL 的访问器能力。由调用方根据访问目的选择相应实现。 */
 public interface SQLEvalVisitor extends SQLASTVisitor {
     public static final String EVAL_VALUE = "eval.value";
     public static final String EVAL_EXPR = "eval.expr";

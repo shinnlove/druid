@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 为 phoenix 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。
+ *
  * Created by wenshao on 16/9/13.
  */
 public class PhoenixLexer extends Lexer {
@@ -50,6 +52,7 @@ public class PhoenixLexer extends Lexer {
         PHOENIX_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 PHOENIX_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return PHOENIX_KEYWORDS;

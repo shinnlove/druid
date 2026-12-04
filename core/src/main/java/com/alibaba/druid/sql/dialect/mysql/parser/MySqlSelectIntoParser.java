@@ -41,14 +41,17 @@ import java.util.List;
 public class MySqlSelectIntoParser extends SQLSelectParser {
     private List<SQLExpr> argsList;
 
+    /** 通过父类构造入口传递 exprParser。 */
     public MySqlSelectIntoParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 以 new MySqlExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public MySqlSelectIntoParser(String sql) {
         this(new MySqlExprParser(sql));
     }
 
+    /** 解析 SELECT INTO 时处理当前语法分支，本分支构造 MySqlSelectIntoStatement。 */
     public MySqlSelectIntoStatement parseSelectInto() {
         SQLSelect select = select();
         MySqlSelectIntoStatement stmt = new MySqlSelectIntoStatement();
@@ -58,6 +61,7 @@ public class MySqlSelectIntoParser extends SQLSelectParser {
 
     }
 
+    /** 以 LPAREN、RPAREN、SELECT、HINT 等标记区分语法分支，内部用 queryRest、parseHints 等继续解析。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == (Token.LPAREN)) {
@@ -176,6 +180,8 @@ public class MySqlSelectIntoParser extends SQLSelectParser {
     }
 
     /**
+     * 解析 INTO ARGS 时识别 INTO、COMMA 词法标记，本分支构造 SQLVariantRefExpr。
+     *
      * Parses the arguments for the INTO clause and returns a list of SQL expressions.
      *
      * @return a list of SQL expressions representing the arguments passed to the INTO clause
@@ -203,6 +209,7 @@ public class MySqlSelectIntoParser extends SQLSelectParser {
         return args;
     }
 
+    /** 解析 INTO 时识别 INTO、BY 词法标记，本分支构造 MySqlOutFileExpr。 */
     protected void parseInto(SQLSelectQueryBlock queryBlock) {
         if (lexer.token() == (Token.INTO)) {
             lexer.nextToken();
@@ -272,6 +279,7 @@ public class MySqlSelectIntoParser extends SQLSelectParser {
         return super.parseTableSourceRest(tableSource);
     }
 
+    /** 解析 INDEX HINT LIST 时识别 USE 词法标记，本分支构造 MySqlUseIndexHint、MySqlIgnoreIndexHint 等。 */
     private void parseIndexHintList(SQLTableSource tableSource) {
         if (lexer.token() == Token.USE) {
             lexer.nextToken();
@@ -298,6 +306,7 @@ public class MySqlSelectIntoParser extends SQLSelectParser {
         }
     }
 
+    /** 解析 INDEX HINT 时识别 INDEX、KEY、FOR 等词法标记，本分支构造 SQLIdentifierExpr。 */
     private void parseIndexHint(MySqlIndexHintImpl hint) {
         if (lexer.token() == Token.INDEX) {
             lexer.nextToken();
@@ -332,6 +341,7 @@ public class MySqlSelectIntoParser extends SQLSelectParser {
         accept(Token.RPAREN);
     }
 
+    /** 处理 LIMIT 对应的词法标记，内部用 parseLimit 继续解析。 */
     public SQLUnionQuery unionRest(SQLUnionQuery union) {
         if (lexer.token() == Token.LIMIT) {
             union.setLimit(this.exprParser.parseLimit());

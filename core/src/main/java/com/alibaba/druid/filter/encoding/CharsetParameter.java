@@ -40,6 +40,7 @@ public class CharsetParameter {
         return clientEncoding;
     }
 
+    /** 将 clientEncoding 文本写入当前 CharsetParameter 实例。 */
     public void setClientEncoding(String clientEncoding) {
         this.clientEncoding = clientEncoding;
     }
@@ -48,6 +49,7 @@ public class CharsetParameter {
         return serverEncoding;
     }
 
+    /** 将 serverEncoding 文本写入当前 CharsetParameter 实例。 */
     public void setServerEncoding(String serverEncoding) {
         this.serverEncoding = serverEncoding;
     }

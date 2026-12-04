@@ -24,6 +24,7 @@ import java.util.Map;
 import static com.alibaba.druid.sql.parser.LayoutCharacters.EOI;
 import static com.alibaba.druid.sql.parser.Token.IDENTIFIER;
 
+/** 为 sqlserver 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class SQLServerLexer extends Lexer {
     static final Keywords SQLSERVER_KEYWORDS;
     static {
@@ -51,6 +52,7 @@ public class SQLServerLexer extends Lexer {
         SQLSERVER_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 SQLSERVER_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return SQLSERVER_KEYWORDS;
@@ -74,6 +76,7 @@ public class SQLServerLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 HINT、MULTI_LINE_COMMENT、LINE_COMMENT 词法标记。 */
     public void scanComment() {
         if (ch != '/' && ch != '-') {
             throw new IllegalStateException();
@@ -174,6 +177,7 @@ public class SQLServerLexer extends Lexer {
         }
     }
 
+    /** 从 scanLBracket 继续追踪语法处理时，可在 isEOF、lexError 观察输入如何被消费。 */
     protected void scanLBracket() {
         mark = pos;
 

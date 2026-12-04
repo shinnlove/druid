@@ -25,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 
 /**
+ * 定义 VetRepository 的调用契约。从 findAll 可定位实现端需要提供的操作。
+ *
  * Repository class for <code>Vet</code> domain objects All method names are compliant
  * with Spring Data naming conventions so this interface can easily be extended for Spring
  * Data. See:

@@ -24,7 +24,9 @@ import com.alibaba.druid.sql.ast.statement.SQLTableSource;
 import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oracle 方言的 SELECT JOIN 语法节点。 */
 public class OracleSelectJoin extends SQLJoinTableSource implements OracleSelectTableSource {
+    /** 通过父类构造入口传递 alias。 */
     public OracleSelectJoin(String alias) {
         super(alias);
     }
@@ -32,10 +34,12 @@ public class OracleSelectJoin extends SQLJoinTableSource implements OracleSelect
     public OracleSelectJoin() {
     }
 
+    /** 通过父类构造入口传递 left, joinType, right, condition。 */
     public OracleSelectJoin(SQLTableSource left, JoinType joinType, SQLTableSource right, SQLExpr condition) {
         super(left, joinType, right, condition);
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof OracleASTVisitor) {
@@ -45,6 +49,7 @@ public class OracleSelectJoin extends SQLJoinTableSource implements OracleSelect
         }
     }
 
+    /** 将当前 OracleSelectJoin 交给 OracleASTVisitor。访问器要求继续时，依次访问左操作数、右操作数、条件表达式、USING 子句等，最后回调 endVisit。 */
     protected void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.left);
@@ -57,6 +62,7 @@ public class OracleSelectJoin extends SQLJoinTableSource implements OracleSelect
         visitor.endVisit(this);
     }
 
+    /** 比较节点时使用 pivot、unpivot、flashback。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -80,6 +86,7 @@ public class OracleSelectJoin extends SQLJoinTableSource implements OracleSelect
         return flashback != null ? flashback.equals(that.flashback) : that.flashback == null;
     }
 
+    /** 按 pivot、unpivot、flashback 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = pivot != null ? pivot.hashCode() : 0;
@@ -88,10 +95,12 @@ public class OracleSelectJoin extends SQLJoinTableSource implements OracleSelect
         return result;
     }
 
+    /** 由 SQLUtils.toOracleString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toOracleString(this);
     }
 
+    /** 构造 OracleSelectJoin 的副本，pivot、unpivot、flashback 使用各自的 clone 复制。 */
     public SQLJoinTableSource clone() {
         OracleSelectJoin x = new OracleSelectJoin();
         cloneTo(x);

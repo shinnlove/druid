@@ -26,6 +26,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
+/** Web 统计过滤器的公共监听逻辑。JDBC 回调通过 WebRequestStat.current 找到当前请求，再把执行时间、行数或连接事件记到请求上。 */
 public class AbstractWebStatImpl {
     private static final Log LOG = LogFactory.getLog(AbstractWebStatImpl.class);
 
@@ -46,38 +47,47 @@ public class AbstractWebStatImpl {
 
     protected WebStatFilterContextListener statFilterContextListener = new WebStatFilterContextListener();
 
+    /** 读取 sessionStatEnable 开关，结果来自当前对象的 sessionStatEnable 字段。 */
     public boolean isSessionStatEnable() {
         return sessionStatEnable;
     }
 
+    /** 更新 sessionStatEnable 开关，后续读取使用当前字段 sessionStatEnable。 */
     public void setSessionStatEnable(boolean sessionStatEnable) {
         this.sessionStatEnable = sessionStatEnable;
     }
 
+    /** 读取 profileEnable 开关，结果来自当前对象的 profileEnable 字段。 */
     public boolean isProfileEnable() {
         return profileEnable;
     }
 
+    /** 更新 profileEnable 开关，后续读取使用当前字段 profileEnable。 */
     public void setProfileEnable(boolean profileEnable) {
         this.profileEnable = profileEnable;
     }
 
+    /** 读取 AbstractWebStatImpl 保存的 contextPath 字符串。 */
     public String getContextPath() {
         return contextPath;
     }
 
+    /** 读取 sessionStatMaxCount 计数，结果来自当前对象的 sessionStatMaxCount 字段。 */
     public int getSessionStatMaxCount() {
         return sessionStatMaxCount;
     }
 
+    /** 由 request.getRequestURI 完成返回值计算。 */
     public String getRequestURI(HttpServletRequest request) {
         return request.getRequestURI();
     }
 
+    /** 读取 AbstractWebStatImpl 保存的 principalSessionName 字符串。 */
     public String getPrincipalSessionName() {
         return principalSessionName;
     }
 
+    /** 读取 AbstractWebStatImpl 保存的 principalCookieName 字符串。 */
     public String getPrincipalCookieName() {
         return principalCookieName;
     }
@@ -122,6 +132,7 @@ public class AbstractWebStatImpl {
         return sessionStat;
     }
 
+    /** 本方法向 getSessionStat 等本类调用点返回 String。 */
     protected String getRemoteAddress(HttpServletRequest request) {
         String ip = null;
         if (this.realIpHeader != null && this.realIpHeader.length() != 0) {
@@ -133,6 +144,7 @@ public class AbstractWebStatImpl {
         return ip;
     }
 
+    /** 本方法向 getSessionStat 等本类调用点返回 String。 */
     public String getSessionId(HttpServletRequest httpRequest) {
         String sessionId = null;
 
@@ -207,6 +219,7 @@ public class AbstractWebStatImpl {
             }
         }
 
+        /** 将结果集关闭时得到的行数累加到当前请求，URI 汇总可以由此统计读取数据量。 */
         @Override
         public void addFetchRowCount(int fetchRowCount) {
             WebRequestStat reqStat = WebRequestStat.current();
@@ -215,6 +228,7 @@ public class AbstractWebStatImpl {
             }
         }
 
+        /** 存在当前 Web 请求时登记一次 JDBC 执行，后续结束事件再补入耗时与异常信息。 */
         @Override
         public void executeBefore(String sql, boolean inTransaction) {
             WebRequestStat reqStat = WebRequestStat.current();
@@ -223,6 +237,7 @@ public class AbstractWebStatImpl {
             }
         }
 
+        /** JDBC 执行结束时找到当前线程绑定的请求，累计本次执行耗时，并记录传入的异常状态。 */
         @Override
         public void executeAfter(String sql, long nanos, Throwable error) {
             WebRequestStat reqStat = WebRequestStat.current();

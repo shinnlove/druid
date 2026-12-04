@@ -18,6 +18,7 @@ package com.alibaba.druid.pool;
 import javax.management.ObjectName;
 import javax.sql.DataSource;
 
+/** 定义 ManagedDataSource 的调用契约。从 isEnable、setEnable、getObjectName 等可定位实现端需要提供的操作。 */
 public interface ManagedDataSource extends DataSource {
     boolean isEnable();
 

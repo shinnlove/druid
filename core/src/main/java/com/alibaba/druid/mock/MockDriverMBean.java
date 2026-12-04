@@ -17,6 +17,7 @@ package com.alibaba.druid.mock;
 
 import java.sql.SQLException;
 
+/** 暴露 MockDriver 的 JMX 管理契约。可从 getConnectionCloseCount、getMajorVersion、getMinorVersion 等查到具体可读属性或管理操作。 */
 public interface MockDriverMBean {
     long getConnectionCloseCount();
 

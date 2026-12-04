@@ -38,6 +38,7 @@ import java.util.*;
 public class OracleUtils {
     private static final Log LOG = LogFactory.getLog(OracleUtils.class);
 
+    /** 返回 T4CXAConnection、OracleXAConnection 实例，具体类型取决于当前分支。 */
     public static XAConnection OracleXAConnection(Connection oracleConnection) throws XAException {
         String oracleConnectionClassName = oracleConnection.getClass().getName();
         if ("oracle.jdbc.driver.T4CConnection".equals(oracleConnectionClassName)) {
@@ -85,6 +86,7 @@ public class OracleUtils {
         }
     }
 
+    /** 本方法向 enterImplicitCache、exitImplicitCacheToClose 等本类调用点返回 OraclePreparedStatement。 */
     public static OraclePreparedStatement unwrapInternal(PreparedStatement stmt) throws SQLException {
         if (stmt instanceof OraclePreparedStatement) {
             return (OraclePreparedStatement) stmt;
@@ -154,6 +156,7 @@ public class OracleUtils {
         return oracleConn.getDefaultExecuteBatch();
     }
 
+    /** 本方法向 getVersionNumber、setDefaultRowPrefetch 等本类调用点返回 OracleConnection。 */
     public static OracleConnection unwrap(Connection conn) throws SQLException {
         if (conn instanceof OracleConnection) {
             return (OracleConnection) conn;
@@ -247,6 +250,7 @@ public class OracleUtils {
         return tables;
     }
 
+    /** 复用同名重载，实际传入 conn, Arrays.asList(tables)。 */
     public static List<String> getTableDDL(Connection conn, String... tables) throws SQLException {
         return getTableDDL(conn, Arrays.asList(tables));
     }
@@ -288,10 +292,12 @@ public class OracleUtils {
         return ddlList;
     }
 
+    /** 复用同名重载，实际传入 conn, true, true。 */
     public static String getCreateTableScript(Connection conn) throws SQLException {
         return getCreateTableScript(conn, true, true);
     }
 
+    /** 根据运行时类型分别处理 SQLCreateTableStatement，对应分支可在此方法中定位。 */
     public static String getCreateTableScript(Connection conn, boolean sorted, boolean simplify) throws SQLException {
         List<String> ddlList = OracleUtils.getTableDDL(conn);
 

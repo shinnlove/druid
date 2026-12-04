@@ -19,13 +19,16 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE SET SCHEMA 语法节点，保存模式名。 */
 public class SQLAlterTableSetSchema extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLExpr schemaName;
 
+    /** 取得模式名对应的 SQLExpr 子结构。 */
     public SQLExpr getSchemaName() {
         return schemaName;
     }
 
+    /** 设置模式名，并把传入子节点的父引用指向当前 SQLAlterTableSetSchema，使其能回溯所属语法结构。 */
     public void setSchemaName(SQLExpr schemaName) {
         if (schemaName != null) {
             schemaName.setParent(this);
@@ -33,6 +36,7 @@ public class SQLAlterTableSetSchema extends SQLObjectImpl implements SQLAlterTab
         this.schemaName = schemaName;
     }
 
+    /** 将当前 SQLAlterTableSetSchema 交给 SQLASTVisitor。访问器要求继续时，依次访问模式名，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

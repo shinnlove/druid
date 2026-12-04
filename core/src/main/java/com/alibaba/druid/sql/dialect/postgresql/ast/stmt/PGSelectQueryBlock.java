@@ -26,6 +26,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** postgresql 方言的 SELECT QUERY BLOCK 语法节点，保存 distinctOn、fetch、forClause 等。 */
 public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObject {
     private List<SQLExpr> distinctOn = new ArrayList<SQLExpr>(2);
 
@@ -33,6 +34,7 @@ public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObje
     private ForClause forClause;
     private IntoOption intoOption;
 
+    /** 列举 postgresql 方言节点的 IntoOption 取值，包括 TEMPORARY、TEMP、UNLOGGED。 */
     public static enum IntoOption {
         TEMPORARY, TEMP, UNLOGGED
     }
@@ -41,14 +43,17 @@ public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObje
         dbType = DbType.postgresql;
     }
 
+    /** 取得 intoOption 的 IntoOption 表示，供解析后的节点读取使用。 */
     public IntoOption getIntoOption() {
         return intoOption;
     }
 
+    /** 用传入的 IntoOption 替换当前 IntoOption 属性引用。 */
     public void setIntoOption(IntoOption intoOption) {
         this.intoOption = intoOption;
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
@@ -58,6 +63,7 @@ public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObje
         }
     }
 
+    /** 将当前 PGSelectQueryBlock 交给 PGASTVisitor。访问器要求继续时，依次访问 distinctOn、投影列清单、INTO 目标、FROM 子句中的数据来源等，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -76,31 +82,39 @@ public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObje
         visitor.endVisit(this);
     }
 
+    /** 取得 fetch 的 FetchClause 表示，供解析后的节点读取使用。 */
     public FetchClause getFetch() {
         return fetch;
     }
 
+    /** 用传入的 FetchClause 替换当前 Fetch 属性引用。 */
     public void setFetch(FetchClause fetch) {
         this.fetch = fetch;
     }
 
+    /** 取得 forClause 的 ForClause 表示，供解析后的节点读取使用。 */
     public ForClause getForClause() {
         return forClause;
     }
 
+    /** 用传入的 ForClause 替换当前 ForClause 属性引用。 */
     public void setForClause(ForClause forClause) {
         this.forClause = forClause;
     }
 
+    /** 返回对象持有的 distinctOn 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getDistinctOn() {
         return distinctOn;
     }
 
+    /** 将 distinctOn 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setDistinctOn(List<SQLExpr> distinctOn) {
         this.distinctOn = distinctOn;
     }
 
+    /** postgresql 方言的 FETCH 语法节点，保存选项、count。 */
     public static class FetchClause extends PGSQLObjectImpl {
+        /** 列举 postgresql 方言节点的 Option 取值，包括 FIRST、NEXT。 */
         public static enum Option {
             FIRST, NEXT
         }
@@ -108,22 +122,27 @@ public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObje
         private Option option;
         private SQLExpr count;
 
+        /** 读取选项，结果来自当前对象的 option 字段。 */
         public Option getOption() {
             return option;
         }
 
+        /** 更新选项，后续读取使用当前字段 option。 */
         public void setOption(Option option) {
             this.option = option;
         }
 
+        /** 取得 count 对应的 SQLExpr 子结构。 */
         public SQLExpr getCount() {
             return count;
         }
 
+        /** 把传入的 SQLExpr 直接保存为 count。 */
         public void setCount(SQLExpr count) {
             this.count = count;
         }
 
+        /** 将当前 FetchClause 交给 PGASTVisitor。访问器要求继续时，依次访问 count，最后回调 endVisit。 */
         @Override
         public void accept0(PGASTVisitor visitor) {
             if (visitor.visit(this)) {
@@ -134,7 +153,9 @@ public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObje
 
     }
 
+    /** postgresql 方言的 FOR 语法节点，保存 of、noWait、skipLocked 等。 */
     public static class ForClause extends PGSQLObjectImpl {
+        /** 列举 postgresql 方言节点的 Option 取值，包括 UPDATE、SHARE、KEY_SHARE 等。 */
         public static enum Option {
             UPDATE, SHARE, KEY_SHARE, NO_KEY_UPDATE
         }
@@ -144,38 +165,47 @@ public class PGSelectQueryBlock extends SQLSelectQueryBlock implements PGSQLObje
         private boolean skipLocked;
         private Option option;
 
+        /** 读取选项，结果来自当前对象的 option 字段。 */
         public Option getOption() {
             return option;
         }
 
+        /** 更新选项，后续读取使用当前字段 option。 */
         public void setOption(Option option) {
             this.option = option;
         }
 
+        /** 返回对象持有的 of 集合，调用方取得的是同一个容器引用。 */
         public List<SQLExpr> getOf() {
             return of;
         }
 
+        /** 将 of 切换为传入的集合引用，元素沿用调用方传入的实例。 */
         public void setOf(List<SQLExpr> of) {
             this.of = of;
         }
 
+        /** 读取 ForClause 上保存的 noWait 标志。 */
         public boolean isNoWait() {
             return noWait;
         }
 
+        /** 将 noWait 标志保存在当前语法节点上，供访问该节点时读取。 */
         public void setNoWait(boolean noWait) {
             this.noWait = noWait;
         }
 
+        /** 读取 ForClause 上保存的 skipLocked 标志。 */
         public boolean isSkipLocked() {
             return skipLocked;
         }
 
+        /** 将 skipLocked 标志保存在当前语法节点上，供访问该节点时读取。 */
         public void setSkipLocked(boolean skipLocked) {
             this.skipLocked = skipLocked;
         }
 
+        /** 将当前 ForClause 交给 PGASTVisitor。访问器要求继续时，依次访问 of，最后回调 endVisit。 */
         @Override
         public void accept0(PGASTVisitor visitor) {
             if (visitor.visit(this)) {

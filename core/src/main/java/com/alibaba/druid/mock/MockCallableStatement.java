@@ -25,14 +25,17 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
 
+/** 为测试或演示提供 MockCallableStatement，使上层可以在可控的 JDBC 调用环境中运行。对象持有 outParameters、wasNull。 */
 public class MockCallableStatement extends MockPreparedStatement implements CallableStatement {
     private final List<Object> outParameters = new ArrayList<Object>();
     private boolean wasNull;
 
+    /** 通过父类构造入口传递 conn, sql。 */
     public MockCallableStatement(MockConnection conn, String sql) {
         super(conn, sql);
     }
 
+    /** 返回对象持有的 outParameters 集合，调用方取得的是同一个容器引用。 */
     public List<Object> getOutParameters() {
         return outParameters;
     }
@@ -50,6 +53,7 @@ public class MockCallableStatement extends MockPreparedStatement implements Call
         }
     }
 
+    /** 复用同名重载，实际传入 parameterIndex, sqlType。 */
     @Override
     public void registerOutParameter(int parameterIndex, int sqlType, int scale) throws SQLException {
         registerOutParameter(parameterIndex, sqlType);
@@ -171,66 +175,79 @@ public class MockCallableStatement extends MockPreparedStatement implements Call
         return (Timestamp) getObject(columnIndex);
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public String getString(String columnLabel) throws SQLException {
         return getString(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public boolean getBoolean(String columnLabel) throws SQLException {
         return getBoolean(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public byte getByte(String columnLabel) throws SQLException {
         return getByte(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public short getShort(String columnLabel) throws SQLException {
         return getShort(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public int getInt(String columnLabel) throws SQLException {
         return getInt(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public long getLong(String columnLabel) throws SQLException {
         return getLong(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public float getFloat(String columnLabel) throws SQLException {
         return getFloat(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public double getDouble(String columnLabel) throws SQLException {
         return getDouble(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public byte[] getBytes(String columnLabel) throws SQLException {
         return getBytes(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public Date getDate(String columnLabel) throws SQLException {
         return getDate(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public Time getTime(String columnLabel) throws SQLException {
         return getTime(Integer.parseInt(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(columnLabel)。 */
     @Override
     public Timestamp getTimestamp(String columnLabel) throws SQLException {
         return getTimestamp(Integer.parseInt(columnLabel));
     }
 
+    /** 本方法向 getString、getBoolean 等本类调用点返回 Object。 */
     @Override
     public Object getObject(int parameterIndex) throws SQLException {
         Object obj = outParameters.get(parameterIndex - 1);
@@ -245,6 +262,7 @@ public class MockCallableStatement extends MockPreparedStatement implements Call
         return (BigDecimal) getObject(parameterIndex);
     }
 
+    /** 复用同名重载，实际传入 parameterIndex。 */
     @Override
     public Object getObject(int parameterIndex, Map<String, Class<?>> map) throws SQLException {
         return getObject(parameterIndex);
@@ -285,21 +303,25 @@ public class MockCallableStatement extends MockPreparedStatement implements Call
         return (Timestamp) getObject(parameterIndex);
     }
 
+    /** 复用同名重载，实际传入 parameterIndex, sqlType。 */
     @Override
     public void registerOutParameter(int parameterIndex, int sqlType, String typeName) throws SQLException {
         registerOutParameter(parameterIndex, sqlType);
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(parameterName), sqlType。 */
     @Override
     public void registerOutParameter(String parameterName, int sqlType) throws SQLException {
         registerOutParameter(Integer.parseInt(parameterName), sqlType);
     }
 
+    /** 复用同名重载，实际传入 parameterName, sqlType。 */
     @Override
     public void registerOutParameter(String parameterName, int sqlType, int scale) throws SQLException {
         registerOutParameter(parameterName, sqlType);
     }
 
+    /** 复用同名重载，实际传入 parameterName, sqlType。 */
     @Override
     public void registerOutParameter(String parameterName, int sqlType, String typeName) throws SQLException {
         registerOutParameter(parameterName, sqlType);
@@ -395,16 +417,19 @@ public class MockCallableStatement extends MockPreparedStatement implements Call
         setObject(parameterName, x);
     }
 
+    /** 复用同名重载，实际传入 parameterName, x。 */
     @Override
     public void setObject(String parameterName, Object x, int targetSqlType, int scale) throws SQLException {
         setObject(parameterName, x);
     }
 
+    /** 复用同名重载，实际传入 parameterName, x。 */
     @Override
     public void setObject(String parameterName, Object x, int targetSqlType) throws SQLException {
         setObject(parameterName, x);
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(parameterName), x。 */
     @Override
     public void setObject(String parameterName, Object x) throws SQLException {
         setObject(Integer.parseInt(parameterName), x);
@@ -435,16 +460,19 @@ public class MockCallableStatement extends MockPreparedStatement implements Call
         setObject(parameterName, null);
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(parameterName)。 */
     @Override
     public Object getObject(String parameterName) throws SQLException {
         return getObject(Integer.parseInt(parameterName));
     }
 
+    /** 复用同名重载，实际传入 Integer.parseInt(parameterName)。 */
     @Override
     public BigDecimal getBigDecimal(String parameterName) throws SQLException {
         return getBigDecimal(Integer.parseInt(parameterName));
     }
 
+    /** 复用同名重载，实际传入 parameterName。 */
     @Override
     public Object getObject(String parameterName, Map<String, Class<?>> map) throws SQLException {
         return getObject(parameterName);
@@ -650,10 +678,12 @@ public class MockCallableStatement extends MockPreparedStatement implements Call
         setObject(parameterName, x);
     }
 
+    /** 此实现没有提供该操作，调用 getObject 会抛出 SQLFeatureNotSupportedException。 */
     public <T> T getObject(int parameterIndex, Class<T> type) throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 此实现没有提供该操作，调用 getObject 会抛出 SQLFeatureNotSupportedException。 */
     public <T> T getObject(String parameterName, Class<T> type) throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }

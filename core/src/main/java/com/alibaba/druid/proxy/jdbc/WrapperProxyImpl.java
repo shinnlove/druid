@@ -32,21 +32,25 @@ public abstract class WrapperProxyImpl implements WrapperProxy {
 
     private Map<String, Object> attributes; // 不需要线程安全
 
+    /** 初始化 WrapperProxyImpl，保存 raw、id。 */
     public WrapperProxyImpl(Wrapper wrapper, long id) {
         this.raw = wrapper;
         this.id = id;
     }
 
+    /** 读取保存在 this.id 的 long 值。 */
     public long getId() {
         return this.id;
     }
 
+    /** 返回 raw 字段，同一属性也由 WrapperProxyImpl 访问。 */
     public Object getRawObject() {
         return raw;
     }
 
     public abstract FilterChain createChain();
 
+    /** 创建本次 JDBC 调用的过滤器链，经 isWrapperFor 执行。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         if (iface == null) {
@@ -61,6 +65,7 @@ public abstract class WrapperProxyImpl implements WrapperProxy {
         return chain.isWrapperFor(raw, iface);
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {

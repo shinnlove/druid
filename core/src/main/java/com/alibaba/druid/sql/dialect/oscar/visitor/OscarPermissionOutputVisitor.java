@@ -26,6 +26,7 @@ import com.alibaba.druid.sql.dialect.oscar.ast.stmt.*;
 
 import java.util.List;
 
+/** 将 oscar 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class OscarPermissionOutputVisitor extends OscarOutputVisitor {
     public OscarPermissionOutputVisitor(StringBuilder appender) {
         super(appender);
@@ -37,6 +38,7 @@ public class OscarPermissionOutputVisitor extends OscarOutputVisitor {
         this.dbType = DbType.oscar;
     }
 
+    /** 输出 SQLExprTableSource 的 SQL 片段，涉及目录名、模式名、表名等，此分支使用 SELECT 关键字。 */
     @Override
     public boolean visit(SQLExprTableSource x) {
         String catalog = x.getCatalog();

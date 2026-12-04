@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE GROUP 语句节点，保存名称节点、选项集合。 */
 public class SQLAlterTableGroupStatement extends SQLStatementImpl implements SQLAlterStatement {
     private SQLName name;
 
@@ -35,10 +36,12 @@ public class SQLAlterTableGroupStatement extends SQLStatementImpl implements SQL
         this.setDbType(dbType);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLAlterTableGroupStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName name) {
         if (name != null) {
             name.setParent(this);
@@ -46,6 +49,7 @@ public class SQLAlterTableGroupStatement extends SQLStatementImpl implements SQL
         this.name = name;
     }
 
+    /** 将当前 SQLAlterTableGroupStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -54,6 +58,7 @@ public class SQLAlterTableGroupStatement extends SQLStatementImpl implements SQL
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 options 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getOptions() {
         return options;
     }

@@ -23,6 +23,8 @@ import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 
 /**
+ * 把监控展示 Servlet 注册到 Web 容器，设置可选的 URL 映射、访问范围和登录参数。是否展示控制台在这一层决定。
+ *
  * @author lihengming [89921218@qq.com]
  */
 @ConditionalOnWebApplication
@@ -30,6 +32,7 @@ import org.springframework.context.annotation.Bean;
 public class DruidStatViewServletConfiguration {
     private static final String DEFAULT_ALLOW_IP = "127.0.0.1";
 
+    /** 读取控制台路径与初始化参数，注册 StatViewServlet。未配置路径时，监控页面和 JSON 端点挂在 /druid/ 下。 */
     @Bean
     public ServletRegistrationBean statViewServletRegistrationBean(DruidStatProperties properties) {
         DruidStatProperties.StatViewServlet config = properties.getStatViewServlet();

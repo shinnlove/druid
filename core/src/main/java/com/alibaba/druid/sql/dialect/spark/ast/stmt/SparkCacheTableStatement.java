@@ -31,6 +31,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** spark 方言的 CACHE TABLE 语句节点，保存名称节点、查询主体、选项集合等。 */
 public class SparkCacheTableStatement extends SQLStatementImpl implements SQLCreateStatement {
     private SQLName name;
     private SQLSelect query;
@@ -42,10 +43,12 @@ public class SparkCacheTableStatement extends SQLStatementImpl implements SQLCre
         this.dbType = DbType.spark;
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SparkCacheTableStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName name) {
         if (name != null) {
             name.setParent(this);
@@ -53,14 +56,17 @@ public class SparkCacheTableStatement extends SQLStatementImpl implements SQLCre
         this.name = name;
     }
 
+    /** 取得查询主体对应的 SQLSelect 子结构。 */
     public SQLSelect getQuery() {
         return query;
     }
 
+    /** 复用同名重载，实际传入 new SQLSelect(query)。 */
     public void setQuery(SQLSelectQuery query) {
         this.setQuery(new SQLSelect(query));
     }
 
+    /** 设置查询主体，并把传入子节点的父引用指向当前 SparkCacheTableStatement，使其能回溯所属语法结构。 */
     public void setQuery(SQLSelect query) {
         if (query != null) {
             query.setParent(this);
@@ -68,37 +74,45 @@ public class SparkCacheTableStatement extends SQLStatementImpl implements SQLCre
         this.query = query;
     }
 
+    /** 返回对象持有的 options 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getOptions() {
         return options;
     }
 
+    /** 追加选项，并把传入子节点的父引用指向当前 SparkCacheTableStatement，使其能回溯所属语法结构。 */
     public void addOption(SQLAssignItem item) {
         item.setParent(this);
         this.options.add(item);
     }
 
+    /** 追加选项，并把传入子节点的父引用指向当前 SparkCacheTableStatement，使其能回溯所属语法结构。 */
     public void addOption(String name, SQLExpr value) {
         SQLAssignItem assignItem = new SQLAssignItem(new SQLIdentifierExpr(name), value);
         assignItem.setParent(this);
         addOption(assignItem);
     }
 
+    /** 读取 SparkCacheTableStatement 上保存的 lazy 标志。 */
     public boolean isLazy() {
         return lazy;
     }
 
+    /** 将 lazy 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLazy(boolean lazy) {
         this.lazy = lazy;
     }
 
+    /** 读取 SparkCacheTableStatement 上保存的 as 标志。 */
     public boolean isAs() {
         return as;
     }
 
+    /** 将 as 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAs(boolean as) {
         this.as = as;
     }
 
+    /** 将通用访问器分派到 SparkASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor v) {
         if (v instanceof SparkASTVisitor) {
@@ -108,6 +122,7 @@ public class SparkCacheTableStatement extends SQLStatementImpl implements SQLCre
         }
     }
 
+    /** 将当前 SparkCacheTableStatement 交给 SparkASTVisitor。访问器要求继续时，依次访问名称节点、查询主体，最后回调 endVisit。 */
     public void accept0(SparkASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, name);
@@ -116,6 +131,7 @@ public class SparkCacheTableStatement extends SQLStatementImpl implements SQLCre
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露名称节点、查询主体，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

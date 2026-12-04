@@ -25,6 +25,8 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 
 /**
+ * 在多数据源选择流程中提供 RandomDataSourceRecoverThread。它维护 selector、recoverIntervalSeconds、validationSleepSeconds。
+ *
  * A Thread trying to test if DataSource in blacklist has been recovered.
  *
  * @author DigitalSonic
@@ -37,6 +39,7 @@ public class RandomDataSourceRecoverThread implements Runnable {
     private int recoverIntervalSeconds = DEFAULT_RECOVER_INTERVAL_SECONDS;
     private int validationSleepSeconds;
 
+    /** 初始化 RandomDataSourceRecoverThread，保存 selector。 */
     public RandomDataSourceRecoverThread(RandomDataSourceSelector selector) {
         this.selector = selector;
     }
@@ -60,6 +63,7 @@ public class RandomDataSourceRecoverThread implements Runnable {
         }
     }
 
+    /** 本类 run 会调用此方法，处理其中的 tryOneDataSource 步骤。 */
     private void tryOneDataSource(DruidDataSource dataSource) {
         if (dataSource == null) {
             return;
@@ -104,6 +108,7 @@ public class RandomDataSourceRecoverThread implements Runnable {
         return recoverIntervalSeconds;
     }
 
+    /** 将 recoverIntervalSeconds 数值写入当前 RandomDataSourceRecoverThread 实例。 */
     public void setRecoverIntervalSeconds(int recoverIntervalSeconds) {
         this.recoverIntervalSeconds = recoverIntervalSeconds;
     }
@@ -112,14 +117,17 @@ public class RandomDataSourceRecoverThread implements Runnable {
         return validationSleepSeconds;
     }
 
+    /** 将 validationSleepSeconds 数值写入当前 RandomDataSourceRecoverThread 实例。 */
     public void setValidationSleepSeconds(int validationSleepSeconds) {
         this.validationSleepSeconds = validationSleepSeconds;
     }
 
+    /** 向调用方提供当前对象持有的 RandomDataSourceSelector，底层引用保存在 selector。 */
     public RandomDataSourceSelector getSelector() {
         return selector;
     }
 
+    /** 用传入的 RandomDataSourceSelector 替换当前 Selector 属性引用。 */
     public void setSelector(RandomDataSourceSelector selector) {
         this.selector = selector;
     }

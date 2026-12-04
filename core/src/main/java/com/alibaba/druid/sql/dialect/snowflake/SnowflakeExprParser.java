@@ -11,6 +11,7 @@ import java.util.Arrays;
 
 import static com.alibaba.druid.util.FnvHash.fnv1a_64_lower;
 
+/** 从词法输入构建 snowflake 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class SnowflakeExprParser extends SQLExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -101,6 +102,7 @@ public class SnowflakeExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 SnowflakeExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public SnowflakeExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -112,6 +114,7 @@ public class SnowflakeExprParser extends SQLExprParser {
     static final long GENERATOR = fnv1a_64_lower("GENERATOR");
     static final long RESULT_SCAN = fnv1a_64_lower("RESULT_SCAN");
 
+    /** 以 AS、RPAREN 等标记区分语法分支，内部用 parseDataType 继续解析。 */
     protected SQLExpr methodRest(SQLExpr expr, boolean acceptLPAREN) {
         if (expr instanceof SQLIdentifierExpr) {
             SQLIdentifierExpr identifierExpr = (SQLIdentifierExpr) expr;
@@ -131,6 +134,7 @@ public class SnowflakeExprParser extends SQLExprParser {
         return super.methodRest(expr, acceptLPAREN);
     }
 
+    /** 以 COLONCOLON、COLON、DOT 等标记区分语法分支，内部用 parseDataType、primaryRest 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         // Support Snowflake :: cast operator (e.g. column::VARCHAR)
         while (lexer.nextIf(Token.COLONCOLON)) {
@@ -165,6 +169,7 @@ public class SnowflakeExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 处理 LBRACE 对应的词法标记，内部用 parseJSONObject 继续解析。 */
     @Override
     public SQLExpr primary() {
         // Handle Snowflake JSON object construction: {'key': 'value', ...}
@@ -176,6 +181,8 @@ public class SnowflakeExprParser extends SQLExprParser {
     }
 
     /**
+     * 解析 JSON OBJECT 时识别 LBRACE、IDENTIFIER、RBRACE 等词法标记，本分支构造 SQLMethodInvokeExpr、SQLIdentifierExpr。
+     *
      * Parse Snowflake JSON object construction: {'key': 'value', ...}
      */
     private SQLExpr parseJSONObject() {
@@ -236,6 +243,7 @@ public class SnowflakeExprParser extends SQLExprParser {
         return objectConstruct;
     }
 
+    /** 解析 COLUMN REST 时识别 LPAREN、COMMA、RPAREN 等词法标记。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         // Support Snowflake AUTOINCREMENT / IDENTITY
         if (lexer.identifierEquals("AUTOINCREMENT")) {
@@ -296,10 +304,12 @@ public class SnowflakeExprParser extends SQLExprParser {
         return super.parseColumnRest(column);
     }
 
+    /** 构造 SQLSelectParser 时会创建 SnowflakeSelectParser。 */
     public SQLSelectParser createSelectParser() {
         return new SnowflakeSelectParser(this, null);
     }
 
+    /** 解析 LIMIT 时识别 LIMIT、LITERAL_INT、COMMA 等词法标记，本分支构造 SQLLimit、SQLIntegerExpr。 */
     @Override
     public SQLLimit parseLimit() {
         if (lexer.token() != Token.LIMIT) {

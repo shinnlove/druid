@@ -8,23 +8,29 @@ import com.alibaba.druid.sql.dialect.dm.ast.stmt.DmSelectQueryBlock;
 import com.alibaba.druid.sql.parser.*;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 dm 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class DmSelectParser extends SQLSelectParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public DmSelectParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public DmSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 以 new DmExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public DmSelectParser(String sql) {
         this(new DmExprParser(sql));
     }
 
+    /** 构造 DmExprParser 时会创建 DmExprParser。 */
     protected DmExprParser createExprParser() {
         return new DmExprParser(lexer);
     }
 
+    /** 以 VALUES、LPAREN、RPAREN、SELECT 等标记区分语法分支，内部用 queryRest、parseTop 等继续解析。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == Token.VALUES) {
@@ -227,6 +233,7 @@ public class DmSelectParser extends SQLSelectParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 本方法向 query 等本类调用点返回 SQLLimit。 */
     private SQLLimit getOrInitLimit(SQLSelectQueryBlock queryBlock) {
         SQLLimit limit = queryBlock.getLimit();
         if (limit == null) {

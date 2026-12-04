@@ -18,6 +18,8 @@ package com.alibaba.druid.proxy.jdbc;
 import java.sql.Clob;
 
 /**
+ * 定义 ClobProxy 的调用契约。从 getConnectionWrapper、getRawClob 可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface ClobProxy extends Clob {

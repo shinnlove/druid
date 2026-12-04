@@ -17,6 +17,7 @@ package com.alibaba.druid.pool;
 
 import java.sql.SQLException;
 
+/** 用 DataSourceDisableException 区分此类失败，调用方可按该类型处理异常。继承 SQLException。 */
 public class DataSourceDisableException extends SQLException {
     private static final long serialVersionUID = 1L;
 
@@ -24,10 +25,12 @@ public class DataSourceDisableException extends SQLException {
         super();
     }
 
+    /** 通过父类构造入口传递 reason。 */
     public DataSourceDisableException(String reason) {
         super(reason);
     }
 
+    /** 通过父类构造入口传递 cause。 */
     public DataSourceDisableException(Throwable cause) {
         super(cause);
     }

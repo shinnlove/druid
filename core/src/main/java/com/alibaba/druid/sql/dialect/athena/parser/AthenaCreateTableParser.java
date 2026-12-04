@@ -14,16 +14,20 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 athena 方言的建表节点。实现继承 PrestoCreateTableParser，重点读方言覆盖的解析入口。 */
 public class AthenaCreateTableParser extends PrestoCreateTableParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public AthenaCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 处理 EXTERNAL 对应的词法标记。 */
     @Override
     protected void createTableBefore(SQLCreateTableStatement stmt) {
         acceptIdentifier(FnvHash.Constants.EXTERNAL);
         stmt.setExternal(true);
     }
+    /** 解析 CREATE TABLE REST 时识别 COMMENT、PARTITIONED、BY 等词法标记，本分支构造 HiveInputOutputFormat。 */
     @Override
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         if (lexer.token() == Token.COMMENT) {
@@ -116,11 +120,13 @@ public class AthenaCreateTableParser extends PrestoCreateTableParser {
         }
     }
 
+    /** 本类 parseCreateTableRest 会调用此方法，处理其中的 parseRowFormat 步骤。 */
     protected void parseRowFormat(SQLCreateTableStatement stmt) {
         SQLExternalRecordFormat format = this.getExprParser().parseRowFormat();
         stmt.setRowFormat(format);
     }
 
+    /** 解析 CREATE TABLE WITH SERDER PROPERTIE 时识别 WITH、LPAREN、EQ 等词法标记。 */
     protected void parseCreateTableWithSerderPropertie(SQLCreateTableStatement stmt) {
         if (stmt instanceof AthenaCreateTableStatement) {
             AthenaCreateTableStatement athenaStmt = (AthenaCreateTableStatement) stmt;
@@ -148,6 +154,7 @@ public class AthenaCreateTableParser extends PrestoCreateTableParser {
         }
     }
 
+    /** 构造 AthenaCreateTableStatement 时会创建 AthenaCreateTableStatement。 */
     @Override
     protected AthenaCreateTableStatement newCreateStatement() {
         return new AthenaCreateTableStatement();

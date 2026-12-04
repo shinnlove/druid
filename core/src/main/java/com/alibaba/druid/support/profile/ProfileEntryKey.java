@@ -20,20 +20,24 @@ public class ProfileEntryKey {
     private final String name;
     private final String type;
 
+    /** 初始化 ProfileEntryKey，保存 parentName、名称节点、类型标记。 */
     public ProfileEntryKey(String parentName, String name, String type) {
         this.parentName = parentName;
         this.name = name;
         this.type = type;
     }
 
+    /** 返回 parentName 字段，同一属性也由 ProfileEntryKey 访问。 */
     public String getParentName() {
         return parentName;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 读取类型标记，结果来自当前对象的 type 字段。 */
     public String getType() {
         return type;
     }
@@ -44,6 +48,7 @@ public class ProfileEntryKey {
         value.setType(type);
     }
 
+    /** 按名称节点、parentName 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -53,6 +58,7 @@ public class ProfileEntryKey {
         return result;
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

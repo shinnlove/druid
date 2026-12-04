@@ -17,6 +17,7 @@ package com.alibaba.druid.mock;
 
 import java.sql.SQLException;
 
+/** 用 MockConnectionClosedException 区分此类失败，调用方可按该类型处理异常。继承 SQLException。 */
 public class MockConnectionClosedException extends SQLException {
     private static final long serialVersionUID = 1L;
 

@@ -15,17 +15,21 @@
  */
 package com.alibaba.druid.wall;
 
+/** WallSqlFunctionStat 将 invokeCount 计数保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 public class WallSqlFunctionStat {
     private int invokeCount;
 
+    /** 读取 invokeCount 计数，结果来自当前对象的 invokeCount 字段。 */
     public int getInvokeCount() {
         return invokeCount;
     }
 
+    /** 累计 invokeCount 计数，更新 WallSqlFunctionStat 上的本次统计。 */
     public void incrementInvokeCount() {
         this.invokeCount++;
     }
 
+    /** 累计 invokeCount 计数，更新 WallSqlFunctionStat 上的本次统计。 */
     public void addInvokeCount(int value) {
         this.invokeCount += value;
     }

@@ -24,23 +24,28 @@ public class TransactionInfo {
     private final long startTimeMillis;
     private long endTimeMillis;
 
+    /** 初始化 TransactionInfo，保存 id。 */
     public TransactionInfo(long id) {
         this.id = id;
         this.startTimeMillis = System.currentTimeMillis();
     }
 
+    /** 返回 id 字段，同一属性也由 TransactionInfo 访问。 */
     public long getId() {
         return id;
     }
 
+    /** 返回对象持有的 sqlList 集合，调用方取得的是同一个容器引用。 */
     public List<String> getSqlList() {
         return sqlList;
     }
 
+    /** 读取 startTimeMillis 时间（毫秒），结果来自当前对象的 startTimeMillis 字段。 */
     public long getStartTimeMillis() {
         return startTimeMillis;
     }
 
+    /** 读取 endTimeMillis 时间（毫秒），结果来自当前对象的 endTimeMillis 字段。 */
     public long getEndTimeMillis() {
         return endTimeMillis;
     }
@@ -51,6 +56,7 @@ public class TransactionInfo {
         }
     }
 
+    /** 更新 endTimeMillis 时间（毫秒），后续读取使用当前字段 endTimeMillis。 */
     public void setEndTimeMillis(long endTimeMillis) {
         this.endTimeMillis = endTimeMillis;
     }

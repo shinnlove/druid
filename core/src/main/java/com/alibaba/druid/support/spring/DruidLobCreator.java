@@ -34,6 +34,7 @@ public class DruidLobCreator implements LobCreator {
         ps.setBlob(paramIndex, blob);
     }
 
+    /** 由 ps.setBlob 完成当前操作。 */
     @Override
     public void setBlobAsBinaryStream(PreparedStatement ps,
                                       int paramIndex,
@@ -79,6 +80,7 @@ public class DruidLobCreator implements LobCreator {
         }
     }
 
+    /** 由 ps.setClob 完成当前操作。 */
     @Override
     public void setClobAsCharacterStream(PreparedStatement ps,
                                          int paramIndex,

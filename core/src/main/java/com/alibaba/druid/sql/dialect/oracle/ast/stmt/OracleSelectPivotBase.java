@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.dialect.oracle.ast.stmt;
 
 import com.alibaba.druid.sql.ast.SQLPivot;
 
+/** oracle 方言的 SELECT PIVOT BASE 语法节点。 */
 public abstract class OracleSelectPivotBase extends SQLPivot {
     public OracleSelectPivotBase() {
     }

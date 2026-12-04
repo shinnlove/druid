@@ -46,6 +46,7 @@ import java.util.UUID;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.Token.*;
 
+/** 把词法标记组装成语句级语法树。parseStatementList 负责顶层调度，表达式和 SELECT 等子结构交给各自的解析器。 */
 public class SQLStatementParser extends SQLParser {
     protected SchemaRepository repository;
     protected SQLExprParser exprParser;
@@ -60,50 +61,61 @@ public class SQLStatementParser extends SQLParser {
     protected Token expectedNextToken;
     private static final boolean END_TOKEN_CHECKING_ENABLED = !Boolean.getBoolean("druid_sql_parser_end_token_checking_disabled");
     private static final String UNSUPPORT_TOKEN_MSG_PREFIX = "not supported. ";
+    /** 列出 StatementListParseResult 的取值，包括 NOT_MATCHED、CONTINUE、RETURN。 */
     private enum StatementListParseResult {
         NOT_MATCHED,
         CONTINUE,
         RETURN
     }
 
+    /** 以 sql, null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLStatementParser(String sql) {
         this(sql, null);
     }
 
+    /** 以 SQLParserUtils.createExprParser(sql, dbType) 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLStatementParser(String sql, DbType dbType) {
         this(SQLParserUtils.createExprParser(sql, dbType));
     }
 
+    /** 以 SQLParserUtils.createExprParser(sql, dbType, features) 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLStatementParser(String sql, DbType dbType, SQLParserFeature... features) {
         this(SQLParserUtils.createExprParser(sql, dbType, features));
     }
 
+    /** 初始化 SQLStatementParser，保存 exprParser。 */
     public SQLStatementParser(SQLExprParser exprParser) {
         super(exprParser.getLexer(), exprParser.getDbType());
         this.exprParser = exprParser;
         this.dbType = exprParser.dbType;
     }
 
+    /** 通过父类构造入口传递 lexer, dbType。 */
     protected SQLStatementParser(Lexer lexer, DbType dbType) {
         super(lexer, dbType);
     }
 
+    /** 由 lexer.isKeepComments 完成返回值计算。 */
     public boolean isKeepComments() {
         return lexer.isKeepComments();
     }
 
+    /** 复用同名重载，实际传入 keepComments。 */
     public void setKeepComments(boolean keepComments) {
         this.lexer.setKeepComments(keepComments);
     }
 
+    /** 向调用方提供当前对象持有的 SQLExprParser，底层引用保存在 exprParser。 */
     public SQLExprParser getExprParser() {
         return exprParser;
     }
 
+    /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
     public SchemaRepository getRepository() {
         return repository;
     }
 
+    /** 用传入的 SchemaRepository 替换当前 Repository 属性引用。 */
     public void setRepository(SchemaRepository repository) {
         this.repository = repository;
     }
@@ -120,14 +132,17 @@ public class SQLStatementParser extends SQLParser {
         return statementList;
     }
 
+    /** 复用同名重载，实际传入 statementList, -1, null。 */
     public void parseStatementList(List<SQLStatement> statementList) {
         parseStatementList(statementList, -1, null);
     }
 
+    /** 复用同名重载，实际传入 statementList, max, null。 */
     public void parseStatementList(List<SQLStatement> statementList, int max) {
         parseStatementList(statementList, max, null);
     }
 
+    /** 解析 STATEMENT LIST 时识别 SELECT、EOF、IF 等词法标记，本分支构造 SQLSelect、MySqlSelectQueryBlock 等。 */
     public void parseStatementList(List<SQLStatement> statementList, int max, SQLObject parent) {
         if (lexer.token == Token.SELECT) {
             String[] words = lexer.text.split("\\s+");
@@ -509,6 +524,7 @@ public class SQLStatementParser extends SQLParser {
 
     }
 
+    /** 解析 STATEMENT LIST NON STANDARD 时识别 LBRACE、DESC、FOR 等词法标记，本分支构造 SQLSelectStatement、SQLSelect。 */
     private StatementListParseResult parseStatementListNonStandard(List<SQLStatement> statementList, SQLObject parent) {
         if (lexer.token == Token.LBRACE || lexer.identifierEquals("CALL")) {
             SQLCallStatement stmt = parseCall();
@@ -730,10 +746,12 @@ public class SQLStatementParser extends SQLParser {
         return StatementListParseResult.NOT_MATCHED;
     }
 
+    /** 本方法向 parseStatementListNonStandard 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseExecute() {
         throw new ParserException("EXECUTE statement is not supported for current dialect. " + lexer.info());
     }
 
+    /** 解析 GET DIAGNOSTICS 时识别 GET、DIAGNOSTICS 词法标记，本分支构造 SQLGetDiagnosticsStatement。 */
     private SQLStatement parseGetDiagnosticsStatement() {
         accept(Token.GET);
         accept(Token.DIAGNOSTICS);
@@ -745,6 +763,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 OPTIMIZE 时处理当前语法分支，本分支构造 SQLOptimizeStatement、SQLExprTableSource。 */
     public SQLStatement parseOptimize() {
         acceptIdentifier("OPTIMIZE");
         accept(TABLE);
@@ -783,10 +802,12 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseStatementListNonStandard 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCopy() {
         throw new ParserException("COPY statement is not supported for current dialect. " + lexer.info());
     }
 
+    /** 解析 FOR 时识别 FOR、IN、LOOP 等词法标记，本分支构造 SQLForStatement。 */
     public SQLStatement parseFor() {
         accept(Token.FOR);
 
@@ -809,10 +830,12 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseStatementListNonStandard 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseFlashback() {
         throw new ParserException("not supported. " + lexer.info());
     }
 
+    /** 解析 DUMP 时识别 INTO 词法标记，本分支构造 SQLDumpStatement、SQLCharExpr。 */
     public SQLStatement parseDump() {
         SQLDumpStatement stmt = new SQLDumpStatement();
         acceptIdentifier("DUMP");
@@ -838,6 +861,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP 时识别 HINT、TEMPORARY、TABLE 等词法标记，本分支构造 MySqlManageInstanceGroupStatement、SQLIdentifierExpr。 */
     public SQLStatement parseDrop() {
         List<String> beforeComments = null;
         if (lexer.isKeepComments() && lexer.hasComment()) {
@@ -998,6 +1022,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 以 CHARFILTER、TOKENIZER、TOKENFILTER、ANALYZER 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected FullTextType parseFullTextType() {
         FullTextType textType;
 
@@ -1018,6 +1043,7 @@ public class SQLStatementParser extends SQLParser {
         return textType;
     }
 
+    /** 解析 WHOAMI 时处理当前语法分支，本分支构造 SQLWhoamiStatement。 */
     protected SQLStatement parseWhoami() {
         lexer.nextToken();
         acceptIdentifier("AM");
@@ -1025,6 +1051,7 @@ public class SQLStatementParser extends SQLParser {
         return new SQLWhoamiStatement();
     }
 
+    /** 解析 DROP OUTLINE 时识别 DROP 词法标记，本分支构造 SQLDropOutlineStatement。 */
     protected SQLStatement parseDropOutline() {
         accept(Token.DROP);
 
@@ -1038,6 +1065,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 REFRESH 时识别 VIEW 词法标记，本分支构造 SQLRefreshMaterializedViewStatement。 */
     public SQLStatement parseRefresh() {
         if (lexer.identifierEquals("REFRESH")) {
             lexer.nextToken();
@@ -1079,6 +1107,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 SHOW MATERIALIZED VIEW 时识别 SHOW、LIKE 词法标记，本分支构造 SQLShowMaterializedViewStatement。 */
     public SQLStatement parseShowMaterializedView() {
         if (lexer.token() == Token.SHOW) {
             lexer.nextToken();
@@ -1098,6 +1127,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP MATERIALIZED VIEW 时识别 DROP、VIEW、IF 等词法标记，本分支构造 SQLDropMaterializedViewStatement。 */
     public SQLStatement parseDropMaterializedView() {
         if (lexer.token() == Token.DROP) {
             lexer.nextToken();
@@ -1119,6 +1149,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP OFFLINE MODEL 时识别 DROP、IF、EXISTS 词法标记，本分支构造 SQLDropOfflineModelStatement。 */
     public SQLStatement parseDropOfflineModel() {
         if (lexer.token() == Token.DROP) {
             lexer.nextToken();
@@ -1138,6 +1169,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP CATALOG 时识别 DROP 词法标记，本分支构造 SQLDropCatalogStatement。 */
     protected SQLStatement parseDropCatalog() {
         accept(Token.DROP);
 
@@ -1155,6 +1187,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP ROLE 时识别 DROP 词法标记，本分支构造 SQLDropRoleStatement。 */
     protected SQLStatement parseDropRole() {
         accept(Token.DROP);
         acceptIdentifier("ROLE");
@@ -1168,6 +1201,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP TABLE GROUP 时识别 DROP、IF、EXISTS 词法标记，本分支构造 SQLDropTableGroupStatement。 */
     protected SQLStatement parseDropTableGroup() {
         if (lexer.token == Token.DROP) {
             lexer.nextToken();
@@ -1190,6 +1224,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP SERVER 时识别 DROP、IF、EXISTS 词法标记，本分支构造 SQLDropServerStatement。 */
     protected SQLStatement parseDropServer() {
         if (lexer.token == Token.DROP) {
             lexer.nextToken();
@@ -1212,6 +1247,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP LOG FILE GROUP 时识别 DROP、GROUP、EQ 词法标记，本分支构造 SQLDropLogFileGroupStatement。 */
     protected SQLStatement parseDropLogFileGroup() {
         if (lexer.token == Token.DROP) {
             lexer.nextToken();
@@ -1238,6 +1274,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP EVENT 时识别 DROP、IF、EXISTS 词法标记，本分支构造 SQLDropEventStatement。 */
     protected SQLStatement parseDropEvent() {
         if (lexer.token == Token.DROP) {
             lexer.nextToken();
@@ -1260,6 +1297,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP RESOURCE 时识别 DROP、IF、EXISTS 词法标记，本分支构造 SQLDropResourceGroupStatement、SQLDropResourceStatement。 */
     protected SQLStatement parseDropResource() {
         if (lexer.token == Token.DROP) {
             lexer.nextToken();
@@ -1299,26 +1337,32 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement alterTableSpace() {
         throw new ParserException("ALTER TABLESPACE is not supported for current dialect. " + lexer.info());
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement alterProcedure() {
         throw new ParserException("ALTER PROCEDURE is not supported for current dialect. " + lexer.info());
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement parseAlterFunction() {
         throw new ParserException("ALTER FUNCTION is not supported for current dialect. " + lexer.info());
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseKill() {
         throw new ParserException("not supported. " + lexer.info());
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCase() {
         throw new ParserException("not supported. " + lexer.info());
     }
 
+    /** 解析 IF 时识别 IF、THEN、END 等词法标记，本分支构造 SQLIfStatement。 */
     public SQLStatement parseIf() {
         accept(Token.IF);
         SQLIfStatement stmt = new SQLIfStatement();
@@ -1336,6 +1380,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 IF ELSE 时识别 ELSE、ELSEIF、IF 等词法标记。 */
     protected void parseIfElse(SQLIfStatement stmt) {
         while (lexer.token == Token.ELSE || lexer.token == Token.ELSEIF) {
             boolean isConcatenated = lexer.token == Token.ELSEIF;
@@ -1356,6 +1401,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 解析 WHILE 时识别 WHILE、DO、END 词法标记，本分支构造 SQLWhileStatement。 */
     public SQLWhileStatement parseWhile() {
         accept(Token.WHILE);
         SQLWhileStatement stmt = new SQLWhileStatement();
@@ -1377,6 +1423,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 LOOP 时识别 LOOP、END 词法标记，本分支构造 SQLLoopStatement。 */
     public SQLStatement parseLoop() {
         accept(Token.LOOP);
         SQLLoopStatement stmt = new SQLLoopStatement();
@@ -1386,28 +1433,34 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseDeclare() {
         throw new ParserException("not supported. " + lexer.info());
     }
 
+    /** 解析 CONTINUE 时识别 CONTINUE 词法标记，本分支构造 SQLContinueStatement。 */
     public SQLStatement parseContinue() {
         accept(Token.CONTINUE);
         return new SQLContinueStatement();
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseRepeat() {
         throw new ParserException("not supported. " + lexer.info());
     }
 
+    /** 解析 LEAVE 时处理当前语法分支，本分支构造 SQLLeaveStatement。 */
     public SQLStatement parseLeave() {
         accept(LEAVE);
         return new SQLLeaveStatement();
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCache() {
         throw new ParserException("not supported. " + lexer.info());
     }
 
+    /** 解析 PURGE 时识别 TABLE、BINARY、TO 词法标记，本分支构造 SQLPurgeTableStatement、SQLPurgeRecyclebinStatement 等。 */
     public SQLStatement parsePurge() {
         acceptIdentifier("PURGE");
 
@@ -1482,6 +1535,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 RETURN 时识别 RETURN、SEMI 词法标记，本分支构造 SQLReturnStatement。 */
     public SQLStatement parseReturn() {
         if (lexer.token == Token.RETURN
                 || lexer.identifierEquals("RETURN")) {
@@ -1502,6 +1556,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 UPSERT 时识别 UPSERT 词法标记，本分支构造 SQLInsertStatement。 */
     public SQLStatement parseUpsert() {
         SQLInsertStatement insertStatement = new SQLInsertStatement();
 
@@ -1514,6 +1569,7 @@ public class SQLStatementParser extends SQLParser {
         return insertStatement;
     }
 
+    /** 解析 ROLLBACK 时识别 TO、SAVEPOINT 词法标记，本分支构造 SQLRollbackTransactionStatement、SQLRollbackStatement。 */
     public SQLStatement parseRollback() {
         lexer.nextToken();
 
@@ -1539,6 +1595,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 COMMIT 时处理当前语法分支，本分支构造 SQLCommitTransactionStatement、SQLCommitStatement。 */
     public SQLStatement parseCommit() {
         acceptIdentifier("COMMIT");
         if (lexer.nextIfIdentifier("TRANSACTION")) {
@@ -1547,10 +1604,12 @@ public class SQLStatementParser extends SQLParser {
         return new SQLCommitStatement();
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseShow() {
         throw new ParserException("SHOW statement is not supported for current dialect. " + lexer.info());
     }
 
+    /** 解析 USE 时识别 USE 词法标记，本分支构造 SQLUseStatement。 */
     public SQLUseStatement parseUse() {
         accept(Token.USE);
         SQLUseStatement stmt = new SQLUseStatement(getDbType());
@@ -1558,11 +1617,13 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseGrant、parseRevoke 等本类调用点返回 SQLExpr。 */
     protected SQLExpr parseUser() {
         SQLExpr user = this.exprParser.expr();
         return user;
     }
 
+    /** 解析 GRANT 时识别 GRANT、ON、COLONCOLON 等词法标记，本分支构造 SQLGrantStatement、SQLAllColumnExpr 等。 */
     public SQLGrantStatement parseGrant() {
         accept(Token.GRANT);
         SQLGrantStatement stmt = new SQLGrantStatement(getDbType());
@@ -1706,6 +1767,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 PRIVILEGE 时识别 ALL、SELECT、UPDATE 等词法标记，本分支构造 SQLIdentifierExpr、SQLPrivilegeItem。 */
     protected void parsePrivilege(List<SQLPrivilegeItem> privileges, SQLObject parent) {
         for (; ; ) {
             String privilege = null;
@@ -1991,6 +2053,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 解析 REVOKE 时识别 REVOKE、GRANT、FOR 等词法标记，本分支构造 SQLRevokeStatement、SQLExprTableSource。 */
     public SQLRevokeStatement parseRevoke() {
         accept(Token.REVOKE);
 
@@ -2070,6 +2133,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 SAVE POINT 时处理当前语法分支，本分支构造 SQLSavePointStatement。 */
     public SQLStatement parseSavePoint() {
         acceptIdentifier("SAVEPOINT");
         SQLSavePointStatement stmt = new SQLSavePointStatement(getDbType());
@@ -2077,6 +2141,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 RELEASE SAVE POINT 时处理当前语法分支，本分支构造 SQLReleaseSavePointStatement。 */
     public SQLStatement parseReleaseSavePoint() {
         acceptIdentifier("RELEASE");
         acceptIdentifier("SAVEPOINT");
@@ -2085,6 +2150,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 ALTER 时识别 ALTER 词法标记。 */
     public final SQLStatement parseAlter() {
         List<String> comments = null;
         if (lexer.isKeepComments() && lexer.hasComment()) {
@@ -2164,18 +2230,22 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement alterRest(Lexer.SavePoint mark) {
         throw new ParserException("unsupported ALTER statement. " + lexer.info());
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement alterEvent() {
         throw new ParserException("ALTER EVENT is not supported for current dialect. " + lexer.info());
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     public SQLStatement alterUser() {
         throw new ParserException("ALTER USER is not supported for current dialect. " + lexer.info());
     }
 
+    /** 以 RENAME、TO 等标记区分语法分支，内部用 identifierEquals、parseAssignItem 继续解析。 */
     protected SQLStatement alterView() {
         accept(ALTER);
         accept(VIEW);
@@ -2230,10 +2300,12 @@ public class SQLStatementParser extends SQLParser {
         return alterView;
     }
 
+    /** 构造 SQLAlterTableStatement 时会创建 SQLAlterTableStatement。 */
     protected SQLAlterTableStatement createSQLAlterTableStatement() {
         return new SQLAlterTableStatement(dbType);
     }
 
+    /** 以 IF、EXISTS 等标记区分语法分支。 */
     protected SQLAlterStatement alterTable() {
         SQLAlterTableStatement stmt = createSQLAlterTableStatement();
 
@@ -2259,9 +2331,11 @@ public class SQLStatementParser extends SQLParser {
     protected void alterTableBefore(SQLAlterTableStatement stmt) {
     }
 
+    /** 本方法向 alterTableAfterName 等本类调用点返回 boolean。 */
     protected boolean alterTableAfterNameRest(SQLAlterTableStatement stmt) {
         return true;
     }
+    /** 以 ADD、CONSTRAINT、CHANGE、EXCHANGE 等标记区分语法分支，内部用 parseAlterDrop、parseAlterTableReplaceColumn 等继续解析。 */
     protected SQLAlterStatement alterTableAfterName(SQLAlterTableStatement stmt) {
         _for:
         for (; ; ) {
@@ -2364,6 +2438,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 从 alterViewUnset 继续追踪语法处理时，可在 acceptIdentifier、accept 观察输入如何被消费。 */
     private void alterViewUnset(SQLAlterViewStatement alterView) {
         acceptIdentifier("TBLPROPERTIES");
         accept(LPAREN);
@@ -2375,6 +2450,7 @@ public class SQLStatementParser extends SQLParser {
         throw new ParserException("ALTER TABLE ... UNSET is not supported for current dialect. " + lexer.info());
     }
 
+    /** 以 BY、LPAREN、COMMA、RPAREN 等标记区分语法分支，内部用 parseSelectOrderByItem 继续解析。 */
     protected void alterTableSorted(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         accept(Token.BY);
@@ -2392,6 +2468,7 @@ public class SQLStatementParser extends SQLParser {
         accept(Token.RPAREN);
     }
 
+    /** 以 IF、EXISTS、PURGE 等标记区分语法分支，内部用 parsePartitionSpec、identifierEquals 继续解析。 */
     protected void alterTableMerge(SQLAlterTableStatement stmt) {
         lexer.nextToken();
 
@@ -2436,6 +2513,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 以 PARTITION、LPAREN、RPAREN 等标记区分语法分支，内部用 parseAssignItems 继续解析。 */
     private void alterTableUnarchive(SQLAlterTableStatement stmt) {
         lexer.nextToken();
 
@@ -2449,6 +2527,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(item);
     }
 
+    /** 以 LPAREN、RPAREN 等标记区分语法分支，内部用 parseAssignItems 继续解析。 */
     private void alterTableAchive(SQLAlterTableStatement stmt) {
         lexer.nextToken();
 
@@ -2473,6 +2552,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(changeOwner);
     }
 
+    /** 以 PARTITION、LPAREN、RPAREN 等标记区分语法分支，内部用 parseAssignItems 继续解析。 */
     private void alterTableTouch(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         SQLAlterTableTouch item = new SQLAlterTableTouch();
@@ -2488,6 +2568,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(item);
     }
 
+    /** 以 PARTITION、FOR、LPAREN、COMMA 等标记区分语法分支。 */
     protected void alterTableTruncate(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.nextIf(Token.PARTITION)) {
@@ -2506,6 +2587,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 以 LPAREN、RPAREN、ENABLE、DISABLE 等标记区分语法分支，内部用 parseAssignItems、identifierEquals 继续解析。 */
     private void alterTablePartition(SQLAlterTableStatement stmt) {
         lexer.nextToken();
 
@@ -2581,6 +2663,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(renamePartition);
     }
 
+    /** 本类 alterTablePartition 会调用此方法，处理其中的 alterTablePartitionArchive 步骤。 */
     private static void alterTablePartitionArchive(SQLAlterTableStatement stmt,
                                                    SQLAlterTableRenamePartition renamePartition) {
         SQLAlterTableArchive archive = new SQLAlterTableArchive();
@@ -2591,6 +2674,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(archive);
     }
 
+    /** 本类 alterTablePartition 会调用此方法，处理其中的 alterTablePartitionMerge 步骤。 */
     private static void alterTablePartitionMerge(SQLAlterTableStatement stmt,
                                                  SQLAlterTableRenamePartition renamePartition) {
         SQLAlterTablePartition alterTablePartition = new SQLAlterTablePartition();
@@ -2601,6 +2685,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(alterTablePartition);
     }
 
+    /** 从 alterTablePartitionSet 继续追踪语法处理时，可在 accept、acceptIdentifier 观察输入如何被消费。 */
     private void alterTablePartitionSet(SQLAlterTableStatement stmt, SQLAlterTableRenamePartition renamePartition) {
         SQLAlterTablePartitionSetProperties alterTablePartition = new SQLAlterTablePartitionSetProperties();
         for (SQLAssignItem condition : renamePartition.getPartition()) {
@@ -2622,9 +2707,11 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(alterTablePartition);
     }
 
+    /** 本方法向 alterTableSet 等本类调用点返回 boolean。 */
     protected boolean alterTableSetRest(SQLAlterTableStatement stmt) {
         return true;
     }
+    /** 以 SCHEMA、COMMENT、LIFECYCLE、LOCATION 等标记区分语法分支，内部用 identifierEquals、parseAssignItem 继续解析。 */
     protected void alterTableSet(SQLAlterTableStatement stmt) {
         accept(SET);
         if (lexer.token == TABLESPACE) {
@@ -2690,6 +2777,7 @@ public class SQLStatementParser extends SQLParser {
         throw new ParserException("ALTER TABLE ... CHANGE OWNER is not supported for current dialect. " + lexer.info());
     }
 
+    /** 以 LPAREN、COMMA、RPAREN 等标记区分语法分支，内部用 parseAssignItem 继续解析。 */
     protected void alterTableSetSerdeProperties(SQLAlterTableStatement stmt) {
         acceptIdentifier("SERDEPROPERTIES");
         SQLAlterTableSetSerdeProperties setOption = new SQLAlterTableSetSerdeProperties();
@@ -2707,6 +2795,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(setOption);
     }
 
+    /** 以 LPAREN、COMMA、RPAREN 等标记区分语法分支，内部用 parseAssignItem 继续解析。 */
     protected void alterTableSetTblProperties(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         SQLAlterTableSetOption setOption = new SQLAlterTableSetOption();
@@ -2724,6 +2813,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(setOption);
     }
 
+    /** 本类 alterTableAfterName 会调用此方法，处理其中的 alterTableWith 步骤。 */
     protected void alterTableWith(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         acceptIdentifier("NOCHECK");
@@ -2736,6 +2826,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(addCheck);
     }
 
+    /** 以 PARTITION、LPAREN、EQ、COMMA 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     private void alterTableExchange(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         accept(Token.PARTITION);
@@ -2780,6 +2871,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(item);
     }
 
+    /** 以 COLUMN、TO、COMMENT、LITERAL_ALIAS 等标记区分语法分支，内部用 identifierEquals、parseColumn 继续解析。 */
     private void alterTableChange(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token == Token.COLUMN) {
@@ -2855,6 +2947,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 处理 WHERE 对应的词法标记。 */
     private void alterTableDelete(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token == Token.WHERE) {
@@ -2870,6 +2963,7 @@ public class SQLStatementParser extends SQLParser {
 
     protected void alterTableAlterComma() {
     }
+    /** 以 COLUMN、LITERAL_ALIAS 等标记区分语法分支，内部用 parseAlterColumn 继续解析。 */
     private void alterTableAlter(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token == Token.COLUMN) {
@@ -2884,6 +2978,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 以 PARTITION、DEFAULT 等标记区分语法分支。 */
     private void alterTableAttach(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         accept(Token.PARTITION);
@@ -2896,6 +2991,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(item);
     }
 
+    /** 处理 PARTITION 对应的词法标记，内部用 identifierEquals 继续解析。 */
     private void alterTableDetach(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         accept(Token.PARTITION);
@@ -2912,6 +3008,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(item);
     }
 
+    /** 处理 CONSTRAINT 对应的词法标记，内部用 identifierEquals 继续解析。 */
     private void alterTableEnable(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token == Token.CONSTRAINT) {
@@ -2930,6 +3027,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 处理 CONSTRAINT 对应的词法标记，内部用 identifierEquals 继续解析。 */
     private void alterTableDisable(SQLAlterTableStatement stmt) {
         lexer.nextToken();
 
@@ -2949,6 +3047,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 以 IF、NOT、EXISTS 等标记区分语法分支，内部用 parseAlterTableAddColumn 继续解析。 */
     protected void alterTableAdd(SQLAlterTableStatement stmt) {
         Lexer.SavePoint mark = lexer.mark();
 
@@ -2992,6 +3091,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 本类 alterTableAdd 会调用此方法，处理其中的 alterTableAddIndex 步骤。 */
     protected void alterTableAddIndex(SQLAlterTableStatement stmt) {
         acceptIdentifier("ADD");
         SQLAlterTableAddIndex item = new SQLAlterTableAddIndex();
@@ -2999,6 +3099,7 @@ public class SQLStatementParser extends SQLParser {
         stmt.addItem(item);
     }
 
+    /** 处理 NOT 对应的词法标记，内部用 parseConstraint、identifierEquals 继续解析。 */
     protected void alterTableAddConstraint(SQLAlterTableStatement stmt) {
         acceptIdentifier("ADD");
         SQLConstraint constraint = this.exprParser.parseConstraint();
@@ -3020,6 +3121,7 @@ public class SQLStatementParser extends SQLParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 以 IDENTIFIER、LITERAL_ALIAS 等标记区分语法分支，内部用 parseAlterTableAddColumn 继续解析。 */
     protected void alterTableAddRest(SQLAlterTableStatement stmt) {
         acceptIdentifier("ADD");
         // ADD [COLUMN] <name> <type> ... where the name may be a quoted identifier such as
@@ -3032,6 +3134,7 @@ public class SQLStatementParser extends SQLParser {
         alterTableAddRestSpecific(stmt);
     }
 
+    /** 以 IF、NOT、EXISTS、LPAREN 等标记区分语法分支，内部用 parseAssignItems、identifierEquals 继续解析。 */
     protected void alterTableAddPartition(SQLAlterTableStatement stmt) {
         acceptIdentifier("ADD");
 
@@ -3077,18 +3180,24 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement alterFullText() {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement alterDatabase() {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 本方法向 parseAlter 等本类调用点返回 SQLStatement。 */
     protected SQLStatement alterSchema() {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /**
+     * 解析 ALTER TABLE RENAME 时识别 COLUMN、TO、CONSTRAINT 词法标记，本分支构造 SQLAlterTableRenameColumn、SQLAlterTableRenameConstraint 等。
+     */
     protected SQLAlterTableItem parseAlterTableRename() {
         acceptIdentifier("RENAME");
 
@@ -3118,6 +3227,7 @@ public class SQLStatementParser extends SQLParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 解析 ALTER COLUMN 时处理当前语法分支，本分支构造 SQLAlterTableAlterColumn。 */
     protected SQLAlterTableAlterColumn parseAlterColumn() {
         lexer.nextToken();
         SQLColumnDefinition column = this.exprParser.parseColumn();
@@ -3127,6 +3237,7 @@ public class SQLStatementParser extends SQLParser {
         return alterColumn;
     }
 
+    /** 解析 ALTER DROP REST 时识别 CASCADE 词法标记。 */
     public void parseAlterDropRest(SQLAlterTableStatement stmt, SQLAlterTableDropColumnItem item) {
         boolean paren = false;
         if (lexer.token == LPAREN) {
@@ -3148,6 +3259,7 @@ public class SQLStatementParser extends SQLParser {
         }
         stmt.addItem(item);
     }
+    /** 解析 ALTER DROP 时识别 IF、EXISTS、CONSTRAINT 等词法标记，本分支构造 SQLAlterTableDropConstraint、SQLAlterTableDropColumnItem 等。 */
     public void parseAlterDrop(SQLAlterTableStatement stmt) {
         lexer.nextToken();
 
@@ -3230,6 +3342,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 解析 ALTER TABLE DROP PARTITION 时识别 LPAREN、RPAREN 词法标记，本分支构造 SQLAlterTableDropPartition。 */
     protected SQLAlterTableDropPartition parseAlterTableDropPartition(boolean ifExists) {
         lexer.nextToken();
         SQLAlterTableDropPartition dropPartition = new SQLAlterTableDropPartition();
@@ -3261,6 +3374,9 @@ public class SQLStatementParser extends SQLParser {
         return dropPartition;
     }
 
+    /**
+     * 解析 ALTER TABLE DROP SUBPARTITION 时识别 LITERAL_INT、VARIANT、COMMA 词法标记，本分支构造 SQLAlterTableDropSubpartition、SQLIntegerExpr。
+     */
     protected SQLAlterTableDropSubpartition parseAlterTableDropSubpartition() {
         lexer.nextToken();
         SQLAlterTableDropSubpartition item = new SQLAlterTableDropSubpartition();
@@ -3289,10 +3405,12 @@ public class SQLStatementParser extends SQLParser {
         return item;
     }
 
+    /** 本方法向 parseStatementListNonStandard 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseRename() {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 解析 LIST 时处理当前语法分支，本分支构造 SQLListResourceGroupStatement。 */
     public SQLStatement parseList() {
         if (lexer.identifierEquals(Constants.LIST)) {
             this.lexer.nextToken();
@@ -3308,6 +3426,7 @@ public class SQLStatementParser extends SQLParser {
         return null;
     }
 
+    /** 解析 DROP TABLE 时识别 DROP、IF、EXISTS 等词法标记，本分支构造 SQLDropTableStatement、SQLExprTableSource。 */
     protected SQLDropTableStatement parseDropTable(boolean acceptDrop) {
         if (acceptDrop) {
             accept(Token.DROP);
@@ -3408,6 +3527,7 @@ public class SQLStatementParser extends SQLParser {
         // for subclass to override
     }
 
+    /** 解析 DROP SEQUENCE 时识别 DROP 词法标记，本分支构造 SQLDropSequenceStatement。 */
     protected SQLDropSequenceStatement parseDropSequence(boolean acceptDrop) {
         if (acceptDrop) {
             accept(Token.DROP);
@@ -3422,6 +3542,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP TRIGGER 时识别 DROP、IF、EXISTS 词法标记，本分支构造 SQLDropTriggerStatement。 */
     protected SQLDropTriggerStatement parseDropTrigger(boolean acceptDrop) {
         if (acceptDrop) {
             accept(Token.DROP);
@@ -3442,6 +3563,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP VIEW 时识别 DROP、VIEW、IF 等词法标记，本分支构造 SQLDropViewStatement、SQLExprTableSource。 */
     protected SQLDropViewStatement parseDropView(boolean acceptDrop) {
         if (acceptDrop) {
             accept(Token.DROP);
@@ -3483,6 +3605,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseDrop 等本类调用点返回 SQLDropStatement。 */
     protected SQLDropStatement parseDropSchema(boolean physical) {
         SQLDropStatement stmt = parseDropDatabaseOrSchema(false);
         if (physical) {
@@ -3491,6 +3614,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP DATABASE OR SCHEMA 时识别 DROP、SCHEMA、DATABASE 等词法标记，本分支构造 SQLDropDatabaseStatement。 */
     protected SQLDropStatement parseDropDatabaseOrSchema(boolean acceptDrop) {
         if (acceptDrop) {
             accept(Token.DROP);
@@ -3526,6 +3650,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 R PARAMETERS 时识别 RPAREN、CURSOR、IS 等词法标记，本分支构造 SQLParameter、SQLDataTypeImpl 等。 */
     protected void parserParameters(List<SQLParameter> parameters, SQLObject parent) {
         if (lexer.token() == Token.RPAREN) {
             return;
@@ -3589,6 +3714,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 解析 DROP FUNCTION 时识别 DROP、FUNCTION、IF 等词法标记，本分支构造 SQLDropFunctionStatement。 */
     protected SQLDropFunctionStatement parseDropFunction(boolean acceptDrop) {
         if (acceptDrop) {
             accept(Token.DROP);
@@ -3616,6 +3742,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP TABLESPACE 时识别 DROP、TABLESPACE、IF 等词法标记，本分支构造 SQLDropTableSpaceStatement。 */
     protected SQLDropTableSpaceStatement parseDropTablespace(boolean acceptDrop) {
         SQLDropTableSpaceStatement stmt = new SQLDropTableSpaceStatement(getDbType());
 
@@ -3650,6 +3777,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP PROCEDURE 时识别 DROP、PROCEDURE、IF 等词法标记，本分支构造 SQLDropProcedureStatement。 */
     protected SQLDropProcedureStatement parseDropProcedure(boolean acceptDrop) {
         if (acceptDrop) {
             accept(Token.DROP);
@@ -3671,6 +3799,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 TRUNCATE 时识别 TRUNCATE、TABLE、ONLY 等词法标记，本分支构造 SQLTruncateStatement。 */
     public SQLStatement parseTruncate() {
         accept(Token.TRUNCATE);
         if (!lexer.nextIf(Token.TABLE)) {
@@ -3817,6 +3946,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 INSERT 时识别 INSERT 词法标记，本分支构造 SQLInsertStatement。 */
     public SQLStatement parseInsert() {
         SQLInsertStatement stmt = new SQLInsertStatement();
 
@@ -3828,6 +3958,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 复用同名重载，实际传入 insertStatement, true。 */
     protected void parseInsert0(SQLInsertInto insertStatement) {
         parseInsert0(insertStatement, true);
     }
@@ -3849,9 +3980,11 @@ public class SQLStatementParser extends SQLParser {
     protected void parseInsert0Hints(SQLInsertInto insertStatement, boolean isInsert) {
     }
 
+    /** 由 insertStatement.setOverwrite 完成当前操作。 */
     protected void parseInsertOverwrite(SQLInsertInto insertStatement) {
         insertStatement.setOverwrite(true);
     }
+    /** 解析 INSERT 0 时识别 LITERAL_ALIAS、IDENTIFIER、PARTITION 等词法标记，本分支构造 SQLAssignItem。 */
     protected void parseInsert0(SQLInsertInto insertStatement, boolean acceptSubQuery) {
         if (lexer.nextIf(OVERWRITE) || lexer.nextIfIdentifier(Constants.OVERWRITE)) {
             parseInsertOverwrite(insertStatement);
@@ -3932,14 +4065,17 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 由 this.exprParser.exprList 完成当前操作。 */
     protected void parseInsertColumns(SQLInsertInto insert) {
         this.exprParser.exprList(insert.getColumns(), insert);
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 boolean。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         return false;
     }
 
+    /** 解析 DROP USER 时识别 USER、IF、EXISTS 等词法标记，本分支构造 SQLDropUserStatement。 */
     public SQLDropUserStatement parseDropUser() {
         accept(Token.USER);
 
@@ -3971,6 +4107,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 DROP INDEX 时识别 INDEX、IF、EXISTS 等词法标记，本分支构造 SQLDropIndexStatement。 */
     public SQLStatement parseDropIndex() {
         accept(Token.INDEX);
         SQLDropIndexStatement stmt = new SQLDropIndexStatement(getDbType());
@@ -4009,6 +4146,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 CALL 时识别 LBRACE、QUES、EQ 等词法标记，本分支构造 SQLCallStatement、SQLVariantRefExpr。 */
     public SQLCallStatement parseCall() {
         boolean brace = false;
         if (lexer.token == Token.LBRACE) {
@@ -4042,6 +4180,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 SET 时识别 SET 词法标记，本分支构造 SQLSetStatement。 */
     public SQLStatement parseSet() {
         accept(Token.SET);
         SQLSetStatement stmt = new SQLSetStatement(getDbType());
@@ -4051,14 +4190,17 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 复用同名重载，实际传入 items, parent, true。 */
     public void parseAssignItems(List<? super SQLAssignItem> items, SQLObject parent) {
         parseAssignItems(items, parent, true);
     }
 
+    /** 由 exprParser.parseAssignItems 完成当前操作。 */
     public void parseAssignItems(List<? super SQLAssignItem> items, SQLObject parent, boolean variant) {
         exprParser.parseAssignItems(items, parent, variant);
     }
 
+    /** 解析 PARTITION REF 时识别 PARTITION、LPAREN、EQ 等词法标记，本分支构造 SQLPartitionRef。 */
     public SQLPartitionRef parsePartitionRef() {
         accept(Token.PARTITION);
 
@@ -4089,10 +4231,12 @@ public class SQLStatementParser extends SQLParser {
         return partitionRef;
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCreatePackage() {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 解析 CREATE 时识别 CREATE 词法标记。 */
     public SQLStatement parseCreate() {
         Lexer.SavePoint mark = lexer.markOut();
         accept(Token.CREATE);
@@ -4231,6 +4375,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 以 FORCE、GLOBAL、TEMPORARY、NONCLUSTERED 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected void createOptionSkip() {
         if (lexer.nextIf(OR)) {
             accept(REPLACE);
@@ -4249,18 +4394,22 @@ public class SQLStatementParser extends SQLParser {
         lexer.nextIfIdentifier(Constants.NONCLUSTERED);
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     protected SQLStatement createTableRest(Lexer.SavePoint mark) {
         return null;
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCreateScan() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     protected SQLStatement parseCreateModel() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 解析 CREATE ROLE 时识别 CREATE 词法标记，本分支构造 SQLCreateRoleStatement。 */
     public SQLStatement parseCreateRole() {
         accept(Token.CREATE);
         acceptIdentifier("ROLE");
@@ -4272,26 +4421,32 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     protected SQLStatement parseCreateTableSpace() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     protected SQLStatement parseCreateOutline() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     protected SQLStatement parseCreateServer() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     protected SQLStatement parseCreateEvent() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCreateType() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 解析 CREATE TABLE GROUP 时识别 CREATE、NOT、EXISTS 等词法标记，本分支构造 SQLCreateTableGroupStatement。 */
     public SQLStatement parseCreateTableGroup() {
         accept(Token.CREATE);
         acceptIdentifier("TABLEGROUP");
@@ -4318,6 +4473,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 CREATE USER 时识别 CREATE、USER、BY 词法标记，本分支构造 SQLCreateUserStatement。 */
     public SQLStatement parseCreateUser() {
         accept(Token.CREATE);
         accept(Token.USER);
@@ -4332,16 +4488,19 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLCreateFunctionStatement。 */
     public SQLCreateFunctionStatement parseCreateFunction() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 解析 CREATE MATERIALIZED VIEW REST 时识别 PARTITION 词法标记。 */
     protected void parseCreateMaterializedViewRest(SQLCreateMaterializedViewStatement stmt) {
         if (lexer.token == Token.PARTITION) {
             SQLPartitionBy partitionBy = this.exprParser.parsePartitionBy();
             stmt.setPartitionBy(partitionBy);
         }
     }
+    /** 解析 CREATE MATERIALIZED VIEW 时识别 CREATE、VIEW、NOT 等词法标记，本分支构造 SQLCreateMaterializedViewStatement。 */
     public SQLStatement parseCreateMaterializedView() {
         accept(Token.CREATE);
         acceptIdentifier("MATERIALIZED");
@@ -4481,14 +4640,17 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCreateDbLink() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCreateSynonym() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 解析 CREATE EXTERNAL CATALOG 时识别 CREATE、IF、NOT 等词法标记，本分支构造 MySqlCreateExternalCatalogStatement。 */
     public SQLStatement parseCreateExternalCatalog() {
         MySqlCreateExternalCatalogStatement stmt = new MySqlCreateExternalCatalogStatement();
 
@@ -4534,6 +4696,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 CREATE TRIGGER 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateTriggerStatement。 */
     public SQLCreateStatement parseCreateTrigger() {
         SQLCreateTriggerStatement stmt = new SQLCreateTriggerStatement(getDbType());
 
@@ -4637,17 +4800,21 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 createViewAs 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseBlock() {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseCreateSchema() {
         return parseCreateDatabase();
     }
 
+    /** 解析 CREATE TABLE SUPPORT SCHEMA 时识别 DATABASE 词法标记。 */
     public void parseCreateTableSupportSchema() {
         accept(Token.DATABASE);
     }
+    /** 解析 CREATE DATABASE 时识别 CREATE、IF、NOT 等词法标记，本分支构造 SQLCreateDatabaseStatement。 */
     public SQLStatement parseCreateDatabase() {
         accept(CREATE);
         SQLCreateDatabaseStatement stmt = new SQLCreateDatabaseStatement(dbType);
@@ -4721,10 +4888,12 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLCreateProcedureStatement。 */
     public SQLCreateProcedureStatement parseCreateProcedure() {
         throw new ParserException("TODO " + lexer.token);
     }
 
+    /** 解析 CREATE SEQUENCE 时识别 CREATE、GROUP、WITH 等词法标记，本分支构造 SQLCreateSequenceStatement。 */
     public SQLCreateStatement parseCreateSequence() {
         accept(Token.CREATE);
         SQLCreateSequenceStatement stmt = new SQLCreateSequenceStatement();
@@ -4840,6 +5009,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE、UNIQUE、FULLTEXT 等词法标记，本分支构造 SQLCreateIndexStatement。 */
     public SQLCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
         SQLCreateIndexStatement stmt = new SQLCreateIndexStatement(getDbType());
@@ -4887,26 +5057,31 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 返回 SQLCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new SQLCreateTableParser(this.exprParser);
     }
 
+    /** 解析 SELECT 时处理当前语法分支，本分支构造 SQLSelectStatement。 */
     public SQLStatement parseSelect() {
         SQLSelectParser selectParser = createSQLSelectParser();
         SQLSelect select = selectParser.select();
         return new SQLSelectStatement(select, getDbType());
     }
 
+    /** 构造 SQLSelectParser 时会创建 SQLSelectParser。 */
     public SQLSelectParser createSQLSelectParser() {
         return new SQLSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 构造 SQLSelectParser 时会创建 SQLSelectParser。 */
     public SQLSelectParser createSQLSelectParser(SQLExprParser exprParser) {
         return new SQLSelectParser(exprParser);
     }
 
     public void parseUpdateStatementPartition(SQLUpdateStatement updateStatement) {
     }
+    /** 解析 UPDATE 时识别 WHERE 词法标记。 */
     public SQLUpdateStatement parseUpdateStatement() {
         SQLUpdateStatement updateStatement = createUpdateStatement();
 
@@ -4933,6 +5108,7 @@ public class SQLStatementParser extends SQLParser {
 
     protected void parseUpdateSetComma() {
     }
+    /** 解析 UPDATE SET 时识别 SET、COMMA 词法标记。 */
     protected void parseUpdateSet(SQLUpdateStatement update) {
         accept(Token.SET);
 
@@ -4953,10 +5129,12 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 构造 SQLUpdateStatement 时会创建 SQLUpdateStatement。 */
     protected SQLUpdateStatement createUpdateStatement() {
         return new SQLUpdateStatement(getDbType());
     }
 
+    /** 解析 DELETE 时识别 DELETE、FROM、COMMENT 等词法标记，本分支构造 SQLDeleteStatement。 */
     public SQLDeleteStatement parseDeleteStatement() {
         SQLDeleteStatement deleteStatement = new SQLDeleteStatement(getDbType());
 
@@ -4990,6 +5168,7 @@ public class SQLStatementParser extends SQLParser {
         return deleteStatement;
     }
 
+    /** 本方法向 parseCreate 等本类调用点返回 SQLCreateTableStatement。 */
     public SQLCreateTableStatement parseCreateTable() {
         return getSQLCreateTableParser()
                 .parseCreateTable();
@@ -4999,6 +5178,7 @@ public class SQLStatementParser extends SQLParser {
     }
     public void parseCreateViewAtDataType(SQLColumnDefinition column, SQLName expr) {
     }
+    /** 解析 CREATE VIEW 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateViewStatement、SQLColumnDefinition 等。 */
     public SQLCreateViewStatement parseCreateView() {
         SQLCreateViewStatement createView = new SQLCreateViewStatement(getDbType());
 
@@ -5150,6 +5330,7 @@ public class SQLStatementParser extends SQLParser {
         return createView;
     }
 
+    /** 以 AS、BEGIN 等标记区分语法分支，内部用 identifierEquals、parseBlock 等继续解析。 */
     protected void createViewAs(SQLCreateViewStatement createView) {
         if (lexer.token == Token.AS) {
             lexer.nextToken();
@@ -5178,6 +5359,7 @@ public class SQLStatementParser extends SQLParser {
         createView.setSubQuery(select);
     }
 
+    /** 解析 COMMENT 时识别 COMMENT、ON、TABLE 等词法标记，本分支构造 SQLCommentStatement。 */
     public SQLCommentStatement parseComment() {
         accept(Token.COMMENT);
         SQLCommentStatement stmt = new SQLCommentStatement();
@@ -5206,16 +5388,19 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 通过内部 stmt 转发 addItem，保持底层 JDBC 对象的行为。 */
     protected void parseAlterTableAddColumn(SQLAlterTableStatement stmt) {
         stmt.addItem(
                 parseAlterTableAddColumn()
         );
     }
 
+    /** 本方法向 parseAlterTableAddColumn 等本类调用点返回 boolean。 */
     protected boolean parseAlterTableAddColumnBefore(SQLAlterTableAddColumn x) {
         return false;
     }
 
+    /** 解析 ALTER TABLE ADD COLUMN 时识别 WITH、DEFAULT、COMMA 等词法标记，本分支构造 SQLAlterTableAddColumn。 */
     protected SQLAlterTableAddColumn parseAlterTableAddColumn() {
         SQLAlterTableAddColumn item = new SQLAlterTableAddColumn();
         boolean columns = parseAlterTableAddColumnBefore(item);
@@ -5263,6 +5448,7 @@ public class SQLStatementParser extends SQLParser {
         return item;
     }
 
+    /** 解析 ALTER TABLE REPLACE COLUMN 时识别 REPLACE、LPAREN、COMMA 等词法标记，本分支构造 SQLAlterTableReplaceColumn。 */
     protected SQLAlterTableReplaceColumn parseAlterTableReplaceColumn() {
         accept(Token.REPLACE);
         acceptIdentifier("COLUMNS");
@@ -5287,6 +5473,7 @@ public class SQLStatementParser extends SQLParser {
         return item;
     }
 
+    /** 从 parseStatement 继续追踪语法处理时，可在 parseStatement0、checkEndToken 观察输入如何被消费。 */
     public SQLStatement parseStatement() {
         final SQLStatement ret = parseStatement0();
 
@@ -5301,6 +5488,7 @@ public class SQLStatementParser extends SQLParser {
         return ret;
     }
 
+    /** 解析 STATEMENT 0 时识别 SELECT、INSERT、UPDATE 等词法标记。 */
     protected SQLStatement parseStatement0() {
         final SQLStatement ret;
         if (lexer.token == Token.SELECT) {
@@ -5319,6 +5507,7 @@ public class SQLStatementParser extends SQLParser {
         return ret;
     }
 
+    /** 以 EOF、SEMI 等标记区分语法分支。 */
     private void checkEndToken() {
         if (lexer.token != Token.EOF
                 && lexer.token != Token.SEMI
@@ -5333,6 +5522,7 @@ public class SQLStatementParser extends SQLParser {
 
     public void parseExplainFormatType(SQLExplainStatement explain) {
     }
+    /** 解析 EXPLAIN 时识别 EXPLAIN、FOR、ANALYZE 等词法标记，本分支构造 SQLExplainStatement。 */
     public SQLExplainStatement parseExplain() {
         accept(Token.EXPLAIN);
         if (lexer.identifierEquals("PLAN")) {
@@ -5375,6 +5565,7 @@ public class SQLStatementParser extends SQLParser {
         return explain;
     }
 
+    /** 解析 ALTER TABLE ADD CLUSTERING KEY 时识别 KEY 词法标记，本分支构造 SQLAlterTableAddClusteringKey。 */
     protected SQLAlterTableAddClusteringKey parseAlterTableAddClusteringKey() {
         lexer.nextToken();
         SQLAlterTableAddClusteringKey item = new SQLAlterTableAddClusteringKey();
@@ -5542,6 +5733,8 @@ public class SQLStatementParser extends SQLParser {
     */
 
     /**
+     * 解析 OPEN 时识别 OPEN、QUES、LPAREN 等词法标记，本分支构造 SQLOpenStatement、SQLIdentifierExpr 等。
+     *
      * Parses the SQL OPEN statement and returns the corresponding SQLOpenStatement object.
      *
      * @return the parsed SQLOpenStatement object representing the SQL OPEN statement
@@ -5600,6 +5793,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 FETCH 时识别 FETCH、INTO、COMMA 等词法标记，本分支构造 SQLFetchStatement。 */
     public SQLFetchStatement parseFetch() {
         accept(Token.FETCH);
 
@@ -5631,6 +5825,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 CLOSE 时识别 CLOSE、SEMI 词法标记，本分支构造 SQLCloseStatement。 */
     public SQLStatement parseClose() {
         SQLCloseStatement stmt = new SQLCloseStatement();
         accept(Token.CLOSE);
@@ -5640,22 +5835,27 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 读取 SQLStatementParser 上保存的 parseCompleteValues 标志。 */
     public boolean isParseCompleteValues() {
         return parseCompleteValues;
     }
 
+    /** 将 parseCompleteValues 标志写入当前 SQLStatementParser 实例。 */
     public void setParseCompleteValues(boolean parseCompleteValues) {
         this.parseCompleteValues = parseCompleteValues;
     }
 
+    /** 读取 SQLStatementParser 保存的 parseValuesSize 数值。 */
     public int getParseValuesSize() {
         return parseValuesSize;
     }
 
+    /** 将 parseValuesSize 数值写入当前 SQLStatementParser 实例。 */
     public void setParseValuesSize(int parseValuesSize) {
         this.parseValuesSize = parseValuesSize;
     }
 
+    /** 解析 MERGE 时识别 MERGE、LPAREN、RPAREN 等词法标记，本分支构造 SQLMergeStatement、SQLSubqueryTableSource。 */
     public SQLStatement parseMerge() {
         if (lexer.identifierEquals(Constants.MERGE)) {
             lexer.nextToken();
@@ -5706,6 +5906,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 MERGE WHEN 时识别 AND、DO、COMMA 等词法标记。 */
     protected boolean parseMergeWhen(SQLMergeStatement stmt) {
         if (!lexer.nextIf(WHEN)) {
             return false;
@@ -5796,10 +5997,12 @@ public class SQLStatementParser extends SQLParser {
         return true;
     }
 
+    /** 处理 INTO 对应的词法标记。 */
     protected void mergeBeforeName() {
         accept(Token.INTO);
     }
 
+    /** 解析 ERROR LOGGING 时识别 ERRORS、INTO、LPAREN 等词法标记，本分支构造 SQLErrorLoggingClause。 */
     protected SQLErrorLoggingClause parseErrorLoggingClause() {
         if (lexer.identifierEquals("LOG")) {
             SQLErrorLoggingClause errorClause = new SQLErrorLoggingClause();
@@ -5828,10 +6031,12 @@ public class SQLStatementParser extends SQLParser {
         return null;
     }
 
+    /** 由 this.getExprParser 完成当前操作。 */
     public void parseHints(List<SQLHint> hints) {
         this.getExprParser().parseHints(hints);
     }
 
+    /** 解析 DESCRIBE 时识别 DESC、DATABASE、SCHEMA 等词法标记，本分支构造 SQLDescribeStatement。 */
     public SQLStatement parseDescribe() {
         if (lexer.token == Token.DESC || lexer.identifierEquals("DESCRIBE")) {
             lexer.nextToken();
@@ -5909,6 +6114,7 @@ public class SQLStatementParser extends SQLParser {
     protected void parseWithQuerySkip() {
     }
 
+    /** 解析 WITH QUERY 时识别 WITH、RECURSIVE、LPAREN 等词法标记，本分支构造 SQLWithSubqueryClause。 */
     public SQLWithSubqueryClause parseWithQuery() {
         SQLWithSubqueryClause withQueryClause = new SQLWithSubqueryClause();
         if (lexer.hasComment() && lexer.isKeepComments()) {
@@ -6006,10 +6212,12 @@ public class SQLStatementParser extends SQLParser {
         return withQueryClause;
     }
 
+    /** 本方法向 parseStatementList 等本类调用点返回 SQLStatement。 */
     public SQLStatement parseEnd() {
         throw new ParserException("TODO. " + lexer.info());
     }
 
+    /** 解析 WITH 时识别 SELECT、LPAREN、INSERT 等词法标记，本分支构造 SQLSelectStatement。 */
     public SQLStatement parseWith() {
         SQLWithSubqueryClause with = this.parseWithQuery();
 
@@ -6047,6 +6255,7 @@ public class SQLStatementParser extends SQLParser {
         throw new ParserException("TODO. " + lexer.info());
     }
 
+    /** 复用同名重载，实际传入 valueClauseList, null, 0, parent。 */
     protected void parseValueClause(
             List<SQLInsertStatement.ValuesClause> valueClauseList,
             int columnSize,
@@ -6054,6 +6263,7 @@ public class SQLStatementParser extends SQLParser {
         parseValueClause(valueClauseList, null, 0, parent);
     }
 
+    /** 解析 VALUE CLAUSE NATIVE 时识别 LPAREN、RPAREN、COMMA 等词法标记，本分支构造 SQLIntegerExpr、SQLCharExpr 等。 */
     protected void parseValueClauseNative(
             List<SQLInsertStatement.ValuesClause> valueClauseList,
             List<SQLColumnDefinition> columnDefinitionList,
@@ -6385,6 +6595,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 解析 VALUE 时识别 LPAREN、RPAREN、COMMA 等词法标记。 */
     public void parseValueClause(SQLInsertValueHandler valueHandler) throws SQLException {
         for (; ; ) {
             if (lexer.token != Token.LPAREN) {
@@ -6659,6 +6870,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 解析 VALUE 时识别 ROW、LPAREN、RPAREN 等词法标记，本分支构造 SQLVariantRefExpr、SQLIntegerExpr 等。 */
     protected void parseValueClause(
             List<SQLInsertStatement.ValuesClause> valueClauseList,
             List<SQLColumnDefinition> columnDefinitionList,
@@ -6923,14 +7135,17 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 向调用方提供当前对象持有的 SQLSelectListCache，底层引用保存在 selectListCache。 */
     public SQLSelectListCache getSelectListCache() {
         return selectListCache;
     }
 
+    /** 用传入的 SQLSelectListCache 替换当前 SelectListCache 属性引用。 */
     public void setSelectListCache(SQLSelectListCache selectListCache) {
         this.selectListCache = selectListCache;
     }
 
+    /** 解析 INSERT STMT 时识别 INSERT、INTO、OVERWRITE 等词法标记，本分支构造 HiveInsertStatement、SQLAssignItem。 */
     protected HiveInsertStatement parseHiveInsertStmt() {
         HiveInsertStatement insert = new HiveInsertStatement();
         insert.setDbType(dbType);
@@ -7046,6 +7261,7 @@ public class SQLStatementParser extends SQLParser {
         return insert;
     }
 
+    /** 解析 INSERT 时识别 INSERT、INTO、OVERWRITE 等词法标记，本分支构造 HiveInsert、SQLAssignItem。 */
     protected HiveInsert parseHiveInsert() {
         HiveInsert insert = new HiveInsert();
 
@@ -7124,6 +7340,7 @@ public class SQLStatementParser extends SQLParser {
         return insert;
     }
 
+    /** 解析 SHOW DATABASES 时识别 LIKE、WHERE 词法标记，本分支构造 SQLShowDatabasesStatement。 */
     protected SQLShowDatabasesStatement parseShowDatabases(boolean isPhysical) {
         SQLShowDatabasesStatement stmt = new SQLShowDatabasesStatement();
 
@@ -7148,6 +7365,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 SHOW TABLE GROUPS 时识别 IN 词法标记，本分支构造 SQLShowTableGroupsStatement。 */
     protected SQLShowTableGroupsStatement parseShowTableGroups() {
         SQLShowTableGroupsStatement stmt = new SQLShowTableGroupsStatement();
 
@@ -7160,6 +7378,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 SHOW TABLES 时识别 FROM、IN、SUB 等词法标记，本分支构造 SQLShowTablesStatement、SQLIdentifierExpr。 */
     protected SQLShowTablesStatement parseShowTables() {
         SQLShowTablesStatement stmt = new SQLShowTablesStatement();
 
@@ -7207,6 +7426,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 SHOW COLUMNS 时识别 FROM、IN、LIKE 等词法标记，本分支构造 SQLShowColumnsStatement。 */
     protected SQLShowColumnsStatement parseShowColumns() {
         SQLShowColumnsStatement stmt = new SQLShowColumnsStatement();
 
@@ -7241,6 +7461,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 以 ALTER、TO、ON、TABLE 等标记区分语法分支，内部用 identifierEquals、parseAssignItems 等继续解析。 */
     protected SQLStatement alterIndex() {
         accept(Token.ALTER);
         lexer.nextToken();
@@ -7310,6 +7531,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 ANALYZE 时识别 TABLE、PARTITION、COMPUTE 等词法标记，本分支构造 SQLAnalyzeTableStatement。 */
     protected SQLStatement parseAnalyze() {
         lexer.nextToken();
         accept(Token.TABLE);
@@ -7353,6 +7575,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 以 ALTER、SEQUENCE、CHANGE、TO 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public SQLAlterSequenceStatement alterSequence() {
         accept(Token.ALTER);
 
@@ -7460,6 +7683,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 MSCK 时识别 DATABASE、SCHEMA、TABLE 词法标记，本分支构造 HiveMsckRepairStatement。 */
     protected SQLStatement parseMsck() {
         lexer.nextToken();
         if (lexer.identifierEquals("REPAIR")) {
@@ -7490,6 +7714,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 构造 SQLStatement 时会创建 SQLCreateResourceGroupStatement、SQLListExpr。 */
     protected SQLStatement createResource() {
         accept(Token.CREATE);
         acceptIdentifier("RESOURCE");
@@ -7536,6 +7761,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 以 GROUP、SEMI、EOF、ENABLE 等标记区分语法分支。 */
     protected SQLStatement alterResourceGroup() {
         accept(ALTER);
         acceptIdentifier("RESOURCE");
@@ -7584,6 +7810,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 以 VIEW、EOF、FORCE、ON 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public SQLStatement alterMaterialized() {
         SQLAlterMaterializedViewStatement stmt = new SQLAlterMaterializedViewStatement();
         stmt.setDbType(dbType);
@@ -7698,6 +7925,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 CREATE FUNCTION 时识别 FUNCTION、AS、IDENTIFIER 等词法标记，本分支构造 HiveCreateFunctionStatement。 */
     public SQLCreateFunctionStatement parseHiveCreateFunction() {
         HiveCreateFunctionStatement stmt = new HiveCreateFunctionStatement();
         stmt.setDbType(dbType);
@@ -7817,6 +8045,7 @@ public class SQLStatementParser extends SQLParser {
         }
     }
 
+    /** 解析 SHOW CREATE TABLE 时识别 TABLE、LIKE、LPAREN 等词法标记，本分支构造 SQLShowCreateTableStatement。 */
     protected SQLShowCreateTableStatement parseShowCreateTable() {
         lexer.nextToken();
         accept(Token.TABLE);
@@ -7838,6 +8067,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 SHOW VARIANTS 时识别 LIKE、WHERE 词法标记，本分支构造 SQLShowVariantsStatement。 */
     public SQLShowVariantsStatement parseShowVariants() {
         SQLShowVariantsStatement stmt = new SQLShowVariantsStatement();
         stmt.setDbType(dbType);
@@ -7856,6 +8086,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 EXCEPTION 时识别 EXCEPTION、WHEN、THEN 等词法标记。 */
     protected SQLExceptionStatement parseException() {
         accept(Token.EXCEPTION);
         SQLExceptionStatement stmt = new SQLExceptionStatement();
@@ -7881,6 +8112,7 @@ public class SQLStatementParser extends SQLParser {
         return stmt;
     }
 
+    /** 解析 RESET 时识别 IDENTIFIER、CACHE、COMMA 词法标记，本分支构造 SQLResetStatement。 */
     public SQLResetStatement parseReset() {
         acceptIdentifier("RESET");
         SQLResetStatement stmt = new SQLResetStatement();
@@ -7905,6 +8137,7 @@ public class SQLStatementParser extends SQLParser {
 
         return stmt;
     }
+    /** 解析 COMPUTE 时处理当前语法分支，本分支构造 SQLComputeIncrementalStatsStatement。 */
     public SQLComputeIncrementalStatsStatement parseCompute() {
         accept(COMPUTE);
         acceptIdentifier("INCREMENTAL");
@@ -7916,6 +8149,7 @@ public class SQLStatementParser extends SQLParser {
         }
         return stmt;
     }
+    /** 解析 START 时识别 BEGIN、HINT 词法标记，本分支构造 SQLStartTransactionStatement。 */
     public SQLStartTransactionStatement parseStart() {
         acceptIdentifier("START");
         acceptIdentifier("TRANSACTION");

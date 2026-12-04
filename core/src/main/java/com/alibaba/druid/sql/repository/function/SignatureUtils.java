@@ -3,6 +3,7 @@ package com.alibaba.druid.sql.repository.function;
 import java.lang.reflect.Type;
 import java.sql.Time;
 
+/** 在 SQL 元数据仓库中表示 SignatureUtils。 */
 public class SignatureUtils {
     public static Type getJavaType(String signature) {
         if (signature == null || signature.length() == 0) {

@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 LATERAL VIEW 表来源节点，保存表来源、outer、方法标识等。 */
 public class SQLLateralViewTableSource extends SQLTableSourceImpl {
     private SQLTableSource tableSource;
     private boolean outer;
@@ -37,6 +38,7 @@ public class SQLLateralViewTableSource extends SQLTableSourceImpl {
     public SQLLateralViewTableSource() {
     }
 
+    /** 将当前 SQLLateralViewTableSource 交给 SQLASTVisitor。访问器要求继续时，依次访问表来源、方法标识、列清单，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -48,10 +50,12 @@ public class SQLLateralViewTableSource extends SQLTableSourceImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得表来源对应的 SQLTableSource 子结构。 */
     public SQLTableSource getTableSource() {
         return tableSource;
     }
 
+    /** 设置表来源，并把传入子节点的父引用指向当前 SQLLateralViewTableSource，使其能回溯所属语法结构。 */
     public void setTableSource(SQLTableSource tableSource) {
         if (tableSource != null) {
             tableSource.setParent(this);
@@ -59,10 +63,12 @@ public class SQLLateralViewTableSource extends SQLTableSourceImpl {
         this.tableSource = tableSource;
     }
 
+    /** 取得方法标识对应的 SQLMethodInvokeExpr 子结构。 */
     public SQLMethodInvokeExpr getMethod() {
         return method;
     }
 
+    /** 设置方法标识，并把传入子节点的父引用指向当前 SQLLateralViewTableSource，使其能回溯所属语法结构。 */
     public void setMethod(SQLMethodInvokeExpr method) {
         if (method != null) {
             method.setParent(this);
@@ -70,10 +76,12 @@ public class SQLLateralViewTableSource extends SQLTableSourceImpl {
         this.method = method;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getColumns() {
         return columns;
     }
 
+    /** 更新列清单，后续读取使用当前字段 columns。 */
     public void setColumns(List<SQLName> columns) {
         this.columns = columns;
     }
@@ -110,6 +118,7 @@ public class SQLLateralViewTableSource extends SQLTableSourceImpl {
         return null;
     }
 
+    /** 构造 SQLLateralViewTableSource 的副本，表来源、方法标识、列节点等使用各自的 clone 复制。 */
     @Override
     public SQLLateralViewTableSource clone() {
         SQLLateralViewTableSource x = new SQLLateralViewTableSource();
@@ -146,18 +155,22 @@ public class SQLLateralViewTableSource extends SQLTableSourceImpl {
         return x;
     }
 
+    /** 读取 SQLLateralViewTableSource 上保存的 outer 标志。 */
     public boolean isOuter() {
         return outer;
     }
 
+    /** 将 outer 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setOuter(boolean outer) {
         this.outer = outer;
     }
 
+    /** 取得 ON 条件对应的 SQLExpr 子结构。 */
     public SQLExpr getOn() {
         return on;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 ON 条件。 */
     public void setOn(SQLExpr on) {
         this.on = on;
     }

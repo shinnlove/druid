@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 EXTRACT 表达式节点，保存值、unit。 */
 public class SQLExtractExpr extends SQLExprImpl implements SQLReplaceable {
     private SQLExpr value;
     private SQLIntervalUnit unit;
@@ -31,6 +32,7 @@ public class SQLExtractExpr extends SQLExprImpl implements SQLReplaceable {
     public SQLExtractExpr() {
     }
 
+    /** 构造 SQLExtractExpr 的副本，值使用各自的 clone 复制。 */
     public SQLExtractExpr clone() {
         SQLExtractExpr x = new SQLExtractExpr();
         if (value != null) {
@@ -40,10 +42,12 @@ public class SQLExtractExpr extends SQLExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() {
         return value;
     }
 
+    /** 设置值，并把传入子节点的父引用指向当前 SQLExtractExpr，使其能回溯所属语法结构。 */
     public void setValue(SQLExpr value) {
         if (value != null) {
             value.setParent(this);
@@ -51,14 +55,17 @@ public class SQLExtractExpr extends SQLExprImpl implements SQLReplaceable {
         this.value = value;
     }
 
+    /** 取得 unit 对应的 SQLIntervalUnit 子结构。 */
     public SQLIntervalUnit getUnit() {
         return unit;
     }
 
+    /** 把传入的 SQLIntervalUnit 直接保存为 unit。 */
     public void setUnit(SQLIntervalUnit unit) {
         this.unit = unit;
     }
 
+    /** 将当前 SQLExtractExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.value != null) {
@@ -68,6 +75,7 @@ public class SQLExtractExpr extends SQLExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 按原子节点引用定位可替换项，可更新值。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.value == expr) {
@@ -77,11 +85,13 @@ public class SQLExtractExpr extends SQLExprImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 以子节点列表形式暴露值，供外部统一遍历。 */
     @Override
     public List getChildren() {
         return Collections.singletonList(value);
     }
 
+    /** 按 unit、值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -91,6 +101,7 @@ public class SQLExtractExpr extends SQLExprImpl implements SQLReplaceable {
         return result;
     }
 
+    /** 比较节点时使用 unit、值。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

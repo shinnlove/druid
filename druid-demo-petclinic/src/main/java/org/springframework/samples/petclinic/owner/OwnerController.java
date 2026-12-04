@@ -36,6 +36,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 /**
+ * 示例应用的 Web 控制器，处理 /owners/new、/owners/find、/owners 等请求。
+ *
  * @author Juergen Hoeller
  * @author Ken Krebs
  * @author Arjen Poutsma
@@ -48,10 +50,12 @@ class OwnerController {
 
 	private final OwnerRepository owners;
 
+	/** 初始化 OwnerController，保存 owners。 */
 	public OwnerController(OwnerRepository clinicService) {
 		this.owners = clinicService;
 	}
 
+	/** 由 dataBinder.setDisallowedFields 完成当前操作。 */
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
 		dataBinder.setDisallowedFields("id");
@@ -86,6 +90,7 @@ class OwnerController {
 		return "owners/findOwners";
 	}
 
+	/** 按姓氏分页查找宠物主人，根据匹配数量返回查找页、详情页或列表页。 */
 	@GetMapping("/owners")
 	public String processFindForm(@RequestParam(defaultValue = "1") int page, Owner owner, BindingResult result,
 			Model model) {
@@ -113,6 +118,7 @@ class OwnerController {
 		}
 	}
 
+	/** 本方法向 processFindForm 等本类调用点返回 String。 */
 	private String addPaginationModel(int page, Model model, Page<Owner> paginated) {
 		model.addAttribute("listOwners", paginated);
 		List<Owner> listOwners = paginated.getContent();
@@ -123,6 +129,7 @@ class OwnerController {
 		return "owners/ownersList";
 	}
 
+	/** 本方法向 processFindForm 等本类调用点返回 Page&lt;Owner&gt;。 */
 	private Page<Owner> findPaginatedForOwnersLastName(int page, String lastname) {
 
 		int pageSize = 5;

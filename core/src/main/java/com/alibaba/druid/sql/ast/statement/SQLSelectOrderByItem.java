@@ -21,6 +21,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.List;
 
+/** 通用 SQL 的 SELECT ORDER BY ITEM 语法节点，保存表达式、排序规则、opclass 等。 */
 public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplaceable {
     protected SQLExpr expr;
     protected String collate;
@@ -38,15 +39,18 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         this.setExpr(expr);
     }
 
+    /** 初始化 SQLSelectOrderByItem，保存类型标记。 */
     public SQLSelectOrderByItem(SQLExpr expr, SQLOrderingSpecification type) {
         this.setExpr(expr);
         this.type = type;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLSelectOrderByItem，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -54,38 +58,47 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         this.expr = expr;
     }
 
+    /** 读取排序规则，结果来自当前对象的 collate 字段。 */
     public String getCollate() {
         return collate;
     }
 
+    /** 更新排序规则，后续读取使用当前字段 collate。 */
     public void setCollate(String collate) {
         this.collate = collate;
     }
 
+    /** 取得 opclass 对应的 SQLExpr 子结构。 */
     public SQLExpr getOpclass() {
         return opclass;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 opclass。 */
     public void setOpclass(SQLExpr opclass) {
         this.opclass = opclass;
     }
 
+    /** 取得类型标记对应的 SQLOrderingSpecification 子结构。 */
     public SQLOrderingSpecification getType() {
         return this.type;
     }
 
+    /** 把传入的 SQLOrderingSpecification 直接保存为类型标记。 */
     public void setType(SQLOrderingSpecification type) {
         this.type = type;
     }
 
+    /** 取得 nullsOrderType 的 NullsOrderType 表示，供解析后的节点读取使用。 */
     public NullsOrderType getNullsOrderType() {
         return this.nullsOrderType;
     }
 
+    /** 用传入的 NullsOrderType 替换当前 NullsOrderType 属性引用。 */
     public void setNullsOrderType(NullsOrderType nullsOrderType) {
         this.nullsOrderType = nullsOrderType;
     }
 
+    /** 将当前 SQLSelectOrderByItem 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor v) {
         if (v.visit(this)) {
             if (expr != null) {
@@ -96,6 +109,7 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         v.endVisit(this);
     }
 
+    /** 按排序规则、表达式、类型标记组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -106,6 +120,7 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         return result;
     }
 
+    /** 比较节点时使用排序规则、表达式、类型标记。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -138,6 +153,7 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         return true;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {
@@ -150,6 +166,7 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         return false;
     }
 
+    /** 列举通用 SQL 节点的 NullsOrderType 取值，包括 NullsFirst、NullsLast。 */
     public static enum NullsOrderType {
         NullsFirst, NullsLast;
 
@@ -166,6 +183,7 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         }
     }
 
+    /** 构造 SQLSelectOrderByItem 的副本，表达式使用各自的 clone 复制。 */
     public SQLSelectOrderByItem clone() {
         SQLSelectOrderByItem x = new SQLSelectOrderByItem();
         if (expr != null) {
@@ -177,14 +195,17 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         return x;
     }
 
+    /** 取得 resolvedSelectItem 对应的 SQLSelectItem 子结构。 */
     public SQLSelectItem getResolvedSelectItem() {
         return resolvedSelectItem;
     }
 
+    /** 把传入的 SQLSelectItem 直接保存为 resolvedSelectItem。 */
     public void setResolvedSelectItem(SQLSelectItem resolvedSelectItem) {
         this.resolvedSelectItem = resolvedSelectItem;
     }
 
+    /** 根据运行时类型分别处理 SQLCreateTableStatement、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public boolean isClusterBy() {
         if (parent instanceof SQLCreateTableStatement) {
             List<SQLSelectOrderByItem> clusteredBy = ((SQLCreateTableStatement) parent).getClusteredBy();
@@ -199,6 +220,7 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLCreateTableStatement、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public boolean isSortBy() {
         if (parent instanceof SQLCreateTableStatement) {
             List<SQLSelectOrderByItem> sortedBy = ((SQLCreateTableStatement) parent).getSortedBy();
@@ -213,6 +235,7 @@ public final class SQLSelectOrderByItem extends SQLExprImpl implements SQLReplac
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public boolean isDistributeBy() {
         if (parent instanceof SQLSelectQueryBlock) {
             List<SQLSelectOrderByItem> distributeBy = ((SQLSelectQueryBlock) parent).getDistributeBy();

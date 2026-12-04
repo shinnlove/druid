@@ -8,6 +8,7 @@ import com.alibaba.druid.sql.parser.SQLCreateTableParser;
 import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 
+/** 从词法输入构建 synapse 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class SynapseCreateTableParser extends SQLCreateTableParser {
     public SynapseCreateTableParser(String sql) {
         super(sql);
@@ -19,11 +20,13 @@ public class SynapseCreateTableParser extends SQLCreateTableParser {
         this.dbType = DbType.synapse;
     }
 
+    /** 构造 SynapseCreateTableStatement 时会创建 SynapseCreateTableStatement。 */
     @Override
     protected SynapseCreateTableStatement newCreateStatement() {
         return new SynapseCreateTableStatement();
     }
 
+    /** 解析 CREATE TABLE REST 时识别 WITH、LPAREN、RPAREN 词法标记。 */
     @Override
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         if (stmt instanceof SynapseCreateTableStatement) {
@@ -42,6 +45,7 @@ public class SynapseCreateTableParser extends SQLCreateTableParser {
         super.parseCreateTableRest(stmt);
     }
 
+    /** 解析 WITH OPTIONS 时识别 EQ、LPAREN、RPAREN 等词法标记。 */
     private void parseSynapseWithOptions(SynapseCreateTableStatement stmt) {
         for (;;) {
             if (lexer.identifierEquals("DISTRIBUTION")) {

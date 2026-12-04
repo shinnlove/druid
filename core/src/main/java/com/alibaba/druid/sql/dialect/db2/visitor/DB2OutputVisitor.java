@@ -26,15 +26,19 @@ import com.alibaba.druid.sql.dialect.db2.Db2;
 import com.alibaba.druid.sql.dialect.db2.ast.stmt.*;
 import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 
+/** 将 db2 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisitor {
+    /** 构造时将 db2 方言传给父类作为解析或输出上下文。 */
     public DB2OutputVisitor(StringBuilder appender) {
         super(appender, DbType.db2, Db2.DIALECT);
     }
 
+    /** 构造时将 db2 方言传给父类作为解析或输出上下文。 */
     public DB2OutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.db2, Db2.DIALECT, parameterized);
     }
 
+    /** 输出 DB2SelectQueryBlock 的 SQL 片段，涉及 forReadOnly、isolation、lockRequest 等，此分支使用 FOR READ ONLY、WITH 等关键字。 */
     @Override
     public boolean visit(DB2SelectQueryBlock x) {
         this.visit((SQLSelectQueryBlock) x);
@@ -63,10 +67,12 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         return false;
     }
 
+    /** 离开 DB2SelectQueryBlock 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(DB2SelectQueryBlock x) {
     }
 
+    /** 输出 DB2ValuesStatement 的 SQL 片段，涉及表达式，此分支使用 VALUES 关键字。 */
     @Override
     public boolean visit(DB2ValuesStatement x) {
         print0(ucase ? "VALUES " : "values ");
@@ -74,10 +80,14 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         return false;
     }
 
+    /** 离开 DB2ValuesStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(DB2ValuesStatement x) {
     }
 
+    /**
+     * 输出 DB2CreateTableStatement 的 SQL 片段，涉及 dataCaptureNone、dataCaptureChanges、tablespace 等，此分支使用 DATA CAPTURE NONE、DATA CAPTURE CHANGES 等关键字。
+     */
     @Override
     public boolean visit(DB2CreateTableStatement x) {
         printCreateTable(x, true);
@@ -141,10 +151,12 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         return false;
     }
 
+    /** 离开 DB2CreateTableStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(DB2CreateTableStatement x) {
     }
 
+    /** 输出 DB2CreateSchemaStatement 的 SQL 片段，涉及模式名，此分支使用 CREATE SCHEMA 关键字。 */
     @Override
     public boolean visit(DB2CreateSchemaStatement x) {
         printUcase("CREATE SCHEMA ");
@@ -155,10 +167,12 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         return false;
     }
 
+    /** 离开 DB2CreateSchemaStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(DB2CreateSchemaStatement x) {
     }
 
+    /** 输出 DB2DropSchemaStatement 的 SQL 片段，涉及 IF EXISTS 标志、模式名、级联标志等，此分支使用 DROP SCHEMA、IF EXISTS 关键字。 */
     @Override
     public boolean visit(DB2DropSchemaStatement x) {
         printUcase("DROP SCHEMA ");
@@ -181,10 +195,12 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         return false;
     }
 
+    /** 离开 DB2DropSchemaStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(DB2DropSchemaStatement x) {
     }
 
+    /** 将 CONCAT 等 SQL 片段写入访问器的输出。 */
     protected void printOperator(SQLBinaryOperator operator) {
         if (operator == SQLBinaryOperator.Concat) {
             print0(ucase ? "CONCAT" : "concat");
@@ -193,6 +209,7 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         }
     }
 
+    /** 输出 SQLIntervalExpr 的 SQL 片段，涉及值、unit。 */
     public boolean visit(SQLIntervalExpr x) {
         SQLExpr value = x.getValue();
         if (value instanceof SQLLiteralExpr || value instanceof SQLName || value instanceof SQLVariantRefExpr) {
@@ -212,6 +229,9 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         return false;
     }
 
+    /**
+     * 输出 SQLColumnDefinition.Identity 的 SQL 片段，涉及 seed、increment、minValue 等，此分支使用 GENERATED ALWAYS AS IDENTITY、START WITH 等关键字。
+     */
     public boolean visit(SQLColumnDefinition.Identity x) {
         print0(ucase ? "GENERATED ALWAYS AS IDENTITY" : "generated always as identity");
 
@@ -267,6 +287,7 @@ public class DB2OutputVisitor extends SQLASTOutputVisitor implements DB2ASTVisit
         return false;
     }
 
+    /** 输出 SQLAlterTableAddColumn 的 SQL 片段，涉及列清单，此分支使用 ADD COLUMNS 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddColumn x) {
         print0(ucase ? "ADD COLUMNS " : "add columns ");

@@ -23,15 +23,19 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 从词法输入构建 gaussdb 方言的语句节点。实现继承 PGSQLStatementParser，重点读方言覆盖的解析入口。 */
 public class GaussDbStatementParser extends PGSQLStatementParser {
+    /** 通过父类构造入口传递 new GaussDbExprParser(sql)。 */
     public GaussDbStatementParser(String sql) {
         super(new GaussDbExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new GaussDbExprParser(sql, features)。 */
     public GaussDbStatementParser(String sql, SQLParserFeature... features) {
         super(new GaussDbExprParser(sql, features));
     }
 
+    /** 返回 GaussDbCreateTableParser 实例，供调用方继续使用。 */
     public GaussDbCreateTableParser getSQLCreateTableParser() {
         return new GaussDbCreateTableParser(this.exprParser);
     }
@@ -41,6 +45,7 @@ public class GaussDbStatementParser extends PGSQLStatementParser {
         return getSQLCreateTableParser().parseCreateTable();
     }
 
+    /** 解析 INSERT 时识别 INSERT、OVERWRITE、INTO 等词法标记，本分支构造 SQLBinaryOpExpr、SQLListExpr。 */
     @Override
     public PGInsertStatement parseInsert() {
         GaussDbInsertStatement stmt = new GaussDbInsertStatement();
@@ -198,6 +203,7 @@ public class GaussDbStatementParser extends PGSQLStatementParser {
         return stmt;
     }
 
+    /** 处理 LOCAL 对应的词法标记。 */
     protected void createOptionSkip() {
         lexer.nextIf(Token.LOCAL);
         lexer.nextIfIdentifier("UNLOGGED");

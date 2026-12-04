@@ -17,6 +17,7 @@ package com.alibaba.druid.pool;
 
 import java.util.Properties;
 
+/** 暴露 DruidDataSourceC3P0Adapter 的 JMX 管理契约。可从 getDriverClass、getJdbcUrl、getProperties 等查到具体可读属性或管理操作。 */
 public interface DruidDataSourceC3P0AdapterMBean {
     String getDriverClass();
 

@@ -19,7 +19,9 @@ import com.alibaba.druid.sql.dialect.sqlserver.visitor.SQLServerASTVisitor;
 import com.alibaba.druid.sql.dialect.transact.ast.TransactSQLObject;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** sqlserver 方言语法树中的 SQLServerObject 契约，调用方可通过 accept0 操作相应节点。 */
 public interface SQLServerObject extends TransactSQLObject {
+    /** 将通用访问器分派到 SQLServerASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     default void accept0(SQLASTVisitor v) {
         if (v instanceof SQLServerASTVisitor) {
             accept0((SQLServerASTVisitor) v);

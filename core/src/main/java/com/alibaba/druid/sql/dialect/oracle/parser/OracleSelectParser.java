@@ -26,19 +26,24 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.*;
 
+/** 从词法输入构建 oracle 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class OracleSelectParser extends SQLSelectParser {
+    /** 通过父类构造入口传递 new OracleExprParser(sql)。 */
     public OracleSelectParser(String sql) {
         super(new OracleExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public OracleSelectParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public OracleSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 以 WITH、FOR、UPDATE、OF 等标记区分语法分支，内部用 parseWith、parseOrderBy 等继续解析。 */
     public SQLSelect select() {
         SQLSelect select = new SQLSelect();
 
@@ -159,6 +164,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return select;
     }
 
+    /** 解析 WITH 时识别 WITH、LPAREN、RPAREN 等词法标记，本分支构造 SQLWithSubqueryClause、OracleWithSubqueryEntry。 */
     @Override
     public SQLWithSubqueryClause parseWith() {
         accept(Token.WITH);
@@ -243,6 +249,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return subqueryFactoringClause;
     }
 
+    /** 以 LPAREN、RPAREN、SELECT、COMMENT 等标记区分语法分支，内部用 queryRest、parseHints 等继续解析。 */
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == Token.LPAREN) {
             lexer.nextToken();
@@ -304,6 +311,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 以 UNION、ALL、DISTINCT、INTERSECT 等标记区分语法分支，内部用 queryRest 继续解析。 */
     public SQLSelectQuery queryRest(SQLSelectQuery selectQuery, boolean acceptUnion) {
         if (!acceptUnion) {
             return selectQuery;
@@ -368,6 +376,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return selectQuery;
     }
 
+    /** 解析 MODEL 时识别 ALL、ON、LPAREN 等词法标记。 */
     private void parseModelClause(OracleSelectQueryBlock queryBlock) {
         Lexer.SavePoint savePoint = lexer.mark();
 
@@ -419,6 +428,7 @@ public class OracleSelectParser extends SQLSelectParser {
         queryBlock.setModelClause(model);
     }
 
+    /** 解析 MAIN MODEL 时识别 BY、LPAREN、RPAREN 等词法标记。 */
     private void parseMainModelClause(ModelClause modelClause) {
         MainModelClause mainModel = new MainModelClause();
 
@@ -478,6 +488,7 @@ public class OracleSelectParser extends SQLSelectParser {
         modelClause.setMainModel(mainModel);
     }
 
+    /** 解析 MODEL RULES 时识别 UPDATE、ORDER、LPAREN 等词法标记。 */
     private void parseModelRulesClause(MainModelClause mainModel) {
         ModelRulesClause modelRulesClause = new ModelRulesClause();
         if (lexer.identifierEquals("RULES")) {
@@ -547,6 +558,7 @@ public class OracleSelectParser extends SQLSelectParser {
         mainModel.setModelRulesClause(modelRulesClause);
     }
 
+    /** 解析 CELL ASSIGNMENT 时识别 LBRACKET、RBRACKET 词法标记。 */
     private CellAssignment parseCellAssignment() {
         CellAssignment cellAssignment = new CellAssignment();
 
@@ -558,6 +570,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return cellAssignment;
     }
 
+    /** 解析 QUERY PARTITION 时识别 PARTITION、BY、LPAREN 等词法标记。 */
     private void parseQueryPartitionClause(ModelColumnClause modelColumnClause) {
         if (lexer.token() == Token.PARTITION) {
             QueryPartitionClause queryPartitionClause = new QueryPartitionClause();
@@ -579,6 +592,7 @@ public class OracleSelectParser extends SQLSelectParser {
         throw new ParserException();
     }
 
+    /** 解析 CELL REFERENCE OPTIONS 时识别 UNIQUE 词法标记。 */
     private void parseCellReferenceOptions(List<CellReferenceOption> options) {
         if (lexer.identifierEquals(FnvHash.Constants.IGNORE)) {
             lexer.nextToken();
@@ -603,6 +617,7 @@ public class OracleSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 按 OracleSelectTableSource 等对象类型分派，相关处理可继续读 parseTableSourcePrimary、parseTableSourceRest。 */
     @Override
     public SQLTableSource parseTableSource(boolean forFrom) {
         SQLTableSource tableSource = parseTableSourcePrimary(forFrom);
@@ -613,6 +628,9 @@ public class OracleSelectParser extends SQLSelectParser {
         return parseTableSourceRest(tableSource);
     }
 
+    /**
+     * 解析 TABLE SOURCE PRIMARY 时识别 LPAREN、SELECT、WITH 等词法标记，本分支构造 OracleSelectSubqueryTableSource、OracleSelectTableReference。
+     */
     public SQLTableSource parseTableSourcePrimary(boolean forFrom) {
         if (lexer.token() == Token.LPAREN) {
             lexer.nextToken();
@@ -671,6 +689,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return tableReference;
     }
 
+    /** 解析 TABLE SOURCE QUERY TABLE 时识别 LPAREN、RPAREN、PARTITION 等词法标记，本分支构造 SQLBetweenExpr、SQLIdentifierExpr 等。 */
     private void parseTableSourceQueryTableExpr(OracleSelectTableReference tableReference) {
         tableReference.setExpr(this.exprParser.expr());
 
@@ -776,6 +795,7 @@ public class OracleSelectParser extends SQLSelectParser {
 
     }
 
+    /** 处理 OF 对应的词法标记，内部用 identifierEquals 继续解析。 */
     private SQLExpr flashback() {
         accept(Token.OF);
         if (lexer.identifierEquals("SCN")) {
@@ -789,6 +809,7 @@ public class OracleSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 以 AS、OF 等标记区分语法分支。 */
     protected SQLTableSource primaryTableSourceRest(SQLTableSource tableSource) {
         if (tableSource instanceof OracleSelectTableSource) {
             if (lexer.token() == Token.AS) {
@@ -805,6 +826,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return tableSource;
     }
 
+    /** 解析 TABLE SOURCE REST 时识别 AS、OF、LEFT 等词法标记，本分支构造 OracleSelectJoin。 */
     protected SQLTableSource parseTableSourceRest(OracleSelectTableSource tableSource) {
         if (lexer.token() == Token.AS) {
             lexer.nextToken();
@@ -936,6 +958,7 @@ public class OracleSelectParser extends SQLSelectParser {
         return tableSource;
     }
 
+    /** 解析 INTO 时识别 INTO、FROM、COMMA 词法标记，本分支构造 SQLListExpr。 */
     protected void parseInto(OracleSelectQueryBlock x) {
         if (lexer.token() == Token.INTO) {
             lexer.nextToken();
@@ -959,10 +982,12 @@ public class OracleSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 复用同名重载，实际传入 queryBlock.getHints()。 */
     private void parseHints(OracleSelectQueryBlock queryBlock) {
         this.exprParser.parseHints(queryBlock.getHints());
     }
 
+    /** 解析 PIVOT 时识别 LPAREN、COMMA、FOR 等词法标记，本分支构造 SQLPivot、SQLSelectItem 等。 */
     protected void parsePivot(SQLTableSource tableSource) {
         SQLSelectItem item;
         if (lexer.identifierEquals(FnvHash.Constants.PIVOT)) {

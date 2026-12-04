@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.builder;
 
 import com.alibaba.druid.sql.ast.statement.SQLSelectStatement;
 
+/** 提供 SQLSelectBuilder 的 SQL 构建能力。与 getSQLSelectStatement、select、selectWithAlias 等对照，可以看到支持的构建操作。 */
 public interface SQLSelectBuilder {
     SQLSelectStatement getSQLSelectStatement();
 

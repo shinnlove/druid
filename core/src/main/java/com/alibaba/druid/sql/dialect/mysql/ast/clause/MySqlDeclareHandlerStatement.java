@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * mysql 方言的 DECLARE HANDLER 语句节点，保存 handleType、spStatement、conditionValues。
+ *
  * @author zhujun [455910092@qq.com]
  */
 public class MySqlDeclareHandlerStatement extends MySqlStatementImpl {
@@ -39,30 +41,37 @@ public class MySqlDeclareHandlerStatement extends MySqlStatementImpl {
         conditionValues = new ArrayList<ConditionValue>();
     }
 
+    /** 返回对象持有的 conditionValues 集合，调用方取得的是同一个容器引用。 */
     public List<ConditionValue> getConditionValues() {
         return conditionValues;
     }
 
+    /** 将 conditionValues 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setConditionValues(List<ConditionValue> conditionValues) {
         this.conditionValues = conditionValues;
     }
 
+    /** 取得 handleType 对应的 MySqlHandlerType 子结构。 */
     public MySqlHandlerType getHandleType() {
         return handleType;
     }
 
+    /** 把传入的 MySqlHandlerType 直接保存为 handleType。 */
     public void setHandleType(MySqlHandlerType handleType) {
         this.handleType = handleType;
     }
 
+    /** 取得 spStatement 对应的 SQLStatement 子结构。 */
     public SQLStatement getSpStatement() {
         return spStatement;
     }
 
+    /** 把传入的 SQLStatement 直接保存为 spStatement。 */
     public void setSpStatement(SQLStatement spStatement) {
         this.spStatement = spStatement;
     }
 
+    /** 将当前 MySqlDeclareHandlerStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 spStatement，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {

@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 PRIVILEGE 语句节点，保存 privileges、users、resource 等。 */
 public abstract class SQLPrivilegeStatement extends SQLStatementImpl {
     protected final List<SQLPrivilegeItem> privileges = new ArrayList<SQLPrivilegeItem>();
     protected List<SQLExpr> users = new ArrayList<SQLExpr>();
@@ -34,14 +35,17 @@ public abstract class SQLPrivilegeStatement extends SQLStatementImpl {
     public SQLPrivilegeStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLPrivilegeStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 返回对象持有的 users 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getUsers() {
         return users;
     }
 
+    /** 追加用户标识，并把传入子节点的父引用指向当前 SQLPrivilegeStatement，使其能回溯所属语法结构。 */
     public void addUser(SQLExpr user) {
         if (user == null) {
             return;
@@ -50,14 +54,17 @@ public abstract class SQLPrivilegeStatement extends SQLStatementImpl {
         this.users.add(user);
     }
 
+    /** 将 users 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setUsers(List<SQLExpr> users) {
         this.users = users;
     }
 
+    /** 取得 resource 对应的 SQLObject 子结构。 */
     public SQLObject getResource() {
         return resource;
     }
 
+    /** 设置 resource，并把传入子节点的父引用指向当前 SQLPrivilegeStatement，使其能回溯所属语法结构。 */
     public void setResource(SQLObject x) {
         if (x != null) {
             x.setParent(this);
@@ -66,6 +73,7 @@ public abstract class SQLPrivilegeStatement extends SQLStatementImpl {
         this.resource = x;
     }
 
+    /** 设置 resource，并把传入子节点的父引用指向当前 SQLPrivilegeStatement，使其能回溯所属语法结构。 */
     public void setResource(SQLExpr resource) {
         if (resource != null) {
             resource.setParent(this);
@@ -73,14 +81,17 @@ public abstract class SQLPrivilegeStatement extends SQLStatementImpl {
         this.resource = resource;
     }
 
+    /** 返回对象持有的 privileges 集合，调用方取得的是同一个容器引用。 */
     public List<SQLPrivilegeItem> getPrivileges() {
         return privileges;
     }
 
+    /** 取得 resourceType 对应的 SQLObjectType 子结构。 */
     public SQLObjectType getResourceType() {
         return resourceType;
     }
 
+    /** 把传入的 SQLObjectType 直接保存为 resourceType。 */
     public void setResourceType(SQLObjectType x) {
         this.resourceType = x;
     }

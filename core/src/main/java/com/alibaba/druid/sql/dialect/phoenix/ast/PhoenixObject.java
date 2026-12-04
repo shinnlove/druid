@@ -19,6 +19,8 @@ import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.dialect.phoenix.visitor.PhoenixASTVisitor;
 
 /**
+ * phoenix 方言语法树中的 PhoenixObject 契约，调用方可通过 accept0 操作相应节点。
+ *
  * Created by wenshao on 16/9/14.
  */
 public interface PhoenixObject extends SQLObject {

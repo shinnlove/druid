@@ -28,6 +28,7 @@ import static com.alibaba.druid.sql.parser.DialectFeature.LexerFeature.*;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.LayoutCharacters.EOI;
 
+/** 为 oracle 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class OracleLexer extends Lexer {
     static final Keywords ORACLE_KEYWORDS;
     static final DialectFeature ORACLE_FEATURE = new DialectFeature(
@@ -134,6 +135,7 @@ public class OracleLexer extends Lexer {
         ORACLE_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 ORACLE_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return ORACLE_KEYWORDS;
@@ -144,6 +146,7 @@ public class OracleLexer extends Lexer {
         dbType = DbType.oracle;
     }
 
+    /** 初始化 OracleLexer，保存 skipComment、keepComments。 */
     public OracleLexer(String input) {
         super(input);
         this.skipComment = true;
@@ -151,6 +154,7 @@ public class OracleLexer extends Lexer {
         dbType = DbType.oracle;
     }
 
+    /** 初始化 OracleLexer，保存 skipComment、keepComments。 */
     public OracleLexer(String input, SQLParserFeature... features) {
         super(input);
         this.skipComment = true;
@@ -162,6 +166,7 @@ public class OracleLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 VARIANT 词法标记。 */
     public void scanVariable() {
         final char c0 = ch;
         if (c0 != ':' && c0 != '#' && c0 != '$') {
@@ -239,6 +244,7 @@ public class OracleLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 MONKEYS_AT_AT、MONKEYS_AT 词法标记。 */
     protected void scanVariable_at() {
         scanChar();
 
@@ -250,6 +256,7 @@ public class OracleLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 HINT、MULTI_LINE_COMMENT、LINE_COMMENT 词法标记。 */
     public void scanComment() {
         if (ch != '/' && ch != '-') {
             throw new IllegalStateException();
@@ -349,6 +356,7 @@ public class OracleLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 LITERAL_INT、BINARY_FLOAT、BINARY_DOUBLE 等词法标记。 */
     public void scanNumber() {
         mark = pos;
 

@@ -23,6 +23,8 @@ import com.alibaba.druid.support.logging.LogFactory;
 import javax.sql.DataSource;
 
 /**
+ * 在多数据源选择流程中提供 StickyRandomDataSourceSelector。它维护 holders、expireSeconds。
+ *
  * An extend selector based on RandomDataSourceSelector which can stick a DataSource to a Thread in a while.
  *
  * @author DigitalSonic
@@ -36,15 +38,18 @@ public class StickyRandomDataSourceSelector extends RandomDataSourceSelector {
 
     private int expireSeconds = 5;
 
+    /** 通过父类构造入口传递 highAvailableDataSource。 */
     public StickyRandomDataSourceSelector(HighAvailableDataSource highAvailableDataSource) {
         super(highAvailableDataSource);
     }
 
+    /** 由 DataSourceSelectorEnum.STICKY_RANDOM.getName 完成返回值计算。 */
     @Override
     public String getName() {
         return DataSourceSelectorEnum.STICKY_RANDOM.getName();
     }
 
+    /** 处理 get 时通过 getDataSource 与关联对象交互。 */
     @Override
     public DataSource get() {
         StickyDataSourceHolder holder = holders.get();
@@ -62,6 +67,7 @@ public class StickyRandomDataSourceSelector extends RandomDataSourceSelector {
         return dataSource;
     }
 
+    /** 本方法向 get 等本类调用点返回 boolean。 */
     private boolean isAvailable(StickyDataSourceHolder holder) {
         boolean flag = isValid(holder) && !isExpired(holder);
         if (flag && holder.getDataSource() instanceof DruidDataSource) {
@@ -70,6 +76,7 @@ public class StickyRandomDataSourceSelector extends RandomDataSourceSelector {
         return flag;
     }
 
+    /** 本方法向 isAvailable 等本类调用点返回 boolean。 */
     private boolean isValid(StickyDataSourceHolder holder) {
         boolean flag = holder.isValid() && !getBlacklist().contains(holder.getDataSource());
         if (!(holder.getDataSource() instanceof DruidDataSource) || !flag) {
@@ -79,6 +86,7 @@ public class StickyRandomDataSourceSelector extends RandomDataSourceSelector {
         return flag && dataSource.getActiveCount() < dataSource.getMaxActive();
     }
 
+    /** 本方法向 isAvailable 等本类调用点返回 boolean。 */
     private boolean isExpired(StickyDataSourceHolder holder) {
         return System.currentTimeMillis() - holder.getRetrievingTime() > expireSeconds * 1000L;
     }
@@ -87,6 +95,7 @@ public class StickyRandomDataSourceSelector extends RandomDataSourceSelector {
         return expireSeconds;
     }
 
+    /** 将 expireSeconds 数值写入当前 StickyRandomDataSourceSelector 实例。 */
     public void setExpireSeconds(int expireSeconds) {
         this.expireSeconds = expireSeconds;
     }

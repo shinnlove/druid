@@ -19,6 +19,7 @@ import com.alibaba.druid.DbType;
 
 import java.util.List;
 
+/** 通用 SQL 语法树中的 SQLDataType 契约，调用方可通过 getName、nameHashCode64、setName 等操作相应节点。 */
 public interface SQLDataType extends SQLObject {
     String getName();
 
@@ -44,6 +45,7 @@ public interface SQLDataType extends SQLObject {
 
     int jdbcType();
 
+    /** 通用 SQL 语法树中的 Constants 契约，用作语法节点的类型标记。 */
     interface Constants {
         String CHAR = "CHAR";
         String NCHAR = "NCHAR";
@@ -82,6 +84,7 @@ public interface SQLDataType extends SQLObject {
 
     public boolean hasKeyLength();
 
+    /** 返回 SQLDataTypeImpl 实例，供调用方继续使用。 */
     static SQLDataType of(String name) {
         return new SQLDataTypeImpl(name);
     }

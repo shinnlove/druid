@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.mysql.ast;
 
 import com.alibaba.druid.sql.ast.SQLHint;
 
+/** mysql 方言语法树中的 MySqlHint 契约，用作语法节点的类型标记。 */
 public interface MySqlHint extends SQLHint, MySqlObject {
 }

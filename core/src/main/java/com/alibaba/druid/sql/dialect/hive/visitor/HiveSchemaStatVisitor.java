@@ -34,19 +34,24 @@ import com.alibaba.druid.stat.TableStat;
 
 import java.util.List;
 
+/** 遍历 hive 方言语法树，提取涉及的表、列或条件，供模式统计使用。 */
 public class HiveSchemaStatVisitor extends SchemaStatVisitor implements HiveASTVisitor {
+    /** 构造时将 hive 方言传给父类作为解析或输出上下文。 */
     public HiveSchemaStatVisitor() {
         super(DbType.hive);
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public HiveSchemaStatVisitor(DbType dbType) {
         super(dbType);
     }
 
+    /** 通过父类构造入口传递 repository。 */
     public HiveSchemaStatVisitor(SchemaRepository repository) {
         super(repository);
     }
 
+    /** 访问 HiveInsert 时读取表来源、分区清单、查询主体，由此处理该语法分支。 */
     @Override
     public boolean visit(HiveInsert x) {
         setMode(x, TableStat.Mode.Insert);
@@ -78,6 +83,7 @@ public class HiveSchemaStatVisitor extends SchemaStatVisitor implements HiveASTV
         return true;
     }
 
+    /** 访问 HiveInsertStatement 时读取 with、表来源、列清单等，由此处理该语法分支。 */
     @Override
     public boolean visit(HiveInsertStatement x) {
         if (repository != null
@@ -116,11 +122,13 @@ public class HiveSchemaStatVisitor extends SchemaStatVisitor implements HiveASTV
         return false;
     }
 
+    /** 访问 HiveCreateFunctionStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(HiveCreateFunctionStatement x) {
         return false;
     }
 
+    /** 访问 HiveLoadDataStatement 时读取 INTO 目标，由此处理该语法分支。 */
     @Override
     public boolean visit(HiveLoadDataStatement x) {
         TableStat tableStat = getTableStat(x.getInto());
@@ -130,6 +138,7 @@ public class HiveSchemaStatVisitor extends SchemaStatVisitor implements HiveASTV
         return false;
     }
 
+    /** 访问 HiveMsckRepairStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(HiveMsckRepairStatement x) {
         return false;

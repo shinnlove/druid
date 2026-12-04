@@ -25,6 +25,7 @@ import java.io.Serializable;
 import java.sql.Connection;
 import java.util.Properties;
 
+/** 为 MySql 连接提供存活校验，供池在创建、借出或归还的相应策略中调用。 */
 public class MySqlValidConnectionChecker extends ValidConnectionCheckerAdapter implements ValidConnectionChecker, Serializable {
     public static final int DEFAULT_VALIDATION_QUERY_TIMEOUT = 1;
     /**
@@ -47,6 +48,7 @@ public class MySqlValidConnectionChecker extends ValidConnectionCheckerAdapter i
         configFromProperties(System.getProperties());
     }
 
+    /** 读取 druid.mysql.usePingMethod 等配置项，更改当前实例相应的选项。 */
     @Override
     public void configFromProperties(Properties properties) {
         if (properties == null) {
@@ -61,14 +63,17 @@ public class MySqlValidConnectionChecker extends ValidConnectionCheckerAdapter i
         }
     }
 
+    /** 读取 MySqlValidConnectionChecker 上保存的 usePingMethod 标志。 */
     public boolean isUsePingMethod() {
         return usePingMethod;
     }
 
+    /** 将 usePingMethod 标志写入当前 MySqlValidConnectionChecker 实例。 */
     public void setUsePingMethod(boolean usePingMethod) {
         this.usePingMethod = usePingMethod;
     }
 
+    /** 校验 MySql 连接的可用性，检查过程会调用 isClosed。 */
     public boolean isValidConnection(Connection conn,
                                      String validateQuery,
                                      int validationQueryTimeout) throws Exception {

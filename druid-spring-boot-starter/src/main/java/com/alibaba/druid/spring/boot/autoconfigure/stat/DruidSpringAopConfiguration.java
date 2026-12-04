@@ -25,15 +25,19 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 
 /**
+ * 用 Spring AOP 将方法调用接入 Druid 方法统计。匹配条件决定哪些 Bean 可以进入拦截器。
+ *
  * @author lihengming [89921218@qq.com]
  */
 @ConditionalOnProperty("spring.datasource.druid.aop-patterns")
 public class DruidSpringAopConfiguration {
+    /** 返回 DruidStatInterceptor 实例，供调用方继续使用。 */
     @Bean
     public Advice advice() {
         return new DruidStatInterceptor();
     }
 
+    /** 按配置的方法匹配规则创建 Advisor，将符合条件的 Spring 方法接入 Druid 方法拦截器。 */
     @Bean
     public Advisor advisor(DruidStatProperties properties) {
         return new RegexpMethodPointcutAdvisor(properties.getAopPatterns(), advice());

@@ -34,6 +34,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/** 将 odps 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisitor {
     private Set<String> builtInFunctions = new HashSet<String>();
 
@@ -54,6 +55,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         groupItemSingleLine = true;
     }
 
+    /** 以 new StringBuilder() 委托给同类构造入口，复用其初始化逻辑。 */
     public OdpsOutputVisitor() {
         this(new StringBuilder());
     }
@@ -63,10 +65,12 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         config(VisitorFeature.OutputUCase, ucase);
     }
 
+    /** 构造时将 odps 方言传给父类作为解析或输出上下文。 */
     public OdpsOutputVisitor(StringBuilder appender) {
         super(appender, DbType.odps, Odps.DIALECT);
     }
 
+    /** 输出 SQLMergeStatement.WhenUpdate 的 SQL 片段，涉及 WHERE 筛选条件、子项列表，此分支使用 WHEN MATCHED、AND 等关键字。 */
     @Override
     public boolean visit(SQLMergeStatement.WhenUpdate x) {
         print0(ucase ? "WHEN MATCHED" : "when matched");
@@ -99,11 +103,15 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsCreateTableStatement 的 SQL 片段。 */
     @Override
     public boolean visit(OdpsCreateTableStatement x) {
         return visit((SQLCreateTableStatement) x);
     }
 
+    /**
+     * 输出 SQLCreateTableStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、IF NOT EXISTS 标志等，此分支使用 CREATE、TABLE IF NOT EXISTS 等关键字。
+     */
     @Override
     public boolean visit(SQLCreateTableStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -153,6 +161,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 按 OdpsCreateTableStatement 等对象类型分派，相关处理可继续读 println、print0。 */
     protected void printPartitionedBy(SQLCreateTableStatement x) {
         super.printPartitionedBy(x);
         if (x instanceof OdpsCreateTableStatement) {
@@ -166,6 +175,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         }
     }
 
+    /** 按 OdpsCreateTableStatement 等对象类型分派，相关处理可继续读 println、print0。 */
     protected void printSerdeProperties(SQLCreateTableStatement x) {
         if (x instanceof OdpsCreateTableStatement) {
         List<SQLExpr> withSerdeproperties = ((OdpsCreateTableStatement) x).getWithSerdeproperties();
@@ -178,6 +188,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         }
     }
 
+    /** 输出 SQLDecimalExpr 的 SQL 片段，涉及值，此分支使用 BD 关键字。 */
     public boolean visit(SQLDecimalExpr x) {
         BigDecimal value = x.getValue();
         print(value.toString());
@@ -212,6 +223,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
 //        this.indentCount--;
 //    }
 
+    /** 输出 SQLSubqueryTableSource 的 SQL 片段，涉及查询节点、pivot、unpivot 等。 */
     @Override
     public boolean visit(SQLSubqueryTableSource x) {
         print('(');
@@ -242,6 +254,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLJoinTableSource 的 SQL 片段，涉及左操作数、右操作数、连接方式等，此分支使用 ON 关键字。 */
     @Override
     public boolean visit(SQLJoinTableSource x) {
         SQLTableSource left = x.getLeft();
@@ -320,6 +333,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsUDTFSQLSelectItem 的 SQL 片段，涉及表达式、aliasList 列表。 */
     @Override
     public boolean visit(OdpsUDTFSQLSelectItem x) {
         x.getExpr().accept(this);
@@ -353,6 +367,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLShowStatisticStmt 的 SQL 片段，涉及表来源、分区清单，此分支使用 SHOW STATISTIC 关键字。 */
     @Override
     public boolean visit(SQLShowStatisticStmt x) {
         print0(ucase ? "SHOW STATISTIC" : "show statistic");
@@ -371,6 +386,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsSetLabelStatement 的 SQL 片段，涉及 label、用户标识、表节点等，此分支使用 SET LABEL、USER 等关键字。 */
     @Override
     public boolean visit(OdpsSetLabelStatement x) {
         print0(ucase ? "SET LABEL " : "set label ");
@@ -393,6 +409,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsSelectQueryBlock 的 SQL 片段，涉及 beforeCommentsDirect、hintsDirect、distionOption 等，此分支使用 SELECT、ALL 等关键字。 */
     @Override
     public boolean visit(OdpsSelectQueryBlock x) {
         if (isPrettyFormat() && x.hasBeforeComment()) {
@@ -456,6 +473,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLOrderBy 的 SQL 片段，涉及子项列表，此分支使用 ORDER BY 关键字。 */
     public boolean visit(SQLOrderBy x) {
         int itemSize = x.getItems().size();
         if (itemSize > 0) {
@@ -473,6 +491,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLZOrderBy 的 SQL 片段，涉及子项列表，此分支使用 ZORDER BY 关键字。 */
     public boolean visit(SQLZOrderBy x) {
         int itemSize = x.getItems().size();
         if (itemSize > 0) {
@@ -490,6 +509,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsAddStatisticStatement 的 SQL 片段，涉及表节点、statisticClause，此分支使用 ADD STATISTIC 关键字。 */
     @Override
     public boolean visit(OdpsAddStatisticStatement x) {
         print0(ucase ? "ADD STATISTIC " : "add statistic ");
@@ -500,6 +520,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsRemoveStatisticStatement 的 SQL 片段，涉及表节点、statisticClause，此分支使用 REMOVE STATISTIC 关键字。 */
     @Override
     public boolean visit(OdpsRemoveStatisticStatement x) {
         print0(ucase ? "REMOVE STATISTIC " : "remove statistic ");
@@ -510,12 +531,14 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsStatisticClause.TableCount 的 SQL 片段，此分支使用 TABLE_COUNT 关键字。 */
     @Override
     public boolean visit(OdpsStatisticClause.TableCount x) {
         print0(ucase ? "TABLE_COUNT" : "table_count");
         return false;
     }
 
+    /** 输出 OdpsStatisticClause.ExpressionCondition 的 SQL 片段，涉及表达式，此分支使用 EXPRESSION_CONDITION 关键字。 */
     @Override
     public boolean visit(OdpsStatisticClause.ExpressionCondition x) {
         print0(ucase ? "EXPRESSION_CONDITION " : "expression_condition ");
@@ -523,6 +546,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsStatisticClause.NullValue 的 SQL 片段，涉及列节点，此分支使用 NULL_VALUE 关键字。 */
     @Override
     public boolean visit(OdpsStatisticClause.NullValue x) {
         print0(ucase ? "NULL_VALUE " : "null_value ");
@@ -530,6 +554,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsStatisticClause.DistinctValue 的 SQL 片段，涉及列节点，此分支使用 DISTINCT_VALUE 关键字。 */
     @Override
     public boolean visit(OdpsStatisticClause.DistinctValue x) {
         print0(ucase ? "DISTINCT_VALUE " : "distinct_value ");
@@ -537,6 +562,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsStatisticClause.ColumnSum 的 SQL 片段，涉及列节点，此分支使用 COLUMN_SUM 关键字。 */
     @Override
     public boolean visit(OdpsStatisticClause.ColumnSum x) {
         print0(ucase ? "COLUMN_SUM " : "column_sum ");
@@ -544,6 +570,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsStatisticClause.ColumnMax 的 SQL 片段，涉及列节点，此分支使用 COLUMN_MAX 关键字。 */
     @Override
     public boolean visit(OdpsStatisticClause.ColumnMax x) {
         print0(ucase ? "COLUMN_MAX " : "column_max ");
@@ -551,6 +578,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsStatisticClause.ColumnMin 的 SQL 片段，涉及列节点，此分支使用 COLUMN_MIN 关键字。 */
     @Override
     public boolean visit(OdpsStatisticClause.ColumnMin x) {
         print0(ucase ? "COLUMN_MIN " : "column_min ");
@@ -558,6 +586,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsReadStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、表节点等，此分支使用 READ 关键字。 */
     @Override
     public boolean visit(OdpsReadStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -595,6 +624,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 按 SQLMethodInvokeExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 print。 */
     protected void printMethodOwner(SQLExpr owner) {
         owner.accept(this);
         if (owner instanceof SQLMethodInvokeExpr || owner instanceof SQLPropertyExpr) {
@@ -604,6 +634,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         }
     }
 
+    /** 将 LEFT OUTER JOIN、RIGHT OUTER JOIN、FULL OUTER JOIN 等 SQL 片段写入访问器的输出。 */
     protected void printJoinType(JoinType joinType) {
         if (joinType.equals(JoinType.LEFT_OUTER_JOIN)) {
             print0(ucase ? "LEFT OUTER JOIN" : "left outer join");
@@ -616,6 +647,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         }
     }
 
+    /** 输出 SQLDataType 的 SQL 片段，涉及名称节点、实参列表。 */
     public boolean visit(SQLDataType x) {
         String dataTypeName = x.getName();
         if (dataTypeName.indexOf('<') != -1 || dataTypeName.equals("Object")) {
@@ -646,6 +678,9 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         }
     }
 
+    /**
+     * 输出 OdpsShowGrantsStmt 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、label 等，此分支使用 SHOW LABEL GRANTS、SHOW GRANTS 关键字。
+     */
     @Override
     public boolean visit(OdpsShowGrantsStmt x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -688,6 +723,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsListStmt 的 SQL 片段，涉及 object，此分支使用 LIST 关键字。 */
     @Override
     public boolean visit(OdpsListStmt x) {
         print0(ucase ? "LIST " : "list ");
@@ -697,6 +733,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsGrantStmt 的 SQL 片段，涉及 super、label、privileges 等，此分支使用 GRANT、SUPER 等关键字。 */
     @Override
     public boolean visit(OdpsGrantStmt x) {
         print0(ucase ? "GRANT " : "grant ");
@@ -743,6 +780,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLCharExpr 的 SQL 片段，涉及 beforeCommentsDirect、文本、afterCommentsDirect，此分支使用 NULL 关键字。 */
     public boolean visit(SQLCharExpr x, boolean parameterized) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -783,6 +821,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLAlterTableRenameColumn 的 SQL 片段，涉及列节点、to，此分支使用 CHANGE COLUMN 关键字。 */
     @Override
     public boolean visit(SQLAlterTableRenameColumn x) {
         print0(ucase ? "CHANGE COLUMN " : "change column ");
@@ -792,6 +831,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsAddTableStatement 的 SQL 片段，涉及表节点、分区清单、注释等，此分支使用 ADD TABLE 关键字。 */
     @Override
     public boolean visit(OdpsAddTableStatement x) {
         print0(ucase ? "ADD TABLE " : "add table ");
@@ -829,6 +869,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsAddFileStatement 的 SQL 片段，涉及类型标记、file、注释等，此分支使用 ADD、JAR 等关键字。 */
     @Override
     public boolean visit(OdpsAddFileStatement x) {
         print0(ucase ? "ADD " : "add ");
@@ -864,6 +905,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsAddUserStatement 的 SQL 片段，涉及用户标识，此分支使用 ADD USER 关键字。 */
     @Override
     public boolean visit(OdpsAddUserStatement x) {
         print0(ucase ? "ADD USER " : "add user ");
@@ -871,6 +913,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsRemoveUserStatement 的 SQL 片段，涉及用户标识，此分支使用 REMOVE USER 关键字。 */
     @Override
     public boolean visit(OdpsRemoveUserStatement x) {
         print0(ucase ? "REMOVE USER " : "remove user ");
@@ -878,12 +921,14 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLWhoamiStatement 的 SQL 片段，此分支使用 WHOAMI 关键字。 */
     @Override
     public boolean visit(SQLWhoamiStatement x) {
         print0(ucase ? "WHOAMI" : "whoami");
         return false;
     }
 
+    /** 输出 OdpsAlterTableSetChangeLogs 的 SQL 片段，涉及值，此分支使用 SET CHANGELOGS 关键字。 */
     @Override
     public boolean visit(OdpsAlterTableSetChangeLogs x) {
         print0(ucase ? "SET CHANGELOGS " : "set changelogs ");
@@ -891,6 +936,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsAlterTableChangeOwner 的 SQL 片段，涉及值，此分支使用 CHANGEOWNER TO 关键字。 */
     @Override
     public boolean visit(OdpsAlterTableChangeOwner x) {
         print0(ucase ? "CHANGEOWNER TO " : "changeowner to ");
@@ -898,6 +944,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsAlterTableSetFileFormat 的 SQL 片段，涉及值，此分支使用 SET FILEFORMAT 关键字。 */
     @Override
     public boolean visit(OdpsAlterTableSetFileFormat x) {
         print0(ucase ? "SET FILEFORMAT " : "set fileformat ");
@@ -905,6 +952,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsCountStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、表节点等，此分支使用 COUNT 关键字。 */
     @Override
     public boolean visit(OdpsCountStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -931,6 +979,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsQueryAliasStatement 的 SQL 片段，涉及 variant、语句对象。 */
     @Override
     public boolean visit(OdpsQueryAliasStatement x) {
         print0(x.getVariant());
@@ -939,6 +988,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsTransformExpr 的 SQL 片段，涉及 inputColumns、USING 子句、resources 等，此分支使用 USING、RESOURCES 等关键字。 */
     @Override
     public boolean visit(OdpsTransformExpr x) {
         print0(ucase ? "TRANSFORM(" : "transform(");
@@ -977,6 +1027,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsExstoreStatement 的 SQL 片段，涉及表节点、分区清单，此分支使用 EXSTORE 关键字。 */
     @Override
     public boolean visit(OdpsExstoreStatement x) {
         print0(ucase ? "EXSTORE " : "exstore ");
@@ -988,6 +1039,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 HiveLoadDataStatement 的 SQL 片段，涉及 overwrite、INTO 目标、分区定义等，此分支使用 LOAD、OVERWRITE 等关键字。 */
     @Override
     public boolean visit(HiveLoadDataStatement x) {
         print0(ucase ? "LOAD " : "load ");
@@ -1038,6 +1090,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsNewExpr 的 SQL 片段。 */
     @Override
     public boolean visit(OdpsNewExpr x) {
         print0("new ");
@@ -1045,24 +1098,28 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 OdpsInstallPackageStatement 的 SQL 片段，涉及 packageName，此分支使用 INSTALL PACKAGE 关键字。 */
     public boolean visit(OdpsInstallPackageStatement x) {
         print0(ucase ? "INSTALL PACKAGE " : "install package ");
         printExpr(x.getPackageName());
         return false;
     }
 
+    /** 输出 OdpsPAIStmt 的 SQL 片段，涉及实参列表，此分支使用 PAI 关键字。 */
     public boolean visit(OdpsPAIStmt x) {
         print0(ucase ? "PAI " : "pai ");
         print0(x.getArguments());
         return false;
     }
 
+    /** 输出 OdpsCopyStmt 的 SQL 片段，涉及实参列表，此分支使用 COPY 关键字。 */
     public boolean visit(OdpsCopyStmt x) {
         print0(ucase ? "COPY " : "copy ");
         print0(x.getArguments());
         return false;
     }
 
+    /** 输出 SQLCurrentTimeExpr 的 SQL 片段，涉及类型标记。 */
     @Override
     public boolean visit(SQLCurrentTimeExpr x) {
         final SQLCurrentTimeExpr.Type type = x.getType();
@@ -1071,6 +1128,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLDropDatabaseStatement 的 SQL 片段，涉及 physical、IF EXISTS 标志、数据库名等，此分支使用 DROP、PHYSICAL 等关键字。 */
     @Override
     public boolean visit(SQLDropDatabaseStatement x) {
         print0(ucase ? "DROP " : "drop ");
@@ -1099,6 +1157,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 访问过程中复用 print0、incrementIndent 处理本分支的数据。 */
     protected void printMethodParameters(SQLMethodInvokeExpr x) {
         List<SQLExpr> arguments = x.getArguments();
 
@@ -1139,6 +1198,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         print(" *");
     }
 
+    /** 输出 SQLNotExpr 的 SQL 片段，涉及表达式、提示元素，此分支使用 NOT 关键字。 */
     @Override
     public boolean visit(SQLNotExpr x) {
         tryPrintLparen(x);
@@ -1193,6 +1253,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLBinaryOpExpr 的 SQL 片段，涉及 parenthesized、afterCommentsDirect、parenthesizedCount 计数。 */
     @Override
     public boolean visit(SQLBinaryOpExpr x) {
         if (!x.isParenthesized() && shouldForceParentheses(x)) {
@@ -1234,6 +1295,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return rs;
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     private boolean shouldForceParentheses(SQLBinaryOpExpr x) {
         SQLObject parent = x.getParent();
         if (!(parent instanceof SQLBinaryOpExpr)) {
@@ -1249,6 +1311,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return parentOp.isLogical() && op != parentOp && op.priority > parentOp.priority;
     }
 
+    /** 输出 SQLQueryExpr 的 SQL 片段，涉及子查询、parenthesized。 */
     @Override
     public boolean visit(SQLQueryExpr x) {
         SQLObject parent = x.getParent();
@@ -1310,6 +1373,7 @@ public class OdpsOutputVisitor extends HiveOutputVisitor implements OdpsASTVisit
         return false;
     }
 
+    /** 输出 SQLListExpr 的 SQL 片段，涉及 parenthesizedCount 计数、子项列表。 */
     @Override
     public boolean visit(SQLListExpr x) {
         // ODPS特殊处理：支持多层括号

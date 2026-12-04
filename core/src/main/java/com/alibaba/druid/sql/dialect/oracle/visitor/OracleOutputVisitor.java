@@ -43,6 +43,7 @@ import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 
 import java.util.List;
 
+/** 将 oracle 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleASTVisitor {
     private final boolean printPostSemi;
 
@@ -50,19 +51,23 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         this.dbType = DbType.oracle;
     }
 
+    /** 以 appender, true 委托给同类构造入口，复用其初始化逻辑。 */
     public OracleOutputVisitor(StringBuilder appender) {
         this(appender, true);
     }
 
+    /** 初始化 OracleOutputVisitor，保存 printPostSemi。 */
     public OracleOutputVisitor(StringBuilder appender, boolean printPostSemi) {
         super(appender, DbType.oracle, Oracle.DIALECT);
         this.printPostSemi = printPostSemi;
     }
 
+    /** 读取 OracleOutputVisitor 上保存的 printPostSemi 标志。 */
     public boolean isPrintPostSemi() {
         return printPostSemi;
     }
 
+    /** 访问过程中复用 print0、printAndAccept 处理本分支的数据。 */
     private void printHints(List<SQLHint> hints) {
         if (hints.size() > 0) {
             print0("/*+ ");
@@ -71,6 +76,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         }
     }
 
+    /** 输出 OracleAnalytic 的 SQL 片段，涉及分区子句、ORDER BY 排序子句、windowing 等，此分支使用 PARTITION BY 关键字。 */
     public boolean visit(OracleAnalytic x) {
         print0(ucase ? "(" : "(");
 
@@ -111,6 +117,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAnalyticWindowing 的 SQL 片段，涉及类型标记、表达式。 */
     public boolean visit(OracleAnalyticWindowing x) {
         print0(x.getType().name().toUpperCase());
         print(' ');
@@ -137,6 +144,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleDeleteStatement 的 SQL 片段，涉及表来源、提示列表、only 等，此分支使用 DELETE、FROM 等关键字。 */
     public boolean visit(OracleDeleteStatement x) {
         print0(ucase ? "DELETE " : "delete ");
 
@@ -173,6 +181,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleIntervalExpr 的 SQL 片段，涉及值、类型标记、精度等，此分支使用 INTERVAL 关键字。 */
     public boolean visit(OracleIntervalExpr x) {
         if (x.getValue() instanceof SQLLiteralExpr || x.getValue() instanceof SQLVariantRefExpr) {
             print0(ucase ? "INTERVAL " : "interval ");
@@ -205,18 +214,21 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleOuterExpr 的 SQL 片段，涉及表达式。 */
     public boolean visit(OracleOuterExpr x) {
         x.getExpr().accept(this);
         print0("(+)");
         return false;
     }
 
+    /** 输出 SQLScriptCommitStatement 的 SQL 片段。 */
     public boolean visit(SQLScriptCommitStatement astNode) {
         print('/');
         println();
         return false;
     }
 
+    /** 输出 SQLSelect 的 SQL 片段，涉及 withSubQuery、查询主体、restriction 等，此分支使用 WITH 关键字。 */
     public boolean visit(SQLSelect x) {
         SQLWithSubqueryClause with = x.getWithSubQuery();
         if (with != null) {
@@ -250,6 +262,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleSelectJoin 的 SQL 片段，涉及左操作数、右操作数、连接方式等。 */
     public boolean visit(OracleSelectJoin x) {
         x.getLeft().accept(this);
         SQLTableSource right = x.getRight();
@@ -319,6 +332,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLSelectOrderByItem 的 SQL 片段，涉及表达式、类型标记、nullsOrderType。 */
     public boolean visit(SQLSelectOrderByItem x) {
         x.getExpr().accept(this);
         if (x.getType() != null) {
@@ -336,6 +350,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLSelectQueryBlock 的 SQL 片段。 */
     public boolean visit(SQLSelectQueryBlock select) {
         if (select instanceof OracleSelectQueryBlock) {
             return visit((OracleSelectQueryBlock) select);
@@ -344,6 +359,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return super.visit(select);
     }
 
+    /** 输出 OracleSelectQueryBlock 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、hintsSize 等，此分支使用 SELECT、ALL 等关键字。 */
     public boolean visit(OracleSelectQueryBlock x) {
         if (isPrettyFormat() && x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -400,6 +416,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 将 FROM、DUAL 等 SQL 片段写入访问器的输出。 */
     @Override
     protected void printFrom(SQLSelectQueryBlock x) {
         println();
@@ -416,6 +433,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         }
     }
 
+    /** 将 INTO 等 SQL 片段写入访问器的输出。 */
     private void printInto(OracleSelectQueryBlock x) {
         SQLExprTableSource into = x.getInto();
         if (into == null) {
@@ -433,6 +451,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         }
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 printModel 步骤。 */
     private void printModel(OracleSelectQueryBlock x) {
         ModelClause model = x.getModelClause();
         if (model == null) {
@@ -442,6 +461,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         model.accept(this);
     }
 
+    /** 输出 CheckOption 的 SQL 片段，涉及约束，此分支使用 CHECK OPTION 关键字。 */
     public boolean visit(CheckOption x) {
         print0(ucase ? "CHECK OPTION" : "check option");
         if (x.getConstraint() != null) {
@@ -452,6 +472,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ReadOnly 的 SQL 片段，涉及约束，此分支使用 READ ONLY 关键字。 */
     public boolean visit(ReadOnly x) {
         print0(ucase ? "READ ONLY" : "read only");
         if (x.getConstraint() != null) {
@@ -462,6 +483,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleSelectSubqueryTableSource 的 SQL 片段，涉及查询节点、pivot、unpivot 等。 */
     public boolean visit(OracleSelectSubqueryTableSource x) {
         print('(');
         this.indentCount++;
@@ -493,6 +515,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleSelectTableReference 的 SQL 片段，涉及 only、表达式、分区定义等。 */
     public boolean visit(OracleSelectTableReference x) {
         if (x.isOnly()) {
             print0(ucase ? "ONLY (" : "only (");
@@ -543,6 +566,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 将 AS OF 等 SQL 片段写入访问器的输出。 */
     private void printFlashback(SQLExpr flashback) {
         if (flashback == null) {
             return;
@@ -558,6 +582,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         }
     }
 
+    /** 输出 OracleUpdateStatement 的 SQL 片段，涉及提示列表、only、表来源等，此分支使用 UPDATE、SET 等关键字。 */
     public boolean visit(OracleUpdateStatement x) {
         print0(ucase ? "UPDATE " : "update ");
 
@@ -605,6 +630,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SampleClause 的 SQL 片段，涉及 block、percent、seedValue，此分支使用 SAMPLE、BLOCK 关键字。 */
     @Override
     public boolean visit(SampleClause x) {
         print0(ucase ? "SAMPLE " : "sample ");
@@ -626,6 +652,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 PartitionExtensionClause 的 SQL 片段，涉及 subPartition、分区定义、for，此分支使用 SUBPARTITION、PARTITION 关键字。 */
     @Override
     public boolean visit(PartitionExtensionClause x) {
         if (x.isSubPartition()) {
@@ -677,6 +704,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
 //
 //    }
 
+    /** 输出 OracleWithSubqueryEntry 的 SQL 片段，涉及别名、列清单、子查询等。 */
     @Override
     public boolean visit(OracleWithSubqueryEntry x) {
         print0(x.getAlias());
@@ -708,6 +736,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SearchClause 的 SQL 片段，涉及类型标记、子项列表、orderingColumn，此分支使用 SEARCH 关键字。 */
     @Override
     public boolean visit(SearchClause x) {
         print0(ucase ? "SEARCH " : "search ");
@@ -720,6 +749,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 CycleClause 的 SQL 片段，涉及 aliases、mark、值等，此分支使用 CYCLE 关键字。 */
     @Override
     public boolean visit(CycleClause x) {
         print0(ucase ? "CYCLE " : "cycle ");
@@ -734,6 +764,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleBinaryFloatExpr 的 SQL 片段，涉及值。 */
     @Override
     public boolean visit(OracleBinaryFloatExpr x) {
         if (x != null && x.getValue() != null) {
@@ -743,6 +774,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleBinaryDoubleExpr 的 SQL 片段，涉及值。 */
     @Override
     public boolean visit(OracleBinaryDoubleExpr x) {
         if (x != null && x.getValue() != null) {
@@ -752,6 +784,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleIsSetExpr 的 SQL 片段，涉及 nestedTable。 */
     @Override
     public boolean visit(OracleIsSetExpr x) {
         x.getNestedTable().accept(this);
@@ -759,6 +792,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ReturnRowsClause 的 SQL 片段，涉及 all，此分支使用 RETURN ALL ROWS、RETURN UPDATED ROWS 关键字。 */
     @Override
     public boolean visit(ReturnRowsClause x) {
         if (x.isAll()) {
@@ -769,6 +803,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ModelClause 的 SQL 片段，涉及 cellReferenceOptions、returnRowsClause、referenceModelClauses 等，此分支使用 MODEL 关键字。 */
     @Override
     public boolean visit(ModelClause x) {
         print0(ucase ? "MODEL" : "model");
@@ -795,6 +830,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 MainModelClause 的 SQL 片段，涉及 mainModelName、modelColumnClause、cellReferenceOptions 等。 */
     @Override
     public boolean visit(MainModelClause x) {
         if (x.getMainModelName() != null) {
@@ -816,6 +852,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ModelColumnClause 的 SQL 片段，涉及 queryPartitionClause、dimensionByColumns、measuresColumns。 */
     @Override
     public boolean visit(ModelColumnClause x) {
         if (x.getQueryPartitionClause() != null) {
@@ -834,6 +871,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 QueryPartitionClause 的 SQL 片段，涉及 exprList 列表。 */
     @Override
     public boolean visit(QueryPartitionClause x) {
         print0(ucase ? "PARTITION BY (" : "partition by (");
@@ -842,6 +880,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ModelColumn 的 SQL 片段，涉及表达式、别名。 */
     @Override
     public boolean visit(ModelColumn x) {
         x.getExpr().accept(this);
@@ -852,6 +891,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ModelRulesClause 的 SQL 片段，涉及选项集合、iterate、until 等，此分支使用 RULES 关键字。 */
     @Override
     public boolean visit(ModelRulesClause x) {
         if (x.getOptions().size() > 0) {
@@ -881,6 +921,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
 
     }
 
+    /** 输出 CellAssignmentItem 的 SQL 片段，涉及选项、cellAssignment、ORDER BY 排序子句等。 */
     @Override
     public boolean visit(CellAssignmentItem x) {
         if (x.getOption() != null) {
@@ -901,6 +942,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 CellAssignment 的 SQL 片段，涉及 measureColumn、conditions。 */
     @Override
     public boolean visit(CellAssignment x) {
         x.getMeasureColumn().accept(this);
@@ -910,6 +952,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleReturningClause 的 SQL 片段，涉及子项列表、值列表，此分支使用 RETURNING 关键字。 */
     @Override
     public boolean visit(OracleReturningClause x) {
         print0(ucase ? "RETURNING " : "returning ");
@@ -920,6 +963,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleInsertStatement 的 SQL 片段，涉及提示列表、表来源、列清单等，此分支使用 INSERT、INTO 等关键字。 */
     @Override
     public boolean visit(OracleInsertStatement x) {
         //visit((SQLInsertStatement) x);
@@ -961,6 +1005,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 InsertIntoClause 的 SQL 片段，涉及表来源、列清单、值列表等，此分支使用 INTO、VALUES 关键字。 */
     @Override
     public boolean visit(InsertIntoClause x) {
         print0(ucase ? "INTO " : "into ");
@@ -998,6 +1043,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleMultiInsertStatement 的 SQL 片段，涉及提示列表、选项、entries 等，此分支使用 INSERT 关键字。 */
     @Override
     public boolean visit(OracleMultiInsertStatement x) {
         print0(ucase ? "INSERT " : "insert ");
@@ -1024,6 +1070,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ConditionalInsertClause 的 SQL 片段，涉及子项列表、elseItem，此分支使用 ELSE 关键字。 */
     @Override
     public boolean visit(ConditionalInsertClause x) {
         for (int i = 0, size = x.getItems().size(); i < size; ++i) {
@@ -1048,6 +1095,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 ConditionalInsertClauseItem 的 SQL 片段，涉及 WHEN 条件、THEN 分支，此分支使用 WHEN 关键字。 */
     @Override
     public boolean visit(ConditionalInsertClauseItem x) {
         print0(ucase ? "WHEN " : "when ");
@@ -1060,6 +1108,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleLockTableStatement 的 SQL 片段，涉及表节点、分区定义、lockMode 等，此分支使用 LOCK TABLE、NOWAIT 等关键字。 */
     @Override
     public boolean visit(OracleLockTableStatement x) {
         print0(ucase ? "LOCK TABLE " : "lock table ");
@@ -1081,6 +1130,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterSessionStatement 的 SQL 片段，涉及子项列表，此分支使用 ALTER SESSION SET 关键字。 */
     @Override
     public boolean visit(OracleAlterSessionStatement x) {
         print0(ucase ? "ALTER SESSION SET " : "alter session set ");
@@ -1088,6 +1138,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleDatetimeExpr 的 SQL 片段，涉及表达式、timeZone，此分支使用 LOCAL 关键字。 */
     @Override
     public boolean visit(OracleDatetimeExpr x) {
         x.getExpr().accept(this);
@@ -1106,6 +1157,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleSysdateExpr 的 SQL 片段，涉及选项，此分支使用 SYSDATE 关键字。 */
     @Override
     public boolean visit(OracleSysdateExpr x) {
         print0(ucase ? "SYSDATE" : "sysdate");
@@ -1116,6 +1168,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleArgumentExpr 的 SQL 片段，涉及 argumentName、值。 */
     @Override
     public boolean visit(OracleArgumentExpr x) {
         print0(x.getArgumentName());
@@ -1124,6 +1177,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleSetTransactionStatement 的 SQL 片段，涉及 readOnly、名称节点，此分支使用 SET TRANSACTION READ ONLY、SET TRANSACTION 关键字。 */
     @Override
     public boolean visit(OracleSetTransactionStatement x) {
         if (x.isReadOnly()) {
@@ -1140,6 +1194,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleExplainStatement 的 SQL 片段，涉及 statementId、INTO 目标、语句对象，此分支使用 EXPLAIN PLAN、INTO 等关键字。 */
     @Override
     public boolean visit(OracleExplainStatement x) {
         print0(ucase ? "EXPLAIN PLAN" : "explain plan");
@@ -1165,6 +1220,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLAlterProcedureStatement 的 SQL 片段，涉及名称节点、compile、reuseSettings，此分支使用 ALTER PROCEDURE 关键字。 */
     @Override
     public boolean visit(SQLAlterProcedureStatement x) {
         print0(ucase ? "ALTER PROCEDURE " : "alter procedure ");
@@ -1178,6 +1234,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTableDropPartition 的 SQL 片段，涉及名称节点，此分支使用 DROP PARTITION 关键字。 */
     @Override
     public boolean visit(OracleAlterTableDropPartition x) {
         print0(ucase ? "DROP PARTITION " : "drop partition ");
@@ -1185,6 +1242,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLAlterTableStatement 的 SQL 片段，涉及子项列表、名称节点、updateGlobalIndexes，此分支使用 RENAME、ALTER TABLE 等关键字。 */
     @Override
     public boolean visit(SQLAlterTableStatement x) {
         if (x.getItems().size() == 1) {
@@ -1215,6 +1273,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTableTruncatePartition 的 SQL 片段，涉及名称节点，此分支使用 TRUNCATE PARTITION 关键字。 */
     @Override
     public boolean visit(OracleAlterTableTruncatePartition x) {
         print0(ucase ? "TRUNCATE PARTITION " : "truncate partition ");
@@ -1222,6 +1281,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 TableSpaceItem 的 SQL 片段，涉及 tablespace，此分支使用 TABLESPACE 关键字。 */
     @Override
     public boolean visit(TableSpaceItem x) {
         print0(ucase ? "TABLESPACE " : "tablespace ");
@@ -1229,6 +1289,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 UpdateIndexesClause 的 SQL 片段，涉及子项列表，此分支使用 UPDATE INDEXES 关键字。 */
     @Override
     public boolean visit(UpdateIndexesClause x) {
         print0(ucase ? "UPDATE INDEXES" : "update indexes");
@@ -1240,6 +1301,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTableSplitPartition 的 SQL 片段，涉及名称节点、at、INTO 目标等，此分支使用 SPLIT PARTITION 关键字。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition x) {
         print0(ucase ? "SPLIT PARTITION " : "split partition ");
@@ -1272,6 +1334,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 NestedTablePartitionSpec 的 SQL 片段，涉及分区定义、segmentAttributeItems，此分支使用 PARTITION 关键字。 */
     @Override
     public boolean visit(NestedTablePartitionSpec x) {
         print0(ucase ? "PARTITION " : "partition ");
@@ -1283,6 +1346,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTableModify 的 SQL 片段，涉及列清单。 */
     @Override
     public boolean visit(OracleAlterTableModify x) {
         print0(ucase ? "MODIFY (" : "modify (");
@@ -1302,6 +1366,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleCreateIndexStatement 的 SQL 片段，涉及类型标记、名称节点、cluster 等，此分支使用 CREATE、INDEX 等关键字。 */
     @Override
     public boolean visit(OracleCreateIndexStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -1403,6 +1468,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleForStatement 的 SQL 片段，涉及 all、索引、reverse 等，此分支使用 FORALL、FOR 等关键字。 */
     @Override
     public boolean visit(OracleForStatement x) {
         boolean all = x.isAll();
@@ -1451,6 +1517,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLIfStatement.Else 的 SQL 片段，涉及语句列表，此分支使用 ELSE 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.Else x) {
         print0(ucase ? "ELSE" : "else");
@@ -1469,6 +1536,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLIfStatement.ElseIf 的 SQL 片段，涉及条件表达式、语句列表，此分支使用 ELSIF 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.ElseIf x) {
         print0(ucase ? "ELSIF " : "elsif ");
@@ -1486,6 +1554,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLIfStatement 的 SQL 片段，涉及条件表达式、语句列表、elseIfList 列表等，此分支使用 IF、THEN 等关键字。 */
     @Override
     public boolean visit(SQLIfStatement x) {
         print0(ucase ? "IF " : "if ");
@@ -1523,6 +1592,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleRangeExpr 的 SQL 片段，涉及 lowBound、upBound。 */
     @Override
     public boolean visit(OracleRangeExpr x) {
         x.getLowBound().accept(this);
@@ -1531,6 +1601,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 按 SQLBlockStatement 等对象类型分派，相关处理可继续读 print0、printExpr。 */
     protected void visitColumnDefault(SQLColumnDefinition x) {
         if (x.getParent() instanceof SQLBlockStatement) {
             print0(" := ");
@@ -1540,6 +1611,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         printExpr(x.getDefaultExpr(), false);
     }
 
+    /** 输出 OraclePrimaryKey 的 SQL 片段，涉及名称节点、列清单、rely 等，此分支使用 CONSTRAINT 关键字。 */
     @Override
     public boolean visit(OraclePrimaryKey x) {
         if (x.getName() != null) {
@@ -1572,6 +1644,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 将 EXCEPTIONS INTO 等 SQL 片段写入访问器的输出。 */
     protected void printConstraintState(OracleConstraint x) {
         this.indentCount++;
         if (x.getUsing() != null) {
@@ -1609,6 +1682,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         this.indentCount--;
     }
 
+    /** 输出 OracleCreateTableStatement 的 SQL 片段，涉及 of、oidIndex、organization 等，此分支使用 OF、IN_MEMORY_METADATA 等关键字。 */
     @Override
     public boolean visit(OracleCreateTableStatement x) {
         printCreateTable(x, false);
@@ -1718,6 +1792,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleStorageClause 的 SQL 片段，涉及 initial、next、minExtents 等，此分支使用 INITIAL、NEXT 等关键字。 */
     @Override
     public boolean visit(OracleStorageClause x) {
         print0(ucase ? "STORAGE (" : "storage (");
@@ -1811,6 +1886,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleGotoStatement 的 SQL 片段，涉及 label，此分支使用 GOTO 关键字。 */
     @Override
     public boolean visit(OracleGotoStatement x) {
         print0(ucase ? "GOTO " : "GOTO ");
@@ -1818,6 +1894,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleLabelStatement 的 SQL 片段，涉及 label。 */
     @Override
     public boolean visit(OracleLabelStatement x) {
         print0("<<");
@@ -1826,6 +1903,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTriggerStatement 的 SQL 片段，涉及名称节点、compile、enable，此分支使用 ALTER TRIGGER、ENABLE 等关键字。 */
     @Override
     public boolean visit(OracleAlterTriggerStatement x) {
         print0(ucase ? "ALTER TRIGGER " : "alter trigger ");
@@ -1845,6 +1923,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterSynonymStatement 的 SQL 片段，涉及名称节点、compile、enable，此分支使用 ALTER SYNONYM、ENABLE 等关键字。 */
     @Override
     public boolean visit(OracleAlterSynonymStatement x) {
         print0(ucase ? "ALTER SYNONYM " : "alter synonym ");
@@ -1877,6 +1956,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
 //
 //    }
 
+    /** 输出 OracleAlterViewStatement 的 SQL 片段，涉及名称节点、compile、enable，此分支使用 ALTER VIEW、ENABLE 等关键字。 */
     @Override
     public boolean visit(OracleAlterViewStatement x) {
         print0(ucase ? "ALTER VIEW " : "alter view ");
@@ -1896,6 +1976,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTableMoveTablespace 的 SQL 片段，涉及名称节点。 */
     @Override
     public boolean visit(OracleAlterTableMoveTablespace x) {
         print0(ucase ? " MOVE TABLESPACE " : " move tablespace ");
@@ -1903,6 +1984,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTableRowMovement 的 SQL 片段，涉及 enable。 */
     @Override
     public boolean visit(OracleAlterTableRowMovement x) {
         if (x.isEnable()) {
@@ -1914,6 +1996,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTableShrinkSpace 的 SQL 片段，涉及 compact、级联标志、check，此分支使用 COMPACT、CASCADE 等关键字。 */
     @Override
     public boolean visit(OracleAlterTableShrinkSpace x) {
         print0(ucase ? " SHRINK SPACE " : " shrink space ");
@@ -1933,6 +2016,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterSummaryStatement 的 SQL 片段，涉及名称节点、compile，此分支使用 ALTER SUMMARY 关键字。 */
     @Override
     public boolean visit(OracleAlterSummaryStatement x) {
         print0(ucase ? "ALTER SUMMARY " : "alter summary ");
@@ -1946,6 +2030,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleFileSpecification 的 SQL 片段，涉及 fileNames、size、autoExtendOff 等。 */
     @Override
     public boolean visit(OracleFileSpecification x) {
         printAndAccept(x.getFileNames(), ", ");
@@ -1964,6 +2049,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTablespaceAddDataFile 的 SQL 片段，涉及 files，此分支使用 ADD DATAFILE 关键字。 */
     @Override
     public boolean visit(OracleAlterTablespaceAddDataFile x) {
         print0(ucase ? "ADD DATAFILE" : "add datafile");
@@ -1976,6 +2062,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterTablespaceStatement 的 SQL 片段，涉及名称节点、子项，此分支使用 ALTER TABLESPACE 关键字。 */
     @Override
     public boolean visit(OracleAlterTablespaceStatement x) {
         print0(ucase ? "ALTER TABLESPACE " : "alter tablespace ");
@@ -1985,6 +2072,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLTruncateStatement 的 SQL 片段，涉及 tableSources、purgeSnapshotLog、dropStorage 等，此分支使用 TRUNCATE TABLE 关键字。 */
     @Override
     public boolean visit(SQLTruncateStatement x) {
         print0(ucase ? "TRUNCATE TABLE " : "truncate table ");
@@ -2001,6 +2089,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleExitStatement 的 SQL 片段，涉及 label、WHEN 条件，此分支使用 EXIT 关键字。 */
     @Override
     public boolean visit(OracleExitStatement x) {
         print0(ucase ? "EXIT" : "exit");
@@ -2017,6 +2106,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleContinueStatement 的 SQL 片段，涉及 label、WHEN 条件，此分支使用 CONTINUE 关键字。 */
     @Override
     public boolean visit(OracleContinueStatement x) {
         print0(ucase ? "CONTINUE" : "continue");
@@ -2034,6 +2124,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleRaiseStatement 的 SQL 片段，涉及 exception，此分支使用 RAISE 关键字。 */
     @Override
     public boolean visit(OracleRaiseStatement x) {
         print0(ucase ? "RAISE" : "raise");
@@ -2045,6 +2136,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLSavePointStatement 的 SQL 片段，涉及名称节点，此分支使用 SAVEPOINT 关键字。 */
     @Override
     public boolean visit(SQLSavePointStatement x) {
         print0(ucase ? "SAVEPOINT" : "savepoint");
@@ -2055,6 +2147,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 将 PIPELINED、DETERMINISTIC、IS 等 SQL 片段写入访问器的输出。 */
     @Override
     protected void printCreateFunctionBody(SQLCreateFunctionStatement x) {
         String wrappedSource = x.getWrappedSource();
@@ -2128,6 +2221,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         }
     }
 
+    /** 输出 OracleCreateDatabaseDbLinkStatement 的 SQL 片段，涉及 shared、public、名称节点等，此分支使用 CREATE、SHARE 等关键字。 */
     @Override
     public boolean visit(OracleCreateDatabaseDbLinkStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -2170,6 +2264,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleDropDbLinkStatement 的 SQL 片段，涉及 public、名称节点，此分支使用 DROP、PUBLIC 等关键字。 */
     @Override
     public boolean visit(OracleDropDbLinkStatement x) {
         print0(ucase ? "DROP " : "drop ");
@@ -2182,6 +2277,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLCharacterDataType 的 SQL 片段，涉及名称节点、实参列表、charType。 */
     public boolean visit(SQLCharacterDataType x) {
         print0(x.getName());
         final List<SQLExpr> arguments = x.getArguments();
@@ -2198,6 +2294,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleDataTypeIntervalYear 的 SQL 片段，涉及名称节点、实参列表。 */
     @Override
     public boolean visit(OracleDataTypeIntervalYear x) {
         print0(x.getName());
@@ -2212,6 +2309,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleDataTypeIntervalDay 的 SQL 片段，涉及名称节点、实参列表、fractionalSeconds。 */
     @Override
     public boolean visit(OracleDataTypeIntervalDay x) {
         print0(x.getName());
@@ -2232,6 +2330,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleUsingIndexClause 的 SQL 片段，涉及索引、computeStatistics、enable 等，此分支使用 USING INDEX、COMPUTE STATISTICS 等关键字。 */
     @Override
     public boolean visit(OracleUsingIndexClause x) {
         print0(ucase ? "USING INDEX" : "using index");
@@ -2272,6 +2371,9 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /**
+     * 输出 OracleLobStorageClause 的 SQL 片段，涉及子项列表、secureFile、basicFile 等，此分支使用 ENABLE STORAGE IN ROW、DISABLE STORAGE IN ROW 等关键字。
+     */
     @Override
     public boolean visit(OracleLobStorageClause x) {
         print0(ucase ? "LOB (" : "lob (");
@@ -2339,6 +2441,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleUnique 的 SQL 片段。 */
     @Override
     public boolean visit(OracleUnique x) {
         visit((SQLUnique) x);
@@ -2347,6 +2450,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleForeignKey 的 SQL 片段。 */
     @Override
     public boolean visit(OracleForeignKey x) {
         visit((SQLForeignKeyImpl) x);
@@ -2355,6 +2459,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleCheck 的 SQL 片段。 */
     @Override
     public boolean visit(OracleCheck x) {
         visit((SQLCheck) x);
@@ -2368,6 +2473,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         print0(ucase ? " CASCADE CONSTRAINTS" : " cascade constraints");
     }
 
+    /** 输出 SQLCharExpr 的 SQL 片段，涉及文本，此分支使用 NULL 关键字。 */
     public boolean visit(SQLCharExpr x, boolean parameterized) {
         if (x.getText() != null && x.getText().length() == 0) {
             print0(ucase ? "NULL" : "null");
@@ -2378,6 +2484,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleSupplementalIdKey 的 SQL 片段，涉及 all、primaryKey、唯一性约束等，此分支使用 ALL、PRIMARY KEY 等关键字。 */
     @Override
     public boolean visit(OracleSupplementalIdKey x) {
         print0(ucase ? "SUPPLEMENTAL LOG DATA (" : "supplemental log data (");
@@ -2425,6 +2532,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleSupplementalLogGrp 的 SQL 片段，涉及分组子句、列清单、always，此分支使用 SUPPLEMENTAL LOG GROUP 关键字。 */
     @Override
     public boolean visit(OracleSupplementalLogGrp x) {
         print0(ucase ? "SUPPLEMENTAL LOG GROUP " : "supplemental log group ");
@@ -2438,6 +2546,9 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /**
+     * 输出 OracleCreateTableStatement.Organization 的 SQL 片段，涉及类型标记、pctthreshold、externalType 等，此分支使用 ORGANIZATION、PCTTHRESHOLD 等关键字。
+     */
     public boolean visit(OracleCreateTableStatement.Organization x) {
         String type = x.getType();
 
@@ -2499,6 +2610,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleCreateTableStatement.OIDIndex 的 SQL 片段，涉及名称节点，此分支使用 OIDINDEX 关键字。 */
     public boolean visit(OracleCreateTableStatement.OIDIndex x) {
         print0(ucase ? "OIDINDEX" : "oidindex");
 
@@ -2515,6 +2627,9 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /**
+     * 输出 OracleCreatePackageStatement 的 SQL 片段，涉及 orReplace、主体、名称节点等，此分支使用 CREATE OR REPLACE PACKAGE、CREATE PACKAGE 等关键字。
+     */
     @Override
     public boolean visit(OracleCreatePackageStatement x) {
         if (x.isOrReplace()) {
@@ -2555,6 +2670,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLAssignItem 的 SQL 片段，涉及目标节点、值。 */
     @Override
     public boolean visit(SQLAssignItem x) {
         x.getTarget().accept(this);
@@ -2563,6 +2679,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleExecuteImmediateStatement 的 SQL 片段，涉及 dynamicSql、INTO 目标、实参列表等，此分支使用 EXECUTE IMMEDIATE 关键字。 */
     @Override
     public boolean visit(OracleExecuteImmediateStatement x) {
         print0(ucase ? "EXECUTE IMMEDIATE " : "execute immediate ");
@@ -2588,6 +2705,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleTreatExpr 的 SQL 片段，涉及表达式、ref、类型标记，此分支使用 REF 关键字。 */
     @Override
     public boolean visit(OracleTreatExpr x) {
         print0(ucase ? "TREAT (" : "treat (");
@@ -2601,6 +2719,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleCreateSynonymStatement 的 SQL 片段，涉及 orReplace、public、名称节点等，此分支使用 CREATE OR REPLACE、CREATE 等关键字。 */
     @Override
     public boolean visit(OracleCreateSynonymStatement x) {
         if (x.isOrReplace()) {
@@ -2623,6 +2742,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleCreateTypeStatement 的 SQL 片段，涉及 orReplace、主体、名称节点等，此分支使用 CREATE OR REPLACE TYPE、CREATE TYPE 等关键字。 */
     @Override
     public boolean visit(OracleCreateTypeStatement x) {
         if (x.isOrReplace()) {
@@ -2745,6 +2865,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OraclePipeRowStatement 的 SQL 片段，涉及参数列表。 */
     @Override
     public boolean visit(OraclePipeRowStatement x) {
         print0(ucase ? "PIPE ROW(" : "pipe row(");
@@ -2753,6 +2874,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleIsOfTypeExpr 的 SQL 片段，涉及表达式、types，此分支使用 ONLY 关键字。 */
     @Override
     public boolean visit(OracleIsOfTypeExpr x) {
         printExpr(x.getExpr());
@@ -2774,6 +2896,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleRunStatement 的 SQL 片段，涉及表达式。 */
     @Override
     public boolean visit(OracleRunStatement x) {
         print0("@@");
@@ -2781,6 +2904,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleXmlColumnProperties 的 SQL 片段，涉及列节点、存储设置、allowNonSchema 等，此分支使用 XMLTYPE 关键字。 */
     @Override
     public boolean visit(OracleXmlColumnProperties x) {
         print0(ucase ? "XMLTYPE " : "xmltype ");
@@ -2812,6 +2936,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLExprTableSource 的 SQL 片段，涉及表达式、sampling、别名等。 */
     @Override
     public boolean visit(SQLExprTableSource x) {
         printTableSourceExpr(x.getExpr());
@@ -2852,11 +2977,13 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 访问 OracleXmlColumnProperties.OracleXMLTypeStorage 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleXmlColumnProperties.OracleXMLTypeStorage x) {
         return false;
     }
 
+    /** 输出 SQLSubPartition 的 SQL 片段。 */
     public boolean visit(SQLSubPartition x) {
         super.visit(x);
         incrementIndent();
@@ -2865,6 +2992,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLPartitionValue 的 SQL 片段。 */
     public boolean visit(SQLPartitionValue x) {
         super.visit(x);
         incrementIndent();
@@ -2873,11 +3001,13 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 结束 SQLDropUserStatement 的访问，将收尾处理交给父访问器。 */
     @Override
     public void endVisit(SQLDropUserStatement x) {
         super.endVisit(x);
     }
 
+    /** 输出 SQLDropUserStatement 的 SQL 片段，涉及 IF EXISTS 标志、users、级联标志，此分支使用 DROP USER、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropUserStatement x) {
         print0(ucase ? "DROP USER " : "drop user ");
@@ -2891,6 +3021,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleAlterPackageStatement 的 SQL 片段，涉及名称节点、compile、pack 等，此分支使用 ALTER PACKAGE 关键字。 */
     @Override
     public boolean visit(OracleAlterPackageStatement x) {
         print0(ucase ? "ALTER PACKAGE " : "alter package ");
@@ -2911,6 +3042,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleDropPackageStatement 的 SQL 片段，涉及名称节点、主体，此分支使用 DROP PACKAGE、BODY 关键字。 */
     @Override
     public boolean visit(OracleDropPackageStatement x) {
         print0(ucase ? "DROP PACKAGE " : "drop package ");
@@ -2921,12 +3053,14 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 OracleCreateTableSpaceStatement 的 SQL 片段，涉及 SQL 文本。 */
     @Override
     public boolean visit(OracleCreateTableSpaceStatement x) {
         print0(ucase ? x.getSql().toUpperCase() : x.getSql().toLowerCase());
         return false;
     }
 
+    /** 输出 SQLPartitionSingle 的 SQL 片段。 */
     @Override
     public boolean visit(SQLPartitionSingle x) {
         if (x instanceof OraclePartitionSingle) {
@@ -2935,6 +3069,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return super.visit(x);
     }
 
+    /** 输出 OraclePartitionSingle 的 SQL 片段，涉及名称节点、值列表、subPartitionsCount 计数等，此分支使用 DBPARTITION、TBPARTITION 等关键字。 */
     public boolean visit(OraclePartitionSingle x) {
         boolean isDbPartiton = false, isTbPartition = false;
         final SQLObject parent = x.getParent();
@@ -2995,6 +3130,7 @@ public class OracleOutputVisitor extends SQLASTOutputVisitor implements OracleAS
         return false;
     }
 
+    /** 输出 SQLMergeStatement.WhenDelete 的 SQL 片段，涉及否定标志、WHERE 筛选条件，此分支使用 DELETE 关键字。 */
     @Override
     public boolean visit(SQLMergeStatement.WhenDelete x) {
         print0(ucase ? "DELETE" : "delete");

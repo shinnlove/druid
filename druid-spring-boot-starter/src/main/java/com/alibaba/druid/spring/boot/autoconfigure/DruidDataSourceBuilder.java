@@ -22,11 +22,14 @@ import org.springframework.core.env.Environment;
  * @author lihengming [89921218@qq.com]
  */
 public class DruidDataSourceBuilder {
+    /** 构造 DruidDataSourceBuilder 时会创建 DruidDataSourceBuilder。 */
     public static DruidDataSourceBuilder create() {
         return new DruidDataSourceBuilder();
     }
 
     /**
+     * 构造 DruidDataSource 时会创建 DruidDataSourceWrapper。
+     *
      * For build multiple DruidDataSource, detail see document.
      * <p>
      * -------
@@ -37,6 +40,8 @@ public class DruidDataSourceBuilder {
     }
 
     /**
+     * 构造 DruidDataSource 时会创建 DruidDataSourceWrapper。
+     *
      * For issue #1796, use Spring Environment by specify configuration properties prefix to build DruidDataSource.
      * <p>
      * 这是为了兼容 Spring Boot 1.X 中 .properties 内配置属性不能按照配置声明顺序进行绑定，进而导致配置出错（issue #1796 ）而提供的方法。

@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.wall;
 
+/** 定义 Violation 的调用契约。从 getErrorCode、getMessage、toString 可定位实现端需要提供的操作。 */
 public interface Violation {
     int getErrorCode();
 

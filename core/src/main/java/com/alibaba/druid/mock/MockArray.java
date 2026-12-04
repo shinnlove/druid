@@ -20,6 +20,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Map;
 
+/** 为测试或演示提供 MockArray，使上层可以在可控的 JDBC 调用环境中运行。对象持有 baseType。 */
 public class MockArray implements Array {
     private int baseType;
 
@@ -31,6 +32,7 @@ public class MockArray implements Array {
         return null;
     }
 
+    /** 读取 MockArray 保存的 baseType 数值。 */
     @Override
     public int getBaseType() throws SQLException {
         return baseType;
@@ -56,21 +58,25 @@ public class MockArray implements Array {
         return null;
     }
 
+    /** 返回 MockResultSet 实例，供调用方继续使用。 */
     @Override
     public ResultSet getResultSet() throws SQLException {
         return new MockResultSet(null);
     }
 
+    /** 返回 MockResultSet 实例，供调用方继续使用。 */
     @Override
     public ResultSet getResultSet(Map<String, Class<?>> map) throws SQLException {
         return new MockResultSet(null);
     }
 
+    /** 返回 MockResultSet 实例，供调用方继续使用。 */
     @Override
     public ResultSet getResultSet(long index, int count) throws SQLException {
         return new MockResultSet(null);
     }
 
+    /** 返回 MockResultSet 实例，供调用方继续使用。 */
     @Override
     public ResultSet getResultSet(long index, int count, Map<String, Class<?>> map) throws SQLException {
         return new MockResultSet(null);

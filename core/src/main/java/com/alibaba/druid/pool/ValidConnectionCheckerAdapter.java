@@ -25,6 +25,8 @@ import java.sql.Statement;
 import java.util.Properties;
 
 /**
+ * 提供连接存活检查器的公共适配逻辑，具体数据库检查器可以继承。
+ *
  * @author wenshao [szujobs@hotmail.com]
  * @since 0.2.21
  */
@@ -37,6 +39,7 @@ public class ValidConnectionCheckerAdapter implements ValidConnectionChecker {
         return execValidQuery(conn, query, validationQueryTimeout);
     }
 
+    /** 本方法向 isValidConnection 等本类调用点返回 boolean。 */
     public static boolean execValidQuery(Connection conn, String query, int validationQueryTimeout) throws Exception {
         // using raw connection for createStatement to speed up validation by skipping all filters.
         Connection rawConn;
@@ -75,6 +78,7 @@ public class ValidConnectionCheckerAdapter implements ValidConnectionChecker {
         }
     }
 
+    /** 默认适配器为 configFromProperties 保留空实现，扩展只需覆盖关心的回调。 */
     @Override
     public void configFromProperties(Properties properties) {
     }

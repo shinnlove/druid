@@ -19,11 +19,13 @@ import java.util.*;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+/** ProfileStat 将 entries、lock 保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 public class ProfileStat {
     private Map<ProfileEntryKey, ProfileEntryStat> entries = new LinkedHashMap<ProfileEntryKey, ProfileEntryStat>(4);
 
     private ReadWriteLock lock = new ReentrantReadWriteLock();
 
+    /** 返回对象持有的 entries 映射，调用方取得的是同一个容器引用。 */
     public Map<ProfileEntryKey, ProfileEntryStat> getEntries() {
         return entries;
     }
@@ -44,6 +46,7 @@ public class ProfileStat {
         }
     }
 
+    /** 在锁保护下读取 getProfileEntry 所需的状态，退出时释放锁。 */
     private ProfileEntryStat getProfileEntry(ProfileEntryKey entryKey) {
         lock.readLock().lock();
         try {
@@ -80,6 +83,7 @@ public class ProfileStat {
         return list;
     }
 
+    /** 在锁保护下读取 getStatValue 所需的状态，退出时释放锁。 */
     public List<ProfileEntryStatValue> getStatValue(boolean reset) {
         List<ProfileEntryStatValue> list = new ArrayList<ProfileEntryStatValue>();
 

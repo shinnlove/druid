@@ -13,116 +13,139 @@ import java.time.LocalDateTime;
 public class MySQL8DateTimeResultSetMetaData implements ResultSetMetaData {
     private ResultSetMetaData resultSetMetaData;
 
+    /** 初始化 MySQL8DateTimeResultSetMetaData，保存 resultSetMetaData。 */
     public MySQL8DateTimeResultSetMetaData(ResultSetMetaData resultSetMetaData) {
         super();
         this.resultSetMetaData = resultSetMetaData;
     }
 
+    /** 由 resultSetMetaData.unwrap 完成返回值计算。 */
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
         return resultSetMetaData.unwrap(iface);
     }
 
+    /** 由 resultSetMetaData.getColumnCount 完成返回值计算。 */
     @Override
     public int getColumnCount() throws SQLException {
         return resultSetMetaData.getColumnCount();
     }
 
+    /** 由 resultSetMetaData.isAutoIncrement 完成返回值计算。 */
     @Override
     public boolean isAutoIncrement(int column) throws SQLException {
         return resultSetMetaData.isAutoIncrement(column);
     }
 
+    /** 由 resultSetMetaData.isCaseSensitive 完成返回值计算。 */
     @Override
     public boolean isCaseSensitive(int column) throws SQLException {
         return resultSetMetaData.isCaseSensitive(column);
     }
 
+    /** 由 resultSetMetaData.isSearchable 完成返回值计算。 */
     @Override
     public boolean isSearchable(int column) throws SQLException {
         return resultSetMetaData.isSearchable(column);
     }
 
+    /** 由 resultSetMetaData.isWrapperFor 完成返回值计算。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         return resultSetMetaData.isWrapperFor(iface);
     }
 
+    /** 由 resultSetMetaData.isCurrency 完成返回值计算。 */
     @Override
     public boolean isCurrency(int column) throws SQLException {
         return resultSetMetaData.isCurrency(column);
     }
 
+    /** 由 resultSetMetaData.isNullable 完成返回值计算。 */
     @Override
     public int isNullable(int column) throws SQLException {
         return resultSetMetaData.isNullable(column);
     }
 
+    /** 由 resultSetMetaData.isSigned 完成返回值计算。 */
     @Override
     public boolean isSigned(int column) throws SQLException {
         return resultSetMetaData.isSigned(column);
     }
 
+    /** 由 resultSetMetaData.getColumnDisplaySize 完成返回值计算。 */
     @Override
     public int getColumnDisplaySize(int column) throws SQLException {
         return resultSetMetaData.getColumnDisplaySize(column);
     }
 
+    /** 由 resultSetMetaData.getColumnLabel 完成返回值计算。 */
     @Override
     public String getColumnLabel(int column) throws SQLException {
         return resultSetMetaData.getColumnLabel(column);
     }
 
+    /** 由 resultSetMetaData.getColumnName 完成返回值计算。 */
     @Override
     public String getColumnName(int column) throws SQLException {
         return resultSetMetaData.getColumnName(column);
     }
 
+    /** 由 resultSetMetaData.getSchemaName 完成返回值计算。 */
     @Override
     public String getSchemaName(int column) throws SQLException {
         return resultSetMetaData.getSchemaName(column);
     }
 
+    /** 由 resultSetMetaData.getPrecision 完成返回值计算。 */
     @Override
     public int getPrecision(int column) throws SQLException {
         return resultSetMetaData.getPrecision(column);
     }
 
+    /** 由 resultSetMetaData.getScale 完成返回值计算。 */
     @Override
     public int getScale(int column) throws SQLException {
         return resultSetMetaData.getScale(column);
     }
 
+    /** 由 resultSetMetaData.getTableName 完成返回值计算。 */
     @Override
     public String getTableName(int column) throws SQLException {
         return resultSetMetaData.getTableName(column);
     }
 
+    /** 由 resultSetMetaData.getCatalogName 完成返回值计算。 */
     @Override
     public String getCatalogName(int column) throws SQLException {
         return resultSetMetaData.getCatalogName(column);
     }
 
+    /** 由 resultSetMetaData.getColumnType 完成返回值计算。 */
     @Override
     public int getColumnType(int column) throws SQLException {
         return resultSetMetaData.getColumnType(column);
     }
 
+    /** 由 resultSetMetaData.getColumnTypeName 完成返回值计算。 */
     @Override
     public String getColumnTypeName(int column) throws SQLException {
         return resultSetMetaData.getColumnTypeName(column);
     }
 
+    /** 由 resultSetMetaData.isReadOnly 完成返回值计算。 */
     @Override
     public boolean isReadOnly(int column) throws SQLException {
         return resultSetMetaData.isReadOnly(column);
     }
 
+    /** 由 resultSetMetaData.isWritable 完成返回值计算。 */
     @Override
     public boolean isWritable(int column) throws SQLException {
         return resultSetMetaData.isWritable(column);
     }
 
+    /** 由 resultSetMetaData.isDefinitelyWritable 完成返回值计算。 */
     @Override
     public boolean isDefinitelyWritable(int column) throws SQLException {
         return resultSetMetaData.isDefinitelyWritable(column);

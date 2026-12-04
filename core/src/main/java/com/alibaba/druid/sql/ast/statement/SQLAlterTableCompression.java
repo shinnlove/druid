@@ -19,12 +19,14 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.ast.expr.SQLCharExpr;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE COMPRESSION 语法节点，保存名称节点。 */
 public class SQLAlterTableCompression extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLCharExpr name;
 
     public SQLAlterTableCompression() {
     }
 
+    /** 将当前 SQLAlterTableCompression 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -33,10 +35,12 @@ public class SQLAlterTableCompression extends SQLObjectImpl implements SQLAlterT
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLCharExpr 子结构。 */
     public SQLCharExpr getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLAlterTableCompression，使其能回溯所属语法结构。 */
     public void setName(SQLCharExpr name) {
         if (name != null) {
             name.setParent(this);

@@ -23,11 +23,14 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 
 /**
+ * 负责注册 HTTP 请求统计过滤器。路径映射与排除配置决定请求能否进入 WebStatFilter。
+ *
  * @author lihengming [89921218@qq.com]
  */
 @ConditionalOnWebApplication
 @ConditionalOnProperty(name = "spring.datasource.druid.web-stat-filter.enabled", havingValue = "true")
 public class DruidWebStatFilterConfiguration {
+    /** 使用 DruidStatProperties 创建 WebStatFilter 的容器注册信息，路径匹配和排除项决定哪些业务请求进入统计。 */
     @Bean
     public FilterRegistrationBean webStatFilterRegistrationBean(DruidStatProperties properties) {
         DruidStatProperties.WebStatFilter config = properties.getWebStatFilter();

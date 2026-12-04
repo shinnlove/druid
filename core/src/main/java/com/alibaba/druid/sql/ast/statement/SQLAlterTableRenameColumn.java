@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE RENAME COLUMN 语法节点，保存列节点、to。 */
 public class SQLAlterTableRenameColumn extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLName column;
     private SQLName to;
@@ -26,6 +27,7 @@ public class SQLAlterTableRenameColumn extends SQLObjectImpl implements SQLAlter
     public SQLAlterTableRenameColumn() {
     }
 
+    /** 将当前 SQLAlterTableRenameColumn 交给 SQLASTVisitor。访问器要求继续时，依次访问列节点、to，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -35,10 +37,12 @@ public class SQLAlterTableRenameColumn extends SQLObjectImpl implements SQLAlter
         visitor.endVisit(this);
     }
 
+    /** 取得列节点对应的 SQLName 子结构。 */
     public SQLName getColumn() {
         return column;
     }
 
+    /** 设置列节点，并把传入子节点的父引用指向当前 SQLAlterTableRenameColumn，使其能回溯所属语法结构。 */
     public void setColumn(SQLName column) {
         if (column != null) {
             column.setParent(this);
@@ -46,10 +50,12 @@ public class SQLAlterTableRenameColumn extends SQLObjectImpl implements SQLAlter
         this.column = column;
     }
 
+    /** 取得 to 对应的 SQLName 子结构。 */
     public SQLName getTo() {
         return to;
     }
 
+    /** 设置 to，并把传入子节点的父引用指向当前 SQLAlterTableRenameColumn，使其能回溯所属语法结构。 */
     public void setTo(SQLName to) {
         if (to != null) {
             to.setParent(this);

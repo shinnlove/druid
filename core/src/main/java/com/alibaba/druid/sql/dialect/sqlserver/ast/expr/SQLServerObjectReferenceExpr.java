@@ -29,6 +29,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.Collections;
 import java.util.List;
 
+/** sqlserver 方言的 SERVER OBJECT REFERENCE 表达式节点，保存 server、数据库名、模式名等。 */
 public class SQLServerObjectReferenceExpr extends SQLServerObjectImpl implements SQLServerExpr, SQLName {
     private String server;
     private String database;
@@ -40,6 +41,7 @@ public class SQLServerObjectReferenceExpr extends SQLServerObjectImpl implements
     public SQLServerObjectReferenceExpr() {
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     public SQLServerObjectReferenceExpr(SQLExpr owner) {
         if (owner instanceof SQLIdentifierExpr) {
             this.database = ((SQLIdentifierExpr) owner).getName();
@@ -64,6 +66,7 @@ public class SQLServerObjectReferenceExpr extends SQLServerObjectImpl implements
         return server;
     }
 
+    /** 将通用访问器分派到 SQLServerASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     public void accept0(SQLASTVisitor v) {
         if (v instanceof SQLServerASTVisitor) {
@@ -71,6 +74,7 @@ public class SQLServerObjectReferenceExpr extends SQLServerObjectImpl implements
         }
     }
 
+    /** 将当前 SQLServerObjectReferenceExpr 交给 SQLServerASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(SQLServerASTVisitor visitor) {
         visitor.visit(this);
@@ -102,30 +106,37 @@ public class SQLServerObjectReferenceExpr extends SQLServerObjectImpl implements
         }
     }
 
+    /** 返回 server 字段，同一属性也由 SQLServerObjectReferenceExpr 访问。 */
     public String getServer() {
         return server;
     }
 
+    /** 更新 server，同一字段也在 SQLServerObjectReferenceExpr 中使用。 */
     public void setServer(String server) {
         this.server = server;
     }
 
+    /** 读取数据库名，结果来自当前对象的 database 字段。 */
     public String getDatabase() {
         return database;
     }
 
+    /** 更新数据库名，后续读取使用当前字段 database。 */
     public void setDatabase(String database) {
         this.database = database;
     }
 
+    /** 读取模式名，结果来自当前对象的 schema 字段。 */
     public String getSchema() {
         return schema;
     }
 
+    /** 更新模式名，后续读取使用当前字段 schema。 */
     public void setSchema(String schema) {
         this.schema = schema;
     }
 
+    /** 构造 SQLServerObjectReferenceExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLServerObjectReferenceExpr clone() {
         SQLServerObjectReferenceExpr x = new SQLServerObjectReferenceExpr();
 
@@ -139,6 +150,7 @@ public class SQLServerObjectReferenceExpr extends SQLServerObjectImpl implements
         return x;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public long nameHashCode64() {
         if (schemaHashCode64 == 0
                 && schema != null) {
@@ -168,6 +180,7 @@ public class SQLServerObjectReferenceExpr extends SQLServerObjectImpl implements
         return null;
     }
 
+    /** 按当前节点支持的结构返回子项，以便遍历者逐项处理。 */
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>emptyList();
     }

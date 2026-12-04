@@ -29,6 +29,8 @@ import java.util.Arrays;
 import java.util.Calendar;
 
 /**
+ * 业务端持有的预编译语句。执行查询时先校验所属连接状态，再调用内部 PreparedStatement，把结果包成受池管理的结果集，并把执行异常交回连接处理。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class DruidPooledPreparedStatement extends DruidPooledStatement implements PreparedStatement {
@@ -51,6 +53,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
 
     protected boolean pooled;
 
+    /** 初始化 DruidPooledPreparedStatement，保存 holder。 */
     public DruidPooledPreparedStatement(DruidPooledConnection conn,
                                         PreparedStatementHolder holder) throws SQLException {
         super(conn, holder.statement);
@@ -100,10 +103,12 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         currentFetchSize = defaultFetchSize;
     }
 
+    /** 向调用方提供当前对象持有的 PreparedStatementHolder，底层引用保存在 holder。 */
     public PreparedStatementHolder getPreparedStatementHolder() {
         return holder;
     }
 
+    /** 由 holder.getHitCount 完成返回值计算。 */
     public int getHitCount() {
         return holder.getHitCount();
     }
@@ -133,22 +138,27 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         super.setQueryTimeout(seconds);
     }
 
+    /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
     public String getSql() {
         return sql;
     }
 
+    /** 读取保存在 holder.key 的 PreparedStatementKey 值。 */
     public PreparedStatementKey getKey() {
         return holder.key;
     }
 
+    /** 向调用方提供当前对象持有的 PreparedStatement，底层引用保存在 stmt。 */
     public PreparedStatement getRawPreparedStatement() {
         return stmt;
     }
 
+    /** 向调用方提供当前对象持有的 PreparedStatement，底层引用保存在 stmt。 */
     public PreparedStatement getRawStatement() {
         return stmt;
     }
 
+    /** 处理 close 时通过 setMaxFieldSize、setMaxRows 等与关联对象交互。 */
     @Override
     public void close() throws SQLException {
         if (closed) {
@@ -187,18 +197,22 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         conn.closePoolableStatement(this);
     }
 
+    /** 读取 DruidPooledPreparedStatement 上保存的 pooled 标志。 */
     public boolean isPooled() {
         return pooled;
     }
 
+    /** 沿用父类 close 的实现。 */
     void closeInternal() throws SQLException {
         super.close();
     }
 
+    /** 将 closed 标志写入当前 DruidPooledPreparedStatement 实例。 */
     void setClosed(boolean value) {
         this.closed = value;
     }
 
+    /** 校验句柄后执行底层预编译查询，将 ResultSet 纳入池的资源跟踪。异常路径把错误交给连接处理，finally 结束本次执行状态。 */
     @Override
     public ResultSet executeQuery() throws SQLException {
         checkOpen();
@@ -229,6 +243,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeUpdate 等。 */
     @Override
     public int executeUpdate() throws SQLException {
         checkOpen();
@@ -248,6 +263,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNull。 */
     @Override
     public void setNull(int parameterIndex, int sqlType) throws SQLException {
         checkOpen();
@@ -259,6 +275,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBoolean。 */
     @Override
     public void setBoolean(int parameterIndex, boolean x) throws SQLException {
         checkOpen();
@@ -270,6 +287,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setByte。 */
     @Override
     public void setByte(int parameterIndex, byte x) throws SQLException {
         checkOpen();
@@ -281,6 +299,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setShort。 */
     @Override
     public void setShort(int parameterIndex, short x) throws SQLException {
         checkOpen();
@@ -292,6 +311,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setInt。 */
     @Override
     public void setInt(int parameterIndex, int x) throws SQLException {
         checkOpen();
@@ -303,6 +323,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setLong。 */
     @Override
     public void setLong(int parameterIndex, long x) throws SQLException {
         checkOpen();
@@ -314,6 +335,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setFloat。 */
     @Override
     public void setFloat(int parameterIndex, float x) throws SQLException {
         checkOpen();
@@ -325,6 +347,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setDouble。 */
     @Override
     public void setDouble(int parameterIndex, double x) throws SQLException {
         checkOpen();
@@ -336,6 +359,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBigDecimal。 */
     @Override
     public void setBigDecimal(int parameterIndex, BigDecimal x) throws SQLException {
         checkOpen();
@@ -347,6 +371,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setString。 */
     @Override
     public void setString(int parameterIndex, String x) throws SQLException {
         checkOpen();
@@ -358,6 +383,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBytes。 */
     @Override
     public void setBytes(int parameterIndex, byte[] x) throws SQLException {
         checkOpen();
@@ -369,6 +395,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setDate。 */
     @Override
     public void setDate(int parameterIndex, Date x) throws SQLException {
         checkOpen();
@@ -380,6 +407,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setTime。 */
     @Override
     public void setTime(int parameterIndex, Time x) throws SQLException {
         checkOpen();
@@ -391,6 +419,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setTimestamp。 */
     @Override
     public void setTimestamp(int parameterIndex, Timestamp x) throws SQLException {
         checkOpen();
@@ -402,6 +431,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setAsciiStream。 */
     @Override
     public void setAsciiStream(int parameterIndex, InputStream x, int length) throws SQLException {
         checkOpen();
@@ -413,6 +443,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setUnicodeStream。 */
     @Override
     @Deprecated
     public void setUnicodeStream(int parameterIndex, InputStream x, int length) throws SQLException {
@@ -425,6 +456,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBinaryStream。 */
     @Override
     public void setBinaryStream(int parameterIndex, InputStream x, int length) throws SQLException {
         checkOpen();
@@ -436,6 +468,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 clearParameters。 */
     @Override
     public void clearParameters() throws SQLException {
         checkOpen();
@@ -447,6 +480,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setObject。 */
     @Override
     public void setObject(int parameterIndex, Object x, int targetSqlType) throws SQLException {
         checkOpen();
@@ -458,6 +492,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setObject。 */
     @Override
     public void setObject(int parameterIndex, Object x) throws SQLException {
         checkOpen();
@@ -469,6 +504,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、execute 等。 */
     @Override
     public boolean execute() throws SQLException {
         checkOpen();
@@ -490,6 +526,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 本类 executeQuery、execute 会调用此方法，处理其中的 oracleSetRowPrefetch 步骤。 */
     protected void oracleSetRowPrefetch() throws SQLException {
         if (!conn.holder.dataSource.isOracle) {
             return;
@@ -529,6 +566,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 addBatch。 */
     @Override
     public void addBatch() throws SQLException {
         checkOpen();
@@ -540,6 +578,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 beforeExecute、executeBatch 等。 */
     public int[] executeBatch() throws SQLException {
         checkOpen();
 
@@ -558,6 +597,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setCharacterStream。 */
     @Override
     public void setCharacterStream(int parameterIndex, Reader reader, int length) throws SQLException {
         checkOpen();
@@ -569,6 +609,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setRef。 */
     @Override
     public void setRef(int parameterIndex, Ref x) throws SQLException {
         checkOpen();
@@ -580,6 +621,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBlob。 */
     @Override
     public void setBlob(int parameterIndex, Blob x) throws SQLException {
         checkOpen();
@@ -591,6 +633,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setClob。 */
     @Override
     public void setClob(int parameterIndex, Clob x) throws SQLException {
         checkOpen();
@@ -602,6 +645,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setArray。 */
     @Override
     public void setArray(int parameterIndex, Array x) throws SQLException {
         checkOpen();
@@ -613,6 +657,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createTransactionInfo、getMetaData。 */
     @Override
     public ResultSetMetaData getMetaData() throws SQLException {
         checkOpen();
@@ -628,6 +673,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setDate。 */
     @Override
     public void setDate(int parameterIndex, Date x, Calendar cal) throws SQLException {
         checkOpen();
@@ -639,6 +685,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setTime。 */
     @Override
     public void setTime(int parameterIndex, Time x, Calendar cal) throws SQLException {
         checkOpen();
@@ -650,6 +697,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setTimestamp。 */
     @Override
     public void setTimestamp(int parameterIndex, Timestamp x, Calendar cal) throws SQLException {
         checkOpen();
@@ -661,6 +709,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNull。 */
     @Override
     public void setNull(int parameterIndex, int sqlType, String typeName) throws SQLException {
         checkOpen();
@@ -672,6 +721,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setURL。 */
     @Override
     public void setURL(int parameterIndex, URL x) throws SQLException {
         checkOpen();
@@ -683,6 +733,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createTransactionInfo、getParameterMetaData。 */
     @Override
     public ParameterMetaData getParameterMetaData() throws SQLException {
         checkOpen();
@@ -698,6 +749,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setRowId。 */
     @Override
     public void setRowId(int parameterIndex, RowId x) throws SQLException {
         checkOpen();
@@ -709,6 +761,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNString。 */
     @Override
     public void setNString(int parameterIndex, String value) throws SQLException {
         checkOpen();
@@ -720,6 +773,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNCharacterStream。 */
     @Override
     public void setNCharacterStream(int parameterIndex, Reader value, long length) throws SQLException {
         checkOpen();
@@ -731,6 +785,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNClob。 */
     @Override
     public void setNClob(int parameterIndex, NClob value) throws SQLException {
         checkOpen();
@@ -742,6 +797,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setClob。 */
     @Override
     public void setClob(int parameterIndex, Reader reader, long length) throws SQLException {
         checkOpen();
@@ -753,6 +809,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBlob。 */
     @Override
     public void setBlob(int parameterIndex, InputStream inputStream, long length) throws SQLException {
         checkOpen();
@@ -764,6 +821,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNClob。 */
     @Override
     public void setNClob(int parameterIndex, Reader reader, long length) throws SQLException {
         checkOpen();
@@ -775,6 +833,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setSQLXML。 */
     @Override
     public void setSQLXML(int parameterIndex, SQLXML xmlObject) throws SQLException {
         checkOpen();
@@ -786,6 +845,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setObject。 */
     @Override
     public void setObject(int parameterIndex, Object x, int targetSqlType, int scaleOrLength) throws SQLException {
         checkOpen();
@@ -797,6 +857,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setAsciiStream。 */
     @Override
     public void setAsciiStream(int parameterIndex, InputStream x, long length) throws SQLException {
         checkOpen();
@@ -808,6 +869,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBinaryStream。 */
     @Override
     public void setBinaryStream(int parameterIndex, InputStream x, long length) throws SQLException {
         checkOpen();
@@ -819,6 +881,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setCharacterStream。 */
     @Override
     public void setCharacterStream(int parameterIndex, Reader reader, long length) throws SQLException {
         checkOpen();
@@ -830,6 +893,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setAsciiStream。 */
     @Override
     public void setAsciiStream(int parameterIndex, InputStream x) throws SQLException {
         checkOpen();
@@ -841,6 +905,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBinaryStream。 */
     @Override
     public void setBinaryStream(int parameterIndex, InputStream x) throws SQLException {
         checkOpen();
@@ -852,6 +917,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setCharacterStream。 */
     @Override
     public void setCharacterStream(int parameterIndex, Reader reader) throws SQLException {
         checkOpen();
@@ -863,6 +929,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNCharacterStream。 */
     @Override
     public void setNCharacterStream(int parameterIndex, Reader value) throws SQLException {
         checkOpen();
@@ -874,6 +941,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setClob。 */
     @Override
     public void setClob(int parameterIndex, Reader reader) throws SQLException {
         checkOpen();
@@ -885,6 +953,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setBlob。 */
     @Override
     public void setBlob(int parameterIndex, InputStream inputStream) throws SQLException {
         checkOpen();
@@ -896,6 +965,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setNClob。 */
     @Override
     public void setNClob(int parameterIndex, Reader reader) throws SQLException {
         checkOpen();
@@ -920,35 +990,42 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         private final int[] columnIndexes;
         private final String[] columnNames;
 
+        /** 以 sql, catalog, methodType, 0, 0, 0, 0, null, null 委托给同类构造入口，复用其初始化逻辑。 */
         public PreparedStatementKey(String sql, String catalog, MethodType methodType) throws SQLException {
             this(sql, catalog, methodType, 0, 0, 0, 0, null, null);
         }
 
+        /** 以 sql, catalog, methodType, resultSetType, resultSetConcurrency, 0, 0, null, null 委托给同类构造入口，复用其初始化逻辑。 */
         public PreparedStatementKey(String sql, String catalog, MethodType methodType, int resultSetType,
                                     int resultSetConcurrency) throws SQLException {
             this(sql, catalog, methodType, resultSetType, resultSetConcurrency, 0, 0, null, null);
         }
 
+        /** 把当前参数转换为同类完整构造入口需要的形式。 */
         public PreparedStatementKey(String sql, String catalog, MethodType methodType, int resultSetType,
                                     int resultSetConcurrency, int resultSetHoldability) throws SQLException {
             this(sql, catalog, methodType, resultSetType, resultSetConcurrency, resultSetHoldability, 0, null, null);
         }
 
+        /** 以 sql, catalog, methodType, 0, 0, 0, autoGeneratedKeys, null, null 委托给同类构造入口，复用其初始化逻辑。 */
         public PreparedStatementKey(String sql, String catalog, MethodType methodType, int autoGeneratedKeys)
                 throws SQLException {
             this(sql, catalog, methodType, 0, 0, 0, autoGeneratedKeys, null, null);
         }
 
+        /** 以 sql, catalog, methodType, 0, 0, 0, 0, columnIndexes, null 委托给同类构造入口，复用其初始化逻辑。 */
         public PreparedStatementKey(String sql, String catalog, MethodType methodType, int[] columnIndexes)
                 throws SQLException {
             this(sql, catalog, methodType, 0, 0, 0, 0, columnIndexes, null);
         }
 
+        /** 以 sql, catalog, methodType, 0, 0, 0, 0, null, columnNames 委托给同类构造入口，复用其初始化逻辑。 */
         public PreparedStatementKey(String sql, String catalog, MethodType methodType, String[] columnNames)
                 throws SQLException {
             this(sql, catalog, methodType, 0, 0, 0, 0, null, columnNames);
         }
 
+        /** 初始化 PreparedStatementKey，保存 SQL 文本、目录名、methodType 等。 */
         public PreparedStatementKey(String sql, String catalog, MethodType methodType, int resultSetType,
                                     int resultSetConcurrency, int resultSetHoldability, int autoGeneratedKeys,
                                     int[] columnIndexes, String[] columnNames) throws SQLException {
@@ -967,18 +1044,22 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
             this.columnNames = columnNames;
         }
 
+        /** 返回 resultSetType 字段，同一属性也由 PreparedStatementKey、equals 访问。 */
         public int getResultSetType() {
             return resultSetType;
         }
 
+        /** 返回 resultSetConcurrency 字段，同一属性也由 PreparedStatementKey、equals 访问。 */
         public int getResultSetConcurrency() {
             return resultSetConcurrency;
         }
 
+        /** 返回 resultSetHoldability 字段，同一属性也由 PreparedStatementKey、equals 访问。 */
         public int getResultSetHoldability() {
             return resultSetHoldability;
         }
 
+        /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
         @Override
         public boolean equals(Object object) {
             if (!(object instanceof PreparedStatementKey)) {
@@ -1032,6 +1113,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
             return true;
         }
 
+        /** 按 SQL 文本、目录名、methodType 等组合哈希值，供基于哈希的集合使用。 */
         public int hashCode() {
             final int prime = 31;
             int result = 1;
@@ -1052,12 +1134,14 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
             return result;
         }
 
+        /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
         public String getSql() {
             return sql;
         }
 
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         if (iface == PreparedStatementHolder.class) {
@@ -1067,6 +1151,7 @@ public class DruidPooledPreparedStatement extends DruidPooledStatement implement
         return super.isWrapperFor(iface);
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     public <T> T unwrap(Class<T> iface) throws SQLException {
         if (iface == PreparedStatementHolder.class) {

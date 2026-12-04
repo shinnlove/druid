@@ -26,20 +26,24 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** postgresql 方言的 FUNCTION 表来源节点，保存参数列表。 */
 public class PGFunctionTableSource extends SQLExprTableSource implements PGSQLObject {
     private final List<SQLParameter> parameters = new ArrayList<SQLParameter>();
 
     public PGFunctionTableSource() {
     }
 
+    /** 初始化 PGFunctionTableSource，保存表达式。 */
     public PGFunctionTableSource(SQLExpr expr) {
         this.expr = expr;
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<SQLParameter> getParameters() {
         return parameters;
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
@@ -47,6 +51,7 @@ public class PGFunctionTableSource extends SQLExprTableSource implements PGSQLOb
         }
     }
 
+    /** 将当前 PGFunctionTableSource 交给 PGASTVisitor。访问器要求继续时，依次访问表达式、参数列表，最后回调 endVisit。 */
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.expr);
@@ -55,6 +60,7 @@ public class PGFunctionTableSource extends SQLExprTableSource implements PGSQLOb
         visitor.endVisit(this);
     }
 
+    /** 构造 PGFunctionTableSource 的副本，flashback 使用各自的 clone 复制。 */
     @Override
     public PGFunctionTableSource clone() {
         PGFunctionTableSource x = new PGFunctionTableSource();

@@ -15,5 +15,6 @@
  */
 package com.alibaba.druid.filter.logging;
 
+/** 暴露 Log4j2Filter 的 JMX 管理契约。 */
 public interface Log4j2FilterMBean extends LogFilterMBean {
 }

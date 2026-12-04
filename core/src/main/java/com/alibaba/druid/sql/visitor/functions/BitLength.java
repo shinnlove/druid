@@ -21,9 +21,11 @@ import com.alibaba.druid.sql.visitor.SQLEvalVisitor;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 BIT LENGTH 函数语义。从 eval 可查看实参处理。 */
 public class BitLength implements Function {
     public static final BitLength instance = new BitLength();
 
+    /** 为 SQL 函数 BIT LENGTH 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         if (x.getArguments().size() != 1) {
             return SQLEvalVisitor.EVAL_ERROR;

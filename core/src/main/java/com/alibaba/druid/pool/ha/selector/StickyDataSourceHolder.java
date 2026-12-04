@@ -18,6 +18,8 @@ package com.alibaba.druid.pool.ha.selector;
 import javax.sql.DataSource;
 
 /**
+ * 在多数据源选择流程中提供 StickyDataSourceHolder。它维护 retrievingTime、数据源。
+ *
  * A class holding DataSource reference and retrieving time.
  *
  * @author DigitalSonic
@@ -29,6 +31,7 @@ public class StickyDataSourceHolder {
     public StickyDataSourceHolder() {
     }
 
+    /** 初始化 StickyDataSourceHolder，保存数据源。 */
     public StickyDataSourceHolder(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -37,18 +40,22 @@ public class StickyDataSourceHolder {
         return retrievingTime > 0 && dataSource != null;
     }
 
+    /** 读取 StickyDataSourceHolder 保存的 retrievingTime 数值。 */
     public long getRetrievingTime() {
         return retrievingTime;
     }
 
+    /** 将 retrievingTime 数值写入当前 StickyDataSourceHolder 实例。 */
     public void setRetrievingTime(long retrievingTime) {
         this.retrievingTime = retrievingTime;
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public DataSource getDataSource() {
         return dataSource;
     }
 
+    /** 更新数据源，后续读取使用当前字段 dataSource。 */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }

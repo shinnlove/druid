@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.ast;
 
 import java.util.List;
 
+/** 通用 SQL 语法树中的 SQLExpr 契约，调用方可通过 clone、computeDataType、getChildren 等操作相应节点。 */
 public interface SQLExpr extends SQLObject, Cloneable {
     SQLExpr clone();
 

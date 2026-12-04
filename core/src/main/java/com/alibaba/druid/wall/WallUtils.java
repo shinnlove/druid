@@ -17,6 +17,7 @@ package com.alibaba.druid.wall;
 
 import com.alibaba.druid.wall.spi.*;
 
+/** 提供方言 SQL 检查的便捷入口，将检查交给相应的 WallProvider。 */
 public class WallUtils {
     public static boolean isValidateDB2(String sql) {
         DB2WallProvider provider = new DB2WallProvider();

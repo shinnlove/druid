@@ -23,32 +23,40 @@ import static com.alibaba.druid.sql.parser.Token.ON;
 import static com.alibaba.druid.sql.parser.Token.TABLE;
 import static com.alibaba.druid.sql.parser.Token.TO;
 
+/** 从词法输入构建 clickhouse 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class CKStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new CKExprParser(sql)。 */
     public CKStatementParser(String sql) {
         super(new CKExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new CKExprParser(sql, features)。 */
     public CKStatementParser(String sql, SQLParserFeature... features) {
         super(new CKExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new CKExprParser(lexer)。 */
     public CKStatementParser(Lexer lexer) {
         super(new CKExprParser(lexer));
     }
 
+    /** 构造 SQLSelectParser 时会创建 CKSelectParser。 */
     public SQLSelectParser createSQLSelectParser() {
         return new CKSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 由 this.createSQLSelectParser 完成返回值计算。 */
     @Override
     public SQLWithSubqueryClause parseWithQuery() {
         return this.createSQLSelectParser().parseWith();
     }
 
+    /** 返回 CKCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new CKCreateTableParser(this.exprParser);
     }
 
+    /** 以 ON、UPDATE、COMMA、IN 等标记区分语法分支，内部用 parseUpdateSetItem 继续解析。 */
     protected SQLAlterStatement alterTable() {
         Lexer.SavePoint mark = lexer.mark();
         accept(ALTER);
@@ -103,6 +111,7 @@ public class CKStatementParser extends SQLStatementParser {
         return super.alterTableAfterName(stmt);
     }
 
+    /** 解析 CREATE VIEW AFTER NAME 时识别 ON 词法标记。 */
     @Override
     public void parseCreateViewAfterName(SQLCreateViewStatement createView) {
         if (dbType == DbType.clickhouse) {
@@ -122,10 +131,12 @@ public class CKStatementParser extends SQLStatementParser {
             }
         }
     }
+    /** 由 column.setDataType 完成当前操作。 */
     public void parseCreateViewAtDataType(SQLColumnDefinition column, SQLName expr) {
         column.setDataType(this.exprParser.parseDataType());
     }
 
+    /** 解析 DROP TABLE 时识别 DROP、TABLE、IF 等词法标记，本分支构造 SQLExprTableSource。 */
     @Override
     protected SQLDropTableStatement parseDropTable(boolean acceptDrop) {
         if (acceptDrop) {
@@ -171,6 +182,7 @@ public class CKStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE MATERIALIZED VIEW 时识别 CREATE、VIEW、IF 等词法标记。 */
     @Override
     public SQLStatement parseCreateMaterializedView() {
         accept(Token.CREATE);
@@ -249,6 +261,7 @@ public class CKStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP TABLE AFTER NAME 时识别 ON、IDENTIFIER、DEFAULT 词法标记。 */
     @Override
     protected void parseDropTableAfterName(SQLDropTableStatement stmt) {
         // 支持 ON CLUSTER 语法

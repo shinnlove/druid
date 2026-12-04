@@ -24,6 +24,7 @@ import java.util.TimeZone;
 
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 
+/** 语法解析器的公共基础，提供 token 匹配、别名处理和位置等能力，供表达式及语句解析器复用。 */
 public class SQLParser {
     protected final Lexer lexer;
     protected DbType dbType;
@@ -37,6 +38,7 @@ public class SQLParser {
         this.lexer.nextToken();
     }
 
+    /** 以 sql, null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLParser(String sql) {
         this(sql, null);
     }
@@ -48,19 +50,23 @@ public class SQLParser {
         }
     }
 
+    /** 初始化 SQLParser，保存词法分析器、数据库方言。 */
     public SQLParser(Lexer lexer, DbType dbType) {
         this.lexer = lexer;
         this.dbType = dbType;
     }
 
+    /** 读取词法分析器，结果来自当前对象的 lexer 字段。 */
     public final Lexer getLexer() {
         return lexer;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 由 lexer.identifierEquals 完成返回值计算。 */
     protected boolean identifierEquals(String text) {
         return lexer.identifierEquals(text);
     }
@@ -84,6 +90,8 @@ public class SQLParser {
     }
 
     /**
+     * 解析 CTE MATERIALIZATION HINT 时识别 NOT 词法标记。
+     *
      * PostgreSQL CTE materialization hint between AS and the opening paren: [ NOT ] MATERIALIZED.
      * Shared by SQLSelectParser#parseWith and SQLStatementParser#parseWithQuery (issue #6560).
      */
@@ -98,10 +106,12 @@ public class SQLParser {
         }
     }
 
+    /** 复用同名重载，实际传入 false。 */
     protected String tableAlias() {
         return tableAlias(false);
     }
 
+    /** 以 CONNECT、START、SELECT、FROM 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected String tableAlias(boolean must) {
         final Token token = lexer.token;
         if (token == Token.CONNECT
@@ -227,6 +237,7 @@ public class SQLParser {
         return this.as();
     }
 
+    /** 以 OUTER、JOIN、ANTI、SEMI 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     private String tableAliasFromOptionalKeyword(Token token) {
         switch (token) {
             case LEFT:
@@ -412,6 +423,7 @@ public class SQLParser {
         return null;
     }
 
+    /** 以 BY、ALL、LITERAL_INT 等标记区分语法分支。 */
     private String tableAliasFromRequiredRest() {
         if (tableAliasFeatureEnabled(TableAliasRest)) {
             switch (lexer.token) {
@@ -471,10 +483,12 @@ public class SQLParser {
         return null;
     }
 
+    /** 本方法向 tableAlias、tableAliasFromOptionalKeyword 等本类调用点返回 boolean。 */
     private boolean tableAliasFeatureEnabled(DialectFeature.ParserFeature feature) {
         return dialectFeatureEnabled(feature);
     }
 
+    /** 以 COMMA、AS、LPAREN、FROM 等标记区分语法分支。 */
     protected String as() {
         String alias = null;
 
@@ -668,6 +682,7 @@ public class SQLParser {
         return alias;
     }
 
+    /** 以 LITERAL_ALIAS、IDENTIFIER、LITERAL_CHARS、LITERAL_FLOAT 等标记区分语法分支。 */
     protected String alias() {
         String alias = null;
         if (lexer.token == Token.LITERAL_ALIAS) {
@@ -856,6 +871,7 @@ public class SQLParser {
         return alias;
     }
 
+    /** 本类 accept 会调用此方法，处理其中的 printError 步骤。 */
     protected void printError(Token token) {
         String arround;
         if (lexer.mark >= 0 && (lexer.text.length() > lexer.mark + 30)) {
@@ -910,6 +926,7 @@ public class SQLParser {
         throw new ParserException(buf.toString());
     }
 
+    /** 从 accept 继续追踪语法处理时，可在 setErrorEndPos、printError 观察输入如何被消费。 */
     public void accept(Token token) {
         if (!lexer.nextIf(token)) {
             setErrorEndPos(lexer.pos());
@@ -917,6 +934,7 @@ public class SQLParser {
         }
     }
 
+    /** 处理 LITERAL_INT 对应的词法标记。 */
     public int acceptInteger() {
         if (lexer.token == Token.LITERAL_INT) {
             Number number = lexer.integerValue();
@@ -944,26 +962,32 @@ public class SQLParser {
         }
     }
 
+    /** 复用同名重载，实际传入 feature, state。 */
     public void config(SQLParserFeature feature, boolean state) {
         this.lexer.config(feature, state);
     }
 
+    /** 由 lexer.getTimeZone 完成返回值计算。 */
     public TimeZone getTimeZone() {
         return lexer.getTimeZone();
     }
 
+    /** 复用同名重载，实际传入 timeZone。 */
     public void setTimeZone(TimeZone timeZone) {
         this.lexer.setTimeZone(timeZone);
     }
 
+    /** 由 lexer.isEnabled 完成返回值计算。 */
     public final boolean isEnabled(SQLParserFeature feature) {
         return lexer.isEnabled(feature);
     }
 
+    /** 构造 SQLCreateTableStatement 时会创建 SQLCreateTableStatement。 */
     protected SQLCreateTableStatement newCreateStatement() {
         return new SQLCreateTableStatement(dbType);
     }
 
+    /** 由 this.lexer.dialectFeature.isEnabled 完成返回值计算。 */
     protected boolean dialectFeatureEnabled(DialectFeature.ParserFeature feature) {
         return this.lexer.dialectFeature.isEnabled(feature);
     }

@@ -31,30 +31,36 @@ public class StatAnnotationAdvisor extends AbstractPointcutAdvisor implements Be
     private Pointcut pointcut;
     private DruidStatInterceptor druidStatInterceptor;
 
+    /** 初始化 StatAnnotationAdvisor，保存 druidStatInterceptor。 */
     public StatAnnotationAdvisor(DruidStatInterceptor druidStatInterceptor) {
         this.druidStatInterceptor = druidStatInterceptor;
         this.advice = buildAdvice();
         this.pointcut = buildPointcut();
     }
 
+    /** 读取保存在 this.pointcut 的 Pointcut 值。 */
     public Pointcut getPointcut() {
         return this.pointcut;
     }
 
+    /** 读取保存在 this.advice 的 Advice 值。 */
     public Advice getAdvice() {
         return this.advice;
     }
 
+    /** 根据运行时类型分别处理 BeanFactoryAware，对应分支可在此方法中定位。 */
     public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
         if (this.advice instanceof BeanFactoryAware) {
             ((BeanFactoryAware) this.advice).setBeanFactory(beanFactory);
         }
     }
 
+    /** 本方法向 StatAnnotationAdvisor 等本类调用点返回 Advice。 */
     protected Advice buildAdvice() {
         return druidStatInterceptor;
     }
 
+    /** 构造 Pointcut 时会创建 AnnotationMatchingPointcut、ComposablePointcut。 */
     protected Pointcut buildPointcut() {
         Pointcut cpc = new AnnotationMatchingPointcut(Stat.class, true);
         Pointcut mpc = AnnotationMatchingPointcut.forMethodAnnotation(Stat.class);

@@ -19,6 +19,8 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObject;
 
 /**
+ * oracle 方言语法树中的 OracleSegmentAttributes 契约，调用方可通过 getTablespace、setTablespace、getCompress 等操作相应节点。
+ *
  * Created by wenshao on 21/05/2017.
  */
 public interface OracleSegmentAttributes extends SQLObject {

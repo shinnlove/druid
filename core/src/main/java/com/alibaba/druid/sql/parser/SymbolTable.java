@@ -117,12 +117,14 @@ public class SymbolTable {
         return null;
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     private static String subString(String src, int offset, int len) {
         char[] chars = new char[len];
         src.getChars(offset, offset + len, chars, 0);
         return new String(chars);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     private static String subString(byte[] bytes, int from, int len) {
         byte[] strBytes = new byte[len];
         System.arraycopy(bytes, from, strBytes, 0, len);
@@ -134,6 +136,7 @@ public class SymbolTable {
         public final int len;
         public final String value;
 
+        /** 初始化 Entry，保存 hash、len、值。 */
         public Entry(long hash, int len, String value) {
             this.hash = hash;
             this.len = len;

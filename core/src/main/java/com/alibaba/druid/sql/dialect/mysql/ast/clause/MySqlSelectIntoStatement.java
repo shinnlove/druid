@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * mysql 方言的 SELECT INTO 语句节点，保存查询节点、varList 列表。
+ *
  * @author zz [455910092@qq.com]
  */
 public class MySqlSelectIntoStatement extends MySqlStatementImpl {
@@ -32,22 +34,27 @@ public class MySqlSelectIntoStatement extends MySqlStatementImpl {
     //var list
     private List<SQLExpr> varList = new ArrayList<SQLExpr>();
 
+    /** 取得查询节点对应的 SQLSelect 子结构。 */
     public SQLSelect getSelect() {
         return select;
     }
 
+    /** 把传入的 SQLSelect 直接保存为查询节点。 */
     public void setSelect(SQLSelect select) {
         this.select = select;
     }
 
+    /** 返回对象持有的 varList 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getVarList() {
         return varList;
     }
 
+    /** 更新 varList 列表，后续读取使用当前字段 varList。 */
     public void setVarList(List<SQLExpr> varList) {
         this.varList = varList;
     }
 
+    /** 将当前 MySqlSelectIntoStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问查询节点、varList 列表，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {

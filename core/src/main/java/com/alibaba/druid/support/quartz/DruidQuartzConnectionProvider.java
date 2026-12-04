@@ -23,10 +23,12 @@ import java.sql.SQLException;
 public class DruidQuartzConnectionProvider extends DruidDataSource implements ConnectionProvider {
     private static final long serialVersionUID = 1L;
 
+    /** 由 this.init 完成当前操作。 */
     public void initialize() throws SQLException {
         this.init();
     }
 
+    /** 由 this.close 完成当前操作。 */
     public void shutdown() throws SQLException {
         this.close();
     }

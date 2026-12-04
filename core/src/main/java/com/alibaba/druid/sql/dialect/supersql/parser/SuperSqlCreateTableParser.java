@@ -7,11 +7,14 @@ import com.alibaba.druid.sql.parser.ParserException;
 import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 
+/** 从词法输入构建 supersql 方言的建表节点。实现继承 PrestoCreateTableParser，重点读方言覆盖的解析入口。 */
 public class SuperSqlCreateTableParser extends PrestoCreateTableParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public SuperSqlCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 CREATE TABLE REST 时识别 PARTITIONED、BY、LPAREN 等词法标记。 */
     @Override
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         if (lexer.nextIf(Token.PARTITIONED)) {

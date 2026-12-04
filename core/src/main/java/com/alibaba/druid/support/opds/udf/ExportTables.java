@@ -26,14 +26,17 @@ import java.util.List;
 import java.util.Map;
 
 public class ExportTables extends UDF {
+    /** 复用同名重载，实际传入 sql, null, false。 */
     public String evaluate(String sql) throws Throwable {
         return evaluate(sql, null, false);
     }
 
+    /** 复用同名重载，实际传入 sql, dbTypeName, false。 */
     public String evaluate(String sql, String dbTypeName) throws Throwable {
         return evaluate(sql, dbTypeName, false);
     }
 
+    /** 处理 evaluate 时通过 accept 与关联对象交互。 */
     public String evaluate(String sql, String dbTypeName, boolean throwError) throws Throwable {
         DbType dbType = dbTypeName == null ? null : DbType.valueOf(dbTypeName);
 

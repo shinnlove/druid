@@ -26,6 +26,8 @@ import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
+ * 在多数据源选择流程中提供 RandomDataSourceSelector。它维护 random、blacklist、highAvailableDataSource 等。
+ *
  * A selector which uses java.util.Random to choose DataSource.
  *
  * @author DigitalSonic
@@ -52,6 +54,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
     private int validationSleepSeconds;
     private int blacklistThreshold = RandomDataSourceValidateThread.DEFAULT_BLACKLIST_THRESHOLD;
 
+    /** 初始化 RandomDataSourceSelector，保存 highAvailableDataSource。 */
     public RandomDataSourceSelector(HighAvailableDataSource highAvailableDataSource) {
         this.highAvailableDataSource = highAvailableDataSource;
     }
@@ -85,6 +88,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         }
     }
 
+    /** 由 DataSourceSelectorEnum.RANDOM.getName 完成返回值计算。 */
     @Override
     public String getName() {
         return DataSourceSelectorEnum.RANDOM.getName();
@@ -108,6 +112,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         // do nothing
     }
 
+    /** 返回 HashMap 实例，供调用方继续使用。 */
     public Map<String, DataSource> getFullDataSourceMap() {
         if (highAvailableDataSource != null) {
             return highAvailableDataSource.getDataSourceMap();
@@ -115,6 +120,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return new HashMap<String, DataSource>();
     }
 
+    /** 返回 HashMap 实例，供调用方继续使用。 */
     public Map<String, DataSource> getDataSourceMap() {
         if (highAvailableDataSource != null) {
             return highAvailableDataSource.getAvailableDataSourceMap();
@@ -122,14 +128,17 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return new HashMap<String, DataSource>();
     }
 
+    /** 返回对象持有的 blacklist 集合，调用方取得的是同一个容器引用。 */
     public List<DataSource> getBlacklist() {
         return blacklist;
     }
 
+    /** 本方法向 removeBlacklist 等本类调用点返回 boolean。 */
     public boolean containInBlacklist(DataSource dataSource) {
         return dataSource != null && blacklist.contains(dataSource);
     }
 
+    /** 根据运行时类型分别处理 DruidDataSource，对应分支可在此方法中定位。 */
     public void addBlacklist(DataSource dataSource) {
         if (dataSource != null && !blacklist.contains(dataSource)) {
             blacklist.add(dataSource);
@@ -139,6 +148,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         }
     }
 
+    /** 按 DruidDataSource 等对象类型分派，相关处理可继续读 containInBlacklist。 */
     public void removeBlacklist(DataSource dataSource) {
         if (containInBlacklist(dataSource)) {
             blacklist.remove(dataSource);
@@ -148,6 +158,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         }
     }
 
+    /** 本类 init 会调用此方法，处理其中的 loadProperties 步骤。 */
     private void loadProperties() {
         checkingIntervalSeconds = loadInteger(PROP_CHECKING_INTERVAL, checkingIntervalSeconds);
         recoveryIntervalSeconds = loadInteger(PROP_RECOVERY_INTERVAL, recoveryIntervalSeconds);
@@ -155,6 +166,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         blacklistThreshold = loadInteger(PROP_BLACKLIST_THRESHOLD, blacklistThreshold);
     }
 
+    /** 本方法向 loadProperties 等本类调用点返回 int。 */
     private int loadInteger(String name, int defaultValue) {
         if (name == null) {
             return defaultValue;
@@ -172,6 +184,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return value;
     }
 
+    /** 本类 init 会调用此方法，处理其中的 initThreads 步骤。 */
     private void initThreads() {
         if (validateThread == null) {
             validateThread = new RandomDataSourceValidateThread(this);
@@ -201,6 +214,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         runningRecoverThread.start();
     }
 
+    /** 本方法向 get 等本类调用点返回 Collection&lt;DataSource&gt;。 */
     private Collection<DataSource> removeBlackList(Map<String, DataSource> dataSourceMap) {
         Collection<DataSource> dataSourceSet;
         if (blacklist == null || blacklist.isEmpty() || blacklist.size() >= dataSourceMap.size()) {
@@ -216,6 +230,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return dataSourceSet;
     }
 
+    /** 根据运行时类型分别处理 DruidDataSource，对应分支可在此方法中定位。 */
     private void removeBusyDataSource(Collection<DataSource> dataSourceSet) {
         Collection<DataSource> busyDataSourceSet = new HashSet<DataSource>();
         for (DataSource ds : dataSourceSet) {
@@ -231,6 +246,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         }
     }
 
+    /** 本方法向 get 等本类调用点返回 DataSource。 */
     private DataSource getRandomDataSource(Collection<DataSource> dataSourceSet) {
         DataSource[] dataSources = dataSourceSet.toArray(new DataSource[]{});
         if (dataSources != null && dataSources.length > 0) {
@@ -239,22 +255,27 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return null;
     }
 
+    /** 向调用方提供当前对象持有的 HighAvailableDataSource，底层引用保存在 highAvailableDataSource。 */
     public HighAvailableDataSource getHighAvailableDataSource() {
         return highAvailableDataSource;
     }
 
+    /** 向调用方提供当前对象持有的 RandomDataSourceValidateThread，底层引用保存在 validateThread。 */
     public RandomDataSourceValidateThread getValidateThread() {
         return validateThread;
     }
 
+    /** 用传入的 RandomDataSourceValidateThread 替换当前 ValidateThread 属性引用。 */
     public void setValidateThread(RandomDataSourceValidateThread validateThread) {
         this.validateThread = validateThread;
     }
 
+    /** 向调用方提供当前对象持有的 RandomDataSourceRecoverThread，底层引用保存在 recoverThread。 */
     public RandomDataSourceRecoverThread getRecoverThread() {
         return recoverThread;
     }
 
+    /** 用传入的 RandomDataSourceRecoverThread 替换当前 RecoverThread 属性引用。 */
     public void setRecoverThread(RandomDataSourceRecoverThread recoverThread) {
         this.recoverThread = recoverThread;
     }
@@ -263,6 +284,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return checkingIntervalSeconds;
     }
 
+    /** 将 checkingIntervalSeconds 数值写入当前 RandomDataSourceSelector 实例。 */
     public void setCheckingIntervalSeconds(int checkingIntervalSeconds) {
         this.checkingIntervalSeconds = checkingIntervalSeconds;
     }
@@ -271,6 +293,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return recoveryIntervalSeconds;
     }
 
+    /** 将 recoveryIntervalSeconds 数值写入当前 RandomDataSourceSelector 实例。 */
     public void setRecoveryIntervalSeconds(int recoveryIntervalSeconds) {
         this.recoveryIntervalSeconds = recoveryIntervalSeconds;
     }
@@ -279,6 +302,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return validationSleepSeconds;
     }
 
+    /** 将 validationSleepSeconds 数值写入当前 RandomDataSourceSelector 实例。 */
     public void setValidationSleepSeconds(int validationSleepSeconds) {
         this.validationSleepSeconds = validationSleepSeconds;
     }
@@ -287,6 +311,7 @@ public class RandomDataSourceSelector implements DataSourceSelector {
         return blacklistThreshold;
     }
 
+    /** 将 blacklistThreshold 数值写入当前 RandomDataSourceSelector 实例。 */
     public void setBlacklistThreshold(int blacklistThreshold) {
         this.blacklistThreshold = blacklistThreshold;
     }

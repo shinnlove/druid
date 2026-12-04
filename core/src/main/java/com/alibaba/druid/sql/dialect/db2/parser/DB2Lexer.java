@@ -27,6 +27,7 @@ import java.util.Map;
 
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.ParseAssignItemSkip;
 
+/** 为 db2 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class DB2Lexer extends Lexer {
     static final Keywords DB2_KEYWORDS;
     static final DialectFeature DB2_FEATURE = new DialectFeature(
@@ -57,11 +58,13 @@ public class DB2Lexer extends Lexer {
         DB2_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 DB2_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return DB2_KEYWORDS;
     }
 
+    /** 通过父类构造入口传递 input。 */
     public DB2Lexer(String input) {
         super(input);
     }

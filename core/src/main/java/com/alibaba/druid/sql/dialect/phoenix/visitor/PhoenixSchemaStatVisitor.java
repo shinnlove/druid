@@ -19,9 +19,12 @@ import com.alibaba.druid.DbType;
 import com.alibaba.druid.sql.visitor.SchemaStatVisitor;
 
 /**
+ * 遍历 phoenix 方言语法树，提取涉及的表、列或条件，供模式统计使用。
+ *
  * Created by wenshao on 16/9/13.
  */
 public class PhoenixSchemaStatVisitor extends SchemaStatVisitor implements PhoenixASTVisitor {
+    /** 构造时将 phoenix 方言传给父类作为解析或输出上下文。 */
     public PhoenixSchemaStatVisitor() {
         super(DbType.phoenix);
     }

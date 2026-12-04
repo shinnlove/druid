@@ -30,23 +30,31 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.parser.Token.LITERAL_ALIAS;
 
+/** 从词法输入构建 sqlserver 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class SQLServerStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new SQLServerExprParser(sql)。 */
     public SQLServerStatementParser(String sql) {
         super(new SQLServerExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new SQLServerExprParser(sql, features)。 */
     public SQLServerStatementParser(String sql, SQLParserFeature... features) {
         super(new SQLServerExprParser(sql, features));
     }
 
+    /** 构造 SQLSelectParser 时会创建 SQLServerSelectParser。 */
     public SQLSelectParser createSQLSelectParser() {
         return new SQLServerSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 通过父类构造入口传递 new SQLServerExprParser(lexer)。 */
     public SQLServerStatementParser(Lexer lexer) {
         super(new SQLServerExprParser(lexer));
     }
 
+    /**
+     * 解析 STATEMENT LIST DIALECT 时识别 WITH、LPAREN、RPAREN 等词法标记，本分支构造 SQLServerExecStatement、SQLScriptCommitStatement 等。
+     */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.token() == Token.WITH) {
             SQLStatement stmt = parseSelect();
@@ -155,6 +163,8 @@ public class SQLServerStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 EXEC PARAMETER 时识别 RPAREN、RBRACKET、EOF 等词法标记，本分支构造 SQLServerParameter。
+     *
      * SQLServer parse Parameter statement support out type
      *
      * @author zz [455910092@qq.com]
@@ -190,6 +200,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 DECLARE 时识别 DECLARE、AS、TABLE 等词法标记，本分支构造 SQLDeclareStatement、SQLDeclareItem。 */
     public SQLStatement parseDeclare() {
         this.accept(Token.DECLARE);
 
@@ -267,6 +278,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return declareStatement;
     }
 
+    /** 解析 INSERT 时识别 INSERT 词法标记，本分支构造 SQLServerInsertStatement。 */
     public SQLStatement parseInsert() {
         SQLServerInsertStatement insertStatement = new SQLServerInsertStatement();
 
@@ -278,6 +290,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return insertStatement;
     }
 
+    /** 解析 INSERT 0 时识别 INTO、LITERAL_ALIAS、IDENTIFIER 等词法标记。 */
     protected void parseInsert0(SQLInsertInto insert, boolean acceptSubQuery) {
         SQLServerInsertStatement insertStatement = (SQLServerInsertStatement) insert;
 
@@ -347,10 +360,12 @@ public class SQLServerStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 构造 SQLServerUpdateStatement 时会创建 SQLServerUpdateStatement。 */
     protected SQLServerUpdateStatement createUpdateStatement() {
         return new SQLServerUpdateStatement();
     }
 
+    /** 解析 UPDATE 时识别 UPDATE、FROM、WHERE 词法标记。 */
     public SQLUpdateStatement parseUpdateStatement() {
         SQLServerUpdateStatement updateStatement = createUpdateStatement();
 
@@ -385,11 +400,13 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return updateStatement;
     }
 
+    /** 本方法向 parseInsert0、parseUpdateStatement 等本类调用点返回 SQLServerExprParser。 */
     @Override
     public SQLServerExprParser getExprParser() {
         return (SQLServerExprParser) exprParser;
     }
 
+    /** 解析 SET 时识别 SET、ON、VARIANT 词法标记，本分支构造 SQLServerSetTransactionIsolationLevelStatement、SQLSetStatement 等。 */
     public SQLStatement parseSet() {
         accept(Token.SET);
 
@@ -494,6 +511,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 IF 时识别 IF、SEMI、ELSE 词法标记，本分支构造 SQLIfStatement。 */
     public SQLIfStatement parseIf() {
         accept(Token.IF);
 
@@ -518,6 +536,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 WHILE 时识别 WHILE、BEGIN、END 词法标记，本分支构造 SQLWhileStatement。 */
     @Override
     public SQLWhileStatement parseWhile() {
         accept(Token.WHILE);
@@ -529,6 +548,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RETURN 时识别 RETURN、SEMI、EOF 等词法标记，本分支构造 SQLReturnStatement。 */
     @Override
     public SQLStatement parseReturn() {
         if (lexer.token() == Token.RETURN
@@ -552,6 +572,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 BLOCK 时识别 BEGIN、IDENTIFIER、END 词法标记，本分支构造 SQLStartTransactionStatement、SQLBlockStatement。 */
     public SQLStatement parseBlock() {
         accept(Token.BEGIN);
 
@@ -579,6 +600,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return block;
     }
 
+    /** 解析 COMMIT 时识别 IDENTIFIER、VARIANT、WITH 等词法标记，本分支构造 SQLCommitStatement。 */
     public SQLStatement parseCommit() {
         acceptIdentifier("COMMIT");
 
@@ -609,6 +631,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ROLLBACK 时识别 IDENTIFIER、VARIANT 词法标记，本分支构造 SQLServerRollbackStatement。 */
     public SQLServerRollbackStatement parseRollback() {
         acceptIdentifier("ROLLBACK");
 
@@ -630,6 +653,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 WAIT FOR 时识别 COMMA 词法标记，本分支构造 SQLServerWaitForStatement。 */
     public SQLServerWaitForStatement parseWaitFor() {
         acceptIdentifier("WAITFOR");
 
@@ -656,6 +680,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 TRY CATCH 时识别 END、BEGIN 词法标记，本分支构造 SQLServerTryCatchStatement。 */
     protected SQLStatement parseTryCatch() {
         acceptIdentifier("TRY");
 
@@ -677,6 +702,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE PROCEDURE 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateProcedureStatement。 */
     @Override
     public SQLCreateProcedureStatement parseCreateProcedure() {
         SQLCreateProcedureStatement stmt = new SQLCreateProcedureStatement();
@@ -740,12 +766,14 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 处理 ALTER 对应的词法标记，内部用 parseCreateProcedure 继续解析。 */
     @Override
     protected SQLStatement alterProcedure() {
         accept(Token.ALTER);
         return parseCreateProcedure();
     }
 
+    /** 以 OR、ALTER 等标记区分语法分支。 */
     @Override
     protected void createOptionSkip() {
         // Handle SQL Server's CREATE OR ALTER syntax before delegating to parent
@@ -762,6 +790,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         super.createOptionSkip();
     }
 
+    /** 处理 TRIGGER 对应的词法标记，内部用 parseAlterTrigger 继续解析。 */
     @Override
     protected SQLStatement alterRest(Lexer.SavePoint mark) {
         if (lexer.token() == Token.TRIGGER) {
@@ -771,17 +800,20 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return super.alterRest(mark);
     }
 
+    /** 解析 ALTER TRIGGER 时识别 ALTER 词法标记。 */
     protected SQLStatement parseAlterTrigger() {
         accept(Token.ALTER);
         return parseCreateTriggerBody(false);
     }
 
+    /** 解析 ALTER FUNCTION 时识别 ALTER 词法标记。 */
     @Override
     protected SQLStatement parseAlterFunction() {
         accept(Token.ALTER);
         return parseCreateFunctionBody(false);
     }
 
+    /** 解析 CREATE TRIGGER 时识别 CREATE、OR、ALTER 等词法标记。 */
     @Override
     public SQLCreateStatement parseCreateTrigger() {
         accept(Token.CREATE);
@@ -804,6 +836,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE TRIGGER BODY 时识别 TRIGGER、ON、FOR 等词法标记，本分支构造 SQLCreateTriggerStatement。 */
     private SQLCreateTriggerStatement parseCreateTriggerBody(boolean isCreate) {
         accept(Token.TRIGGER);
 
@@ -859,6 +892,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE FUNCTION 时识别 CREATE、OR、ALTER 等词法标记。 */
     @Override
     public SQLCreateFunctionStatement parseCreateFunction() {
         accept(Token.CREATE);
@@ -881,6 +915,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE FUNCTION BODY 时识别 FUNCTION、LPAREN、RPAREN 等词法标记，本分支构造 SQLCreateFunctionStatement、SQLParameter 等。 */
     private SQLCreateFunctionStatement parseCreateFunctionBody(boolean isCreate) {
         accept(Token.FUNCTION);
 
@@ -964,6 +999,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 WITH OPTIONS 时识别 WITH、AS、COMMA 词法标记。 */
     private void parseWithOptions() {
         if (lexer.token() == Token.WITH) {
             lexer.nextToken();
@@ -981,6 +1017,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 SERVER PROCEDURE PARAMETERS 时识别 RPAREN、AS、WITH 等词法标记，本分支构造 SQLParameter。 */
     private void parseSQLServerProcedureParameters(SQLCreateProcedureStatement stmt) {
         for (; ; ) {
             if (lexer.token() == Token.RPAREN || lexer.token() == Token.AS
@@ -1013,6 +1050,7 @@ public class SQLServerStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 ALTER DROP 时识别 CONSTRAINT、COLUMN、IF 等词法标记，本分支构造 SQLAlterTableDropConstraint、SQLAlterTableDropColumnItem 等。 */
     public void parseAlterDrop(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token() == Token.CONSTRAINT) {

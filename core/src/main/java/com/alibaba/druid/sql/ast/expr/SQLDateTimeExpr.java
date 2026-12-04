@@ -23,6 +23,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
 
+/** 通用 SQL 的 DATE TIME 表达式节点。 */
 public class SQLDateTimeExpr extends SQLDateTypeExpr {
     public SQLDateTimeExpr() {
         super(new SQLDataTypeImpl(SQLDataType.Constants.DATETIME));
@@ -33,6 +34,7 @@ public class SQLDateTimeExpr extends SQLDateTypeExpr {
         setValue(now, timeZone);
     }
 
+    /** 本类 SQLDateTimeExpr 会调用此方法，处理其中的 setValue 步骤。 */
     public void setValue(Date x, TimeZone timeZone) {
         if (x == null) {
             this.value = null;
@@ -52,9 +54,11 @@ public class SQLDateTimeExpr extends SQLDateTypeExpr {
         this.setValue(literal);
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(String literal) {
         value = literal;
     }
+    /** 将当前 SQLDateTimeExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问 SQL 数据类型，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -68,6 +72,7 @@ public class SQLDateTimeExpr extends SQLDateTypeExpr {
         return (String) value;
     }
 
+    /** 构造 SQLDateTimeExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLDateTimeExpr clone() {
         SQLDateTimeExpr x = new SQLDateTimeExpr();
         x.value = this.value;

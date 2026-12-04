@@ -25,6 +25,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * 定义 OwnerRepository 的调用契约。从 findPetTypes、findByLastName、findById 等可定位实现端需要提供的操作。
+ *
  * Repository class for <code>Owner</code> domain objects All method names are compliant
  * with Spring Data naming conventions so this interface can easily be extended for Spring
  * Data. See:

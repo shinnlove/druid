@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.dialect.postgresql.ast;
 import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 
+/** postgresql 方言语法树中的 PGSQLObject 契约，调用方可通过 accept0 操作相应节点。 */
 public interface PGSQLObject extends SQLObject {
     void accept0(PGASTVisitor visitor);
 }

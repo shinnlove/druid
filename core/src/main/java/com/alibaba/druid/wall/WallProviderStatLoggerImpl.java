@@ -27,6 +27,7 @@ public class WallProviderStatLoggerImpl extends WallProviderStatLoggerAdapter im
 
     private Log logger = LOG;
 
+    /** 读取 druid.stat.loggerName 等配置项，更改当前实例相应的选项。 */
     @Override
     public void configFromProperties(Properties properties) {
         if (properties == null) {
@@ -39,6 +40,7 @@ public class WallProviderStatLoggerImpl extends WallProviderStatLoggerAdapter im
         }
     }
 
+    /** 将传入配置转换为 LogFactory.getLog(loggerName) 后写入 logger。 */
     public void setLoggerName(String loggerName) {
         logger = LogFactory.getLog(loggerName);
     }
@@ -50,10 +52,12 @@ public class WallProviderStatLoggerImpl extends WallProviderStatLoggerAdapter im
         this.logger = logger;
     }
 
+    /** 由 logger.isInfoEnabled 完成返回值计算。 */
     public boolean isLogEnable() {
         return logger.isInfoEnabled();
     }
 
+    /** 由 logger.info 完成当前操作。 */
     public void log(String value) {
         logger.info(value);
     }

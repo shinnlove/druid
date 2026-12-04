@@ -22,7 +22,9 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 DEFAULT 表达式节点。 */
 public class SQLDefaultExpr extends SQLExprImpl implements SQLLiteralExpr {
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     @Override
     public boolean equals(Object o) {
         return o instanceof SQLDefaultExpr;
@@ -33,6 +35,7 @@ public class SQLDefaultExpr extends SQLExprImpl implements SQLLiteralExpr {
         return 0;
     }
 
+    /** 将当前 SQLDefaultExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
@@ -43,10 +46,12 @@ public class SQLDefaultExpr extends SQLExprImpl implements SQLLiteralExpr {
         return "DEFAULT";
     }
 
+    /** 构造 SQLDefaultExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLDefaultExpr clone() {
         return new SQLDefaultExpr();
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
     }

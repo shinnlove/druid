@@ -18,6 +18,8 @@ package com.alibaba.druid.pool.ha.selector;
 import javax.sql.DataSource;
 
 /**
+ * 定义 DataSourceSelector 的调用契约。从 get、setTarget、getName 等可定位实现端需要提供的操作。
+ *
  * Interface for those selector to implement.
  * e.g. Random and Named
  *

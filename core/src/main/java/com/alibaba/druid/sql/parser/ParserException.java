@@ -19,35 +19,41 @@ import com.alibaba.druid.FastsqlException;
 
 import java.io.Serializable;
 
+/** 用 ParserException 区分此类失败，调用方可按该类型处理异常。继承 FastsqlException。 */
 public class ParserException extends FastsqlException implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final int line;
     private final int column;
 
+    /** 初始化 ParserException，保存 line、列节点。 */
     public ParserException() {
         this.line = 0;
         this.column = 0;
     }
 
+    /** 初始化 ParserException，保存 line、列节点。 */
     public ParserException(String message) {
         super(message);
         this.line = 0;
         this.column = 0;
     }
 
+    /** 初始化 ParserException，保存 line、列节点。 */
     public ParserException(String message, Throwable e) {
         super(message, e);
         this.line = 0;
         this.column = 0;
     }
 
+    /** 初始化 ParserException，保存 line、列节点。 */
     public ParserException(String message, int line, int column) {
         super(message);
         this.line = line;
         this.column = column;
     }
 
+    /** 初始化 ParserException，保存 line、列节点。 */
     public ParserException(Throwable ex, String sql) {
         super("parse error. detail message is :\n" + ex.getMessage() + "\nsource sql is : \n" + sql, ex);
         this.line = 0;

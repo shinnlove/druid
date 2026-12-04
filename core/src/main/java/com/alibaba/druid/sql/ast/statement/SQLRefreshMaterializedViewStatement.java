@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 REFRESH MATERIALIZED VIEW 语句节点，保存名称节点、concurrently、withNoData 等。 */
 public class SQLRefreshMaterializedViewStatement extends SQLStatementImpl {
     private SQLExpr name;
 
@@ -46,6 +47,7 @@ public class SQLRefreshMaterializedViewStatement extends SQLStatementImpl {
         this.setWithNoData(false);
     }
 
+    /** 将当前 SQLRefreshMaterializedViewStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -54,10 +56,12 @@ public class SQLRefreshMaterializedViewStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLExpr 子结构。 */
     public SQLExpr getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLRefreshMaterializedViewStatement，使其能回溯所属语法结构。 */
     public void setName(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -65,30 +69,37 @@ public class SQLRefreshMaterializedViewStatement extends SQLStatementImpl {
         this.name = x;
     }
 
+    /** 读取 SQLRefreshMaterializedViewStatement 上保存的 concurrently 标志。 */
     public boolean isConcurrently() {
         return concurrently;
     }
 
+    /** 将 concurrently 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setConcurrently(boolean concurrently) {
         this.concurrently = concurrently;
     }
 
+    /** 读取 SQLRefreshMaterializedViewStatement 上保存的 withNoData 标志。 */
     public boolean isWithNoData() {
         return withNoData;
     }
 
+    /** 将 withNoData 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setWithNoData(boolean withNoData) {
         this.withNoData = withNoData;
     }
 
+    /** 将 withData 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setWithData(boolean withData) {
         this.withData = withData;
     }
 
+    /** 读取 SQLRefreshMaterializedViewStatement 上保存的 withData 标志。 */
     public boolean isWithData() {
         return withData;
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

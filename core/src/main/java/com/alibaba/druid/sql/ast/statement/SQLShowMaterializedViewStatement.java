@@ -25,6 +25,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 SHOW MATERIALIZED VIEW 语句节点，保存名称节点、LIKE 匹配条件。 */
 public class SQLShowMaterializedViewStatement extends SQLStatementImpl implements SQLShowStatement {
     private SQLExpr name;
     private SQLCharExpr like;
@@ -32,10 +33,12 @@ public class SQLShowMaterializedViewStatement extends SQLStatementImpl implement
     public SQLShowMaterializedViewStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLShowMaterializedViewStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLShowMaterializedViewStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点、LIKE 匹配条件，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -45,10 +48,12 @@ public class SQLShowMaterializedViewStatement extends SQLStatementImpl implement
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLExpr 子结构。 */
     public SQLExpr getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLShowMaterializedViewStatement，使其能回溯所属语法结构。 */
     public void setName(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -56,10 +61,12 @@ public class SQLShowMaterializedViewStatement extends SQLStatementImpl implement
         this.name = x;
     }
 
+    /** 取得 LIKE 匹配条件对应的 SQLExpr 子结构。 */
     public SQLExpr getLike() {
         return like;
     }
 
+    /** 设置 LIKE 匹配条件，并把传入子节点的父引用指向当前 SQLShowMaterializedViewStatement，使其能回溯所属语法结构。 */
     public void setLike(SQLCharExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -67,6 +74,7 @@ public class SQLShowMaterializedViewStatement extends SQLStatementImpl implement
         this.like = x;
     }
 
+    /** 以子节点列表形式暴露名称节点、LIKE 匹配条件，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

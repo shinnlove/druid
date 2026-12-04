@@ -34,22 +34,28 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.List;
 
+/** 将 sqlserver 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLServerASTVisitor {
+    /** 构造时将 sqlserver 方言传给父类作为解析或输出上下文。 */
     public SQLServerOutputVisitor(StringBuilder appender) {
         super(appender, DbType.sqlserver, SqlServer.DIALECT);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, dialect。 */
     public SQLServerOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect) {
         super(appender, dbType, dialect);
     }
 
+    /** 构造时将 sqlserver 方言传给父类作为解析或输出上下文。 */
     public SQLServerOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.sqlserver, SqlServer.DIALECT, parameterized);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, dialect, parameterized。 */
     public SQLServerOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect, boolean parameterized) {
         super(appender, dbType, dialect, parameterized);
     }
+    /** 输出 SQLServerSelectQueryBlock 的 SQL 片段，涉及 distionOption、top、投影列清单，此分支使用 SELECT、ALL 等关键字。 */
     public boolean visit(SQLServerSelectQueryBlock x) {
         print0(ucase ? "SELECT " : "select ");
 
@@ -79,12 +85,14 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerObjectReferenceExpr 的 SQL 片段。 */
     @Override
     public boolean visit(SQLServerObjectReferenceExpr x) {
         print0(x.toString());
         return false;
     }
 
+    /** 输出 SQLServerInsertStatement 的 SQL 片段，涉及 with、top、表来源等，此分支使用 INSERT、INTO 等关键字。 */
     @Override
     public boolean visit(SQLServerInsertStatement x) {
         if (x.getWith() != null) {
@@ -134,6 +142,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerUpdateStatement 的 SQL 片段，涉及 top、表来源、子项列表等，此分支使用 UPDATE、SET 等关键字。 */
     @Override
     public boolean visit(SQLServerUpdateStatement x) {
         print0(ucase ? "UPDATE " : "update ");
@@ -181,6 +190,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLExprTableSource 的 SQL 片段，涉及表达式、别名、afterCommentsDirect 等。 */
     public boolean visit(SQLExprTableSource x) {
         printTableSourceExpr(x.getExpr());
 
@@ -204,6 +214,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLColumnDefinition 的 SQL 片段，涉及名称节点、SQL 数据类型、默认表达式等。 */
     @Override
     public boolean visit(SQLColumnDefinition x) {
         boolean parameterized = this.parameterized;
@@ -242,6 +253,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerExecStatement 的 SQL 片段，涉及 returnStatus、moduleName、参数列表等，此分支使用 EXEC 关键字。 */
     @Override
     public boolean visit(SQLServerExecStatement x) {
         print0(ucase ? "EXEC " : "exec ");
@@ -270,6 +282,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerSetTransactionIsolationLevelStatement 的 SQL 片段，涉及 level。 */
     @Override
     public boolean visit(SQLServerSetTransactionIsolationLevelStatement x) {
         print0(ucase ? "SET TRANSACTION ISOLATION LEVEL " : "set transaction isolation level ");
@@ -277,6 +290,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLSetStatement 的 SQL 片段，涉及选项、子项列表，此分支使用 SET 关键字。 */
     @Override
     public boolean visit(SQLSetStatement x) {
         print0(ucase ? "SET " : "set ");
@@ -310,6 +324,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerOutput 的 SQL 片段，涉及投影列清单、INTO 目标、列清单，此分支使用 OUTPUT、INTO 关键字。 */
     @Override
     public boolean visit(SQLServerOutput x) {
         print0(ucase ? "OUTPUT " : "output ");
@@ -343,6 +358,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLBlockStatement 的 SQL 片段，涉及语句列表，此分支使用 BEGIN、END 关键字。 */
     @Override
     public boolean visit(SQLBlockStatement x) {
         print0(ucase ? "BEGIN" : "begin");
@@ -377,6 +393,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         }
     }
 
+    /** 输出 SQLSelect 的 SQL 片段，涉及 forBrowse、forXmlOptionsSize、xmlPath 等，此分支使用 FOR BROWSE、FOR XML 等关键字。 */
     public boolean visit(SQLSelect x) {
         super.visit(x);
         if (x.isForBrowse()) {
@@ -419,6 +436,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLCommitStatement 的 SQL 片段，涉及 work、transactionName、delayedDurability，此分支使用 COMMIT 关键字。 */
     @Override
     public boolean visit(SQLCommitStatement x) {
         print0(ucase ? "COMMIT" : "commit");
@@ -441,6 +459,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerRollbackStatement 的 SQL 片段，涉及 work、名称节点，此分支使用 ROLLBACK 关键字。 */
     @Override
     public boolean visit(SQLServerRollbackStatement x) {
         print0(ucase ? "ROLLBACK" : "rollback");
@@ -458,6 +477,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerWaitForStatement 的 SQL 片段，涉及 delay、time、语句对象等，此分支使用 WAITFOR 关键字。 */
     @Override
     public boolean visit(SQLServerWaitForStatement x) {
         print0(ucase ? "WAITFOR" : "waitfor");
@@ -482,6 +502,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerParameter 的 SQL 片段，涉及表达式、类型标记。 */
     @Override
     public boolean visit(SQLServerParameter x) {
         // TODO Auto-generated method stub
@@ -492,6 +513,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLStartTransactionStatement 的 SQL 片段，涉及名称节点，此分支使用 BEGIN TRANSACTION 关键字。 */
     @Override
     public boolean visit(SQLStartTransactionStatement x) {
         print0(ucase ? "BEGIN TRANSACTION" : "begin transaction");
@@ -503,12 +525,14 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLScriptCommitStatement 的 SQL 片段，此分支使用 GO 关键字。 */
     @Override
     public boolean visit(SQLScriptCommitStatement x) {
         print0(ucase ? "GO" : "go");
         return false;
     }
 
+    /** 输出 SQLCreateUserStatement 的 SQL 片段，涉及用户标识、口令，此分支使用 CREATE USER 关键字。 */
     @Override
     public boolean visit(SQLCreateUserStatement x) {
         print0(ucase ? "CREATE USER " : "create user ");
@@ -528,6 +552,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLSequenceExpr 的 SQL 片段，涉及函数节点、序列名，此分支使用 NEXT VALUE FOR 关键字。 */
     public boolean visit(SQLSequenceExpr x) {
         SQLSequenceExpr.Function function = x.getFunction();
         switch (function) {
@@ -541,6 +566,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLAlterTableAddColumn 的 SQL 片段，涉及列清单，此分支使用 ADD 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddColumn x) {
         boolean odps = isOdps();
@@ -549,6 +575,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerTryCatchStatement 的 SQL 片段，涉及 tryStatements、catchStatements，此分支使用 BEGIN TRY、END TRY 等关键字。 */
     @Override
     public boolean visit(SQLServerTryCatchStatement x) {
         print0(ucase ? "BEGIN TRY" : "begin try");
@@ -573,6 +600,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLServerThrowStatement 的 SQL 片段，涉及 errorNumber、message、state，此分支使用 THROW 关键字。 */
     @Override
     public boolean visit(SQLServerThrowStatement x) {
         print0(ucase ? "THROW" : "throw");
@@ -587,6 +615,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 输出 SQLWhileStatement 的 SQL 片段，涉及条件表达式、语句列表，此分支使用 WHILE、BEGIN 等关键字。 */
     @Override
     public boolean visit(SQLWhileStatement x) {
         print0(ucase ? "WHILE " : "while ");
@@ -605,6 +634,9 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /**
+     * 输出 SQLCreateProcedureStatement 的 SQL 片段，涉及 create、orReplace、名称节点等，此分支使用 CREATE OR ALTER PROCEDURE、CREATE PROCEDURE 等关键字。
+     */
     @Override
     public boolean visit(SQLCreateProcedureStatement x) {
         if (x.isCreate()) {
@@ -652,6 +684,9 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /**
+     * 输出 SQLCreateTriggerStatement 的 SQL 片段，涉及 orReplace、名称节点、ON 条件等，此分支使用 CREATE OR ALTER TRIGGER、CREATE TRIGGER 等关键字。
+     */
     @Override
     public boolean visit(SQLCreateTriggerStatement x) {
         if (x.isOrReplace()) {
@@ -708,6 +743,9 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /**
+     * 输出 SQLCreateFunctionStatement 的 SQL 片段，涉及 create、orReplace、名称节点等，此分支使用 CREATE OR ALTER FUNCTION、CREATE FUNCTION 等关键字。
+     */
     @Override
     public boolean visit(SQLCreateFunctionStatement x) {
         boolean create = x.isCreate();
@@ -771,6 +809,7 @@ public class SQLServerOutputVisitor extends SQLASTOutputVisitor implements SQLSe
         return false;
     }
 
+    /** 按 SQLServerSelectQueryBlock 等对象类型分派，相关处理可继续读 println、print0。 */
     @Override
     protected void printAfterFetch(SQLSelectQueryBlock queryBlock) {
         if (queryBlock instanceof SQLServerSelectQueryBlock) {

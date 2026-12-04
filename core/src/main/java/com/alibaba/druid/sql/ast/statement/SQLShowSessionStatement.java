@@ -20,13 +20,16 @@ import com.alibaba.druid.sql.ast.SQLReplaceable;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 SHOW SESSION 语句节点，保存 LIKE 匹配条件。 */
 public class SQLShowSessionStatement extends SQLStatementImpl implements SQLShowStatement, SQLReplaceable {
     protected SQLExpr like;
 
+    /** 取得 LIKE 匹配条件对应的 SQLExpr 子结构。 */
     public SQLExpr getLike() {
         return like;
     }
 
+    /** 设置 LIKE 匹配条件，并把传入子节点的父引用指向当前 SQLShowSessionStatement，使其能回溯所属语法结构。 */
     public void setLike(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -34,6 +37,7 @@ public class SQLShowSessionStatement extends SQLStatementImpl implements SQLShow
         this.like = x;
     }
 
+    /** 将当前 SQLShowSessionStatement 交给 SQLASTVisitor。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -43,6 +47,7 @@ public class SQLShowSessionStatement extends SQLStatementImpl implements SQLShow
         }
     }
 
+    /** 按原子节点引用定位可替换项，可更新 LIKE 匹配条件。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (like == expr) {

@@ -34,7 +34,9 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.List;
 
+/** 为测试或演示提供 MySqlMockExecuteHandlerImpl，使上层可以在可控的 JDBC 调用环境中运行。 */
 public class MySqlMockExecuteHandlerImpl implements MockExecuteHandler {
+    /** 按 CobarShowStatus、SQLSelectStatement 等对象类型分派，相关处理可继续读 showStatus。 */
     @Override
     public ResultSet executeQuery(MockStatementBase statement, String sql) throws SQLException {
         SQLStatementParser parser = new MySqlStatementParser(sql);
@@ -68,6 +70,7 @@ public class MySqlMockExecuteHandlerImpl implements MockExecuteHandler {
         throw new SQLException("TODO");
     }
 
+    /** 按 SQLExprTableSource、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 executeQueryFromDual。 */
     public ResultSet executeQuery(MockStatementBase statement, SQLSelectQueryBlock query) throws SQLException {
         SQLTableSource from = query.getFrom();
 
@@ -88,6 +91,7 @@ public class MySqlMockExecuteHandlerImpl implements MockExecuteHandler {
         }
     }
 
+    /** 本方法向 executeQuery 等本类调用点返回 ResultSet。 */
     public ResultSet showStatus(MockStatementBase statement) throws SQLException {
         MockResultSet rs = new MockResultSet(statement);
         MockResultSetMetaData metaData = rs.getMockMetaData();
@@ -103,6 +107,7 @@ public class MySqlMockExecuteHandlerImpl implements MockExecuteHandler {
         return rs;
     }
 
+    /** 根据运行时类型分别处理 SQLIntegerExpr、SQLNumberExpr、SQLCharExpr 等，对应分支可在此方法中定位。 */
     public ResultSet executeQueryFromDual(MockStatementBase statement, SQLSelectQueryBlock query) throws SQLException {
         MockResultSet rs = statement.getConnection().getDriver().createMockResultSet(statement);
         MockResultSetMetaData metaData = rs.getMockMetaData();

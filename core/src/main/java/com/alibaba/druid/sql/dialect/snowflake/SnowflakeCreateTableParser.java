@@ -10,19 +10,24 @@ import com.alibaba.druid.sql.parser.SQLSelectParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 snowflake 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class SnowflakeCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new SnowflakeExprParser(sql)。 */
     public SnowflakeCreateTableParser(String sql) {
         super(new SnowflakeExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public SnowflakeCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 构造 SQLSelectParser 时会创建 SnowflakeSelectParser。 */
     public SQLSelectParser createSQLSelectParser() {
         return new SnowflakeSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 以 OR、REPLACE、TEMPORARY、EXTERNAL 等标记区分语法分支。 */
     protected void createTableBefore(SQLCreateTableStatement createTable) {
         if (lexer.nextIf(Token.OR)) {
             accept(Token.REPLACE);
@@ -56,6 +61,7 @@ public class SnowflakeCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 CREATE TABLE REST 时识别 COMMENT、EQ、BY 等词法标记。 */
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         for (;;) {
             if (lexer.nextIf(Token.COMMENT)) {
@@ -163,6 +169,7 @@ public class SnowflakeCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 TAG 时识别 LPAREN、EQ、COMMA 等词法标记。 */
     private void parseTag(SQLCreateTableStatement stmt) {
         lexer.nextToken(); // skip TAG
         accept(Token.LPAREN);
@@ -178,6 +185,7 @@ public class SnowflakeCreateTableParser extends SQLCreateTableParser {
         accept(Token.RPAREN);
     }
 
+    /** 构造 SQLSelect 时会创建 SnowflakeSelectParser。 */
     @Override
     protected SQLSelect createTableQueryRest() {
         return new SnowflakeSelectParser(this.exprParser, selectListCache).select();

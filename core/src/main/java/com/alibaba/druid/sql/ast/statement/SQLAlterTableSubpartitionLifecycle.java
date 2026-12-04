@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE SUBPARTITION LIFECYCLE 语法节点，保存 partitionIds、subpartitionLifeCycle。 */
 public class SQLAlterTableSubpartitionLifecycle extends SQLObjectImpl implements SQLAlterTableItem {
     private List<SQLIntegerExpr> partitionIds = new ArrayList<SQLIntegerExpr>();
     private List<SQLIntegerExpr> subpartitionLifeCycle = new ArrayList<SQLIntegerExpr>();
@@ -29,6 +30,9 @@ public class SQLAlterTableSubpartitionLifecycle extends SQLObjectImpl implements
     public SQLAlterTableSubpartitionLifecycle() {
     }
 
+    /**
+     * 将当前 SQLAlterTableSubpartitionLifecycle 交给 SQLASTVisitor。访问器要求继续时，依次访问 partitionIds、subpartitionLifeCycle，最后回调 endVisit。
+     */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -38,18 +42,22 @@ public class SQLAlterTableSubpartitionLifecycle extends SQLObjectImpl implements
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 partitionIds 集合，调用方取得的是同一个容器引用。 */
     public List<SQLIntegerExpr> getPartitionIds() {
         return partitionIds;
     }
 
+    /** 将 partitionIds 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setPartitionIds(List<SQLIntegerExpr> partitionIds) {
         this.partitionIds = partitionIds;
     }
 
+    /** 返回对象持有的 subpartitionLifeCycle 集合，调用方取得的是同一个容器引用。 */
     public List<SQLIntegerExpr> getSubpartitionLifeCycle() {
         return subpartitionLifeCycle;
     }
 
+    /** 将 subpartitionLifeCycle 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setSubpartitionLifeCycle(List<SQLIntegerExpr> subpartitionLifeCycle) {
         this.subpartitionLifeCycle = subpartitionLifeCycle;
     }

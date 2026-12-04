@@ -25,10 +25,12 @@ import com.aliyun.odps.udf.UDF;
 import java.util.List;
 
 public class ExportConditionColumns extends UDF {
+    /** 复用同名重载，实际传入 sql, null。 */
     public String evaluate(String sql) {
         return evaluate(sql, null);
     }
 
+    /** 处理 evaluate 时通过 accept 与关联对象交互。 */
     public String evaluate(String sql, String dbTypeName) {
         DbType dbType = dbTypeName == null ? null : DbType.valueOf(dbTypeName);
         try {

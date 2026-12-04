@@ -35,23 +35,29 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.parser.Token.*;
 
+/** 从词法输入构建 db2 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class DB2StatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new DB2ExprParser(sql)。 */
     public DB2StatementParser(String sql) {
         super(new DB2ExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new DB2ExprParser(sql, features)。 */
     public DB2StatementParser(String sql, SQLParserFeature... features) {
         super(new DB2ExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new DB2ExprParser(lexer)。 */
     public DB2StatementParser(Lexer lexer) {
         super(new DB2ExprParser(lexer));
     }
 
+    /** 构造 DB2SelectParser 时会创建 DB2SelectParser。 */
     public DB2SelectParser createSQLSelectParser() {
         return new DB2SelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 VALUES 词法标记，本分支构造 DB2ValuesStatement。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.token() == Token.VALUES) {
             lexer.nextToken();
@@ -64,6 +70,7 @@ public class DB2StatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 CREATE SCHEMA 时识别 CREATE、SCHEMA、TABLE 词法标记，本分支构造 DB2CreateSchemaStatement。 */
     @Override
     public SQLStatement parseCreateSchema() {
         accept(Token.CREATE);
@@ -106,6 +113,7 @@ public class DB2StatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP SCHEMA 时识别 SCHEMA、IF、EXISTS 等词法标记，本分支构造 DB2DropSchemaStatement。 */
     @Override
     protected SQLDropStatement parseDropSchema(boolean physical) {
         DB2DropSchemaStatement stmt = new DB2DropSchemaStatement();
@@ -137,10 +145,12 @@ public class DB2StatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 返回 DB2CreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new DB2CreateTableParser(this.exprParser);
     }
 
+    /** 解析 ALTER COLUMN 时识别 COLUMN、SET、NOT 等词法标记，本分支构造 SQLAlterTableAlterColumn。 */
     protected SQLAlterTableAlterColumn parseAlterColumn() {
         if (lexer.token() == Token.COLUMN) {
             lexer.nextToken();
@@ -186,6 +196,7 @@ public class DB2StatementParser extends SQLStatementParser {
         return alterColumn;
     }
 
+    /** 解析 DELETE 时识别 DELETE、FROM、COMMENT 等词法标记，本分支构造 SQLDeleteStatement。 */
     @Override
     public SQLDeleteStatement parseDeleteStatement() {
         SQLDeleteStatement deleteStatement = new SQLDeleteStatement(getDbType());
@@ -223,6 +234,7 @@ public class DB2StatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 解析 TRUNCATE 时识别 TRUNCATE、TABLE、DROP 等词法标记，本分支构造 SQLTruncateStatement。 */
     @Override
     public SQLStatement parseTruncate() {
         accept(Token.TRUNCATE);

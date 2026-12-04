@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 SUBQUERY 表来源节点，保存查询节点、lateral、列清单。 */
 public class SQLSubqueryTableSource extends SQLTableSourceImpl {
     protected SQLSelect select;
     protected boolean lateral;
@@ -30,6 +31,7 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
     public SQLSubqueryTableSource() {
     }
 
+    /** 通过父类构造入口传递 alias。 */
     public SQLSubqueryTableSource(String alias) {
         super(alias);
     }
@@ -43,26 +45,32 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
         this.setSelect(select);
     }
 
+    /** 以 new SQLSelect(query) 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLSubqueryTableSource(SQLSelectQuery query) {
         this(new SQLSelect(query));
     }
 
+    /** 以 new SQLSelect(query), alias 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLSubqueryTableSource(SQLSelectQuery query, String alias) {
         this(new SQLSelect(query), alias);
     }
 
+    /** 读取 SQLSubqueryTableSource 上保存的 lateral 标志。 */
     public boolean isLateral() {
         return lateral;
     }
 
+    /** 将 lateral 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLateral(boolean lateral) {
         this.lateral = lateral;
     }
 
+    /** 取得查询节点对应的 SQLSelect 子结构。 */
     public SQLSelect getSelect() {
         return this.select;
     }
 
+    /** 设置查询节点，并把传入子节点的父引用指向当前 SQLSubqueryTableSource，使其能回溯所属语法结构。 */
     public void setSelect(SQLSelect x) {
         if (x != null) {
             x.setParent(this);
@@ -70,6 +78,7 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
         this.select = x;
     }
 
+    /** 将当前 SQLSubqueryTableSource 交给 SQLASTVisitor。访问器要求继续时，依次访问查询节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -89,6 +98,7 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
         return null;
     }
 
+    /** 将当前节点内容复制到目标对象，查询节点、列节点使用各自的 clone 复制。 */
     public void cloneTo(SQLSubqueryTableSource x) {
         x.alias = alias;
         x.lateral = lateral;
@@ -105,6 +115,7 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
         }
     }
 
+    /** 新建 SQLSubqueryTableSource，交给 cloneTo 复制节点内容后返回。 */
     public SQLSubqueryTableSource clone() {
         SQLSubqueryTableSource x = new SQLSubqueryTableSource();
         cloneTo(x);
@@ -145,6 +156,7 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
         return null;
     }
 
+    /** 比较节点时使用查询节点。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -159,20 +171,24 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
         return select != null ? select.equals(that.select) : that.select == null;
     }
 
+    /** 按查询节点组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         return select != null ? select.hashCode() : 0;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLSubqueryTableSource，使其能回溯所属语法结构。 */
     public void addColumn(SQLName column) {
         column.setParent(this);
         this.columns.add(column);
     }
 
+    /** 根据运行时类型分别处理 SQLUnionQuery、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public SQLColumnDefinition findColumn(long columnNameHash) {
         SQLSelectQueryBlock queryBlock = select.getFirstQueryBlock();
         if (queryBlock != null) {
@@ -186,6 +202,7 @@ public class SQLSubqueryTableSource extends SQLTableSourceImpl {
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLUnionQuery、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public SQLColumnDefinition findColumn(String columnName) {
         SQLSelectQueryBlock queryBlock = select.getFirstQueryBlock();
         if (queryBlock != null) {

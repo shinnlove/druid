@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.dialect.mysql.ast.clause;
 
 /**
+ * mysql 方言的 CONDITION VALUE 语法节点，保存类型标记、值。
+ *
  * @author zhujun [455910092@qq.com]
  * 2016-04-16
  */
@@ -26,22 +28,27 @@ public class ConditionValue {
     //value for condition  condition_name | sqlstate | SQLWARNING | NOT FOUND | SQLEXCEPTION | mysql_error_code
     private String value;
 
+    /** 读取类型标记，结果来自当前对象的 type 字段。 */
     public ConditionType getType() {
         return type;
     }
 
+    /** 更新类型标记，后续读取使用当前字段 type。 */
     public void setType(ConditionType type) {
         this.type = type;
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     public String getValue() {
         return value;
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(String value) {
         this.value = value;
     }
 
+    /** 列举 mysql 方言节点的 ConditionType 取值，包括 SQLSTATE、SELF、SYSTEM 等。 */
     public enum ConditionType {
         SQLSTATE,
         SELF,

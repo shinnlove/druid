@@ -21,6 +21,7 @@ import com.alibaba.druid.util.StringUtils;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArraySet;
 
+/** 登记各 Web 应用的统计对象。监控服务按这些实例汇总应用、URI 和会话维度的数据。 */
 public class WebAppStatManager {
     public static final String SYS_PROP_INSTANCES = "druid.web.webAppStat";
 
@@ -28,10 +29,12 @@ public class WebAppStatManager {
 
     private Set<Object> webAppStatSet;
 
+    /** 向调用方提供当前对象持有的 WebAppStatManager，底层引用保存在 instance。 */
     public static WebAppStatManager getInstance() {
         return instance;
     }
 
+    /** 按 WebAppStat 等对象类型分派，相关处理可继续读 getWebAppStatSet、addWebAppStatSet。 */
     public synchronized WebAppStat getWebAppStat(String contextPath) {
         Set<Object> stats = getWebAppStatSet();
         for (Object item : stats) {
@@ -48,6 +51,7 @@ public class WebAppStatManager {
         return stat;
     }
 
+    /** 本方法向 getWebAppStat、getWebAppStatData 等本类调用点返回 Set&lt;Object&gt;。 */
     public Set<Object> getWebAppStatSet() {
         if (webAppStatSet == null) {
             if (DruidDataSourceStatManager.isRegisterToSystemProperty()) {
@@ -133,6 +137,7 @@ public class WebAppStatManager {
         return getWebAppStatSet().remove(webAppStat);
     }
 
+    /** 本方法向 getWebAppStatSet 等本类调用点返回 Set&lt;Object&gt;。 */
     @SuppressWarnings("unchecked")
     static Set<Object> getWebAppStatSet0() {
         Properties properties = System.getProperties();

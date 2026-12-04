@@ -22,17 +22,21 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE MODIFY CLUSTERED BY 语法节点，保存 clusterColumns。 */
 public class SQLAlterTableModifyClusteredBy extends SQLObjectImpl implements SQLAlterTableItem {
     private List<SQLName> clusterColumns = new ArrayList<SQLName>();
 
+    /** 返回对象持有的 clusterColumns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getClusterColumns() {
         return clusterColumns;
     }
 
+    /** 通过 this.clusterColumns.add 更新内部集合，本次使用 name。 */
     public void addClusterColumn(SQLName name) {
         this.clusterColumns.add(name);
     }
 
+    /** 将当前 SQLAlterTableModifyClusteredBy 交给 SQLASTVisitor。访问器要求继续时，依次访问 clusterColumns，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

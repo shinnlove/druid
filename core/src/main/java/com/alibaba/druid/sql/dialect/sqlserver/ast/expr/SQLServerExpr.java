@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.sqlserver.ast.expr;
 
 import com.alibaba.druid.sql.ast.SQLExpr;
 
+/** sqlserver 方言语法树中的 SQLServerExpr 契约，用作语法节点的类型标记。 */
 public interface SQLServerExpr extends SQLExpr {
 }

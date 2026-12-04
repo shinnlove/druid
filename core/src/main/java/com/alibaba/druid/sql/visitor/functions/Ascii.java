@@ -22,9 +22,11 @@ import com.alibaba.druid.sql.visitor.SQLEvalVisitor;
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE_NULL;
 
+/** 在表达式求值访问器中实现 ASCII 函数语义。从 eval 可查看实参处理。 */
 public class Ascii implements Function {
     public static final Ascii instance = new Ascii();
 
+    /** 为 SQL 函数 ASCII 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         if (x.getArguments().isEmpty()) {
             return SQLEvalVisitor.EVAL_ERROR;

@@ -28,14 +28,17 @@ import com.alibaba.druid.sql.parser.SQLParserUtils;
 
 import java.util.List;
 
+/** 提供 SQLSelectBuilderImpl 的 SQL 构建能力。与 SQLSelectBuilderImpl、getSQLSelect、getSQLSelectStatement 等对照，可以看到支持的构建操作。 */
 public class SQLSelectBuilderImpl implements SQLSelectBuilder {
     private SQLSelectStatement stmt;
     private DbType dbType;
 
+    /** 以 new SQLSelectStatement(), dbType 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLSelectBuilderImpl(DbType dbType) {
         this(new SQLSelectStatement(), dbType);
     }
 
+    /** 初始化 SQLSelectBuilderImpl，保存 stmt、数据库方言。 */
     public SQLSelectBuilderImpl(String sql, DbType dbType) {
         List<SQLStatement> stmtList = SQLUtils.parseStatements(sql, dbType);
 
@@ -52,11 +55,13 @@ public class SQLSelectBuilderImpl implements SQLSelectBuilder {
         this.dbType = dbType;
     }
 
+    /** 初始化 SQLSelectBuilderImpl，保存 stmt、数据库方言。 */
     public SQLSelectBuilderImpl(SQLSelectStatement stmt, DbType dbType) {
         this.stmt = stmt;
         this.dbType = dbType;
     }
 
+    /** 本方法向 orderBy、getQueryBlock 等本类调用点返回 SQLSelect。 */
     public SQLSelect getSQLSelect() {
         if (stmt.getSelect() == null) {
             stmt.setSelect(createSelect());
@@ -64,6 +69,7 @@ public class SQLSelectBuilderImpl implements SQLSelectBuilder {
         return stmt.getSelect();
     }
 
+    /** 向调用方提供当前对象持有的 SQLSelectStatement，底层引用保存在 stmt。 */
     @Override
     public SQLSelectStatement getSQLSelectStatement() {
         return stmt;
@@ -91,6 +97,7 @@ public class SQLSelectBuilderImpl implements SQLSelectBuilder {
         return this;
     }
 
+    /** 复用同名重载，实际传入 table, null。 */
     @Override
     public SQLSelectBuilderImpl from(String table) {
         return from(table, null);
@@ -195,6 +202,7 @@ public class SQLSelectBuilderImpl implements SQLSelectBuilder {
         return this;
     }
 
+    /** 复用同名重载，实际传入 rowCount, 0。 */
     @Override
     public SQLSelectBuilderImpl limit(int rowCount) {
         return limit(rowCount, 0);
@@ -207,6 +215,7 @@ public class SQLSelectBuilderImpl implements SQLSelectBuilder {
         return this;
     }
 
+    /** 按 SQLSelectQueryBlock 等对象类型分派，相关处理可继续读 getSQLSelect。 */
     protected SQLSelectQueryBlock getQueryBlock() {
         SQLSelect select = getSQLSelect();
         SQLSelectQuery query = select.getQuery();
@@ -223,22 +232,27 @@ public class SQLSelectBuilderImpl implements SQLSelectBuilder {
         return queryBlock;
     }
 
+    /** 构造 SQLSelect 时会创建 SQLSelect。 */
     protected SQLSelect createSelect() {
         return new SQLSelect();
     }
 
+    /** 由 SQLParserUtils.createSelectQueryBlock 完成返回值计算。 */
     protected SQLSelectQuery createSelectQueryBlock() {
         return SQLParserUtils.createSelectQueryBlock(dbType);
     }
 
+    /** 构造 SQLOrderBy 时会创建 SQLOrderBy。 */
     protected SQLOrderBy createOrderBy() {
         return new SQLOrderBy();
     }
 
+    /** 构造 SQLSelectGroupByClause 时会创建 SQLSelectGroupByClause。 */
     protected SQLSelectGroupByClause createGroupBy() {
         return new SQLSelectGroupByClause();
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(stmt, dbType);
     }

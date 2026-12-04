@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.ast.statement.SQLConstraint;
 import com.alibaba.druid.sql.ast.statement.SQLTableElement;
 import com.alibaba.druid.sql.dialect.oracle.ast.OracleSQLObject;
 
+/** oracle 方言语法树中的 OracleConstraint 契约，调用方可通过 getExceptionsInto、setExceptionsInto、getDeferrable 等操作相应节点。 */
 public interface OracleConstraint extends OracleSQLObject, SQLConstraint, SQLTableElement {
     SQLName getExceptionsInto();
 
@@ -45,6 +46,7 @@ public interface OracleConstraint extends OracleSQLObject, SQLConstraint, SQLTab
 
     void setUsing(OracleUsingIndexClause using);
 
+    /** 列举 oracle 方言节点的 Initially 取值，包括 DEFERRED、IMMEDIATE。 */
     public static enum Initially {
         DEFERRED, IMMEDIATE
     }

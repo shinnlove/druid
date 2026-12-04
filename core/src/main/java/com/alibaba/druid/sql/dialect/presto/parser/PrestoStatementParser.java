@@ -58,31 +58,39 @@ import com.alibaba.druid.util.FnvHash.Constants;
 import java.util.List;
 
 /**
+ * 从词法输入构建 presto 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。
+ *
  * Created by wenshao on 16/9/13.
  */
 public class PrestoStatementParser extends SQLStatementParser {
     {
         dbType = DbType.presto;
     }
+    /** 通过父类构造入口传递 new PrestoExprParser(sql)。 */
     public PrestoStatementParser(String sql) {
         super(new PrestoExprParser(sql));
     }
+    /** 通过父类构造入口传递 new PrestoExprParser(sql, features)。 */
     public PrestoStatementParser(String sql, SQLParserFeature... features) {
         super(new PrestoExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public PrestoStatementParser(SQLExprParser exprParser) {
         super(exprParser);
     }
+    /** 通过父类构造入口传递 new PrestoExprParser(lexer)。 */
     public PrestoStatementParser(Lexer lexer) {
         super(new PrestoExprParser(lexer));
     }
 
+    /** 构造 PrestoSelectParser 时会创建 PrestoSelectParser。 */
     @Override
     public PrestoSelectParser createSQLSelectParser() {
         return new PrestoSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 SELECT 时处理当前语法分支，本分支构造 PGSelectStatement。 */
     @Override
     public PGSelectStatement parseSelect() {
         PrestoSelectParser selectParser = createSQLSelectParser();
@@ -90,6 +98,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return new PGSelectStatement(select);
     }
 
+    /** 解析 INSERT COLUMNS 时识别 RPAREN、IDENTIFIER、LPAREN 等词法标记。 */
     @Override
     protected void parseInsertColumns(SQLInsertInto insert) {
         if (lexer.token() == Token.RPAREN) {
@@ -131,11 +140,13 @@ public class PrestoStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 返回 PrestoCreateTableParser 实例，供调用方继续使用。 */
     @Override
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new PrestoCreateTableParser(this.exprParser);
     }
 
+    /** 解析 ALTER FUNCTION 时识别 ALTER、FUNCTION、LPAREN 等词法标记。 */
     protected SQLStatement parseAlterFunction() {
         accept(Token.ALTER);
         accept(Token.FUNCTION);
@@ -208,6 +219,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 ALTER、SCHEMA、TO 等标记区分语法分支。 */
     @Override
     protected SQLStatement alterSchema() {
         accept(Token.ALTER);
@@ -227,6 +239,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 INSERT 时识别 FROM、IDENTIFIER、LPAREN 等词法标记，本分支构造 HiveMultiInsertStatement、SQLExprTableSource 等。 */
     @Override
     public SQLStatement parseInsert() {
         if (lexer.token() == Token.FROM) {
@@ -286,6 +299,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return parseHiveInsertStmt();
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 IN、LIKE、INDEX 等词法标记，本分支构造 SQLShowViewsStatement、SQLShowIndexesStatement 等。 */
     @Override
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.identifierEquals("PREPARE")) {
@@ -474,6 +488,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 PREPARE 时识别 FROM、SELECT、INSERT 词法标记。 */
     public PrestoPrepareStatement parsePrepare() {
         acceptIdentifier("PREPARE");
 
@@ -491,6 +506,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 EXECUTE 时识别 IDENTIFIER 词法标记。 */
     public PrestoExecuteStatement parseExecute() {
         PrestoExecuteStatement stmt = new PrestoExecuteStatement();
 
@@ -506,6 +522,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 本方法向 parseStatementListDialect 等本类调用点返回 MysqlDeallocatePrepareStatement。 */
     public MysqlDeallocatePrepareStatement parseDeallocatePrepare() {
         acceptIdentifier("DEALLOCATE");
         acceptIdentifier("PREPARE");
@@ -517,6 +534,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE TABLE SUPPORT SCHEMA 时识别 SCHEMA、DATABASE 词法标记。 */
     @Override
     public void parseCreateTableSupportSchema() {
         if (lexer.token() == Token.SCHEMA) {
@@ -526,6 +544,7 @@ public class PrestoStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 EXPLAIN FORMAT TYPE 时识别 LPAREN、RPAREN 词法标记。 */
     @Override
     public void parseExplainFormatType(SQLExplainStatement explain) {
         if (lexer.token() == Token.LPAREN) {

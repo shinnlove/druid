@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.List;
 
+/** 通用 SQL 的 ASSIGN ITEM 语法节点，保存目标节点、值。 */
 public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
     private SQLExpr target;
     private SQLExpr value;
@@ -30,6 +31,7 @@ public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
     public SQLAssignItem() {
     }
 
+    /** 比较节点时使用目标节点、值。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -47,6 +49,7 @@ public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
         return value != null ? value.equals(that.value) : that.value == null;
     }
 
+    /** 按目标节点、值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = target != null ? target.hashCode() : 0;
@@ -59,6 +62,7 @@ public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
         setValue(value);
     }
 
+    /** 构造 SQLAssignItem 的副本，目标节点、值使用各自的 clone 复制。 */
     public SQLAssignItem clone() {
         SQLAssignItem x = new SQLAssignItem();
         if (target != null) {
@@ -70,15 +74,18 @@ public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 按当前节点支持的结构返回子项，以便遍历者逐项处理。 */
     @Override
     public List<SQLObject> getChildren() {
         return null;
     }
 
+    /** 取得目标节点对应的 SQLExpr 子结构。 */
     public SQLExpr getTarget() {
         return target;
     }
 
+    /** 设置目标节点，并把传入子节点的父引用指向当前 SQLAssignItem，使其能回溯所属语法结构。 */
     public void setTarget(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -86,10 +93,12 @@ public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
         this.target = x;
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() {
         return value;
     }
 
+    /** 设置值，并把传入子节点的父引用指向当前 SQLAssignItem，使其能回溯所属语法结构。 */
     public void setValue(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -97,6 +106,7 @@ public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
         this.value = x;
     }
 
+    /** 将当前 SQLAssignItem 交给 SQLASTVisitor。访问器要求继续时，依次访问目标节点、值，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -106,6 +116,7 @@ public class SQLAssignItem extends SQLExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 按原子节点引用定位可替换项，可更新目标节点、值。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.target == expr) {

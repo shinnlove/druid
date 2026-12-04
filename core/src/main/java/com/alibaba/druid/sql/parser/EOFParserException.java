@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.parser;
 
+/** 用 EOFParserException 区分此类失败，调用方可按该类型处理异常。继承 ParserException。 */
 @SuppressWarnings("serial")
 public class EOFParserException extends ParserException {
     public EOFParserException() {

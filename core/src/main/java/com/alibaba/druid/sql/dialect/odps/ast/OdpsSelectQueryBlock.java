@@ -27,6 +27,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.ArrayList;
 
+/** odps 方言的 SELECT QUERY BLOCK 语法节点，保存 zOrderBy。 */
 public class OdpsSelectQueryBlock extends SQLSelectQueryBlock {
     private SQLZOrderBy zOrderBy;
 
@@ -38,12 +39,14 @@ public class OdpsSelectQueryBlock extends SQLSelectQueryBlock {
         sortBy = new ArrayList<SQLSelectOrderByItem>(2);
     }
 
+    /** 新建 OdpsSelectQueryBlock，交给 cloneTo 复制节点内容后返回。 */
     public OdpsSelectQueryBlock clone() {
         OdpsSelectQueryBlock x = new OdpsSelectQueryBlock();
         cloneTo(x);
         return x;
     }
 
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof OdpsASTVisitor) {
@@ -54,6 +57,7 @@ public class OdpsSelectQueryBlock extends SQLSelectQueryBlock {
         super.accept0(visitor);
     }
 
+    /** 将当前 OdpsSelectQueryBlock 交给 OdpsASTVisitor。访问器要求继续时，依次访问提示列表、投影列清单、FROM 子句中的数据来源、WHERE 筛选条件等，最后回调 endVisit。 */
     public void accept0(OdpsASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.hints);
@@ -74,6 +78,7 @@ public class OdpsSelectQueryBlock extends SQLSelectQueryBlock {
         visitor.endVisit(this);
     }
 
+    /** 由 SQLUtils.toOdpsString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toOdpsString(this);
     }
@@ -86,10 +91,12 @@ public class OdpsSelectQueryBlock extends SQLSelectQueryBlock {
         setLimit(new SQLLimit(new SQLIntegerExpr(rowCount)));
     }
 
+    /** 取得 zOrderBy 对应的 SQLZOrderBy 子结构。 */
     public SQLZOrderBy getZOrderBy() {
         return zOrderBy;
     }
 
+    /** 设置 zOrderBy，并把传入子节点的父引用指向当前 OdpsSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setZOrderBy(SQLZOrderBy x) {
         if (x != null) {
             x.setParent(this);

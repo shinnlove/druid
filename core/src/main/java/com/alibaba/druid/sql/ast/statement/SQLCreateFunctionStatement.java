@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 通用 SQL 的 CREATE FUNCTION 语句节点，保存 definer、create、orReplace 等。
+ *
  * Created by wenshao on 23/05/2017.
  */
 public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLCreateStatement, SQLObjectWithDataType {
@@ -59,6 +61,7 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
     public SQLCreateFunctionStatement() {
     }
 
+    /** 构造 SQLCreateFunctionStatement 的副本，definer、名称节点、block 等使用各自的 clone 复制。 */
     public SQLCreateFunctionStatement clone() {
         SQLCreateFunctionStatement x = new SQLCreateFunctionStatement();
 
@@ -93,6 +96,7 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         return x;
     }
 
+    /** 将当前 SQLCreateFunctionStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问 definer、名称节点、参数列表、returnDataType 等，最后回调 endVisit。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -105,6 +109,7 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<SQLParameter> getParameters() {
         return parameters;
     }
@@ -121,14 +126,17 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         return null;
     }
 
+    /** 更新参数列表，后续读取使用当前字段 parameters。 */
     public void setParameters(List<SQLParameter> parameters) {
         this.parameters = parameters;
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLCreateFunctionStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -136,10 +144,12 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         this.name = x;
     }
 
+    /** 取得 block 对应的 SQLStatement 子结构。 */
     public SQLStatement getBlock() {
         return block;
     }
 
+    /** 设置 block，并把传入子节点的父引用指向当前 SQLCreateFunctionStatement，使其能回溯所属语法结构。 */
     public void setBlock(SQLStatement block) {
         if (block != null) {
             block.setParent(this);
@@ -147,10 +157,12 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         this.block = block;
     }
 
+    /** 取得 authid 对应的 SQLName 子结构。 */
     public SQLName getAuthid() {
         return authid;
     }
 
+    /** 设置 authid，并把传入子节点的父引用指向当前 SQLCreateFunctionStatement，使其能回溯所属语法结构。 */
     public void setAuthid(SQLName authid) {
         if (authid != null) {
             authid.setParent(this);
@@ -158,6 +170,7 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         this.authid = authid;
     }
 
+    /** 返回对象持有的 options 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getOptions() {
         return options;
     }
@@ -166,30 +179,37 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         return language;
     }
 
+    /** 将 language 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setLanguage(String language) {
         this.language = language;
     }
 
+    /** 读取 SQLCreateFunctionStatement 上保存的 orReplace 标志。 */
     public boolean isOrReplace() {
         return orReplace;
     }
 
+    /** 将 orReplace 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setOrReplace(boolean orReplace) {
         this.orReplace = orReplace;
     }
 
+    /** 取得 definer 对应的 SQLName 子结构。 */
     public SQLName getDefiner() {
         return definer;
     }
 
+    /** 把传入的 SQLName 直接保存为 definer。 */
     public void setDefiner(SQLName definer) {
         this.definer = definer;
     }
 
+    /** 读取 SQLCreateFunctionStatement 上保存的 create 标志。 */
     public boolean isCreate() {
         return create;
     }
 
+    /** 将 create 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setCreate(boolean create) {
         this.create = create;
     }
@@ -198,14 +218,17 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         return javaCallSpec;
     }
 
+    /** 将 javaCallSpec 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setJavaCallSpec(String javaCallSpec) {
         this.javaCallSpec = javaCallSpec;
     }
 
+    /** 取得 returnDataType 对应的 SQLDataType 子结构。 */
     public SQLDataType getReturnDataType() {
         return returnDataType;
     }
 
+    /** 设置 returnDataType，并把传入子节点的父引用指向当前 SQLCreateFunctionStatement，使其能回溯所属语法结构。 */
     public void setReturnDataType(SQLDataType returnDataType) {
         if (returnDataType != null) {
             returnDataType.setParent(this);
@@ -213,22 +236,27 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         this.returnDataType = returnDataType;
     }
 
+    /** 读取注释，结果来自当前对象的 comment 字段。 */
     public String getComment() {
         return comment;
     }
 
+    /** 更新注释，后续读取使用当前字段 comment。 */
     public void setComment(String comment) {
         this.comment = comment;
     }
 
+    /** 读取 SQLCreateFunctionStatement 上保存的 deterministic 标志。 */
     public boolean isDeterministic() {
         return deterministic;
     }
 
+    /** 将 deterministic 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setDeterministic(boolean deterministic) {
         this.deterministic = deterministic;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr，对应分支可在此方法中定位。 */
     public String getSchema() {
         SQLName name = getName();
         if (name == null) {
@@ -242,52 +270,64 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         return null;
     }
 
+    /** 取得 returnDataType 对应的 SQLDataType 子结构。 */
     @Override
     public SQLDataType getDataType() {
         return returnDataType;
     }
 
+    /** 由 this.setReturnDataType 完成当前操作。 */
     @Override
     public void setDataType(SQLDataType dataType) {
         this.setReturnDataType(dataType);
     }
 
+    /** 读取 parallelEnable 开关，结果来自当前对象的 parallelEnable 字段。 */
     public boolean isParallelEnable() {
         return parallelEnable;
     }
 
+    /** 更新 parallelEnable 开关，后续读取使用当前字段 parallelEnable。 */
     public void setParallelEnable(boolean parallel_enable) {
         this.parallelEnable = parallel_enable;
     }
 
+    /** 读取 SQLCreateFunctionStatement 上保存的 aggregate 标志。 */
     public boolean isAggregate() {
         return aggregate;
     }
 
+    /** 将 aggregate 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAggregate(boolean aggregate) {
         this.aggregate = aggregate;
     }
 
+    /** 取得 USING 子句对应的 SQLName 子结构。 */
     public SQLName getUsing() {
         return using;
     }
 
+    /** 把传入的 SQLName 直接保存为 USING 子句。 */
     public void setUsing(SQLName using) {
         this.using = using;
     }
 
+    /** 读取 SQLCreateFunctionStatement 上保存的 pipelined 标志。 */
     public boolean isPipelined() {
         return pipelined;
     }
 
+    /** 将 pipelined 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setPipelined(boolean pipelined) {
         this.pipelined = pipelined;
     }
 
+    /** 读取 SQLCreateFunctionStatement 上保存的 resultCache 标志。 */
     public boolean isResultCache() {
         return resultCache;
     }
 
+    /** 将 resultCache 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setResultCache(boolean resultCache) {
         this.resultCache = resultCache;
     }
@@ -296,22 +336,27 @@ public class SQLCreateFunctionStatement extends SQLStatementImpl implements SQLC
         return wrappedSource;
     }
 
+    /** 将 wrappedSource 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setWrappedSource(String wrappedSource) {
         this.wrappedSource = wrappedSource;
     }
 
+    /** 读取临时对象标志，结果来自当前对象的 temporary 字段。 */
     public boolean isTemporary() {
         return temporary;
     }
 
+    /** 更新临时对象标志，后续读取使用当前字段 temporary。 */
     public void setTemporary(boolean temporary) {
         this.temporary = temporary;
     }
 
+    /** 读取 IF NOT EXISTS 标志，结果来自当前对象的 ifNotExists 字段。 */
     public boolean isIfNotExists() {
         return ifNotExists;
     }
 
+    /** 更新 IF NOT EXISTS 标志，后续读取使用当前字段 ifNotExists。 */
     public void setIfNotExists(boolean ifNotExists) {
         this.ifNotExists = ifNotExists;
     }

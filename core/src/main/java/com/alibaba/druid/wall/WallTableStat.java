@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 
 import static com.alibaba.druid.util.JdbcSqlStatUtils.get;
 
+/** WallTableStat 将 selectCount 计数、selectIntoCount 计数、insertCount 计数、更新行数等保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 public class WallTableStat {
     private volatile long selectCount;
     private volatile long selectIntoCount;
@@ -134,46 +135,57 @@ public class WallTableStat {
     public WallTableStat() {
     }
 
+    /** 读取 selectCount 计数，结果来自当前对象的 selectCount 字段。 */
     public long getSelectCount() {
         return selectCount;
     }
 
+    /** 读取 selectIntoCount 计数，结果来自当前对象的 selectIntoCount 字段。 */
     public long getSelectIntoCount() {
         return selectIntoCount;
     }
 
+    /** 读取 insertCount 计数，结果来自当前对象的 insertCount 字段。 */
     public long getInsertCount() {
         return insertCount;
     }
 
+    /** 读取更新行数，结果来自当前对象的 updateCount 字段。 */
     public long getUpdateCount() {
         return updateCount;
     }
 
+    /** 读取 deleteCount 计数，结果来自当前对象的 deleteCount 字段。 */
     public long getDeleteCount() {
         return deleteCount;
     }
 
+    /** 读取 truncateCount 计数，结果来自当前对象的 truncateCount 字段。 */
     public long getTruncateCount() {
         return truncateCount;
     }
 
+    /** 读取 createCount 计数，结果来自当前对象的 createCount 字段。 */
     public long getCreateCount() {
         return createCount;
     }
 
+    /** 读取 alterCount 计数，结果来自当前对象的 alterCount 字段。 */
     public long getAlterCount() {
         return alterCount;
     }
 
+    /** 读取 dropCount 计数，结果来自当前对象的 dropCount 字段。 */
     public long getDropCount() {
         return dropCount;
     }
 
+    /** 读取 replaceCount 计数，结果来自当前对象的 replaceCount 字段。 */
     public long getReplaceCount() {
         return replaceCount;
     }
 
+    /** 读取 deleteDataCount 计数，结果来自当前对象的 deleteDataCount 字段。 */
     public long getDeleteDataCount() {
         return this.deleteDataCount;
     }
@@ -190,6 +202,7 @@ public class WallTableStat {
         };
     }
 
+    /** 通过 deleteDataCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addDeleteDataCount(long delta) {
         deleteDataCountUpdater.addAndGet(this, delta);
 
@@ -208,6 +221,7 @@ public class WallTableStat {
         }
     }
 
+    /** 读取 updateDataCount 计数，结果来自当前对象的 updateDataCount 字段。 */
     public long getUpdateDataCount() {
         return this.updateDataCount;
     }
@@ -224,14 +238,17 @@ public class WallTableStat {
         };
     }
 
+    /** 读取 insertDataCount 计数，结果来自当前对象的 insertDataCount 字段。 */
     public long getInsertDataCount() {
         return this.insertDataCount;
     }
 
+    /** 通过 insertDataCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addInsertDataCount(long delta) {
         insertDataCountUpdater.addAndGet(this, delta);
     }
 
+    /** 通过 updateDataCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addUpdateDataCount(long delta) {
         updateDataCountUpdater.addAndGet(this, delta);
 
@@ -250,6 +267,7 @@ public class WallTableStat {
         }
     }
 
+    /** 读取实际读取行数，结果来自当前对象的 fetchRowCount 字段。 */
     public long getFetchRowCount() {
         return fetchRowCount;
     }
@@ -266,6 +284,7 @@ public class WallTableStat {
         };
     }
 
+    /** 通过 fetchRowCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addFetchRowCount(long delta) {
         fetchRowCountUpdater.addAndGet(this, delta);
 
@@ -353,11 +372,13 @@ public class WallTableStat {
         return JSONUtils.toJSONString(map);
     }
 
+    /** 本方法向 toString 等本类调用点返回 Map&lt;String, Object&gt;。 */
     public Map<String, Object> toMap() {
         Map<String, Object> map = new LinkedHashMap<String, Object>();
         return toMap(map);
     }
 
+    /** 本方法向 toMap 等本类调用点返回 WallTableStatValue。 */
     public WallTableStatValue getStatValue(boolean reset) {
         WallTableStatValue statValue = new WallTableStatValue();
 

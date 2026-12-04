@@ -10,10 +10,12 @@ import com.aliyun.odps.udf.UDF;
 import java.util.List;
 
 public class SqlFormat extends UDF {
+    /** 复用同名重载，实际传入 sql, null, false。 */
     public String evaluate(String sql) {
         return evaluate(sql, null, false);
     }
 
+    /** 复用同名重载，实际传入 sql, dbTypeName, false。 */
     public String evaluate(String sql, String dbTypeName) {
         return evaluate(sql, dbTypeName, false);
     }

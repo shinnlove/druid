@@ -24,12 +24,14 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** oracle 方言的 CURSOR 表达式节点，保存查询主体。 */
 public class OracleCursorExpr extends SQLExprImpl implements OracleExpr {
     private SQLSelect query;
 
     public OracleCursorExpr() {
     }
 
+    /** 构造 OracleCursorExpr 的副本，查询主体使用各自的 clone 复制。 */
     public OracleCursorExpr clone() {
         OracleCursorExpr x = new OracleCursorExpr();
         if (query != null) {
@@ -42,19 +44,23 @@ public class OracleCursorExpr extends SQLExprImpl implements OracleExpr {
         setQuery(query);
     }
 
+    /** 取得查询主体对应的 SQLSelect 子结构。 */
     public SQLSelect getQuery() {
         return query;
     }
 
+    /** 把传入的 SQLSelect 直接保存为查询主体。 */
     public void setQuery(SQLSelect query) {
         this.query = query;
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         this.accept0((OracleASTVisitor) visitor);
     }
 
+    /** 将当前 OracleCursorExpr 交给 OracleASTVisitor。访问器要求继续时，依次访问查询主体，最后回调 endVisit。 */
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, query);
@@ -62,11 +68,13 @@ public class OracleCursorExpr extends SQLExprImpl implements OracleExpr {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露查询主体，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.query);
     }
 
+    /** 按查询主体组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -75,6 +83,7 @@ public class OracleCursorExpr extends SQLExprImpl implements OracleExpr {
         return result;
     }
 
+    /** 比较节点时使用查询主体。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

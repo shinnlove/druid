@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.ast.statement;
 
+/** 列举通用 SQL 节点的 SQLUnionOperator 取值，包括 UNION、UNION_ALL、MINUS 等。 */
 public enum SQLUnionOperator {
     UNION("UNION"),
     UNION_ALL("UNION ALL"),
@@ -32,11 +33,13 @@ public enum SQLUnionOperator {
     public final String name;
     public final String nameLCase;
 
+    /** 初始化 SQLUnionOperator，保存名称节点。 */
     private SQLUnionOperator(String name) {
         this.name = name;
         this.nameLCase = name.toLowerCase();
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String toString() {
         return name;
     }

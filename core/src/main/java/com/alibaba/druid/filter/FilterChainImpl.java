@@ -31,6 +31,8 @@ import java.util.Properties;
 import java.util.concurrent.Executor;
 
 /**
+ * 每次操作的过滤器游标。尚有过滤器时推进 pos，通过相应回调传递控制权。到达链尾后，逻辑借用转给连接池，SQL 执行转给底层语句。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class FilterChainImpl implements FilterChain {
@@ -40,21 +42,25 @@ public class FilterChainImpl implements FilterChain {
 
     private final int filterSize;
 
+    /** 初始化 FilterChainImpl，保存数据源。 */
     public FilterChainImpl(DataSourceProxy dataSource) {
         this.dataSource = dataSource;
         this.filterSize = getFilters().size();
     }
 
+    /** 初始化 FilterChainImpl，保存数据源、pos。 */
     public FilterChainImpl(DataSourceProxy dataSource, int pos) {
         this.dataSource = dataSource;
         this.pos = pos;
         this.filterSize = getFilters().size();
     }
 
+    /** 返回 filterSize 字段，同一属性也由 FilterChainImpl 访问。 */
     public int getFilterSize() {
         return filterSize;
     }
 
+    /** 返回 pos 字段，同一属性也由 FilterChainImpl、isWrapperFor 等访问。 */
     public int getPos() {
         return pos;
     }
@@ -63,15 +69,18 @@ public class FilterChainImpl implements FilterChain {
         pos = 0;
     }
 
+    /** 返回 FilterChainImpl 实例，供调用方继续使用。 */
     @Override
     public FilterChain cloneChain() {
         return new FilterChainImpl(dataSource, pos);
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public DataSourceProxy getDataSource() {
         return dataSource;
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Wrapper wrapper, Class<?> iface) throws SQLException {
         if (this.pos < filterSize) {
@@ -93,6 +102,7 @@ public class FilterChainImpl implements FilterChain {
         return wrapper.isWrapperFor(iface);
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Wrapper wrapper, Class<T> iface) throws SQLException {
@@ -120,6 +130,7 @@ public class FilterChainImpl implements FilterChain {
         return wrapper.unwrap(iface);
     }
 
+    /** 依次交给已配置的 Filter。到达链尾后调用原始 Driver.connect，将非空连接包装成数据源可识别的 ConnectionProxyImpl。 */
     public ConnectionProxy connection_connect(Properties info) throws SQLException {
         if (this.pos < filterSize) {
             return nextFilter()
@@ -140,6 +151,7 @@ public class FilterChainImpl implements FilterChain {
         return new ConnectionProxyImpl(dataSource, conn, info, dataSource.createConnectionId());
     }
 
+    /** 将 connection 的 clearWarnings 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_clearWarnings(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -152,6 +164,7 @@ public class FilterChainImpl implements FilterChain {
                 .clearWarnings();
     }
 
+    /** 将 connection 的 close 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_close(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -165,6 +178,7 @@ public class FilterChainImpl implements FilterChain {
         connection.clearAttributes();
     }
 
+    /** 将 connection 的 commit 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_commit(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -177,6 +191,7 @@ public class FilterChainImpl implements FilterChain {
                 .commit();
     }
 
+    /** 将 connection 的 createArrayOf 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Array connection_createArrayOf(ConnectionProxy connection, String typeName, Object[] elements)
             throws SQLException {
@@ -190,6 +205,7 @@ public class FilterChainImpl implements FilterChain {
 
     }
 
+    /** 将 connection 的 createBlob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Blob connection_createBlob(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -201,6 +217,7 @@ public class FilterChainImpl implements FilterChain {
                 .createBlob();
     }
 
+    /** 将 connection 的 createClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Clob connection_createClob(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -216,6 +233,7 @@ public class FilterChainImpl implements FilterChain {
         );
     }
 
+    /** 将 connection 的 createNClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public NClob connection_createNClob(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -231,6 +249,7 @@ public class FilterChainImpl implements FilterChain {
         );
     }
 
+    /** 将 connection 的 createSQLXML 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public SQLXML connection_createSQLXML(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -242,6 +261,7 @@ public class FilterChainImpl implements FilterChain {
                 .createSQLXML();
     }
 
+    /** 将 connection 的 createStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public StatementProxy connection_createStatement(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -263,6 +283,7 @@ public class FilterChainImpl implements FilterChain {
         );
     }
 
+    /** 将 connection 的 createStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public StatementProxy connection_createStatement(
             ConnectionProxy connection,
@@ -283,6 +304,7 @@ public class FilterChainImpl implements FilterChain {
         return new StatementProxyImpl(connection, statement, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 createStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public StatementProxy connection_createStatement(
             ConnectionProxy connection,
@@ -305,6 +327,7 @@ public class FilterChainImpl implements FilterChain {
                 dataSource.createStatementId());
     }
 
+    /** 将 connection 的 createStruct 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Struct connection_createStruct(
             ConnectionProxy connection,
@@ -319,6 +342,7 @@ public class FilterChainImpl implements FilterChain {
                 .createStruct(typeName, attributes);
     }
 
+    /** 将 connection 的 getAutoCommit 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean connection_getAutoCommit(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -330,6 +354,7 @@ public class FilterChainImpl implements FilterChain {
                 .getAutoCommit();
     }
 
+    /** 将 connection 的 getCatalog 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String connection_getCatalog(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -341,6 +366,7 @@ public class FilterChainImpl implements FilterChain {
                 .getCatalog();
     }
 
+    /** 将 connection 的 getClientInfo 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Properties connection_getClientInfo(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -352,6 +378,7 @@ public class FilterChainImpl implements FilterChain {
                 .getClientInfo();
     }
 
+    /** 将 connection 的 getClientInfo 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String connection_getClientInfo(ConnectionProxy connection, String name) throws SQLException {
         if (this.pos < filterSize) {
@@ -363,10 +390,12 @@ public class FilterChainImpl implements FilterChain {
                 .getClientInfo(name);
     }
 
+    /** 由 dataSource.getProxyFilters 完成返回值计算。 */
     public List<Filter> getFilters() {
         return dataSource.getProxyFilters();
     }
 
+    /** 将 connection 的 getHoldability 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int connection_getHoldability(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -378,6 +407,7 @@ public class FilterChainImpl implements FilterChain {
                 .getHoldability();
     }
 
+    /** 将 connection 的 getMetaData 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public DatabaseMetaData connection_getMetaData(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -389,6 +419,7 @@ public class FilterChainImpl implements FilterChain {
                 .getMetaData();
     }
 
+    /** 将 connection 的 getTransactionIsolation 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int connection_getTransactionIsolation(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -400,6 +431,7 @@ public class FilterChainImpl implements FilterChain {
                 .getTransactionIsolation();
     }
 
+    /** 将 connection 的 getTypeMap 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Map<String, Class<?>> connection_getTypeMap(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -411,6 +443,7 @@ public class FilterChainImpl implements FilterChain {
                 .getTypeMap();
     }
 
+    /** 将 connection 的 getWarnings 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public SQLWarning connection_getWarnings(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -422,6 +455,7 @@ public class FilterChainImpl implements FilterChain {
                 .getWarnings();
     }
 
+    /** 将 connection 的 isClosed 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean connection_isClosed(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -433,6 +467,7 @@ public class FilterChainImpl implements FilterChain {
                 .isClosed();
     }
 
+    /** 将 connection 的 isReadOnly 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean connection_isReadOnly(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -444,6 +479,7 @@ public class FilterChainImpl implements FilterChain {
                 .isReadOnly();
     }
 
+    /** 将 connection 的 isValid 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean connection_isValid(ConnectionProxy connection, int timeout) throws SQLException {
         if (this.pos < filterSize) {
@@ -455,6 +491,7 @@ public class FilterChainImpl implements FilterChain {
                 .isValid(timeout);
     }
 
+    /** 将 connection 的 nativeSQL 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String connection_nativeSQL(ConnectionProxy connection, String sql) throws SQLException {
         if (this.pos < filterSize) {
@@ -466,11 +503,13 @@ public class FilterChainImpl implements FilterChain {
                 .nativeSQL(sql);
     }
 
+    /** 本方法向 isWrapperFor、unwrap 等本类调用点返回 Filter。 */
     private Filter nextFilter() {
         return getFilters()
                 .get(pos++);
     }
 
+    /** 将 connection 的 prepareCall 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public CallableStatementProxy connection_prepareCall(ConnectionProxy connection, String sql) throws SQLException {
         if (this.pos < filterSize) {
@@ -488,6 +527,7 @@ public class FilterChainImpl implements FilterChain {
         return new CallableStatementProxyImpl(connection, statement, sql, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 prepareCall 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public CallableStatementProxy connection_prepareCall(
             ConnectionProxy connection,
@@ -509,6 +549,7 @@ public class FilterChainImpl implements FilterChain {
         return new CallableStatementProxyImpl(connection, statement, sql, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 prepareCall 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public CallableStatementProxy connection_prepareCall(
             ConnectionProxy connection,
@@ -538,6 +579,7 @@ public class FilterChainImpl implements FilterChain {
         return new CallableStatementProxyImpl(connection, statement, sql, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 prepareStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public PreparedStatementProxy connection_prepareStatement(
             ConnectionProxy connection,
@@ -557,6 +599,7 @@ public class FilterChainImpl implements FilterChain {
         return new PreparedStatementProxyImpl(connection, statement, sql, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 prepareStatement 交给下一个过滤器，链尾调用底层对象的 prepareStatement。 */
     @Override
     public PreparedStatementProxy connection_prepareStatement(
             ConnectionProxy connection,
@@ -576,6 +619,7 @@ public class FilterChainImpl implements FilterChain {
         return new PreparedStatementProxyImpl(connection, statement, sql, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 prepareStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public PreparedStatementProxy connection_prepareStatement(
             ConnectionProxy connection,
@@ -598,6 +642,7 @@ public class FilterChainImpl implements FilterChain {
         return new PreparedStatementProxyImpl(connection, statement, sql, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 prepareStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public PreparedStatementProxy connection_prepareStatement(
             ConnectionProxy connection,
@@ -625,6 +670,7 @@ public class FilterChainImpl implements FilterChain {
         );
     }
 
+    /** 将 connection 的 prepareStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public PreparedStatementProxy connection_prepareStatement(
             ConnectionProxy connection,
@@ -650,6 +696,7 @@ public class FilterChainImpl implements FilterChain {
         );
     }
 
+    /** 将 connection 的 prepareStatement 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public PreparedStatementProxy connection_prepareStatement(ConnectionProxy connection, String sql,
                                                               String[] columnNames) throws SQLException {
@@ -667,6 +714,7 @@ public class FilterChainImpl implements FilterChain {
         return new PreparedStatementProxyImpl(connection, statement, sql, dataSource.createStatementId());
     }
 
+    /** 将 connection 的 releaseSavepoint 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_releaseSavepoint(ConnectionProxy connection, Savepoint savepoint) throws SQLException {
         if (this.pos < filterSize) {
@@ -679,6 +727,7 @@ public class FilterChainImpl implements FilterChain {
                 .releaseSavepoint(savepoint);
     }
 
+    /** 将 connection 的 rollback 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_rollback(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -691,6 +740,7 @@ public class FilterChainImpl implements FilterChain {
                 .rollback();
     }
 
+    /** 将 connection 的 rollback 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_rollback(ConnectionProxy connection, Savepoint savepoint) throws SQLException {
         if (this.pos < filterSize) {
@@ -703,6 +753,7 @@ public class FilterChainImpl implements FilterChain {
                 .rollback(savepoint);
     }
 
+    /** 将 connection 的 setAutoCommit 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setAutoCommit(ConnectionProxy connection, boolean autoCommit) throws SQLException {
         if (this.pos < filterSize) {
@@ -715,6 +766,7 @@ public class FilterChainImpl implements FilterChain {
                 .setAutoCommit(autoCommit);
     }
 
+    /** 将 connection 的 setCatalog 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setCatalog(ConnectionProxy connection, String catalog) throws SQLException {
         if (this.pos < filterSize) {
@@ -727,6 +779,7 @@ public class FilterChainImpl implements FilterChain {
                 .setCatalog(catalog);
     }
 
+    /** 将 connection 的 setClientInfo 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setClientInfo(
             ConnectionProxy connection,
@@ -741,6 +794,7 @@ public class FilterChainImpl implements FilterChain {
                 .setClientInfo(properties);
     }
 
+    /** 将 connection 的 setClientInfo 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setClientInfo(
             ConnectionProxy connection,
@@ -755,6 +809,7 @@ public class FilterChainImpl implements FilterChain {
                 .setClientInfo(name, value);
     }
 
+    /** 将 connection 的 setHoldability 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setHoldability(ConnectionProxy connection, int holdability) throws SQLException {
         if (this.pos < filterSize) {
@@ -767,6 +822,7 @@ public class FilterChainImpl implements FilterChain {
                 .setHoldability(holdability);
     }
 
+    /** 将 connection 的 setReadOnly 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setReadOnly(ConnectionProxy connection, boolean readOnly) throws SQLException {
         if (this.pos < filterSize) {
@@ -779,6 +835,7 @@ public class FilterChainImpl implements FilterChain {
                 .setReadOnly(readOnly);
     }
 
+    /** 将 connection 的 setSavepoint 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Savepoint connection_setSavepoint(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -790,6 +847,7 @@ public class FilterChainImpl implements FilterChain {
                 .setSavepoint();
     }
 
+    /** 将 connection 的 setSavepoint 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Savepoint connection_setSavepoint(ConnectionProxy connection, String name) throws SQLException {
         if (this.pos < filterSize) {
@@ -801,6 +859,7 @@ public class FilterChainImpl implements FilterChain {
                 .setSavepoint(name);
     }
 
+    /** 将 connection 的 setTransactionIsolation 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setTransactionIsolation(ConnectionProxy connection, int level) throws SQLException {
         if (this.pos < filterSize) {
@@ -813,6 +872,7 @@ public class FilterChainImpl implements FilterChain {
                 .setTransactionIsolation(level);
     }
 
+    /** 将 connection 的 setTypeMap 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setTypeMap(ConnectionProxy connection, Map<String, Class<?>> map) throws SQLException {
         if (this.pos < filterSize) {
@@ -825,6 +885,7 @@ public class FilterChainImpl implements FilterChain {
                 .setTypeMap(map);
     }
 
+    /** 将 connection 的 getSchema 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String connection_getSchema(ConnectionProxy connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -836,6 +897,7 @@ public class FilterChainImpl implements FilterChain {
                 .getSchema();
     }
 
+    /** 将 connection 的 setSchema 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void connection_setSchema(ConnectionProxy connection, String schema) throws SQLException {
         if (this.pos < filterSize) {
@@ -848,6 +910,7 @@ public class FilterChainImpl implements FilterChain {
                 .setSchema(schema);
     }
 
+    /** 将 connection 的 abort 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     public void connection_abort(ConnectionProxy conn, Executor executor) throws SQLException {
         if (this.pos < filterSize) {
             nextFilter()
@@ -859,6 +922,7 @@ public class FilterChainImpl implements FilterChain {
                 .abort(executor);
     }
 
+    /** 将 connection 的 setNetworkTimeout 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     public void connection_setNetworkTimeout(ConnectionProxy conn,
                                              Executor executor,
                                              int milliseconds) throws SQLException {
@@ -872,6 +936,7 @@ public class FilterChainImpl implements FilterChain {
                 .setNetworkTimeout(executor, milliseconds);
     }
 
+    /** 将 connection 的 getNetworkTimeout 交给下一个过滤器，链尾调用底层对象的 getNetworkTimeout。 */
     public int connection_getNetworkTimeout(ConnectionProxy conn) throws SQLException {
         if (this.pos < filterSize) {
             return nextFilter()
@@ -883,6 +948,7 @@ public class FilterChainImpl implements FilterChain {
 
     // ///////////////////////////////////////
 
+    /** 将 resultSet 的 next 交给下一个过滤器，链尾调用底层对象的 next。 */
     @Override
     public boolean resultSet_next(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -894,6 +960,7 @@ public class FilterChainImpl implements FilterChain {
                 .getResultSetRaw().next();
     }
 
+    /** 将 resultSet 的 close 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_close(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -907,6 +974,7 @@ public class FilterChainImpl implements FilterChain {
         rs.clearAttributes();
     }
 
+    /** 将 resultSet 的 wasNull 交给下一个过滤器，链尾调用底层对象的 wasNull。 */
     @Override
     public boolean resultSet_wasNull(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -917,6 +985,7 @@ public class FilterChainImpl implements FilterChain {
         return rs.getResultSetRaw().wasNull();
     }
 
+    /** 将 resultSet 的 getString 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String resultSet_getString(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -928,6 +997,7 @@ public class FilterChainImpl implements FilterChain {
                 .getString(columnIndex);
     }
 
+    /** 将 resultSet 的 getBoolean 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_getBoolean(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -939,6 +1009,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBoolean(columnIndex);
     }
 
+    /** 将 resultSet 的 getByte 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public byte resultSet_getByte(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -950,6 +1021,7 @@ public class FilterChainImpl implements FilterChain {
                 .getByte(columnIndex);
     }
 
+    /** 将 resultSet 的 getShort 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public short resultSet_getShort(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -961,6 +1033,7 @@ public class FilterChainImpl implements FilterChain {
                 .getShort(columnIndex);
     }
 
+    /** 将 resultSet 的 getInt 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_getInt(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -972,6 +1045,7 @@ public class FilterChainImpl implements FilterChain {
                 .getInt(columnIndex);
     }
 
+    /** 将 resultSet 的 getLong 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public long resultSet_getLong(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -983,6 +1057,7 @@ public class FilterChainImpl implements FilterChain {
                 .getLong(columnIndex);
     }
 
+    /** 将 resultSet 的 getFloat 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public float resultSet_getFloat(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -994,6 +1069,7 @@ public class FilterChainImpl implements FilterChain {
                 .getFloat(columnIndex);
     }
 
+    /** 将 resultSet 的 getDouble 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public double resultSet_getDouble(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1005,6 +1081,7 @@ public class FilterChainImpl implements FilterChain {
                 .getDouble(columnIndex);
     }
 
+    /** 将 resultSet 的 getBigDecimal 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @SuppressWarnings("deprecation")
     @Override
     public BigDecimal resultSet_getBigDecimal(ResultSetProxy rs, int columnIndex, int scale) throws SQLException {
@@ -1017,6 +1094,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBigDecimal(columnIndex, scale);
     }
 
+    /** 将 resultSet 的 getBytes 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public byte[] resultSet_getBytes(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1028,6 +1106,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBytes(columnIndex);
     }
 
+    /** 将 resultSet 的 getDate 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.sql.Date resultSet_getDate(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1039,6 +1118,7 @@ public class FilterChainImpl implements FilterChain {
                 .getDate(columnIndex);
     }
 
+    /** 将 resultSet 的 getTime 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.sql.Time resultSet_getTime(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1050,6 +1130,7 @@ public class FilterChainImpl implements FilterChain {
                 .getTime(columnIndex);
     }
 
+    /** 将 resultSet 的 getTimestamp 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.sql.Timestamp resultSet_getTimestamp(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1061,6 +1142,7 @@ public class FilterChainImpl implements FilterChain {
                 .getTimestamp(columnIndex);
     }
 
+    /** 将 resultSet 的 getAsciiStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.InputStream resultSet_getAsciiStream(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1072,6 +1154,7 @@ public class FilterChainImpl implements FilterChain {
                 .getAsciiStream(columnIndex);
     }
 
+    /** 将 resultSet 的 getUnicodeStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @SuppressWarnings("deprecation")
     @Override
     public java.io.InputStream resultSet_getUnicodeStream(ResultSetProxy rs, int columnIndex)
@@ -1085,6 +1168,7 @@ public class FilterChainImpl implements FilterChain {
                 .getUnicodeStream(columnIndex);
     }
 
+    /** 将 resultSet 的 getBinaryStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.InputStream resultSet_getBinaryStream(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1096,6 +1180,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBinaryStream(columnIndex);
     }
 
+    /** 将 resultSet 的 getString 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String resultSet_getString(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1106,6 +1191,7 @@ public class FilterChainImpl implements FilterChain {
                 .getString(columnLabel);
     }
 
+    /** 将 resultSet 的 getBoolean 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_getBoolean(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1117,6 +1203,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBoolean(columnLabel);
     }
 
+    /** 将 resultSet 的 getByte 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public byte resultSet_getByte(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1128,6 +1215,7 @@ public class FilterChainImpl implements FilterChain {
                 .getByte(columnLabel);
     }
 
+    /** 将 resultSet 的 getShort 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public short resultSet_getShort(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1139,6 +1227,7 @@ public class FilterChainImpl implements FilterChain {
                 .getShort(columnLabel);
     }
 
+    /** 将 resultSet 的 getInt 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_getInt(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1150,6 +1239,7 @@ public class FilterChainImpl implements FilterChain {
                 .getInt(columnLabel);
     }
 
+    /** 将 resultSet 的 getLong 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public long resultSet_getLong(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1161,6 +1251,7 @@ public class FilterChainImpl implements FilterChain {
                 .getLong(columnLabel);
     }
 
+    /** 将 resultSet 的 getFloat 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public float resultSet_getFloat(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1171,6 +1262,7 @@ public class FilterChainImpl implements FilterChain {
                 .getFloat(columnLabel);
     }
 
+    /** 将 resultSet 的 getDouble 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public double resultSet_getDouble(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1181,6 +1273,7 @@ public class FilterChainImpl implements FilterChain {
                 .getDouble(columnLabel);
     }
 
+    /** 将 resultSet 的 getBigDecimal 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @SuppressWarnings("deprecation")
     @Override
     public BigDecimal resultSet_getBigDecimal(ResultSetProxy rs, String columnLabel, int scale) throws SQLException {
@@ -1193,6 +1286,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBigDecimal(columnLabel, scale);
     }
 
+    /** 将 resultSet 的 getBytes 交给下一个过滤器，链尾调用底层对象的 getBytes。 */
     @Override
     public byte[] resultSet_getBytes(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1202,6 +1296,7 @@ public class FilterChainImpl implements FilterChain {
         return rs.getResultSetRaw().getBytes(columnLabel);
     }
 
+    /** 将 resultSet 的 getDate 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.sql.Date resultSet_getDate(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1213,6 +1308,7 @@ public class FilterChainImpl implements FilterChain {
                 .getDate(columnLabel);
     }
 
+    /** 将 resultSet 的 getTime 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.sql.Time resultSet_getTime(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1224,6 +1320,7 @@ public class FilterChainImpl implements FilterChain {
                 .getTime(columnLabel);
     }
 
+    /** 将 resultSet 的 getTimestamp 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.sql.Timestamp resultSet_getTimestamp(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1235,6 +1332,7 @@ public class FilterChainImpl implements FilterChain {
                 .getTimestamp(columnLabel);
     }
 
+    /** 将 resultSet 的 getAsciiStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.InputStream resultSet_getAsciiStream(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1246,6 +1344,7 @@ public class FilterChainImpl implements FilterChain {
                 .getAsciiStream(columnLabel);
     }
 
+    /** 将 resultSet 的 getUnicodeStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @SuppressWarnings("deprecation")
     @Override
     public java.io.InputStream resultSet_getUnicodeStream(ResultSetProxy rs, String columnLabel) throws SQLException {
@@ -1258,6 +1357,7 @@ public class FilterChainImpl implements FilterChain {
                 .getUnicodeStream(columnLabel);
     }
 
+    /** 将 resultSet 的 getBinaryStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.InputStream resultSet_getBinaryStream(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1269,6 +1369,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBinaryStream(columnLabel);
     }
 
+    /** 将 resultSet 的 getWarnings 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public SQLWarning resultSet_getWarnings(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1280,6 +1381,7 @@ public class FilterChainImpl implements FilterChain {
                 .getWarnings();
     }
 
+    /** 将 resultSet 的 clearWarnings 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_clearWarnings(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1292,6 +1394,7 @@ public class FilterChainImpl implements FilterChain {
                 .clearWarnings();
     }
 
+    /** 将 resultSet 的 getCursorName 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String resultSet_getCursorName(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1303,6 +1406,7 @@ public class FilterChainImpl implements FilterChain {
                 .getCursorName();
     }
 
+    /** 将 resultSet 的 getMetaData 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public ResultSetMetaData resultSet_getMetaData(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1319,6 +1423,7 @@ public class FilterChainImpl implements FilterChain {
         return new ResultSetMetaDataProxyImpl(metaData, dataSource.createMetaDataId(), rs);
     }
 
+    /** 将 resultSet 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public Object resultSet_getObject(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1346,6 +1451,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 resultSet 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public <T> T resultSet_getObject(ResultSetProxy rs, int columnIndex, Class<T> type) throws SQLException {
         if (this.pos < filterSize) {
@@ -1373,6 +1479,7 @@ public class FilterChainImpl implements FilterChain {
         return (T) obj;
     }
 
+    /** 将 resultSet 的 getObject 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Object resultSet_getObject(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1400,6 +1507,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 resultSet 的 getObject 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public <T> T resultSet_getObject(ResultSetProxy rs, String columnLabel, Class<T> type) throws SQLException {
         if (this.pos < filterSize) {
@@ -1427,6 +1535,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 resultSet 的 findColumn 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_findColumn(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1437,6 +1546,7 @@ public class FilterChainImpl implements FilterChain {
                 .findColumn(columnLabel);
     }
 
+    /** 将 resultSet 的 getCharacterStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.Reader resultSet_getCharacterStream(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1447,6 +1557,7 @@ public class FilterChainImpl implements FilterChain {
                 .getCharacterStream(columnIndex);
     }
 
+    /** 将 resultSet 的 getCharacterStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.Reader resultSet_getCharacterStream(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1458,6 +1569,7 @@ public class FilterChainImpl implements FilterChain {
                 .getCharacterStream(columnLabel);
     }
 
+    /** 将 resultSet 的 getBigDecimal 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public BigDecimal resultSet_getBigDecimal(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1469,6 +1581,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBigDecimal(columnIndex);
     }
 
+    /** 将 resultSet 的 getBigDecimal 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public BigDecimal resultSet_getBigDecimal(ResultSetProxy rs, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1480,6 +1593,7 @@ public class FilterChainImpl implements FilterChain {
                 .getBigDecimal(columnLabel);
     }
 
+    /** 将 resultSet 的 isBeforeFirst 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_isBeforeFirst(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1491,6 +1605,7 @@ public class FilterChainImpl implements FilterChain {
                 .isBeforeFirst();
     }
 
+    /** 将 resultSet 的 isAfterLast 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_isAfterLast(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1502,6 +1617,7 @@ public class FilterChainImpl implements FilterChain {
                 .isAfterLast();
     }
 
+    /** 将 resultSet 的 isFirst 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_isFirst(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1513,6 +1629,7 @@ public class FilterChainImpl implements FilterChain {
                 .isFirst();
     }
 
+    /** 将 resultSet 的 isLast 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_isLast(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1523,6 +1640,7 @@ public class FilterChainImpl implements FilterChain {
                 .isLast();
     }
 
+    /** 将 resultSet 的 beforeFirst 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_beforeFirst(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1534,6 +1652,7 @@ public class FilterChainImpl implements FilterChain {
                 .beforeFirst();
     }
 
+    /** 将 resultSet 的 afterLast 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_afterLast(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1546,6 +1665,7 @@ public class FilterChainImpl implements FilterChain {
                 .afterLast();
     }
 
+    /** 将 resultSet 的 first 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_first(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1557,6 +1677,7 @@ public class FilterChainImpl implements FilterChain {
                 .first();
     }
 
+    /** 将 resultSet 的 last 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_last(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1568,6 +1689,7 @@ public class FilterChainImpl implements FilterChain {
                 .last();
     }
 
+    /** 将 resultSet 的 getRow 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_getRow(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1579,6 +1701,7 @@ public class FilterChainImpl implements FilterChain {
                 .getRow();
     }
 
+    /** 将 resultSet 的 absolute 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_absolute(ResultSetProxy rs, int row) throws SQLException {
         if (this.pos < filterSize) {
@@ -1590,6 +1713,7 @@ public class FilterChainImpl implements FilterChain {
                 .absolute(row);
     }
 
+    /** 将 resultSet 的 relative 交给下一个过滤器，链尾调用底层对象的 relative。 */
     @Override
     public boolean resultSet_relative(ResultSetProxy rs, int rows) throws SQLException {
         if (this.pos < filterSize) {
@@ -1599,6 +1723,7 @@ public class FilterChainImpl implements FilterChain {
         return rs.getResultSetRaw().relative(rows);
     }
 
+    /** 将 resultSet 的 previous 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_previous(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1610,6 +1735,7 @@ public class FilterChainImpl implements FilterChain {
                 .previous();
     }
 
+    /** 将 resultSet 的 setFetchDirection 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_setFetchDirection(ResultSetProxy rs, int direction) throws SQLException {
         if (this.pos < filterSize) {
@@ -1622,6 +1748,7 @@ public class FilterChainImpl implements FilterChain {
                 .setFetchDirection(direction);
     }
 
+    /** 将 resultSet 的 getFetchDirection 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_getFetchDirection(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1633,6 +1760,7 @@ public class FilterChainImpl implements FilterChain {
                 .getFetchDirection();
     }
 
+    /** 将 resultSet 的 setFetchSize 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_setFetchSize(ResultSetProxy rs, int rows) throws SQLException {
         if (this.pos < filterSize) {
@@ -1645,6 +1773,7 @@ public class FilterChainImpl implements FilterChain {
                 .setFetchSize(rows);
     }
 
+    /** 将 resultSet 的 getFetchSize 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_getFetchSize(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1656,6 +1785,7 @@ public class FilterChainImpl implements FilterChain {
                 .getFetchSize();
     }
 
+    /** 将 resultSet 的 getType 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_getType(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1667,6 +1797,7 @@ public class FilterChainImpl implements FilterChain {
                 .getType();
     }
 
+    /** 将 resultSet 的 getConcurrency 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSet_getConcurrency(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1678,6 +1809,7 @@ public class FilterChainImpl implements FilterChain {
                 .getConcurrency();
     }
 
+    /** 将 resultSet 的 rowUpdated 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_rowUpdated(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1689,6 +1821,7 @@ public class FilterChainImpl implements FilterChain {
                 .rowUpdated();
     }
 
+    /** 将 resultSet 的 rowInserted 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_rowInserted(ResultSetProxy rs) throws SQLException {
         if (this.pos < filterSize) {
@@ -1700,6 +1833,7 @@ public class FilterChainImpl implements FilterChain {
                 .rowInserted();
     }
 
+    /** 将 resultSet 的 rowDeleted 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSet_rowDeleted(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -1711,6 +1845,7 @@ public class FilterChainImpl implements FilterChain {
                 .rowDeleted();
     }
 
+    /** 将 resultSet 的 updateNull 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_updateNull(ResultSetProxy rs, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -1723,6 +1858,7 @@ public class FilterChainImpl implements FilterChain {
                 .updateNull(columnIndex);
     }
 
+    /** 将 resultSet 的 updateBoolean 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_updateBoolean(ResultSetProxy rs, int columnIndex, boolean x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1734,6 +1870,7 @@ public class FilterChainImpl implements FilterChain {
                 .updateBoolean(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateByte 交给下一个过滤器，链尾调用底层对象的 updateByte。 */
     @Override
     public void resultSet_updateByte(ResultSetProxy resultSet, int columnIndex, byte x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1743,6 +1880,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateByte(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateShort 交给下一个过滤器，链尾调用底层对象的 updateShort。 */
     @Override
     public void resultSet_updateShort(ResultSetProxy resultSet, int columnIndex, short x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1752,6 +1890,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateShort(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateInt 交给下一个过滤器，链尾调用底层对象的 updateInt。 */
     @Override
     public void resultSet_updateInt(ResultSetProxy resultSet, int columnIndex, int x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1761,6 +1900,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateInt(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateLong 交给下一个过滤器，链尾调用底层对象的 updateLong。 */
     @Override
     public void resultSet_updateLong(ResultSetProxy resultSet, int columnIndex, long x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1770,6 +1910,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateLong(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateFloat 交给下一个过滤器，链尾调用底层对象的 updateFloat。 */
     @Override
     public void resultSet_updateFloat(ResultSetProxy resultSet, int columnIndex, float x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1779,6 +1920,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateFloat(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateDouble 交给下一个过滤器，链尾调用底层对象的 updateDouble。 */
     @Override
     public void resultSet_updateDouble(ResultSetProxy resultSet, int columnIndex, double x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1788,6 +1930,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateDouble(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateBigDecimal 交给下一个过滤器，链尾调用底层对象的 updateBigDecimal。 */
     @Override
     public void resultSet_updateBigDecimal(ResultSetProxy resultSet,
                                            int columnIndex,
@@ -1799,6 +1942,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBigDecimal(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateString 交给下一个过滤器，链尾调用底层对象的 updateString。 */
     @Override
     public void resultSet_updateString(ResultSetProxy resultSet, int columnIndex, String x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1808,6 +1952,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateString(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateBytes 交给下一个过滤器，链尾调用底层对象的 updateBytes。 */
     @Override
     public void resultSet_updateBytes(ResultSetProxy resultSet, int columnIndex, byte[] x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1817,6 +1962,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBytes(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateDate 交给下一个过滤器，链尾调用底层对象的 updateDate。 */
     @Override
     public void resultSet_updateDate(ResultSetProxy resultSet, int columnIndex, java.sql.Date x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1826,6 +1972,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateDate(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateTime 交给下一个过滤器，链尾调用底层对象的 updateTime。 */
     @Override
     public void resultSet_updateTime(ResultSetProxy resultSet, int columnIndex, java.sql.Time x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1835,6 +1982,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateTime(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateTimestamp 交给下一个过滤器，链尾调用底层对象的 updateTimestamp。 */
     @Override
     public void resultSet_updateTimestamp(ResultSetProxy resultSet, int columnIndex, java.sql.Timestamp x)
             throws SQLException {
@@ -1845,6 +1993,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateTimestamp(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateAsciiStream 交给下一个过滤器，链尾调用底层对象的 updateAsciiStream。 */
     @Override
     public void resultSet_updateAsciiStream(ResultSetProxy resultSet,
                                             int columnIndex,
@@ -1858,6 +2007,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateAsciiStream(columnIndex, x, length);
     }
 
+    /** 将 resultSet 的 updateBinaryStream 交给下一个过滤器，链尾调用底层对象的 updateBinaryStream。 */
     @Override
     public void resultSet_updateBinaryStream(ResultSetProxy resultSet, int columnIndex, java.io.InputStream x,
                                              int length) throws SQLException {
@@ -1868,6 +2018,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBinaryStream(columnIndex, x, length);
     }
 
+    /** 将 resultSet 的 updateCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateCharacterStream。 */
     @Override
     public void resultSet_updateCharacterStream(ResultSetProxy resultSet, int columnIndex, java.io.Reader x, int length)
             throws SQLException {
@@ -1878,6 +2029,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateCharacterStream(columnIndex, x, length);
     }
 
+    /** 将 resultSet 的 updateObject 交给下一个过滤器，链尾调用底层对象的 updateObject。 */
     @Override
     public void resultSet_updateObject(ResultSetProxy resultSet, int columnIndex, Object x, int scaleOrLength)
             throws SQLException {
@@ -1888,6 +2040,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateObject(columnIndex, x, scaleOrLength);
     }
 
+    /** 将 resultSet 的 updateObject 交给下一个过滤器，链尾调用底层对象的 updateObject。 */
     @Override
     public void resultSet_updateObject(ResultSetProxy resultSet, int columnIndex, Object x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1897,6 +2050,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateObject(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateNull 交给下一个过滤器，链尾调用底层对象的 updateNull。 */
     @Override
     public void resultSet_updateNull(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -1906,6 +2060,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNull(columnLabel);
     }
 
+    /** 将 resultSet 的 updateBoolean 交给下一个过滤器，链尾调用底层对象的 updateBoolean。 */
     @Override
     public void resultSet_updateBoolean(ResultSetProxy resultSet, String columnLabel, boolean x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1915,6 +2070,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBoolean(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateByte 交给下一个过滤器，链尾调用底层对象的 updateByte。 */
     @Override
     public void resultSet_updateByte(ResultSetProxy resultSet, String columnLabel, byte x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1924,6 +2080,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateByte(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateShort 交给下一个过滤器，链尾调用底层对象的 updateShort。 */
     @Override
     public void resultSet_updateShort(ResultSetProxy resultSet, String columnLabel, short x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1933,6 +2090,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateShort(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateInt 交给下一个过滤器，链尾调用底层对象的 updateInt。 */
     @Override
     public void resultSet_updateInt(ResultSetProxy resultSet, String columnLabel, int x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1942,6 +2100,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateInt(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateLong 交给下一个过滤器，链尾调用底层对象的 updateLong。 */
     @Override
     public void resultSet_updateLong(ResultSetProxy resultSet, String columnLabel, long x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1951,6 +2110,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateLong(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateFloat 交给下一个过滤器，链尾调用底层对象的 updateFloat。 */
     @Override
     public void resultSet_updateFloat(ResultSetProxy resultSet, String columnLabel, float x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1960,6 +2120,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateFloat(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateDouble 交给下一个过滤器，链尾调用底层对象的 updateDouble。 */
     @Override
     public void resultSet_updateDouble(ResultSetProxy resultSet, String columnLabel, double x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1969,6 +2130,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateDouble(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateBigDecimal 交给下一个过滤器，链尾调用底层对象的 updateBigDecimal。 */
     @Override
     public void resultSet_updateBigDecimal(ResultSetProxy resultSet, String columnLabel, BigDecimal x)
             throws SQLException {
@@ -1979,6 +2141,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBigDecimal(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateString 交给下一个过滤器，链尾调用底层对象的 updateString。 */
     @Override
     public void resultSet_updateString(ResultSetProxy resultSet, String columnLabel, String x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1988,6 +2151,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateString(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateBytes 交给下一个过滤器，链尾调用底层对象的 updateBytes。 */
     @Override
     public void resultSet_updateBytes(ResultSetProxy resultSet, String columnLabel, byte[] x) throws SQLException {
         if (this.pos < filterSize) {
@@ -1997,6 +2161,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBytes(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateDate 交给下一个过滤器，链尾调用底层对象的 updateDate。 */
     @Override
     public void resultSet_updateDate(ResultSetProxy resultSet,
                                      String columnLabel,
@@ -2008,6 +2173,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateDate(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateTime 交给下一个过滤器，链尾调用底层对象的 updateTime。 */
     @Override
     public void resultSet_updateTime(ResultSetProxy resultSet,
                                      String columnLabel,
@@ -2019,6 +2185,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateTime(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateTimestamp 交给下一个过滤器，链尾调用底层对象的 updateTimestamp。 */
     @Override
     public void resultSet_updateTimestamp(ResultSetProxy resultSet, String columnLabel, java.sql.Timestamp x)
             throws SQLException {
@@ -2029,6 +2196,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateTimestamp(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateAsciiStream 交给下一个过滤器，链尾调用底层对象的 updateAsciiStream。 */
     @Override
     public void resultSet_updateAsciiStream(ResultSetProxy resultSet, String columnLabel, java.io.InputStream x,
                                             int length) throws SQLException {
@@ -2039,6 +2207,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateAsciiStream(columnLabel, x, length);
     }
 
+    /** 将 resultSet 的 updateBinaryStream 交给下一个过滤器，链尾调用底层对象的 updateBinaryStream。 */
     @Override
     public void resultSet_updateBinaryStream(ResultSetProxy resultSet, String columnLabel, java.io.InputStream x,
                                              int length) throws SQLException {
@@ -2049,6 +2218,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBinaryStream(columnLabel, x, length);
     }
 
+    /** 将 resultSet 的 updateCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateCharacterStream。 */
     @Override
     public void resultSet_updateCharacterStream(ResultSetProxy resultSet, String columnLabel, java.io.Reader reader,
                                                 int length) throws SQLException {
@@ -2059,6 +2229,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateCharacterStream(columnLabel, reader, length);
     }
 
+    /** 将 resultSet 的 updateObject 交给下一个过滤器，链尾调用底层对象的 updateObject。 */
     @Override
     public void resultSet_updateObject(ResultSetProxy resultSet, String columnLabel, Object x, int scaleOrLength)
             throws SQLException {
@@ -2069,6 +2240,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateObject(columnLabel, x, scaleOrLength);
     }
 
+    /** 将 resultSet 的 updateObject 交给下一个过滤器，链尾调用底层对象的 updateObject。 */
     @Override
     public void resultSet_updateObject(ResultSetProxy resultSet, String columnLabel, Object x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2078,6 +2250,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateObject(columnLabel, x);
     }
 
+    /** 将 resultSet 的 insertRow 交给下一个过滤器，链尾调用底层对象的 insertRow。 */
     @Override
     public void resultSet_insertRow(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2087,6 +2260,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().insertRow();
     }
 
+    /** 将 resultSet 的 updateRow 交给下一个过滤器，链尾调用底层对象的 updateRow。 */
     @Override
     public void resultSet_updateRow(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2096,6 +2270,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateRow();
     }
 
+    /** 将 resultSet 的 deleteRow 交给下一个过滤器，链尾调用底层对象的 deleteRow。 */
     @Override
     public void resultSet_deleteRow(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2105,6 +2280,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().deleteRow();
     }
 
+    /** 将 resultSet 的 refreshRow 交给下一个过滤器，链尾调用底层对象的 refreshRow。 */
     @Override
     public void resultSet_refreshRow(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2114,6 +2290,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().refreshRow();
     }
 
+    /** 将 resultSet 的 cancelRowUpdates 交给下一个过滤器，链尾调用底层对象的 cancelRowUpdates。 */
     @Override
     public void resultSet_cancelRowUpdates(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2123,6 +2300,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().cancelRowUpdates();
     }
 
+    /** 将 resultSet 的 moveToInsertRow 交给下一个过滤器，链尾调用底层对象的 moveToInsertRow。 */
     @Override
     public void resultSet_moveToInsertRow(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2132,6 +2310,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().moveToInsertRow();
     }
 
+    /** 将 resultSet 的 moveToCurrentRow 交给下一个过滤器，链尾调用底层对象的 moveToCurrentRow。 */
     @Override
     public void resultSet_moveToCurrentRow(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2141,6 +2320,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().moveToCurrentRow();
     }
 
+    /** 将 resultSet 的 getStatement 交给下一个过滤器，链尾调用底层对象的 getStatement。 */
     @Override
     public Statement resultSet_getStatement(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2149,6 +2329,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getStatement();
     }
 
+    /** 将 resultSet 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public Object resultSet_getObject(ResultSetProxy resultSet, int columnIndex, java.util.Map<String, Class<?>> map)
             throws SQLException {
@@ -2171,6 +2352,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 resultSet 的 getRef 交给下一个过滤器，链尾调用底层对象的 getRef。 */
     @Override
     public Ref resultSet_getRef(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2179,6 +2361,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getRef(columnIndex);
     }
 
+    /** 将 resultSet 的 getBlob 交给下一个过滤器，链尾调用底层对象的 getBlob。 */
     @Override
     public Blob resultSet_getBlob(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2187,6 +2370,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getBlob(columnIndex);
     }
 
+    /** 将 resultSet 的 getClob 交给下一个过滤器，链尾调用底层对象的 getClob。 */
     @Override
     public Clob resultSet_getClob(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2198,6 +2382,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(resultSet.getStatementProxy(), clob);
     }
 
+    /** 将 resultSet 的 getArray 交给下一个过滤器，链尾调用底层对象的 getArray。 */
     @Override
     public Array resultSet_getArray(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2209,6 +2394,7 @@ public class FilterChainImpl implements FilterChain {
         return rawArray;
     }
 
+    /** 将 resultSet 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public Object resultSet_getObject(ResultSetProxy resultSet, String columnLabel, java.util.Map<String, Class<?>> map)
             throws SQLException {
@@ -2231,6 +2417,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 resultSet 的 getRef 交给下一个过滤器，链尾调用底层对象的 getRef。 */
     @Override
     public Ref resultSet_getRef(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2239,6 +2426,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getRef(columnLabel);
     }
 
+    /** 将 resultSet 的 getBlob 交给下一个过滤器，链尾调用底层对象的 getBlob。 */
     @Override
     public Blob resultSet_getBlob(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2247,6 +2435,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getBlob(columnLabel);
     }
 
+    /** 将 resultSet 的 getClob 交给下一个过滤器，链尾调用底层对象的 getClob。 */
     @Override
     public Clob resultSet_getClob(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2258,6 +2447,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(resultSet.getStatementProxy(), clob);
     }
 
+    /** 将 resultSet 的 getArray 交给下一个过滤器，链尾调用底层对象的 getArray。 */
     @Override
     public Array resultSet_getArray(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2266,6 +2456,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getArray(columnLabel);
     }
 
+    /** 将 resultSet 的 getDate 交给下一个过滤器，链尾调用底层对象的 getDate。 */
     @Override
     public java.sql.Date resultSet_getDate(ResultSetProxy resultSet,
                                            int columnIndex,
@@ -2276,6 +2467,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getDate(columnIndex, cal);
     }
 
+    /** 将 resultSet 的 getDate 交给下一个过滤器，链尾调用底层对象的 getDate。 */
     @Override
     public java.sql.Date resultSet_getDate(ResultSetProxy resultSet, String columnLabel, Calendar cal)
             throws SQLException {
@@ -2285,6 +2477,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getDate(columnLabel, cal);
     }
 
+    /** 将 resultSet 的 getTime 交给下一个过滤器，链尾调用底层对象的 getTime。 */
     @Override
     public java.sql.Time resultSet_getTime(ResultSetProxy resultSet,
                                            int columnIndex,
@@ -2295,6 +2488,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getTime(columnIndex, cal);
     }
 
+    /** 将 resultSet 的 getTime 交给下一个过滤器，链尾调用底层对象的 getTime。 */
     @Override
     public java.sql.Time resultSet_getTime(ResultSetProxy resultSet, String columnLabel, Calendar cal)
             throws SQLException {
@@ -2304,6 +2498,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getTime(columnLabel, cal);
     }
 
+    /** 将 resultSet 的 getTimestamp 交给下一个过滤器，链尾调用底层对象的 getTimestamp。 */
     @Override
     public java.sql.Timestamp resultSet_getTimestamp(ResultSetProxy resultSet, int columnIndex, Calendar cal)
             throws SQLException {
@@ -2313,6 +2508,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getTimestamp(columnIndex, cal);
     }
 
+    /** 将 resultSet 的 getTimestamp 交给下一个过滤器，链尾调用底层对象的 getTimestamp。 */
     @Override
     public java.sql.Timestamp resultSet_getTimestamp(ResultSetProxy resultSet, String columnLabel, Calendar cal)
             throws SQLException {
@@ -2322,6 +2518,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getTimestamp(columnLabel, cal);
     }
 
+    /** 将 resultSet 的 getURL 交给下一个过滤器，链尾调用底层对象的 getURL。 */
     @Override
     public java.net.URL resultSet_getURL(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2330,6 +2527,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getURL(columnIndex);
     }
 
+    /** 将 resultSet 的 getURL 交给下一个过滤器，链尾调用底层对象的 getURL。 */
     @Override
     public java.net.URL resultSet_getURL(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2338,6 +2536,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getURL(columnLabel);
     }
 
+    /** 将 resultSet 的 updateRef 交给下一个过滤器，链尾调用底层对象的 updateRef。 */
     @Override
     public void resultSet_updateRef(ResultSetProxy resultSet, int columnIndex, java.sql.Ref x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2347,6 +2546,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateRef(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateRef 交给下一个过滤器，链尾调用底层对象的 updateRef。 */
     @Override
     public void resultSet_updateRef(ResultSetProxy resultSet, String columnLabel, java.sql.Ref x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2356,6 +2556,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateRef(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateBlob 交给下一个过滤器，链尾调用底层对象的 updateBlob。 */
     @Override
     public void resultSet_updateBlob(ResultSetProxy resultSet, int columnIndex, Blob x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2365,6 +2566,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBlob(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateBlob 交给下一个过滤器，链尾调用底层对象的 updateBlob。 */
     @Override
     public void resultSet_updateBlob(ResultSetProxy resultSet, String columnLabel, Blob x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2374,6 +2576,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBlob(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateClob 交给下一个过滤器，链尾调用底层对象的 updateClob。 */
     @Override
     public void resultSet_updateClob(ResultSetProxy resultSet, int columnIndex, Clob x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2383,6 +2586,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateClob(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateClob 交给下一个过滤器，链尾调用底层对象的 updateClob。 */
     @Override
     public void resultSet_updateClob(ResultSetProxy resultSet, String columnLabel, Clob x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2392,6 +2596,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateClob(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateArray 交给下一个过滤器，链尾调用底层对象的 updateArray。 */
     @Override
     public void resultSet_updateArray(ResultSetProxy resultSet, int columnIndex, java.sql.Array x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2401,6 +2606,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateArray(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateArray 交给下一个过滤器，链尾调用底层对象的 updateArray。 */
     @Override
     public void resultSet_updateArray(ResultSetProxy resultSet, String columnLabel, java.sql.Array x)
             throws SQLException {
@@ -2411,6 +2617,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateArray(columnLabel, x);
     }
 
+    /** 将 resultSet 的 getRowId 交给下一个过滤器，链尾调用底层对象的 getRowId。 */
     @Override
     public RowId resultSet_getRowId(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2419,6 +2626,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getRowId(columnIndex);
     }
 
+    /** 将 resultSet 的 getRowId 交给下一个过滤器，链尾调用底层对象的 getRowId。 */
     @Override
     public RowId resultSet_getRowId(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2427,6 +2635,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getRowId(columnLabel);
     }
 
+    /** 将 resultSet 的 updateRowId 交给下一个过滤器，链尾调用底层对象的 updateRowId。 */
     @Override
     public void resultSet_updateRowId(ResultSetProxy resultSet, int columnIndex, RowId x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2436,6 +2645,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateRowId(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateRowId 交给下一个过滤器，链尾调用底层对象的 updateRowId。 */
     @Override
     public void resultSet_updateRowId(ResultSetProxy resultSet, String columnLabel, RowId x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2445,6 +2655,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateRowId(columnLabel, x);
     }
 
+    /** 将 resultSet 的 getHoldability 交给下一个过滤器，链尾调用底层对象的 getHoldability。 */
     @Override
     public int resultSet_getHoldability(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2453,6 +2664,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getHoldability();
     }
 
+    /** 将 resultSet 的 isClosed 交给下一个过滤器，链尾调用底层对象的 isClosed。 */
     @Override
     public boolean resultSet_isClosed(ResultSetProxy resultSet) throws SQLException {
         if (this.pos < filterSize) {
@@ -2461,6 +2673,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().isClosed();
     }
 
+    /** 将 resultSet 的 updateNString 交给下一个过滤器，链尾调用底层对象的 updateNString。 */
     @Override
     public void resultSet_updateNString(ResultSetProxy resultSet, int columnIndex, String x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2470,6 +2683,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNString(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateNString 交给下一个过滤器，链尾调用底层对象的 updateNString。 */
     @Override
     public void resultSet_updateNString(ResultSetProxy resultSet, String columnLabel, String nString)
             throws SQLException {
@@ -2480,6 +2694,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNString(columnLabel, nString);
     }
 
+    /** 将 resultSet 的 updateNClob 交给下一个过滤器，链尾调用底层对象的 updateNClob。 */
     @Override
     public void resultSet_updateNClob(ResultSetProxy resultSet, int columnIndex, NClob x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2489,6 +2704,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNClob(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateNClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void resultSet_updateNClob(ResultSetProxy resultSet, String columnLabel, NClob x) throws SQLException {
         if (this.pos < filterSize) {
@@ -2499,6 +2715,7 @@ public class FilterChainImpl implements FilterChain {
                 .updateNClob(columnLabel, x);
     }
 
+    /** 将 resultSet 的 getNClob 交给下一个过滤器，链尾调用底层对象的 getNClob。 */
     @Override
     public NClob resultSet_getNClob(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2510,6 +2727,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(resultSet.getStatementProxy().getConnectionProxy(), nclob);
     }
 
+    /** 将 resultSet 的 getNClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public NClob resultSet_getNClob(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2522,6 +2740,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(resultSet.getStatementProxy().getConnectionProxy(), nclob);
     }
 
+    /** 将 resultSet 的 getSQLXML 交给下一个过滤器，链尾调用底层对象的 getSQLXML。 */
     @Override
     public SQLXML resultSet_getSQLXML(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2531,6 +2750,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getSQLXML(columnIndex);
     }
 
+    /** 将 resultSet 的 getSQLXML 交给下一个过滤器，链尾调用底层对象的 getSQLXML。 */
     @Override
     public SQLXML resultSet_getSQLXML(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2539,6 +2759,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getSQLXML(columnLabel);
     }
 
+    /** 将 resultSet 的 updateSQLXML 交给下一个过滤器，链尾调用底层对象的 updateSQLXML。 */
     @Override
     public void resultSet_updateSQLXML(ResultSetProxy resultSet,
                                        int columnIndex,
@@ -2550,6 +2771,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateSQLXML(columnIndex, xmlObject);
     }
 
+    /** 将 resultSet 的 updateSQLXML 交给下一个过滤器，链尾调用底层对象的 updateSQLXML。 */
     @Override
     public void resultSet_updateSQLXML(ResultSetProxy resultSet, String columnLabel, SQLXML xmlObject)
             throws SQLException {
@@ -2560,6 +2782,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateSQLXML(columnLabel, xmlObject);
     }
 
+    /** 将 resultSet 的 getNString 交给下一个过滤器，链尾调用底层对象的 getNString。 */
     @Override
     public String resultSet_getNString(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2568,6 +2791,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getNString(columnIndex);
     }
 
+    /** 将 resultSet 的 getNString 交给下一个过滤器，链尾调用底层对象的 getNString。 */
     @Override
     public String resultSet_getNString(ResultSetProxy resultSet, String columnLabel) throws SQLException {
         if (this.pos < filterSize) {
@@ -2576,6 +2800,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getNString(columnLabel);
     }
 
+    /** 将 resultSet 的 getNCharacterStream 交给下一个过滤器，链尾调用底层对象的 getNCharacterStream。 */
     @Override
     public java.io.Reader resultSet_getNCharacterStream(ResultSetProxy resultSet, int columnIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -2584,6 +2809,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getNCharacterStream(columnIndex);
     }
 
+    /** 将 resultSet 的 getNCharacterStream 交给下一个过滤器，链尾调用底层对象的 getNCharacterStream。 */
     @Override
     public java.io.Reader resultSet_getNCharacterStream(ResultSetProxy resultSet, String columnLabel)
             throws SQLException {
@@ -2593,6 +2819,7 @@ public class FilterChainImpl implements FilterChain {
         return resultSet.getResultSetRaw().getNCharacterStream(columnLabel);
     }
 
+    /** 将 resultSet 的 updateNCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateNCharacterStream。 */
     @Override
     public void resultSet_updateNCharacterStream(ResultSetProxy resultSet, int columnIndex, java.io.Reader x,
                                                  long length) throws SQLException {
@@ -2603,6 +2830,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNCharacterStream(columnIndex, x, length);
     }
 
+    /** 将 resultSet 的 updateNCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateNCharacterStream。 */
     @Override
     public void resultSet_updateNCharacterStream(ResultSetProxy resultSet, String columnLabel, java.io.Reader reader,
                                                  long length) throws SQLException {
@@ -2613,6 +2841,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNCharacterStream(columnLabel, reader, length);
     }
 
+    /** 将 resultSet 的 updateAsciiStream 交给下一个过滤器，链尾调用底层对象的 updateAsciiStream。 */
     @Override
     public void resultSet_updateAsciiStream(ResultSetProxy resultSet, int columnIndex, java.io.InputStream x,
                                             long length) throws SQLException {
@@ -2623,6 +2852,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateAsciiStream(columnIndex, x, length);
     }
 
+    /** 将 resultSet 的 updateBinaryStream 交给下一个过滤器，链尾调用底层对象的 updateBinaryStream。 */
     @Override
     public void resultSet_updateBinaryStream(ResultSetProxy resultSet, int columnIndex, java.io.InputStream x,
                                              long length) throws SQLException {
@@ -2633,6 +2863,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBinaryStream(columnIndex, x, length);
     }
 
+    /** 将 resultSet 的 updateCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateCharacterStream。 */
     @Override
     public void resultSet_updateCharacterStream(ResultSetProxy resultSet,
                                                 int columnIndex,
@@ -2646,6 +2877,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateCharacterStream(columnIndex, x, length);
     }
 
+    /** 将 resultSet 的 updateAsciiStream 交给下一个过滤器，链尾调用底层对象的 updateAsciiStream。 */
     @Override
     public void resultSet_updateAsciiStream(ResultSetProxy resultSet, String columnLabel, java.io.InputStream x,
                                             long length) throws SQLException {
@@ -2656,6 +2888,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateAsciiStream(columnLabel, x, length);
     }
 
+    /** 将 resultSet 的 updateBinaryStream 交给下一个过滤器，链尾调用底层对象的 updateBinaryStream。 */
     @Override
     public void resultSet_updateBinaryStream(ResultSetProxy resultSet, String columnLabel, java.io.InputStream x,
                                              long length) throws SQLException {
@@ -2666,6 +2899,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBinaryStream(columnLabel, x, length);
     }
 
+    /** 将 resultSet 的 updateCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateCharacterStream。 */
     @Override
     public void resultSet_updateCharacterStream(ResultSetProxy resultSet, String columnLabel, java.io.Reader reader,
                                                 long length) throws SQLException {
@@ -2676,6 +2910,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateCharacterStream(columnLabel, reader, length);
     }
 
+    /** 将 resultSet 的 updateBlob 交给下一个过滤器，链尾调用底层对象的 updateBlob。 */
     @Override
     public void resultSet_updateBlob(ResultSetProxy resultSet, int columnIndex, InputStream inputStream, long length)
             throws SQLException {
@@ -2686,6 +2921,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBlob(columnIndex, inputStream, length);
     }
 
+    /** 将 resultSet 的 updateBlob 交给下一个过滤器，链尾调用底层对象的 updateBlob。 */
     @Override
     public void resultSet_updateBlob(ResultSetProxy resultSet, String columnLabel, InputStream inputStream, long length)
             throws SQLException {
@@ -2696,6 +2932,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBlob(columnLabel, inputStream, length);
     }
 
+    /** 将 resultSet 的 updateClob 交给下一个过滤器，链尾调用底层对象的 updateClob。 */
     @Override
     public void resultSet_updateClob(ResultSetProxy resultSet, int columnIndex, Reader reader, long length)
             throws SQLException {
@@ -2706,6 +2943,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateClob(columnIndex, reader, length);
     }
 
+    /** 将 resultSet 的 updateClob 交给下一个过滤器，链尾调用底层对象的 updateClob。 */
     @Override
     public void resultSet_updateClob(ResultSetProxy resultSet, String columnLabel, Reader reader, long length)
             throws SQLException {
@@ -2716,6 +2954,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateClob(columnLabel, reader, length);
     }
 
+    /** 将 resultSet 的 updateNClob 交给下一个过滤器，链尾调用底层对象的 updateNClob。 */
     @Override
     public void resultSet_updateNClob(ResultSetProxy resultSet, int columnIndex, Reader reader, long length)
             throws SQLException {
@@ -2726,6 +2965,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNClob(columnIndex, reader, length);
     }
 
+    /** 将 resultSet 的 updateNClob 交给下一个过滤器，链尾调用底层对象的 updateNClob。 */
     @Override
     public void resultSet_updateNClob(ResultSetProxy resultSet, String columnLabel, Reader reader, long length)
             throws SQLException {
@@ -2736,6 +2976,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNClob(columnLabel, reader, length);
     }
 
+    /** 将 resultSet 的 updateNCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateNCharacterStream。 */
     @Override
     public void resultSet_updateNCharacterStream(ResultSetProxy resultSet, int columnIndex, java.io.Reader x)
             throws SQLException {
@@ -2746,6 +2987,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNCharacterStream(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateNCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateNCharacterStream。 */
     @Override
     public void resultSet_updateNCharacterStream(ResultSetProxy resultSet, String columnLabel, java.io.Reader reader)
             throws SQLException {
@@ -2756,6 +2998,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNCharacterStream(columnLabel, reader);
     }
 
+    /** 将 resultSet 的 updateAsciiStream 交给下一个过滤器，链尾调用底层对象的 updateAsciiStream。 */
     @Override
     public void resultSet_updateAsciiStream(ResultSetProxy resultSet, int columnIndex, java.io.InputStream x)
             throws SQLException {
@@ -2766,6 +3009,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateAsciiStream(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateBinaryStream 交给下一个过滤器，链尾调用底层对象的 updateBinaryStream。 */
     @Override
     public void resultSet_updateBinaryStream(ResultSetProxy resultSet, int columnIndex, java.io.InputStream x)
             throws SQLException {
@@ -2776,6 +3020,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBinaryStream(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateCharacterStream。 */
     @Override
     public void resultSet_updateCharacterStream(ResultSetProxy resultSet, int columnIndex, java.io.Reader x)
             throws SQLException {
@@ -2786,6 +3031,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateCharacterStream(columnIndex, x);
     }
 
+    /** 将 resultSet 的 updateAsciiStream 交给下一个过滤器，链尾调用底层对象的 updateAsciiStream。 */
     @Override
     public void resultSet_updateAsciiStream(ResultSetProxy resultSet, String columnLabel, java.io.InputStream x)
             throws SQLException {
@@ -2796,6 +3042,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateAsciiStream(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateBinaryStream 交给下一个过滤器，链尾调用底层对象的 updateBinaryStream。 */
     @Override
     public void resultSet_updateBinaryStream(ResultSetProxy resultSet, String columnLabel, java.io.InputStream x)
             throws SQLException {
@@ -2806,6 +3053,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBinaryStream(columnLabel, x);
     }
 
+    /** 将 resultSet 的 updateCharacterStream 交给下一个过滤器，链尾调用底层对象的 updateCharacterStream。 */
     @Override
     public void resultSet_updateCharacterStream(ResultSetProxy resultSet, String columnLabel, java.io.Reader reader)
             throws SQLException {
@@ -2816,6 +3064,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateCharacterStream(columnLabel, reader);
     }
 
+    /** 将 resultSet 的 updateBlob 交给下一个过滤器，链尾调用底层对象的 updateBlob。 */
     @Override
     public void resultSet_updateBlob(ResultSetProxy resultSet, int columnIndex, InputStream inputStream)
             throws SQLException {
@@ -2826,6 +3075,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBlob(columnIndex, inputStream);
     }
 
+    /** 将 resultSet 的 updateBlob 交给下一个过滤器，链尾调用底层对象的 updateBlob。 */
     @Override
     public void resultSet_updateBlob(ResultSetProxy resultSet, String columnLabel, InputStream inputStream)
             throws SQLException {
@@ -2836,6 +3086,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateBlob(columnLabel, inputStream);
     }
 
+    /** 将 resultSet 的 updateClob 交给下一个过滤器，链尾调用底层对象的 updateClob。 */
     @Override
     public void resultSet_updateClob(ResultSetProxy resultSet, int columnIndex, Reader reader) throws SQLException {
         if (this.pos < filterSize) {
@@ -2845,6 +3096,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateClob(columnIndex, reader);
     }
 
+    /** 将 resultSet 的 updateClob 交给下一个过滤器，链尾调用底层对象的 updateClob。 */
     @Override
     public void resultSet_updateClob(ResultSetProxy resultSet, String columnLabel, Reader reader) throws SQLException {
         if (this.pos < filterSize) {
@@ -2854,6 +3106,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateClob(columnLabel, reader);
     }
 
+    /** 将 resultSet 的 updateNClob 交给下一个过滤器，链尾调用底层对象的 updateNClob。 */
     @Override
     public void resultSet_updateNClob(ResultSetProxy resultSet, int columnIndex, Reader reader) throws SQLException {
         if (this.pos < filterSize) {
@@ -2863,6 +3116,7 @@ public class FilterChainImpl implements FilterChain {
         resultSet.getResultSetRaw().updateNClob(columnIndex, reader);
     }
 
+    /** 将 resultSet 的 updateNClob 交给下一个过滤器，链尾调用底层对象的 updateNClob。 */
     @Override
     public void resultSet_updateNClob(ResultSetProxy resultSet, String columnLabel, Reader reader) throws SQLException {
         if (this.pos < filterSize) {
@@ -2873,6 +3127,7 @@ public class FilterChainImpl implements FilterChain {
     }
 
     // //////////////////////////////////////// statement
+    /** 将 statement 的 executeQuery 交给下一个过滤器，链尾调用底层对象的 executeQuery。 */
     @Override
     public ResultSetProxy statement_executeQuery(StatementProxy statement, String sql) throws SQLException {
         if (this.pos < filterSize) {
@@ -2889,6 +3144,7 @@ public class FilterChainImpl implements FilterChain {
                 statement.getLastExecuteSql());
     }
 
+    /** 将 statement 的 executeUpdate 交给下一个过滤器，链尾调用底层对象的 executeUpdate。 */
     @Override
     public int statement_executeUpdate(StatementProxy statement, String sql) throws SQLException {
         if (this.pos < filterSize) {
@@ -2897,6 +3153,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().executeUpdate(sql);
     }
 
+    /** 将 statement 的 close 交给下一个过滤器，链尾调用底层对象的 close。 */
     @Override
     public void statement_close(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -2906,6 +3163,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().close();
     }
 
+    /** 将 statement 的 getMaxFieldSize 交给下一个过滤器，链尾调用底层对象的 getMaxFieldSize。 */
     @Override
     public int statement_getMaxFieldSize(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -2914,6 +3172,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getMaxFieldSize();
     }
 
+    /** 将 statement 的 setMaxFieldSize 交给下一个过滤器，链尾调用底层对象的 setMaxFieldSize。 */
     @Override
     public void statement_setMaxFieldSize(StatementProxy statement, int max) throws SQLException {
         if (this.pos < filterSize) {
@@ -2923,6 +3182,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setMaxFieldSize(max);
     }
 
+    /** 将 statement 的 getMaxRows 交给下一个过滤器，链尾调用底层对象的 getMaxRows。 */
     @Override
     public int statement_getMaxRows(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -2931,6 +3191,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getMaxRows();
     }
 
+    /** 将 statement 的 setMaxRows 交给下一个过滤器，链尾调用底层对象的 setMaxRows。 */
     @Override
     public void statement_setMaxRows(StatementProxy statement, int max) throws SQLException {
         if (this.pos < filterSize) {
@@ -2940,6 +3201,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setMaxRows(max);
     }
 
+    /** 将 statement 的 setEscapeProcessing 交给下一个过滤器，链尾调用底层对象的 setEscapeProcessing。 */
     @Override
     public void statement_setEscapeProcessing(StatementProxy statement, boolean enable) throws SQLException {
         if (this.pos < filterSize) {
@@ -2949,6 +3211,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setEscapeProcessing(enable);
     }
 
+    /** 将 statement 的 getQueryTimeout 交给下一个过滤器，链尾调用底层对象的 getQueryTimeout。 */
     @Override
     public int statement_getQueryTimeout(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -2957,6 +3220,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getQueryTimeout();
     }
 
+    /** 将 statement 的 setQueryTimeout 交给下一个过滤器，链尾调用底层对象的 setQueryTimeout。 */
     @Override
     public void statement_setQueryTimeout(StatementProxy statement, int seconds) throws SQLException {
         if (this.pos < filterSize) {
@@ -2966,6 +3230,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setQueryTimeout(seconds);
     }
 
+    /** 将 statement 的 cancel 交给下一个过滤器，链尾调用底层对象的 cancel。 */
     @Override
     public void statement_cancel(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -2975,6 +3240,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().cancel();
     }
 
+    /** 将 statement 的 getWarnings 交给下一个过滤器，链尾调用底层对象的 getWarnings。 */
     @Override
     public SQLWarning statement_getWarnings(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -2983,6 +3249,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getWarnings();
     }
 
+    /** 将 statement 的 clearWarnings 交给下一个过滤器，链尾调用底层对象的 clearWarnings。 */
     @Override
     public void statement_clearWarnings(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -2992,6 +3259,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().clearWarnings();
     }
 
+    /** 将 statement 的 setCursorName 交给下一个过滤器，链尾调用底层对象的 setCursorName。 */
     @Override
     public void statement_setCursorName(StatementProxy statement, String name) throws SQLException {
         if (this.pos < filterSize) {
@@ -3001,6 +3269,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setCursorName(name);
     }
 
+    /** 将 statement 的 execute 交给下一个过滤器，链尾调用底层对象的 execute。 */
     @Override
     public boolean statement_execute(StatementProxy statement, String sql) throws SQLException {
         if (this.pos < filterSize) {
@@ -3009,6 +3278,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().execute(sql);
     }
 
+    /** 将 statement 的 getResultSet 交给下一个过滤器，链尾调用底层对象的 getResultSet。 */
     @Override
     public ResultSetProxy statement_getResultSet(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3025,6 +3295,7 @@ public class FilterChainImpl implements FilterChain {
                 statement.getLastExecuteSql());
     }
 
+    /** 将 statement 的 getUpdateCount 交给下一个过滤器，链尾调用底层对象的 getUpdateCount。 */
     @Override
     public int statement_getUpdateCount(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3033,6 +3304,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getUpdateCount();
     }
 
+    /** 将 statement 的 getMoreResults 交给下一个过滤器，链尾调用底层对象的 getMoreResults。 */
     @Override
     public boolean statement_getMoreResults(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3041,6 +3313,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getMoreResults();
     }
 
+    /** 将 statement 的 setFetchDirection 交给下一个过滤器，链尾调用底层对象的 setFetchDirection。 */
     @Override
     public void statement_setFetchDirection(StatementProxy statement, int direction) throws SQLException {
         if (this.pos < filterSize) {
@@ -3050,6 +3323,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setFetchDirection(direction);
     }
 
+    /** 将 statement 的 getFetchDirection 交给下一个过滤器，链尾调用底层对象的 getFetchDirection。 */
     @Override
     public int statement_getFetchDirection(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3058,6 +3332,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getFetchDirection();
     }
 
+    /** 将 statement 的 setFetchSize 交给下一个过滤器，链尾调用底层对象的 setFetchSize。 */
     @Override
     public void statement_setFetchSize(StatementProxy statement, int rows) throws SQLException {
         if (this.pos < filterSize) {
@@ -3067,6 +3342,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setFetchSize(rows);
     }
 
+    /** 将 statement 的 getFetchSize 交给下一个过滤器，链尾调用底层对象的 getFetchSize。 */
     @Override
     public int statement_getFetchSize(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3075,6 +3351,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getFetchSize();
     }
 
+    /** 将 statement 的 getResultSetConcurrency 交给下一个过滤器，链尾调用底层对象的 getResultSetConcurrency。 */
     @Override
     public int statement_getResultSetConcurrency(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3083,6 +3360,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getResultSetConcurrency();
     }
 
+    /** 将 statement 的 getResultSetType 交给下一个过滤器，链尾调用底层对象的 getResultSetType。 */
     @Override
     public int statement_getResultSetType(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3091,6 +3369,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getResultSetType();
     }
 
+    /** 将 statement 的 addBatch 交给下一个过滤器，链尾调用底层对象的 addBatch。 */
     @Override
     public void statement_addBatch(StatementProxy statement, String sql) throws SQLException {
         if (this.pos < filterSize) {
@@ -3100,6 +3379,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().addBatch(sql);
     }
 
+    /** 将 statement 的 clearBatch 交给下一个过滤器，链尾调用底层对象的 clearBatch。 */
     @Override
     public void statement_clearBatch(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3109,6 +3389,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().clearBatch();
     }
 
+    /** 将 statement 的 executeBatch 交给下一个过滤器，链尾调用底层对象的 executeBatch。 */
     @Override
     public int[] statement_executeBatch(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3117,6 +3398,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().executeBatch();
     }
 
+    /** 将 statement 的 getConnection 交给下一个过滤器，链尾调用底层对象的 getConnection。 */
     @Override
     public Connection statement_getConnection(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3125,6 +3407,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getConnection();
     }
 
+    /** 将 statement 的 getMoreResults 交给下一个过滤器，链尾调用底层对象的 getMoreResults。 */
     @Override
     public boolean statement_getMoreResults(StatementProxy statement, int current) throws SQLException {
         if (this.pos < filterSize) {
@@ -3133,6 +3416,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getMoreResults(current);
     }
 
+    /** 将 statement 的 getGeneratedKeys 交给下一个过滤器，链尾调用底层对象的 getGeneratedKeys。 */
     @Override
     public ResultSetProxy statement_getGeneratedKeys(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3147,6 +3431,7 @@ public class FilterChainImpl implements FilterChain {
                 statement.getLastExecuteSql());
     }
 
+    /** 将 statement 的 executeUpdate 交给下一个过滤器，链尾调用底层对象的 executeUpdate。 */
     @Override
     public int statement_executeUpdate(StatementProxy statement,
                                        String sql,
@@ -3157,6 +3442,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().executeUpdate(sql, autoGeneratedKeys);
     }
 
+    /** 将 statement 的 executeUpdate 交给下一个过滤器，链尾调用底层对象的 executeUpdate。 */
     @Override
     public int statement_executeUpdate(StatementProxy statement, String sql, int[] columnIndexes) throws SQLException {
         if (this.pos < filterSize) {
@@ -3165,6 +3451,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().executeUpdate(sql, columnIndexes);
     }
 
+    /** 将 statement 的 executeUpdate 交给下一个过滤器，链尾调用底层对象的 executeUpdate。 */
     @Override
     public int statement_executeUpdate(StatementProxy statement, String sql, String[] columnNames) throws SQLException {
         if (this.pos < filterSize) {
@@ -3173,6 +3460,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().executeUpdate(sql, columnNames);
     }
 
+    /** 将 statement 的 execute 交给下一个过滤器，链尾调用底层对象的 execute。 */
     @Override
     public boolean statement_execute(StatementProxy statement, String sql, int autoGeneratedKeys) throws SQLException {
         if (this.pos < filterSize) {
@@ -3181,6 +3469,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().execute(sql, autoGeneratedKeys);
     }
 
+    /** 将 statement 的 execute 交给下一个过滤器，链尾调用底层对象的 execute。 */
     @Override
     public boolean statement_execute(StatementProxy statement, String sql, int[] columnIndexes) throws SQLException {
         if (this.pos < filterSize) {
@@ -3189,6 +3478,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().execute(sql, columnIndexes);
     }
 
+    /** 将 statement 的 execute 交给下一个过滤器，链尾调用底层对象的 execute。 */
     @Override
     public boolean statement_execute(StatementProxy statement, String sql, String[] columnNames) throws SQLException {
         if (this.pos < filterSize) {
@@ -3197,6 +3487,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().execute(sql, columnNames);
     }
 
+    /** 将 statement 的 getResultSetHoldability 交给下一个过滤器，链尾调用底层对象的 getResultSetHoldability。 */
     @Override
     public int statement_getResultSetHoldability(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3205,6 +3496,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getResultSetHoldability();
     }
 
+    /** 将 statement 的 isClosed 交给下一个过滤器，链尾调用底层对象的 isClosed。 */
     @Override
     public boolean statement_isClosed(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3213,6 +3505,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().isClosed();
     }
 
+    /** 将 statement 的 setPoolable 交给下一个过滤器，链尾调用底层对象的 setPoolable。 */
     @Override
     public void statement_setPoolable(StatementProxy statement, boolean poolable) throws SQLException {
         if (this.pos < filterSize) {
@@ -3222,6 +3515,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setPoolable(poolable);
     }
 
+    /** 将 statement 的 isPoolable 交给下一个过滤器，链尾调用底层对象的 isPoolable。 */
     @Override
     public boolean statement_isPoolable(StatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3232,6 +3526,7 @@ public class FilterChainImpl implements FilterChain {
 
     // ////////////////
 
+    /** 前半段推进过滤器游标，到链尾才执行原始 PreparedStatement.executeQuery。将非空结果包上代理，使后续行读取和关闭事件仍能归属同一条语句。 */
     @Override
     public ResultSetProxy preparedStatement_executeQuery(PreparedStatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3246,6 +3541,7 @@ public class FilterChainImpl implements FilterChain {
                 statement.getLastExecuteSql());
     }
 
+    /** 将 preparedStatement 的 executeUpdate 交给下一个过滤器，链尾调用底层对象的 executeUpdate。 */
     @Override
     public int preparedStatement_executeUpdate(PreparedStatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3254,6 +3550,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().executeUpdate();
     }
 
+    /** 将 preparedStatement 的 setNull 交给下一个过滤器，链尾调用底层对象的 setNull。 */
     @Override
     public void preparedStatement_setNull(PreparedStatementProxy statement, int parameterIndex, int sqlType)
             throws SQLException {
@@ -3264,6 +3561,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNull(parameterIndex, sqlType);
     }
 
+    /** 将 preparedStatement 的 setBoolean 交给下一个过滤器，链尾调用底层对象的 setBoolean。 */
     @Override
     public void preparedStatement_setBoolean(PreparedStatementProxy statement, int parameterIndex, boolean x)
             throws SQLException {
@@ -3274,6 +3572,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBoolean(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setByte 交给下一个过滤器，链尾调用底层对象的 setByte。 */
     @Override
     public void preparedStatement_setByte(PreparedStatementProxy statement, int parameterIndex, byte x)
             throws SQLException {
@@ -3284,6 +3583,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setByte(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setShort 交给下一个过滤器，链尾调用底层对象的 setShort。 */
     @Override
     public void preparedStatement_setShort(PreparedStatementProxy statement, int parameterIndex, short x)
             throws SQLException {
@@ -3294,6 +3594,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setShort(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setInt 交给下一个过滤器，链尾调用底层对象的 setInt。 */
     @Override
     public void preparedStatement_setInt(PreparedStatementProxy statement, int parameterIndex, int x)
             throws SQLException {
@@ -3304,6 +3605,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setInt(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setLong 交给下一个过滤器，链尾调用底层对象的 setLong。 */
     @Override
     public void preparedStatement_setLong(PreparedStatementProxy statement, int parameterIndex, long x)
             throws SQLException {
@@ -3314,6 +3616,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setLong(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setFloat 交给下一个过滤器，链尾调用底层对象的 setFloat。 */
     @Override
     public void preparedStatement_setFloat(PreparedStatementProxy statement, int parameterIndex, float x)
             throws SQLException {
@@ -3324,6 +3627,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setFloat(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setDouble 交给下一个过滤器，链尾调用底层对象的 setDouble。 */
     @Override
     public void preparedStatement_setDouble(PreparedStatementProxy statement, int parameterIndex, double x)
             throws SQLException {
@@ -3334,6 +3638,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setDouble(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setBigDecimal 交给下一个过滤器，链尾调用底层对象的 setBigDecimal。 */
     @Override
     public void preparedStatement_setBigDecimal(PreparedStatementProxy statement, int parameterIndex, BigDecimal x)
             throws SQLException {
@@ -3344,6 +3649,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBigDecimal(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setString 交给下一个过滤器，链尾调用底层对象的 setString。 */
     @Override
     public void preparedStatement_setString(PreparedStatementProxy statement, int parameterIndex, String x)
             throws SQLException {
@@ -3354,6 +3660,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setString(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setBytes 交给下一个过滤器，链尾调用底层对象的 setBytes。 */
     @Override
     public void preparedStatement_setBytes(PreparedStatementProxy statement, int parameterIndex, byte[] x)
             throws SQLException {
@@ -3364,6 +3671,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBytes(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setDate 交给下一个过滤器，链尾调用底层对象的 setDate。 */
     @Override
     public void preparedStatement_setDate(PreparedStatementProxy statement, int parameterIndex, java.sql.Date x)
             throws SQLException {
@@ -3374,6 +3682,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setDate(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setTime 交给下一个过滤器，链尾调用底层对象的 setTime。 */
     @Override
     public void preparedStatement_setTime(PreparedStatementProxy statement, int parameterIndex, java.sql.Time x)
             throws SQLException {
@@ -3384,6 +3693,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTime(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setTimestamp 交给下一个过滤器，链尾调用底层对象的 setTimestamp。 */
     @Override
     public void preparedStatement_setTimestamp(PreparedStatementProxy statement, int parameterIndex,
                                                java.sql.Timestamp x) throws SQLException {
@@ -3394,6 +3704,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTimestamp(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setAsciiStream 交给下一个过滤器，链尾调用底层对象的 setAsciiStream。 */
     @Override
     public void preparedStatement_setAsciiStream(PreparedStatementProxy statement, int parameterIndex,
                                                  java.io.InputStream x, int length) throws SQLException {
@@ -3404,6 +3715,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setAsciiStream(parameterIndex, x, length);
     }
 
+    /** 将 preparedStatement 的 setUnicodeStream 交给下一个过滤器，链尾调用底层对象的 setUnicodeStream。 */
     @SuppressWarnings("deprecation")
     @Override
     public void preparedStatement_setUnicodeStream(PreparedStatementProxy statement, int parameterIndex,
@@ -3415,6 +3727,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setUnicodeStream(parameterIndex, x, length);
     }
 
+    /** 将 preparedStatement 的 setBinaryStream 交给下一个过滤器，链尾调用底层对象的 setBinaryStream。 */
     @Override
     public void preparedStatement_setBinaryStream(PreparedStatementProxy statement, int parameterIndex,
                                                   java.io.InputStream x, int length) throws SQLException {
@@ -3425,6 +3738,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBinaryStream(parameterIndex, x, length);
     }
 
+    /** 将 preparedStatement 的 clearParameters 交给下一个过滤器，链尾调用底层对象的 clearParameters。 */
     @Override
     public void preparedStatement_clearParameters(PreparedStatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3434,6 +3748,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().clearParameters();
     }
 
+    /** 将 preparedStatement 的 setObject 交给下一个过滤器，链尾调用底层对象的 setObject。 */
     @Override
     public void preparedStatement_setObject(PreparedStatementProxy statement, int parameterIndex, Object x,
                                             int targetSqlType) throws SQLException {
@@ -3444,6 +3759,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setObject(parameterIndex, x, targetSqlType);
     }
 
+    /** 将 preparedStatement 的 setObject 交给下一个过滤器，链尾调用底层对象的 setObject。 */
     @Override
     public void preparedStatement_setObject(PreparedStatementProxy statement, int parameterIndex, Object x)
             throws SQLException {
@@ -3454,6 +3770,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setObject(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 execute 交给下一个过滤器，链尾调用底层对象的 execute。 */
     @Override
     public boolean preparedStatement_execute(PreparedStatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3462,6 +3779,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().execute();
     }
 
+    /** 将 preparedStatement 的 addBatch 交给下一个过滤器，链尾调用底层对象的 addBatch。 */
     @Override
     public void preparedStatement_addBatch(PreparedStatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3471,6 +3789,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().addBatch();
     }
 
+    /** 将 preparedStatement 的 setCharacterStream 交给下一个过滤器，链尾调用底层对象的 setCharacterStream。 */
     @Override
     public void preparedStatement_setCharacterStream(PreparedStatementProxy statement, int parameterIndex,
                                                      java.io.Reader reader, int length) throws SQLException {
@@ -3481,6 +3800,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setCharacterStream(parameterIndex, reader, length);
     }
 
+    /** 将 preparedStatement 的 setRef 交给下一个过滤器，链尾调用底层对象的 setRef。 */
     @Override
     public void preparedStatement_setRef(PreparedStatementProxy statement, int parameterIndex, Ref x)
             throws SQLException {
@@ -3491,6 +3811,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setRef(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setBlob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void preparedStatement_setBlob(PreparedStatementProxy statement, int parameterIndex, Blob x)
             throws SQLException {
@@ -3503,6 +3824,7 @@ public class FilterChainImpl implements FilterChain {
                 .setBlob(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void preparedStatement_setClob(PreparedStatementProxy statement, int parameterIndex, Clob x)
             throws SQLException {
@@ -3519,6 +3841,7 @@ public class FilterChainImpl implements FilterChain {
                 .setClob(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setArray 交给下一个过滤器，链尾调用底层对象的 setArray。 */
     @Override
     public void preparedStatement_setArray(PreparedStatementProxy statement, int parameterIndex, Array x)
             throws SQLException {
@@ -3529,6 +3852,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setArray(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 getMetaData 交给下一个过滤器，链尾调用底层对象的 getMetaData。 */
     @Override
     public ResultSetMetaData preparedStatement_getMetaData(PreparedStatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3537,6 +3861,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getMetaData();
     }
 
+    /** 将 preparedStatement 的 setDate 交给下一个过滤器，链尾调用底层对象的 setDate。 */
     @Override
     public void preparedStatement_setDate(PreparedStatementProxy statement, int parameterIndex, java.sql.Date x,
                                           Calendar cal) throws SQLException {
@@ -3547,6 +3872,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setDate(parameterIndex, x, cal);
     }
 
+    /** 将 preparedStatement 的 setTime 交给下一个过滤器，链尾调用底层对象的 setTime。 */
     @Override
     public void preparedStatement_setTime(PreparedStatementProxy statement, int parameterIndex, java.sql.Time x,
                                           Calendar cal) throws SQLException {
@@ -3557,6 +3883,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTime(parameterIndex, x, cal);
     }
 
+    /** 将 preparedStatement 的 setTimestamp 交给下一个过滤器，链尾调用底层对象的 setTimestamp。 */
     @Override
     public void preparedStatement_setTimestamp(PreparedStatementProxy statement, int parameterIndex,
                                                java.sql.Timestamp x, Calendar cal) throws SQLException {
@@ -3567,6 +3894,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTimestamp(parameterIndex, x, cal);
     }
 
+    /** 将 preparedStatement 的 setNull 交给下一个过滤器，链尾调用底层对象的 setNull。 */
     @Override
     public void preparedStatement_setNull(PreparedStatementProxy statement, int parameterIndex, int sqlType,
                                           String typeName) throws SQLException {
@@ -3577,6 +3905,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNull(parameterIndex, sqlType, typeName);
     }
 
+    /** 将 preparedStatement 的 setURL 交给下一个过滤器，链尾调用底层对象的 setURL。 */
     @Override
     public void preparedStatement_setURL(PreparedStatementProxy statement, int parameterIndex, java.net.URL x)
             throws SQLException {
@@ -3587,6 +3916,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setURL(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 getParameterMetaData 交给下一个过滤器，链尾调用底层对象的 getParameterMetaData。 */
     @Override
     public ParameterMetaData preparedStatement_getParameterMetaData(PreparedStatementProxy statement)
             throws SQLException {
@@ -3596,6 +3926,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getParameterMetaData();
     }
 
+    /** 将 preparedStatement 的 setRowId 交给下一个过滤器，链尾调用底层对象的 setRowId。 */
     @Override
     public void preparedStatement_setRowId(PreparedStatementProxy statement, int parameterIndex, RowId x)
             throws SQLException {
@@ -3606,6 +3937,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setRowId(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setNString 交给下一个过滤器，链尾调用底层对象的 setNString。 */
     @Override
     public void preparedStatement_setNString(PreparedStatementProxy statement, int parameterIndex, String value)
             throws SQLException {
@@ -3616,6 +3948,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNString(parameterIndex, value);
     }
 
+    /** 将 preparedStatement 的 setNCharacterStream 交给下一个过滤器，链尾调用底层对象的 setNCharacterStream。 */
     @Override
     public void preparedStatement_setNCharacterStream(PreparedStatementProxy statement, int parameterIndex,
                                                       Reader value, long length) throws SQLException {
@@ -3626,6 +3959,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNCharacterStream(parameterIndex, value, length);
     }
 
+    /** 将 preparedStatement 的 setNClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void preparedStatement_setNClob(PreparedStatementProxy statement, int parameterIndex, NClob x)
             throws SQLException {
@@ -3642,6 +3976,7 @@ public class FilterChainImpl implements FilterChain {
                 .setNClob(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setClob 交给下一个过滤器，链尾调用底层对象的 setClob。 */
     @Override
     public void preparedStatement_setClob(PreparedStatementProxy statement, int parameterIndex, Reader reader,
                                           long length) throws SQLException {
@@ -3652,6 +3987,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setClob(parameterIndex, reader, length);
     }
 
+    /** 将 preparedStatement 的 setBlob 交给下一个过滤器，链尾调用底层对象的 setBlob。 */
     @Override
     public void preparedStatement_setBlob(PreparedStatementProxy statement, int parameterIndex,
                                           InputStream inputStream, long length) throws SQLException {
@@ -3662,6 +3998,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBlob(parameterIndex, inputStream, length);
     }
 
+    /** 将 preparedStatement 的 setNClob 交给下一个过滤器，链尾调用底层对象的 setNClob。 */
     @Override
     public void preparedStatement_setNClob(PreparedStatementProxy statement, int parameterIndex, Reader reader,
                                            long length) throws SQLException {
@@ -3672,6 +4009,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNClob(parameterIndex, reader, length);
     }
 
+    /** 将 preparedStatement 的 setSQLXML 交给下一个过滤器，链尾调用底层对象的 setSQLXML。 */
     @Override
     public void preparedStatement_setSQLXML(PreparedStatementProxy statement, int parameterIndex, SQLXML xmlObject)
             throws SQLException {
@@ -3682,6 +4020,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setSQLXML(parameterIndex, xmlObject);
     }
 
+    /** 将 preparedStatement 的 setObject 交给下一个过滤器，链尾调用底层对象的 setObject。 */
     @Override
     public void preparedStatement_setObject(PreparedStatementProxy statement, int parameterIndex, Object x,
                                             int targetSqlType, int scaleOrLength) throws SQLException {
@@ -3692,6 +4031,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setObject(parameterIndex, x, targetSqlType, scaleOrLength);
     }
 
+    /** 将 preparedStatement 的 setAsciiStream 交给下一个过滤器，链尾调用底层对象的 setAsciiStream。 */
     @Override
     public void preparedStatement_setAsciiStream(PreparedStatementProxy statement, int parameterIndex,
                                                  java.io.InputStream x, long length) throws SQLException {
@@ -3702,6 +4042,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setAsciiStream(parameterIndex, x, length);
     }
 
+    /** 将 preparedStatement 的 setBinaryStream 交给下一个过滤器，链尾调用底层对象的 setBinaryStream。 */
     @Override
     public void preparedStatement_setBinaryStream(PreparedStatementProxy statement, int parameterIndex,
                                                   java.io.InputStream x, long length) throws SQLException {
@@ -3712,6 +4053,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBinaryStream(parameterIndex, x, length);
     }
 
+    /** 将 preparedStatement 的 setCharacterStream 交给下一个过滤器，链尾调用底层对象的 setCharacterStream。 */
     @Override
     public void preparedStatement_setCharacterStream(PreparedStatementProxy statement, int parameterIndex,
                                                      java.io.Reader reader, long length) throws SQLException {
@@ -3722,6 +4064,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setCharacterStream(parameterIndex, reader, length);
     }
 
+    /** 将 preparedStatement 的 setAsciiStream 交给下一个过滤器，链尾调用底层对象的 setAsciiStream。 */
     @Override
     public void preparedStatement_setAsciiStream(PreparedStatementProxy statement, int parameterIndex,
                                                  java.io.InputStream x) throws SQLException {
@@ -3732,6 +4075,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setAsciiStream(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setBinaryStream 交给下一个过滤器，链尾调用底层对象的 setBinaryStream。 */
     @Override
     public void preparedStatement_setBinaryStream(PreparedStatementProxy statement, int parameterIndex,
                                                   java.io.InputStream x) throws SQLException {
@@ -3742,6 +4086,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBinaryStream(parameterIndex, x);
     }
 
+    /** 将 preparedStatement 的 setCharacterStream 交给下一个过滤器，链尾调用底层对象的 setCharacterStream。 */
     @Override
     public void preparedStatement_setCharacterStream(PreparedStatementProxy statement, int parameterIndex,
                                                      java.io.Reader reader) throws SQLException {
@@ -3752,6 +4097,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setCharacterStream(parameterIndex, reader);
     }
 
+    /** 将 preparedStatement 的 setNCharacterStream 交给下一个过滤器，链尾调用底层对象的 setNCharacterStream。 */
     @Override
     public void preparedStatement_setNCharacterStream(PreparedStatementProxy statement,
                                                       int parameterIndex,
@@ -3764,6 +4110,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNCharacterStream(parameterIndex, value);
     }
 
+    /** 将 preparedStatement 的 setClob 交给下一个过滤器，链尾调用底层对象的 setClob。 */
     @Override
     public void preparedStatement_setClob(PreparedStatementProxy statement, int parameterIndex, Reader reader)
             throws SQLException {
@@ -3774,6 +4121,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setClob(parameterIndex, reader);
     }
 
+    /** 将 preparedStatement 的 setBlob 交给下一个过滤器，链尾调用底层对象的 setBlob。 */
     @Override
     public void preparedStatement_setBlob(PreparedStatementProxy statement, int parameterIndex, InputStream inputStream)
             throws SQLException {
@@ -3784,6 +4132,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBlob(parameterIndex, inputStream);
     }
 
+    /** 将 preparedStatement 的 setNClob 交给下一个过滤器，链尾调用底层对象的 setNClob。 */
     @Override
     public void preparedStatement_setNClob(PreparedStatementProxy statement, int parameterIndex, Reader reader)
             throws SQLException {
@@ -3796,6 +4145,7 @@ public class FilterChainImpl implements FilterChain {
 
     // /////////////////////////////////////
 
+    /** 将 callableStatement 的 registerOutParameter 交给下一个过滤器，链尾调用底层对象的 registerOutParameter。 */
     @Override
     public void callableStatement_registerOutParameter(CallableStatementProxy statement,
                                                        int parameterIndex,
@@ -3808,6 +4158,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().registerOutParameter(parameterIndex, sqlType);
     }
 
+    /** 将 callableStatement 的 registerOutParameter 交给下一个过滤器，链尾调用底层对象的 registerOutParameter。 */
     @Override
     public void callableStatement_registerOutParameter(CallableStatementProxy statement, int parameterIndex,
                                                        int sqlType, int scale) throws SQLException {
@@ -3818,6 +4169,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().registerOutParameter(parameterIndex, sqlType, scale);
     }
 
+    /** 将 callableStatement 的 wasNull 交给下一个过滤器，链尾调用底层对象的 wasNull。 */
     @Override
     public boolean callableStatement_wasNull(CallableStatementProxy statement) throws SQLException {
         if (this.pos < filterSize) {
@@ -3826,6 +4178,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().wasNull();
     }
 
+    /** 将 callableStatement 的 getString 交给下一个过滤器，链尾调用底层对象的 getString。 */
     @Override
     public String callableStatement_getString(CallableStatementProxy statement,
                                               int parameterIndex) throws SQLException {
@@ -3835,6 +4188,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getString(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getBoolean 交给下一个过滤器，链尾调用底层对象的 getBoolean。 */
     @Override
     public boolean callableStatement_getBoolean(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -3844,6 +4198,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBoolean(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getByte 交给下一个过滤器，链尾调用底层对象的 getByte。 */
     @Override
     public byte callableStatement_getByte(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -3852,6 +4207,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getByte(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getShort 交给下一个过滤器，链尾调用底层对象的 getShort。 */
     @Override
     public short callableStatement_getShort(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -3860,6 +4216,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getShort(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getInt 交给下一个过滤器，链尾调用底层对象的 getInt。 */
     @Override
     public int callableStatement_getInt(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -3868,6 +4225,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getInt(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getLong 交给下一个过滤器，链尾调用底层对象的 getLong。 */
     @Override
     public long callableStatement_getLong(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -3876,6 +4234,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getLong(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getFloat 交给下一个过滤器，链尾调用底层对象的 getFloat。 */
     @Override
     public float callableStatement_getFloat(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -3884,6 +4243,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getFloat(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getDouble 交给下一个过滤器，链尾调用底层对象的 getDouble。 */
     @Override
     public double callableStatement_getDouble(CallableStatementProxy statement,
                                               int parameterIndex) throws SQLException {
@@ -3893,6 +4253,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getDouble(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getBigDecimal 交给下一个过滤器，链尾调用底层对象的 getBigDecimal。 */
     @SuppressWarnings("deprecation")
     @Override
     public BigDecimal callableStatement_getBigDecimal(CallableStatementProxy statement, int parameterIndex, int scale)
@@ -3903,6 +4264,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBigDecimal(parameterIndex, scale);
     }
 
+    /** 将 callableStatement 的 getBytes 交给下一个过滤器，链尾调用底层对象的 getBytes。 */
     @Override
     public byte[] callableStatement_getBytes(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -3911,6 +4273,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBytes(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getDate 交给下一个过滤器，链尾调用底层对象的 getDate。 */
     @Override
     public java.sql.Date callableStatement_getDate(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -3920,6 +4283,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getDate(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getTime 交给下一个过滤器，链尾调用底层对象的 getTime。 */
     @Override
     public java.sql.Time callableStatement_getTime(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -3929,6 +4293,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTime(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getTimestamp 交给下一个过滤器，链尾调用底层对象的 getTimestamp。 */
     @Override
     public java.sql.Timestamp callableStatement_getTimestamp(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -3938,6 +4303,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTimestamp(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public Object callableStatement_getObject(CallableStatementProxy statement,
                                               int parameterIndex) throws SQLException {
@@ -3959,6 +4325,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 callableStatement 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public Object callableStatement_getObject(CallableStatementProxy statement, int parameterIndex,
                                               java.util.Map<String, Class<?>> map) throws SQLException {
@@ -3980,6 +4347,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 callableStatement 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public Object callableStatement_getObject(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4001,6 +4369,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 callableStatement 的 getObject 交给下一个过滤器，链尾调用底层对象的 getObject。 */
     @Override
     public Object callableStatement_getObject(CallableStatementProxy statement, String parameterName,
                                               java.util.Map<String, Class<?>> map) throws SQLException {
@@ -4022,6 +4391,7 @@ public class FilterChainImpl implements FilterChain {
         return obj;
     }
 
+    /** 将 callableStatement 的 getBigDecimal 交给下一个过滤器，链尾调用底层对象的 getBigDecimal。 */
     @Override
     public BigDecimal callableStatement_getBigDecimal(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -4031,6 +4401,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBigDecimal(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getRef 交给下一个过滤器，链尾调用底层对象的 getRef。 */
     @Override
     public Ref callableStatement_getRef(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -4039,6 +4410,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getRef(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getBlob 交给下一个过滤器，链尾调用底层对象的 getBlob。 */
     @Override
     public Blob callableStatement_getBlob(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -4047,6 +4419,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBlob(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Clob callableStatement_getClob(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -4059,6 +4432,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(statement, clob);
     }
 
+    /** 将 callableStatement 的 getArray 交给下一个过滤器，链尾调用底层对象的 getArray。 */
     @Override
     public Array callableStatement_getArray(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -4067,6 +4441,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getArray(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getDate 交给下一个过滤器，链尾调用底层对象的 getDate。 */
     @Override
     public java.sql.Date callableStatement_getDate(CallableStatementProxy statement, int parameterIndex, Calendar cal)
             throws SQLException {
@@ -4076,6 +4451,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getDate(parameterIndex, cal);
     }
 
+    /** 将 callableStatement 的 getTime 交给下一个过滤器，链尾调用底层对象的 getTime。 */
     @Override
     public java.sql.Time callableStatement_getTime(CallableStatementProxy statement, int parameterIndex, Calendar cal)
             throws SQLException {
@@ -4085,6 +4461,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTime(parameterIndex, cal);
     }
 
+    /** 将 callableStatement 的 getTimestamp 交给下一个过滤器，链尾调用底层对象的 getTimestamp。 */
     @Override
     public java.sql.Timestamp callableStatement_getTimestamp(CallableStatementProxy statement, int parameterIndex,
                                                              Calendar cal) throws SQLException {
@@ -4094,6 +4471,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTimestamp(parameterIndex, cal);
     }
 
+    /** 将 callableStatement 的 registerOutParameter 交给下一个过滤器，链尾调用底层对象的 registerOutParameter。 */
     @Override
     public void callableStatement_registerOutParameter(CallableStatementProxy statement, int parameterIndex,
                                                        int sqlType, String typeName) throws SQLException {
@@ -4104,6 +4482,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().registerOutParameter(parameterIndex, sqlType, typeName);
     }
 
+    /** 将 callableStatement 的 registerOutParameter 交给下一个过滤器，链尾调用底层对象的 registerOutParameter。 */
     @Override
     public void callableStatement_registerOutParameter(CallableStatementProxy statement, String parameterName,
                                                        int sqlType) throws SQLException {
@@ -4114,6 +4493,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().registerOutParameter(parameterName, sqlType);
     }
 
+    /** 将 callableStatement 的 registerOutParameter 交给下一个过滤器，链尾调用底层对象的 registerOutParameter。 */
     @Override
     public void callableStatement_registerOutParameter(CallableStatementProxy statement, String parameterName,
                                                        int sqlType, int scale) throws SQLException {
@@ -4124,6 +4504,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().registerOutParameter(parameterName, sqlType, scale);
     }
 
+    /** 将 callableStatement 的 registerOutParameter 交给下一个过滤器，链尾调用底层对象的 registerOutParameter。 */
     @Override
     public void callableStatement_registerOutParameter(CallableStatementProxy statement, String parameterName,
                                                        int sqlType, String typeName) throws SQLException {
@@ -4134,6 +4515,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().registerOutParameter(parameterName, sqlType, typeName);
     }
 
+    /** 将 callableStatement 的 getURL 交给下一个过滤器，链尾调用底层对象的 getURL。 */
     @Override
     public java.net.URL callableStatement_getURL(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -4143,6 +4525,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getURL(parameterIndex);
     }
 
+    /** 将 callableStatement 的 setURL 交给下一个过滤器，链尾调用底层对象的 setURL。 */
     @Override
     public void callableStatement_setURL(CallableStatementProxy statement, String parameterName, java.net.URL val)
             throws SQLException {
@@ -4153,6 +4536,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setURL(parameterName, val);
     }
 
+    /** 将 callableStatement 的 setNull 交给下一个过滤器，链尾调用底层对象的 setNull。 */
     @Override
     public void callableStatement_setNull(CallableStatementProxy statement, String parameterName, int sqlType)
             throws SQLException {
@@ -4163,6 +4547,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNull(parameterName, sqlType);
     }
 
+    /** 将 callableStatement 的 setBoolean 交给下一个过滤器，链尾调用底层对象的 setBoolean。 */
     @Override
     public void callableStatement_setBoolean(CallableStatementProxy statement, String parameterName, boolean x)
             throws SQLException {
@@ -4173,6 +4558,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBoolean(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setByte 交给下一个过滤器，链尾调用底层对象的 setByte。 */
     @Override
     public void callableStatement_setByte(CallableStatementProxy statement, String parameterName, byte x)
             throws SQLException {
@@ -4182,6 +4568,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setByte(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setShort 交给下一个过滤器，链尾调用底层对象的 setShort。 */
     @Override
     public void callableStatement_setShort(CallableStatementProxy statement, String parameterName, short x)
             throws SQLException {
@@ -4192,6 +4579,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setShort(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setInt 交给下一个过滤器，链尾调用底层对象的 setInt。 */
     @Override
     public void callableStatement_setInt(CallableStatementProxy statement, String parameterName, int x)
             throws SQLException {
@@ -4202,6 +4590,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setInt(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setLong 交给下一个过滤器，链尾调用底层对象的 setLong。 */
     @Override
     public void callableStatement_setLong(CallableStatementProxy statement, String parameterName, long x)
             throws SQLException {
@@ -4212,6 +4601,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setLong(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setFloat 交给下一个过滤器，链尾调用底层对象的 setFloat。 */
     @Override
     public void callableStatement_setFloat(CallableStatementProxy statement, String parameterName, float x)
             throws SQLException {
@@ -4222,6 +4612,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setFloat(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setDouble 交给下一个过滤器，链尾调用底层对象的 setDouble。 */
     @Override
     public void callableStatement_setDouble(CallableStatementProxy statement, String parameterName, double x)
             throws SQLException {
@@ -4232,6 +4623,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setDouble(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setBigDecimal 交给下一个过滤器，链尾调用底层对象的 setBigDecimal。 */
     @Override
     public void callableStatement_setBigDecimal(CallableStatementProxy statement, String parameterName, BigDecimal x)
             throws SQLException {
@@ -4242,6 +4634,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBigDecimal(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setString 交给下一个过滤器，链尾调用底层对象的 setString。 */
     @Override
     public void callableStatement_setString(CallableStatementProxy statement, String parameterName, String x)
             throws SQLException {
@@ -4252,6 +4645,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setString(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setBytes 交给下一个过滤器，链尾调用底层对象的 setBytes。 */
     @Override
     public void callableStatement_setBytes(CallableStatementProxy statement, String parameterName, byte[] x)
             throws SQLException {
@@ -4262,6 +4656,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBytes(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setDate 交给下一个过滤器，链尾调用底层对象的 setDate。 */
     @Override
     public void callableStatement_setDate(CallableStatementProxy statement, String parameterName, java.sql.Date x)
             throws SQLException {
@@ -4272,6 +4667,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setDate(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setTime 交给下一个过滤器，链尾调用底层对象的 setTime。 */
     @Override
     public void callableStatement_setTime(CallableStatementProxy statement, String parameterName, java.sql.Time x)
             throws SQLException {
@@ -4282,6 +4678,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTime(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setTimestamp 交给下一个过滤器，链尾调用底层对象的 setTimestamp。 */
     @Override
     public void callableStatement_setTimestamp(CallableStatementProxy statement, String parameterName,
                                                java.sql.Timestamp x) throws SQLException {
@@ -4292,6 +4689,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTimestamp(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setAsciiStream 交给下一个过滤器，链尾调用底层对象的 setAsciiStream。 */
     @Override
     public void callableStatement_setAsciiStream(CallableStatementProxy statement, String parameterName,
                                                  java.io.InputStream x, int length) throws SQLException {
@@ -4302,6 +4700,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setAsciiStream(parameterName, x, length);
     }
 
+    /** 将 callableStatement 的 setBinaryStream 交给下一个过滤器，链尾调用底层对象的 setBinaryStream。 */
     @Override
     public void callableStatement_setBinaryStream(CallableStatementProxy statement, String parameterName,
                                                   java.io.InputStream x, int length) throws SQLException {
@@ -4312,6 +4711,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBinaryStream(parameterName, x, length);
     }
 
+    /** 将 callableStatement 的 setObject 交给下一个过滤器，链尾调用底层对象的 setObject。 */
     @Override
     public void callableStatement_setObject(CallableStatementProxy statement, String parameterName, Object x,
                                             int targetSqlType, int scale) throws SQLException {
@@ -4322,6 +4722,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setObject(parameterName, x, targetSqlType, scale);
     }
 
+    /** 将 callableStatement 的 setObject 交给下一个过滤器，链尾调用底层对象的 setObject。 */
     @Override
     public void callableStatement_setObject(CallableStatementProxy statement, String parameterName, Object x,
                                             int targetSqlType) throws SQLException {
@@ -4332,6 +4733,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setObject(parameterName, x, targetSqlType);
     }
 
+    /** 将 callableStatement 的 setObject 交给下一个过滤器，链尾调用底层对象的 setObject。 */
     @Override
     public void callableStatement_setObject(CallableStatementProxy statement, String parameterName, Object x)
             throws SQLException {
@@ -4342,6 +4744,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setObject(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setCharacterStream 交给下一个过滤器，链尾调用底层对象的 setCharacterStream。 */
     @Override
     public void callableStatement_setCharacterStream(CallableStatementProxy statement, String parameterName,
                                                      java.io.Reader reader, int length) throws SQLException {
@@ -4352,6 +4755,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setCharacterStream(parameterName, reader, length);
     }
 
+    /** 将 callableStatement 的 setDate 交给下一个过滤器，链尾调用底层对象的 setDate。 */
     @Override
     public void callableStatement_setDate(CallableStatementProxy statement, String parameterName, java.sql.Date x,
                                           Calendar cal) throws SQLException {
@@ -4362,6 +4766,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setDate(parameterName, x, cal);
     }
 
+    /** 将 callableStatement 的 setTime 交给下一个过滤器，链尾调用底层对象的 setTime。 */
     @Override
     public void callableStatement_setTime(CallableStatementProxy statement, String parameterName, java.sql.Time x,
                                           Calendar cal) throws SQLException {
@@ -4372,6 +4777,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTime(parameterName, x, cal);
     }
 
+    /** 将 callableStatement 的 setTimestamp 交给下一个过滤器，链尾调用底层对象的 setTimestamp。 */
     @Override
     public void callableStatement_setTimestamp(CallableStatementProxy statement, String parameterName,
                                                java.sql.Timestamp x, Calendar cal) throws SQLException {
@@ -4382,6 +4788,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setTimestamp(parameterName, x, cal);
     }
 
+    /** 将 callableStatement 的 setNull 交给下一个过滤器，链尾调用底层对象的 setNull。 */
     @Override
     public void callableStatement_setNull(CallableStatementProxy statement, String parameterName, int sqlType,
                                           String typeName) throws SQLException {
@@ -4392,6 +4799,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNull(parameterName, sqlType, typeName);
     }
 
+    /** 将 callableStatement 的 getString 交给下一个过滤器，链尾调用底层对象的 getString。 */
     @Override
     public String callableStatement_getString(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4401,6 +4809,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getString(parameterName);
     }
 
+    /** 将 callableStatement 的 getBoolean 交给下一个过滤器，链尾调用底层对象的 getBoolean。 */
     @Override
     public boolean callableStatement_getBoolean(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4410,6 +4819,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBoolean(parameterName);
     }
 
+    /** 将 callableStatement 的 getByte 交给下一个过滤器，链尾调用底层对象的 getByte。 */
     @Override
     public byte callableStatement_getByte(CallableStatementProxy statement, String parameterName) throws SQLException {
         if (this.pos < filterSize) {
@@ -4418,6 +4828,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getByte(parameterName);
     }
 
+    /** 将 callableStatement 的 getShort 交给下一个过滤器，链尾调用底层对象的 getShort。 */
     @Override
     public short callableStatement_getShort(CallableStatementProxy statement,
                                             String parameterName) throws SQLException {
@@ -4427,6 +4838,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getShort(parameterName);
     }
 
+    /** 将 callableStatement 的 getInt 交给下一个过滤器，链尾调用底层对象的 getInt。 */
     @Override
     public int callableStatement_getInt(CallableStatementProxy statement, String parameterName) throws SQLException {
         if (this.pos < filterSize) {
@@ -4435,6 +4847,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getInt(parameterName);
     }
 
+    /** 将 callableStatement 的 getLong 交给下一个过滤器，链尾调用底层对象的 getLong。 */
     @Override
     public long callableStatement_getLong(CallableStatementProxy statement, String parameterName) throws SQLException {
         if (this.pos < filterSize) {
@@ -4443,6 +4856,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getLong(parameterName);
     }
 
+    /** 将 callableStatement 的 getFloat 交给下一个过滤器，链尾调用底层对象的 getFloat。 */
     @Override
     public float callableStatement_getFloat(CallableStatementProxy statement,
                                             String parameterName) throws SQLException {
@@ -4452,6 +4866,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getFloat(parameterName);
     }
 
+    /** 将 callableStatement 的 getDouble 交给下一个过滤器，链尾调用底层对象的 getDouble。 */
     @Override
     public double callableStatement_getDouble(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4461,6 +4876,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getDouble(parameterName);
     }
 
+    /** 将 callableStatement 的 getBytes 交给下一个过滤器，链尾调用底层对象的 getBytes。 */
     @Override
     public byte[] callableStatement_getBytes(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4470,6 +4886,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBytes(parameterName);
     }
 
+    /** 将 callableStatement 的 getDate 交给下一个过滤器，链尾调用底层对象的 getDate。 */
     @Override
     public java.sql.Date callableStatement_getDate(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4479,6 +4896,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getDate(parameterName);
     }
 
+    /** 将 callableStatement 的 getTime 交给下一个过滤器，链尾调用底层对象的 getTime。 */
     @Override
     public java.sql.Time callableStatement_getTime(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4488,6 +4906,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTime(parameterName);
     }
 
+    /** 将 callableStatement 的 getTimestamp 交给下一个过滤器，链尾调用底层对象的 getTimestamp。 */
     @Override
     public java.sql.Timestamp callableStatement_getTimestamp(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4497,6 +4916,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTimestamp(parameterName);
     }
 
+    /** 将 callableStatement 的 getBigDecimal 交给下一个过滤器，链尾调用底层对象的 getBigDecimal。 */
     @Override
     public BigDecimal callableStatement_getBigDecimal(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4506,6 +4926,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBigDecimal(parameterName);
     }
 
+    /** 将 callableStatement 的 getRef 交给下一个过滤器，链尾调用底层对象的 getRef。 */
     @Override
     public Ref callableStatement_getRef(CallableStatementProxy statement, String parameterName) throws SQLException {
         if (this.pos < filterSize) {
@@ -4514,6 +4935,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getRef(parameterName);
     }
 
+    /** 将 callableStatement 的 getBlob 交给下一个过滤器，链尾调用底层对象的 getBlob。 */
     @Override
     public Blob callableStatement_getBlob(CallableStatementProxy statement, String parameterName) throws SQLException {
         if (this.pos < filterSize) {
@@ -4522,6 +4944,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getBlob(parameterName);
     }
 
+    /** 将 callableStatement 的 getClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Clob callableStatement_getClob(CallableStatementProxy statement, String parameterName) throws SQLException {
         if (this.pos < filterSize) {
@@ -4534,6 +4957,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(statement, clob);
     }
 
+    /** 将 callableStatement 的 getArray 交给下一个过滤器，链尾调用底层对象的 getArray。 */
     @Override
     public Array callableStatement_getArray(CallableStatementProxy statement,
                                             String parameterName) throws SQLException {
@@ -4543,6 +4967,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getArray(parameterName);
     }
 
+    /** 将 callableStatement 的 getDate 交给下一个过滤器，链尾调用底层对象的 getDate。 */
     @Override
     public java.sql.Date callableStatement_getDate(CallableStatementProxy statement, String parameterName, Calendar cal)
             throws SQLException {
@@ -4552,6 +4977,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getDate(parameterName, cal);
     }
 
+    /** 将 callableStatement 的 getTime 交给下一个过滤器，链尾调用底层对象的 getTime。 */
     @Override
     public java.sql.Time callableStatement_getTime(CallableStatementProxy statement, String parameterName, Calendar cal)
             throws SQLException {
@@ -4561,6 +4987,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTime(parameterName, cal);
     }
 
+    /** 将 callableStatement 的 getTimestamp 交给下一个过滤器，链尾调用底层对象的 getTimestamp。 */
     @Override
     public java.sql.Timestamp callableStatement_getTimestamp(CallableStatementProxy statement, String parameterName,
                                                              Calendar cal) throws SQLException {
@@ -4570,6 +4997,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getTimestamp(parameterName, cal);
     }
 
+    /** 将 callableStatement 的 getURL 交给下一个过滤器，链尾调用底层对象的 getURL。 */
     @Override
     public java.net.URL callableStatement_getURL(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4579,6 +5007,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getURL(parameterName);
     }
 
+    /** 将 callableStatement 的 getRowId 交给下一个过滤器，链尾调用底层对象的 getRowId。 */
     @Override
     public RowId callableStatement_getRowId(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -4587,6 +5016,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getRowId(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getRowId 交给下一个过滤器，链尾调用底层对象的 getRowId。 */
     @Override
     public RowId callableStatement_getRowId(CallableStatementProxy statement,
                                             String parameterName) throws SQLException {
@@ -4596,6 +5026,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getRowId(parameterName);
     }
 
+    /** 将 callableStatement 的 setRowId 交给下一个过滤器，链尾调用底层对象的 setRowId。 */
     @Override
     public void callableStatement_setRowId(CallableStatementProxy statement, String parameterName, RowId x)
             throws SQLException {
@@ -4606,6 +5037,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setRowId(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setNString 交给下一个过滤器，链尾调用底层对象的 setNString。 */
     @Override
     public void callableStatement_setNString(CallableStatementProxy statement, String parameterName, String value)
             throws SQLException {
@@ -4616,6 +5048,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNString(parameterName, value);
     }
 
+    /** 将 callableStatement 的 setNCharacterStream 交给下一个过滤器，链尾调用底层对象的 setNCharacterStream。 */
     @Override
     public void callableStatement_setNCharacterStream(CallableStatementProxy statement, String parameterName,
                                                       Reader value, long length) throws SQLException {
@@ -4626,6 +5059,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNCharacterStream(parameterName, value, length);
     }
 
+    /** 将 callableStatement 的 setNClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void callableStatement_setNClob(CallableStatementProxy statement, String parameterName, NClob x)
             throws SQLException {
@@ -4642,6 +5076,7 @@ public class FilterChainImpl implements FilterChain {
                 .setNClob(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setClob 交给下一个过滤器，链尾调用底层对象的 setClob。 */
     @Override
     public void callableStatement_setClob(CallableStatementProxy statement, String parameterName, Reader reader,
                                           long length) throws SQLException {
@@ -4652,6 +5087,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setClob(parameterName, reader, length);
     }
 
+    /** 将 callableStatement 的 setBlob 交给下一个过滤器，链尾调用底层对象的 setBlob。 */
     @Override
     public void callableStatement_setBlob(CallableStatementProxy statement, String parameterName,
                                           InputStream inputStream, long length) throws SQLException {
@@ -4662,6 +5098,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBlob(parameterName, inputStream, length);
     }
 
+    /** 将 callableStatement 的 setNClob 交给下一个过滤器，链尾调用底层对象的 setNClob。 */
     @Override
     public void callableStatement_setNClob(CallableStatementProxy statement, String parameterName, Reader reader,
                                            long length) throws SQLException {
@@ -4672,6 +5109,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNClob(parameterName, reader, length);
     }
 
+    /** 将 callableStatement 的 getNClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public NClob callableStatement_getNClob(CallableStatementProxy statement, int parameterIndex) throws SQLException {
         if (this.pos < filterSize) {
@@ -4684,6 +5122,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(statement.getConnectionProxy(), nclob);
     }
 
+    /** 将 callableStatement 的 getNClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public NClob callableStatement_getNClob(CallableStatementProxy statement,
                                             String parameterName) throws SQLException {
@@ -4697,6 +5136,7 @@ public class FilterChainImpl implements FilterChain {
         return wrap(statement.getConnectionProxy(), nclob);
     }
 
+    /** 将 callableStatement 的 setSQLXML 交给下一个过滤器，链尾调用底层对象的 setSQLXML。 */
     @Override
     public void callableStatement_setSQLXML(CallableStatementProxy statement, String parameterName, SQLXML xmlObject)
             throws SQLException {
@@ -4707,6 +5147,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setSQLXML(parameterName, xmlObject);
     }
 
+    /** 将 callableStatement 的 getSQLXML 交给下一个过滤器，链尾调用底层对象的 getSQLXML。 */
     @Override
     public SQLXML callableStatement_getSQLXML(CallableStatementProxy statement,
                                               int parameterIndex) throws SQLException {
@@ -4716,6 +5157,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getSQLXML(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getSQLXML 交给下一个过滤器，链尾调用底层对象的 getSQLXML。 */
     @Override
     public SQLXML callableStatement_getSQLXML(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4725,6 +5167,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getSQLXML(parameterName);
     }
 
+    /** 将 callableStatement 的 getNString 交给下一个过滤器，链尾调用底层对象的 getNString。 */
     @Override
     public String callableStatement_getNString(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -4734,6 +5177,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getNString(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getNString 交给下一个过滤器，链尾调用底层对象的 getNString。 */
     @Override
     public String callableStatement_getNString(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4743,6 +5187,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getNString(parameterName);
     }
 
+    /** 将 callableStatement 的 getNCharacterStream 交给下一个过滤器，链尾调用底层对象的 getNCharacterStream。 */
     @Override
     public java.io.Reader callableStatement_getNCharacterStream(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -4752,6 +5197,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getNCharacterStream(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getNCharacterStream 交给下一个过滤器，链尾调用底层对象的 getNCharacterStream。 */
     @Override
     public java.io.Reader callableStatement_getNCharacterStream(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4761,6 +5207,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getNCharacterStream(parameterName);
     }
 
+    /** 将 callableStatement 的 getCharacterStream 交给下一个过滤器，链尾调用底层对象的 getCharacterStream。 */
     @Override
     public java.io.Reader callableStatement_getCharacterStream(CallableStatementProxy statement, int parameterIndex)
             throws SQLException {
@@ -4770,6 +5217,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getCharacterStream(parameterIndex);
     }
 
+    /** 将 callableStatement 的 getCharacterStream 交给下一个过滤器，链尾调用底层对象的 getCharacterStream。 */
     @Override
     public java.io.Reader callableStatement_getCharacterStream(CallableStatementProxy statement, String parameterName)
             throws SQLException {
@@ -4779,6 +5227,7 @@ public class FilterChainImpl implements FilterChain {
         return statement.getRawObject().getCharacterStream(parameterName);
     }
 
+    /** 将 callableStatement 的 setBlob 交给下一个过滤器，链尾调用底层对象的 setBlob。 */
     @Override
     public void callableStatement_setBlob(CallableStatementProxy statement, String parameterName, Blob x)
             throws SQLException {
@@ -4789,6 +5238,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBlob(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setClob 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void callableStatement_setClob(CallableStatementProxy statement, String parameterName, Clob x)
             throws SQLException {
@@ -4805,6 +5255,7 @@ public class FilterChainImpl implements FilterChain {
                 .setClob(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setAsciiStream 交给下一个过滤器，链尾调用底层对象的 setAsciiStream。 */
     @Override
     public void callableStatement_setAsciiStream(CallableStatementProxy statement, String parameterName,
                                                  java.io.InputStream x, long length) throws SQLException {
@@ -4815,6 +5266,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setAsciiStream(parameterName, x, length);
     }
 
+    /** 将 callableStatement 的 setBinaryStream 交给下一个过滤器，链尾调用底层对象的 setBinaryStream。 */
     @Override
     public void callableStatement_setBinaryStream(CallableStatementProxy statement, String parameterName,
                                                   java.io.InputStream x, long length) throws SQLException {
@@ -4825,6 +5277,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBinaryStream(parameterName, x, length);
     }
 
+    /** 将 callableStatement 的 setCharacterStream 交给下一个过滤器，链尾调用底层对象的 setCharacterStream。 */
     @Override
     public void callableStatement_setCharacterStream(CallableStatementProxy statement, String parameterName,
                                                      java.io.Reader reader, long length) throws SQLException {
@@ -4835,6 +5288,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setCharacterStream(parameterName, reader, length);
     }
 
+    /** 将 callableStatement 的 setAsciiStream 交给下一个过滤器，链尾调用底层对象的 setAsciiStream。 */
     @Override
     public void callableStatement_setAsciiStream(CallableStatementProxy statement, String parameterName,
                                                  java.io.InputStream x) throws SQLException {
@@ -4845,6 +5299,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setAsciiStream(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setBinaryStream 交给下一个过滤器，链尾调用底层对象的 setBinaryStream。 */
     @Override
     public void callableStatement_setBinaryStream(CallableStatementProxy statement, String parameterName,
                                                   java.io.InputStream x) throws SQLException {
@@ -4855,6 +5310,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBinaryStream(parameterName, x);
     }
 
+    /** 将 callableStatement 的 setCharacterStream 交给下一个过滤器，链尾调用底层对象的 setCharacterStream。 */
     @Override
     public void callableStatement_setCharacterStream(CallableStatementProxy statement, String parameterName,
                                                      java.io.Reader reader) throws SQLException {
@@ -4865,6 +5321,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setCharacterStream(parameterName, reader);
     }
 
+    /** 将 callableStatement 的 setNCharacterStream 交给下一个过滤器，链尾调用底层对象的 setNCharacterStream。 */
     @Override
     public void callableStatement_setNCharacterStream(CallableStatementProxy statement, String parameterName,
                                                       Reader value) throws SQLException {
@@ -4875,6 +5332,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNCharacterStream(parameterName, value);
     }
 
+    /** 将 callableStatement 的 setClob 交给下一个过滤器，链尾调用底层对象的 setClob。 */
     @Override
     public void callableStatement_setClob(CallableStatementProxy statement, String parameterName, Reader reader)
             throws SQLException {
@@ -4885,6 +5343,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setClob(parameterName, reader);
     }
 
+    /** 将 callableStatement 的 setBlob 交给下一个过滤器，链尾调用底层对象的 setBlob。 */
     @Override
     public void callableStatement_setBlob(CallableStatementProxy statement, String parameterName,
                                           InputStream inputStream) throws SQLException {
@@ -4895,6 +5354,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setBlob(parameterName, inputStream);
     }
 
+    /** 将 callableStatement 的 setNClob 交给下一个过滤器，链尾调用底层对象的 setNClob。 */
     @Override
     public void callableStatement_setNClob(CallableStatementProxy statement, String parameterName, Reader reader)
             throws SQLException {
@@ -4905,6 +5365,7 @@ public class FilterChainImpl implements FilterChain {
         statement.getRawObject().setNClob(parameterName, reader);
     }
 
+    /** 将 clob 的 length 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public long clob_length(ClobProxy clob) throws SQLException {
         if (this.pos < filterSize) {
@@ -4913,6 +5374,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().length();
     }
 
+    /** 将 clob 的 getSubString 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String clob_getSubString(ClobProxy clob, long pos, int length) throws SQLException {
         if (this.pos < filterSize) {
@@ -4921,6 +5383,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().getSubString(pos, length);
     }
 
+    /** 将 clob 的 getCharacterStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.Reader clob_getCharacterStream(ClobProxy clob) throws SQLException {
         if (this.pos < filterSize) {
@@ -4929,6 +5392,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().getCharacterStream();
     }
 
+    /** 将 clob 的 getAsciiStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.InputStream clob_getAsciiStream(ClobProxy clob) throws SQLException {
         if (this.pos < filterSize) {
@@ -4937,6 +5401,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().getAsciiStream();
     }
 
+    /** 将 clob 的 position 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public long clob_position(ClobProxy clob, String searchstr, long start) throws SQLException {
         if (this.pos < filterSize) {
@@ -4945,6 +5410,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().position(searchstr, start);
     }
 
+    /** 将 clob 的 position 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public long clob_position(ClobProxy clob, Clob searchstr, long start) throws SQLException {
         if (this.pos < filterSize) {
@@ -4953,6 +5419,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().position(searchstr, start);
     }
 
+    /** 将 clob 的 setString 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int clob_setString(ClobProxy clob, long pos, String str) throws SQLException {
         if (this.pos < filterSize) {
@@ -4961,6 +5428,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().setString(pos, str);
     }
 
+    /** 将 clob 的 setString 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int clob_setString(ClobProxy clob, long pos, String str, int offset, int len) throws SQLException {
         if (this.pos < filterSize) {
@@ -4969,6 +5437,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().setString(pos, str, offset, len);
     }
 
+    /** 将 clob 的 setAsciiStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.OutputStream clob_setAsciiStream(ClobProxy clob, long pos) throws SQLException {
         if (this.pos < filterSize) {
@@ -4977,6 +5446,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().setAsciiStream(pos);
     }
 
+    /** 将 clob 的 setCharacterStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public java.io.Writer clob_setCharacterStream(ClobProxy clob, long pos) throws SQLException {
         if (this.pos < filterSize) {
@@ -4985,6 +5455,7 @@ public class FilterChainImpl implements FilterChain {
         return clob.getRawClob().setCharacterStream(pos);
     }
 
+    /** 将 clob 的 truncate 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void clob_truncate(ClobProxy clob, long len) throws SQLException {
         if (this.pos < filterSize) {
@@ -4994,6 +5465,7 @@ public class FilterChainImpl implements FilterChain {
         clob.getRawClob().truncate(len);
     }
 
+    /** 将 clob 的 free 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public void clob_free(ClobProxy clob) throws SQLException {
         if (this.pos < filterSize) {
@@ -5003,6 +5475,7 @@ public class FilterChainImpl implements FilterChain {
         clob.getRawClob().free();
     }
 
+    /** 将 clob 的 getCharacterStream 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public Reader clob_getCharacterStream(ClobProxy clob, long pos, long length) throws SQLException {
         if (this.pos < filterSize) {
@@ -5013,6 +5486,7 @@ public class FilterChainImpl implements FilterChain {
 
     // ////////////
 
+    /** 返回 ClobProxyImpl 实例，供调用方继续使用。 */
     public ClobProxy wrap(ConnectionProxy conn, Clob clob) {
         if (clob == null) {
             return null;
@@ -5025,6 +5499,7 @@ public class FilterChainImpl implements FilterChain {
         return new ClobProxyImpl(dataSource, conn, clob);
     }
 
+    /** 返回 NClobProxyImpl 实例，供调用方继续使用。 */
     public NClobProxy wrap(ConnectionProxy conn, NClob clob) {
         if (clob == null) {
             return null;
@@ -5033,6 +5508,7 @@ public class FilterChainImpl implements FilterChain {
         return new NClobProxyImpl(dataSource, conn, clob);
     }
 
+    /** 返回 ClobProxyImpl 实例，供调用方继续使用。 */
     public ClobProxy wrap(StatementProxy stmt, Clob clob) {
         if (clob == null) {
             return null;
@@ -5045,6 +5521,7 @@ public class FilterChainImpl implements FilterChain {
         return new ClobProxyImpl(dataSource, stmt.getConnectionProxy(), clob);
     }
 
+    /** 返回 NClobProxyImpl 实例，供调用方继续使用。 */
     public NClobProxy wrap(StatementProxy stmt, NClob nclob) {
         if (nclob == null) {
             return null;
@@ -5053,6 +5530,7 @@ public class FilterChainImpl implements FilterChain {
         return new NClobProxyImpl(dataSource, stmt.getConnectionProxy(), nclob);
     }
 
+    /** 先让 Filter 处理一次逻辑归还，到链尾调用连接句柄自己的 recycle，最终回到持有该 holder 的池。 */
     @Override
     public void dataSource_recycle(DruidPooledConnection connection) throws SQLException {
         if (this.pos < filterSize) {
@@ -5063,6 +5541,7 @@ public class FilterChainImpl implements FilterChain {
         connection.recycle();
     }
 
+    /** 每层 Filter 都有机会观察一次逻辑借用。链尾转入 DruidDataSource.getConnectionDirect，是否需要新建物理连接由池内状态决定。 */
     @Override
     public DruidPooledConnection dataSource_connect(DruidDataSource dataSource,
                                                     long maxWaitMillis) throws SQLException {
@@ -5074,6 +5553,7 @@ public class FilterChainImpl implements FilterChain {
         return dataSource.getConnectionDirect(maxWaitMillis);
     }
 
+    /** 将 resultSetMetaData 的 getColumnCount 交给下一个过滤器，链尾调用底层对象的 getColumnCount。 */
     @Override
     public int resultSetMetaData_getColumnCount(ResultSetMetaDataProxy metaData) throws SQLException {
         if (this.pos < filterSize) {
@@ -5083,6 +5563,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().getColumnCount();
     }
 
+    /** 将 resultSetMetaData 的 isAutoIncrement 交给下一个过滤器，链尾调用底层对象的 isAutoIncrement。 */
     @Override
     public boolean resultSetMetaData_isAutoIncrement(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5092,6 +5573,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().isAutoIncrement(column);
     }
 
+    /** 将 resultSetMetaData 的 isCaseSensitive 交给下一个过滤器，链尾调用底层对象的 isCaseSensitive。 */
     @Override
     public boolean resultSetMetaData_isCaseSensitive(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5101,6 +5583,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().isCaseSensitive(column);
     }
 
+    /** 将 resultSetMetaData 的 isSearchable 交给下一个过滤器，链尾调用底层对象的 isSearchable。 */
     @Override
     public boolean resultSetMetaData_isSearchable(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5110,6 +5593,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().isSearchable(column);
     }
 
+    /** 将 resultSetMetaData 的 isCurrency 交给下一个过滤器，链尾调用底层对象的 isCurrency。 */
     @Override
     public boolean resultSetMetaData_isCurrency(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5119,6 +5603,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().isCurrency(column);
     }
 
+    /** 将 resultSetMetaData 的 isNullable 交给下一个过滤器，链尾调用底层对象的 isNullable。 */
     @Override
     public int resultSetMetaData_isNullable(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5128,6 +5613,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().isNullable(column);
     }
 
+    /** 将 resultSetMetaData 的 isSigned 交给下一个过滤器，链尾调用底层对象的 isSigned。 */
     @Override
     public boolean resultSetMetaData_isSigned(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5137,6 +5623,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().isSigned(column);
     }
 
+    /** 将 resultSetMetaData 的 getColumnDisplaySize 交给下一个过滤器，链尾调用底层对象的 getColumnDisplaySize。 */
     @Override
     public int resultSetMetaData_getColumnDisplaySize(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5146,6 +5633,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().getColumnDisplaySize(column);
     }
 
+    /** 将 resultSetMetaData 的 getColumnLabel 交给下一个过滤器，链尾调用底层对象的 getColumnLabel。 */
     @Override
     public String resultSetMetaData_getColumnLabel(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5155,6 +5643,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().getColumnLabel(column);
     }
 
+    /** 将 resultSetMetaData 的 getColumnName 交给下一个过滤器，链尾调用底层对象的 getColumnName。 */
     @Override
     public String resultSetMetaData_getColumnName(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5164,6 +5653,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().getColumnName(column);
     }
 
+    /** 将 resultSetMetaData 的 getSchemaName 交给下一个过滤器，链尾调用底层对象的 getSchemaName。 */
     @Override
     public String resultSetMetaData_getSchemaName(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5173,6 +5663,7 @@ public class FilterChainImpl implements FilterChain {
         return metaData.getResultSetMetaDataRaw().getSchemaName(column);
     }
 
+    /** 将 resultSetMetaData 的 getPrecision 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSetMetaData_getPrecision(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5183,6 +5674,7 @@ public class FilterChainImpl implements FilterChain {
                 .getPrecision(column);
     }
 
+    /** 将 resultSetMetaData 的 getScale 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSetMetaData_getScale(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5194,6 +5686,7 @@ public class FilterChainImpl implements FilterChain {
                 .getScale(column);
     }
 
+    /** 将 resultSetMetaData 的 getTableName 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String resultSetMetaData_getTableName(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5205,6 +5698,7 @@ public class FilterChainImpl implements FilterChain {
                 .getTableName(column);
     }
 
+    /** 将 resultSetMetaData 的 getCatalogName 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String resultSetMetaData_getCatalogName(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5216,6 +5710,7 @@ public class FilterChainImpl implements FilterChain {
                 .getCatalogName(column);
     }
 
+    /** 将 resultSetMetaData 的 getColumnType 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public int resultSetMetaData_getColumnType(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5227,6 +5722,7 @@ public class FilterChainImpl implements FilterChain {
                 .getColumnType(column);
     }
 
+    /** 将 resultSetMetaData 的 getColumnTypeName 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String resultSetMetaData_getColumnTypeName(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5238,6 +5734,7 @@ public class FilterChainImpl implements FilterChain {
                 .getColumnTypeName(column);
     }
 
+    /** 将 resultSetMetaData 的 isReadOnly 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSetMetaData_isReadOnly(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5249,6 +5746,7 @@ public class FilterChainImpl implements FilterChain {
                 .isReadOnly(column);
     }
 
+    /** 将 resultSetMetaData 的 isWritable 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSetMetaData_isWritable(ResultSetMetaDataProxy metaData, int column) throws SQLException {
         if (this.pos < filterSize) {
@@ -5260,6 +5758,7 @@ public class FilterChainImpl implements FilterChain {
                 .isWritable(column);
     }
 
+    /** 将 resultSetMetaData 的 isDefinitelyWritable 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public boolean resultSetMetaData_isDefinitelyWritable(ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
@@ -5272,6 +5771,7 @@ public class FilterChainImpl implements FilterChain {
                 .isDefinitelyWritable(column);
     }
 
+    /** 将 resultSetMetaData 的 getColumnClassName 交给下一个过滤器，链尾执行本方法中对应的 JDBC 操作。 */
     @Override
     public String resultSetMetaData_getColumnClassName(ResultSetMetaDataProxy metaData,
                                                        int column) throws SQLException {

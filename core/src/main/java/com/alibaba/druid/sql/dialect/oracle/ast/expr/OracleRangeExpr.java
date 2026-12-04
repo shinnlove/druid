@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.Arrays;
 import java.util.List;
 
+/** oracle 方言的 RANGE 表达式节点，保存 lowBound、upBound。 */
 public class OracleRangeExpr extends OracleSQLObjectImpl implements SQLExpr {
     private SQLExpr lowBound;
     private SQLExpr upBound;
@@ -35,6 +36,7 @@ public class OracleRangeExpr extends OracleSQLObjectImpl implements SQLExpr {
         setUpBound(upBound);
     }
 
+    /** 将当前 OracleRangeExpr 交给 OracleASTVisitor。访问器要求继续时，依次访问 lowBound、upBound，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -44,14 +46,17 @@ public class OracleRangeExpr extends OracleSQLObjectImpl implements SQLExpr {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 lowBound，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Arrays.<SQLObject>asList(this.lowBound, this.upBound);
     }
 
+    /** 取得 lowBound 对应的 SQLExpr 子结构。 */
     public SQLExpr getLowBound() {
         return lowBound;
     }
 
+    /** 设置 lowBound，并把传入子节点的父引用指向当前 OracleRangeExpr，使其能回溯所属语法结构。 */
     public void setLowBound(SQLExpr lowBound) {
         if (lowBound != null) {
             lowBound.setParent(this);
@@ -59,10 +64,12 @@ public class OracleRangeExpr extends OracleSQLObjectImpl implements SQLExpr {
         this.lowBound = lowBound;
     }
 
+    /** 取得 upBound 对应的 SQLExpr 子结构。 */
     public SQLExpr getUpBound() {
         return upBound;
     }
 
+    /** 设置 upBound，并把传入子节点的父引用指向当前 OracleRangeExpr，使其能回溯所属语法结构。 */
     public void setUpBound(SQLExpr upBound) {
         if (upBound != null) {
             upBound.setParent(this);
@@ -70,6 +77,7 @@ public class OracleRangeExpr extends OracleSQLObjectImpl implements SQLExpr {
         this.upBound = upBound;
     }
 
+    /** 构造 OracleRangeExpr 的副本，lowBound、upBound 使用各自的 clone 复制。 */
     public OracleRangeExpr clone() {
         OracleRangeExpr x = new OracleRangeExpr();
 

@@ -24,20 +24,24 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 为测试或演示提供 MockResultSet，使上层可以在可控的 JDBC 调用环境中运行。对象持有 rowIndex、rows。 */
 public class MockResultSet extends ResultSetBase implements ResultSet {
     private int rowIndex = -1;
     private List<Object[]> rows;
 
+    /** 以 statement, new ArrayList&lt;Object[]&gt;() 委托给同类构造入口，复用其初始化逻辑。 */
     public MockResultSet(Statement statement) {
         this(statement, new ArrayList<Object[]>());
     }
 
+    /** 初始化 MockResultSet，保存 rows。 */
     public MockResultSet(Statement statement, List<Object[]> rows) {
         super(statement);
         this.rows = rows;
         super.metaData = new MockResultSetMetaData();
     }
 
+    /** 返回对象持有的 rows 集合，调用方取得的是同一个容器引用。 */
     public List<Object[]> getRows() {
         return rows;
     }

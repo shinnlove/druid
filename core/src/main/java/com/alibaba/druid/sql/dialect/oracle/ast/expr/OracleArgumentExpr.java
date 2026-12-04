@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** oracle 方言的 ARGUMENT 表达式节点，保存 argumentName、值。 */
 public class OracleArgumentExpr extends OracleSQLObjectImpl implements SQLExpr, SQLReplaceable {
     private String argumentName;
     private SQLExpr value;
@@ -31,23 +32,28 @@ public class OracleArgumentExpr extends OracleSQLObjectImpl implements SQLExpr, 
     public OracleArgumentExpr() {
     }
 
+    /** 初始化 OracleArgumentExpr，保存 argumentName。 */
     public OracleArgumentExpr(String argumentName, SQLExpr value) {
         this.argumentName = argumentName;
         setValue(value);
     }
 
+    /** 返回 argumentName 字段，同一属性也由 OracleArgumentExpr 访问。 */
     public String getArgumentName() {
         return argumentName;
     }
 
+    /** 更新 argumentName，同一字段也在 OracleArgumentExpr 中使用。 */
     public void setArgumentName(String argumentName) {
         this.argumentName = argumentName;
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() {
         return value;
     }
 
+    /** 设置值，并把传入子节点的父引用指向当前 OracleArgumentExpr，使其能回溯所属语法结构。 */
     public void setValue(SQLExpr value) {
         if (value != null) {
             value.setParent(this);
@@ -55,6 +61,7 @@ public class OracleArgumentExpr extends OracleSQLObjectImpl implements SQLExpr, 
         this.value = value;
     }
 
+    /** 将当前 OracleArgumentExpr 交给 OracleASTVisitor。访问器要求继续时，依次访问值，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -63,6 +70,7 @@ public class OracleArgumentExpr extends OracleSQLObjectImpl implements SQLExpr, 
         visitor.endVisit(this);
     }
 
+    /** 构造 OracleArgumentExpr 的副本，值使用各自的 clone 复制。 */
     @Override
     public OracleArgumentExpr clone() {
         OracleArgumentExpr x = new OracleArgumentExpr();
@@ -75,6 +83,7 @@ public class OracleArgumentExpr extends OracleSQLObjectImpl implements SQLExpr, 
         return x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新值。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (value == expr) {
@@ -84,6 +93,7 @@ public class OracleArgumentExpr extends OracleSQLObjectImpl implements SQLExpr, 
         return false;
     }
 
+    /** 以子节点列表形式暴露值，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.value);

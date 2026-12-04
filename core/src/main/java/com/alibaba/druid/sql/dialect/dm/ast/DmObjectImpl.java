@@ -4,10 +4,12 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.dialect.dm.visitor.DmASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** dm 方言的 DM OBJECT 语法节点。 */
 public abstract class DmObjectImpl extends SQLObjectImpl implements DmObject {
     public DmObjectImpl() {
     }
 
+    /** 将通用访问器分派到 DmASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof DmASTVisitor) {

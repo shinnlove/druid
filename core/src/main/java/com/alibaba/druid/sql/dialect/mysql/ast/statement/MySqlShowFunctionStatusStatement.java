@@ -18,26 +18,32 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW FUNCTION STATUS 语句节点，保存 LIKE 匹配条件、WHERE 筛选条件。 */
 public class MySqlShowFunctionStatusStatement extends MySqlStatementImpl implements MySqlShowStatement {
     private SQLExpr like;
     private SQLExpr where;
 
+    /** 取得 LIKE 匹配条件对应的 SQLExpr 子结构。 */
     public SQLExpr getLike() {
         return like;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 LIKE 匹配条件。 */
     public void setLike(SQLExpr like) {
         this.like = like;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 WHERE 筛选条件。 */
     public void setWhere(SQLExpr where) {
         this.where = where;
     }
 
+    /** 将当前 MySqlShowFunctionStatusStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 LIKE 匹配条件、WHERE 筛选条件，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, like);

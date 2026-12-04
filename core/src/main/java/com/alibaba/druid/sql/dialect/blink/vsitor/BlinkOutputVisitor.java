@@ -24,25 +24,31 @@ import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 
 import java.util.List;
 
+/** 将 blink 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class BlinkOutputVisitor extends SQLASTOutputVisitor implements BlinkVisitor {
+    /** 构造时将 blink 方言传给父类作为解析或输出上下文。 */
     public BlinkOutputVisitor(StringBuilder appender) {
         super(appender, DbType.blink, Blink.DIALECT);
     }
 
+    /** 通过父类构造入口传递 appender, dbType。 */
     public BlinkOutputVisitor(StringBuilder appender, DbType dbType) {
         super(appender, dbType);
     }
 
+    /** 构造时将 blink 方言传给父类作为解析或输出上下文。 */
     public BlinkOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.blink, parameterized);
     }
 
+    /** 输出 BlinkCreateTableStatement 的 SQL 片段。 */
     @Override
     public boolean visit(BlinkCreateTableStatement x) {
         super.visit((SQLCreateTableStatement) x);
         return false;
     }
 
+    /** 访问过程中复用 print0、println 处理本分支的数据。 */
     protected void printTableElements(List<SQLTableElement> tableElementList) {
         int size = tableElementList.size();
         if (size == 0) {
@@ -83,6 +89,7 @@ public class BlinkOutputVisitor extends SQLASTOutputVisitor implements BlinkVisi
         print(')');
     }
 
+    /** 离开 BlinkCreateTableStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(BlinkCreateTableStatement x) {
     }

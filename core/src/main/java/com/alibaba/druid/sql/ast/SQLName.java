@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.ast;
 
 import com.alibaba.druid.sql.ast.statement.SQLColumnDefinition;
 
+/** 通用 SQL 语法树中的 SQLName 契约，调用方可通过 getSimpleName、clone、nameHashCode64 等操作相应节点。 */
 public interface SQLName extends SQLExpr {
     String getSimpleName();
 

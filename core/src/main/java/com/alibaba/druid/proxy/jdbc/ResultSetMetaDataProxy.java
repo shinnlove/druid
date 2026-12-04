@@ -19,6 +19,8 @@ package com.alibaba.druid.proxy.jdbc;
 import java.sql.ResultSetMetaData;
 
 /**
+ * 定义 ResultSetMetaDataProxy 的调用契约。从 getResultSetMetaDataRaw、getResultSetProxy 可定位实现端需要提供的操作。
+ *
  * @author kiki
  */
 public interface ResultSetMetaDataProxy extends ResultSetMetaData, WrapperProxy {

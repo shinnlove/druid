@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 SELECT 语法节点，保存 withSubQuery、查询主体、ORDER BY 排序子句等。 */
 public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
     protected SQLWithSubqueryClause withSubQuery;
     protected SQLSelectQuery query;
@@ -66,6 +67,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         this.setQuery(query);
     }
 
+    /** 取得 withSubQuery 对应的 SQLWithSubqueryClause 子结构。 */
     public SQLWithSubqueryClause getWithSubQuery() {
         return withSubQuery;
     }
@@ -88,6 +90,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return queryBlock != null ? queryBlock.findSelectItemAndComputeDataType(identHash) : null;
     }
 
+    /** 设置 withSubQuery，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setWithSubQuery(SQLWithSubqueryClause x) {
         if (x != null) {
             x.setParent(this);
@@ -95,10 +98,12 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         this.withSubQuery = x;
     }
 
+    /** 取得查询主体对应的 SQLSelectQuery 子结构。 */
     public SQLSelectQuery getQuery() {
         return this.query;
     }
 
+    /** 设置查询主体，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setQuery(SQLSelectQuery query) {
         if (query != null) {
             query.setParent(this);
@@ -106,6 +111,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         this.query = query;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public SQLSelectQueryBlock getQueryBlock() {
         if (query instanceof SQLSelectQueryBlock) {
             return (SQLSelectQueryBlock) query;
@@ -114,10 +120,12 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return null;
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return this.orderBy;
     }
 
+    /** 设置 ORDER BY 排序子句，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setOrderBy(SQLOrderBy orderBy) {
         if (orderBy != null) {
             orderBy.setParent(this);
@@ -125,6 +133,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         this.orderBy = orderBy;
     }
 
+    /** 将当前 SQLSelect 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor v) {
         if (v.visit(this)) {
             if (withSubQuery != null) {
@@ -165,6 +174,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         v.endVisit(this);
     }
 
+    /** 按 SQLStatement、OracleSQLObject 等对象类型分派，相关处理可继续读 getParent。 */
     public DbType getDbType() {
         DbType dbType = null;
 
@@ -184,6 +194,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return dbType;
     }
 
+    /** 构造 SQLSelect 的副本，withSubQuery、查询主体、ORDER BY 排序子句等使用各自的 clone 复制。 */
     public SQLSelect clone() {
         SQLSelect x = new SQLSelect();
 
@@ -244,10 +255,12 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
                 && offset == null;
     }
 
+    /** 取得 restriction 对应的 SQLObject 子结构。 */
     public SQLObject getRestriction() {
         return this.restriction;
     }
 
+    /** 设置 restriction，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setRestriction(SQLObject restriction) {
         if (restriction != null) {
             restriction.setParent(this);
@@ -255,10 +268,12 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         this.restriction = restriction;
     }
 
+    /** 读取 SQLSelect 上保存的 forBrowse 标志。 */
     public boolean isForBrowse() {
         return forBrowse;
     }
 
+    /** 将 forBrowse 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setForBrowse(boolean forBrowse) {
         this.forBrowse = forBrowse;
     }
@@ -278,10 +293,12 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return forXmlOptions.size();
     }
 
+    /** 取得行数对应的 SQLExpr 子结构。 */
     public SQLExpr getRowCount() {
         return rowCount;
     }
 
+    /** 设置行数，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setRowCount(SQLExpr rowCount) {
         if (rowCount != null) {
             rowCount.setParent(this);
@@ -290,18 +307,22 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         this.rowCount = rowCount;
     }
 
+    /** 取得 headHint 对应的 SQLHint 子结构。 */
     public SQLHint getHeadHint() {
         return headHint;
     }
 
+    /** 把传入的 SQLHint 直接保存为 headHint。 */
     public void setHeadHint(SQLHint headHint) {
         this.headHint = headHint;
     }
 
+    /** 取得偏移量对应的 SQLExpr 子结构。 */
     public SQLExpr getOffset() {
         return offset;
     }
 
+    /** 设置偏移量，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setOffset(SQLExpr offset) {
         if (offset != null) {
             offset.setParent(this);
@@ -309,10 +330,12 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         this.offset = offset;
     }
 
+    /** 取得 xmlPath 对应的 SQLExpr 子结构。 */
     public SQLExpr getXmlPath() {
         return xmlPath;
     }
 
+    /** 设置 xmlPath，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setXmlPath(SQLExpr xmlPath) {
         if (xmlPath != null) {
             xmlPath.setParent(this);
@@ -329,6 +352,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return Collections.emptyList();
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLUnionQuery，对应分支可在此方法中定位。 */
     public SQLSelectQueryBlock getFirstQueryBlock() {
         if (query instanceof SQLSelectQueryBlock) {
             return (SQLSelectQueryBlock) query;
@@ -345,6 +369,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return null;
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -392,6 +417,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return headHint != null ? headHint.equals(sqlSelect.headHint) : sqlSelect.headHint == null;
     }
 
+    /** 按 withSubQuery、查询主体、ORDER BY 排序子句等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = withSubQuery != null ? withSubQuery.hashCode() : 0;
@@ -409,6 +435,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return result;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLUnionQuery，对应分支可在此方法中定位。 */
     public boolean addWhere(SQLExpr where) {
         if (where == null) {
             return false;
@@ -431,6 +458,7 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return false;
     }
 
+    /** 按原子节点引用定位可替换项，可更新查询主体。 */
     public boolean replace(SQLSelectQuery cmp, SQLSelectQuery target) {
         if (cmp == query) {
             setQuery(target);
@@ -440,10 +468,12 @@ public class SQLSelect extends SQLObjectImpl implements SQLDbTypedObject {
         return false;
     }
 
+    /** 取得 LIMIT 结果集范围对应的 SQLLimit 子结构。 */
     public SQLLimit getLimit() {
         return limit;
     }
 
+    /** 设置 LIMIT 结果集范围，并把传入子节点的父引用指向当前 SQLSelect，使其能回溯所属语法结构。 */
     public void setLimit(SQLLimit x) {
         if (x != null) {
             x.setParent(this);

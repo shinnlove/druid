@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Arrays;
 import java.util.List;
 
+/** 通用 SQL 的 CAST 表达式节点，保存 isTry、表达式、SQL 数据类型等。 */
 public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, SQLReplaceable {
     protected boolean isTry;
     protected SQLExpr expr;
@@ -36,10 +37,12 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         setDataType(dataType);
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLCastExpr，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -47,10 +50,12 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         this.expr = expr;
     }
 
+    /** 取得 format 对应的 SQLExpr 子结构。 */
     public SQLExpr getFormat() {
         return format;
     }
 
+    /** 设置 format，并把传入子节点的父引用指向当前 SQLCastExpr，使其能回溯所属语法结构。 */
     public void setFormat(SQLExpr format) {
         if (format != null) {
             format.setParent(this);
@@ -58,6 +63,7 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         this.format = format;
     }
 
+    /** 取得 SQL 数据类型对应的 SQLDataType 子结构。 */
     public SQLDataType getDataType() {
         return this.dataType;
     }
@@ -70,6 +76,7 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         return this.dataType.nameHashCode64();
     }
 
+    /** 设置 SQL 数据类型，并把传入子节点的父引用指向当前 SQLCastExpr，使其能回溯所属语法结构。 */
     public void setDataType(SQLDataType dataType) {
         if (dataType != null) {
             dataType.setParent(this);
@@ -77,6 +84,7 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         this.dataType = dataType;
     }
 
+    /** 将当前 SQLCastExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.expr != null) {
@@ -90,11 +98,13 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表达式，供外部统一遍历。 */
     @Override
     public List getChildren() {
         return Arrays.asList(this.expr, this.dataType);
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -115,6 +125,7 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         return dataType != null ? dataType.equals(castExpr.dataType) : castExpr.dataType == null;
     }
 
+    /** 按表达式、SQL 数据类型组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = (isTry ? 1 : 0);
@@ -123,10 +134,12 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         return result;
     }
 
+    /** 取得 SQL 数据类型对应的 SQLDataType 子结构。 */
     public SQLDataType computeDataType() {
         return dataType;
     }
 
+    /** 构造 SQLCastExpr 的副本，表达式、SQL 数据类型使用各自的 clone 复制。 */
     public SQLCastExpr clone() {
         SQLCastExpr x = new SQLCastExpr();
         x.isTry = isTry;
@@ -139,6 +152,7 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         return x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {
@@ -148,14 +162,17 @@ public class SQLCastExpr extends SQLExprImpl implements SQLObjectWithDataType, S
         return false;
     }
 
+    /** 读取 SQLCastExpr 上保存的 isTry 标志。 */
     public boolean isTry() {
         return isTry;
     }
 
+    /** 将 isTry 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setTry(boolean aTry) {
         isTry = aTry;
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this);
     }

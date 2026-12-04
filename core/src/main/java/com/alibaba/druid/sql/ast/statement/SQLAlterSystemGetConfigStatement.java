@@ -19,9 +19,11 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER SYSTEM GET CONFIG 语句节点，保存名称节点。 */
 public class SQLAlterSystemGetConfigStatement extends SQLStatementImpl implements SQLAlterStatement {
     private SQLName name;
 
+    /** 将当前 SQLAlterSystemGetConfigStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -30,10 +32,12 @@ public class SQLAlterSystemGetConfigStatement extends SQLStatementImpl implement
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 把传入的 SQLName 直接保存为名称节点。 */
     public void setName(SQLName name) {
         this.name = name;
     }

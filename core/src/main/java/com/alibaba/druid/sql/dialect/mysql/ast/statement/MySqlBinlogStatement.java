@@ -18,17 +18,21 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 BINLOG 语句节点，保存表达式。 */
 public class MySqlBinlogStatement extends MySqlStatementImpl {
     private SQLExpr expr;
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return expr;
     }
 
+    /** 把传入的 SQLExpr 直接保存为表达式。 */
     public void setExpr(SQLExpr expr) {
         this.expr = expr;
     }
 
+    /** 将当前 MySqlBinlogStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, expr);

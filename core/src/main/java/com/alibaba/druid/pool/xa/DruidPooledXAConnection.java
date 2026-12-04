@@ -29,42 +29,50 @@ public class DruidPooledXAConnection implements XAConnection {
     private DruidPooledConnection pooledConnection;
     private XAConnection xaConnection;
 
+    /** 初始化 DruidPooledXAConnection，保存 pooledConnection、xaConnection。 */
     public DruidPooledXAConnection(DruidPooledConnection pooledConnection, XAConnection xaConnection) {
         this.pooledConnection = pooledConnection;
         this.xaConnection = xaConnection;
 
     }
 
+    /** 向调用方提供当前对象持有的 Connection，底层引用保存在 pooledConnection。 */
     @Override
     public Connection getConnection() throws SQLException {
         return pooledConnection;
     }
 
+    /** 由 pooledConnection.close 完成当前操作。 */
     @Override
     public void close() throws SQLException {
         pooledConnection.close();
     }
 
+    /** 由 pooledConnection.addConnectionEventListener 完成当前操作。 */
     @Override
     public void addConnectionEventListener(ConnectionEventListener listener) {
         pooledConnection.addConnectionEventListener(listener);
     }
 
+    /** 由 pooledConnection.removeConnectionEventListener 完成当前操作。 */
     @Override
     public void removeConnectionEventListener(ConnectionEventListener listener) {
         pooledConnection.removeConnectionEventListener(listener);
     }
 
+    /** 由 pooledConnection.addStatementEventListener 完成当前操作。 */
     @Override
     public void addStatementEventListener(StatementEventListener listener) {
         pooledConnection.addStatementEventListener(listener);
     }
 
+    /** 由 pooledConnection.removeStatementEventListener 完成当前操作。 */
     @Override
     public void removeStatementEventListener(StatementEventListener listener) {
         pooledConnection.removeStatementEventListener(listener);
     }
 
+    /** 由 xaConnection.getXAResource 完成返回值计算。 */
     @Override
     public XAResource getXAResource() throws SQLException {
         return xaConnection.getXAResource();

@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 ALL COLUMN 表达式节点，保存 resolvedTableSource、限定名的所属对象、except 等。 */
 public final class SQLAllColumnExpr extends SQLExprImpl implements SQLName {
     private transient SQLTableSource resolvedTableSource;
 
@@ -45,10 +46,12 @@ public final class SQLAllColumnExpr extends SQLExprImpl implements SQLName {
         buf.append(name);
     }
 
+    /** 取得限定名的所属对象对应的 SQLExpr 子结构。 */
     public SQLExpr getOwner() {
         return owner;
     }
 
+    /** 设置限定名的所属对象，并把传入子节点的父引用指向当前 SQLAllColumnExpr，使其能回溯所属语法结构。 */
     public void setOwner(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -56,18 +59,22 @@ public final class SQLAllColumnExpr extends SQLExprImpl implements SQLName {
         this.owner = x;
     }
 
+    /** 返回对象持有的 except 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getExcept() {
         return except;
     }
 
+    /** 返回对象持有的 replace 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAliasedExpr> getReplace() {
         return replace;
     }
 
+    /** 将 except 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setExcept(List<SQLExpr> except) {
         this.except = except;
     }
 
+    /** 将当前 SQLAllColumnExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
@@ -77,15 +84,18 @@ public final class SQLAllColumnExpr extends SQLExprImpl implements SQLName {
         return 0;
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     public boolean equals(Object o) {
         return o instanceof SQLAllColumnExpr;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     @Override
     public String getSimpleName() {
         return name;
     }
 
+    /** 构造 SQLAllColumnExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLAllColumnExpr clone() {
         SQLAllColumnExpr x = new SQLAllColumnExpr();
         x.setOwner(owner);
@@ -109,14 +119,17 @@ public final class SQLAllColumnExpr extends SQLExprImpl implements SQLName {
         return null;
     }
 
+    /** 取得 resolvedTableSource 对应的 SQLTableSource 子结构。 */
     public SQLTableSource getResolvedTableSource() {
         return resolvedTableSource;
     }
 
+    /** 把传入的 SQLTableSource 直接保存为 resolvedTableSource。 */
     public void setResolvedTableSource(SQLTableSource resolvedTableSource) {
         this.resolvedTableSource = resolvedTableSource;
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List getChildren() {
         return Collections.emptyList();

@@ -44,6 +44,7 @@ import java.util.regex.Pattern;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.*;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class SQLEvalVisitorUtils {
     private static Map<String, Function> functions = new HashMap<String, Function>();
 
@@ -61,6 +62,7 @@ public class SQLEvalVisitorUtils {
         return eval(dbType, sqlExpr, parameters);
     }
 
+    /** 本方法向 evalExpr 等本类调用点返回 Object。 */
     public static Object eval(DbType dbType, SQLObject sqlObject, Object... parameters) {
         Object value = eval(dbType, sqlObject, Arrays.asList(parameters));
 
@@ -71,6 +73,7 @@ public class SQLEvalVisitorUtils {
         return value;
     }
 
+    /** 根据运行时类型分别处理 SQLNumericLiteralExpr，对应分支可在此方法中定位。 */
     public static Object getValue(SQLObject sqlObject) {
         if (sqlObject instanceof SQLNumericLiteralExpr) {
             return ((SQLNumericLiteralExpr) sqlObject).getNumber();
@@ -79,10 +82,12 @@ public class SQLEvalVisitorUtils {
         return sqlObject.getAttribute(EVAL_VALUE);
     }
 
+    /** 复用同名重载，实际传入 dbType, sqlObject, parameters, true。 */
     public static Object eval(DbType dbType, SQLObject sqlObject, List<Object> parameters) {
         return eval(dbType, sqlObject, parameters, true);
     }
 
+    /** 按 SQLValuableExpr 等对象类型分派，相关处理可继续读 createEvalVisitor。 */
     public static Object eval(DbType dbType, SQLObject sqlObject, List<Object> parameters, boolean throwError) {
         SQLEvalVisitor visitor = createEvalVisitor(dbType);
         visitor.setParameters(parameters);
@@ -105,6 +110,7 @@ public class SQLEvalVisitorUtils {
         return value;
     }
 
+    /** 构造 SQLEvalVisitor 时会创建 MySqlEvalVisitorImpl、OracleEvalVisitor 等。 */
     public static SQLEvalVisitor createEvalVisitor(DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -181,6 +187,7 @@ public class SQLEvalVisitorUtils {
         functions.put("replace", Replace.instance);
     }
 
+    /** 访问 SQLEvalVisitor 时读取函数节点，由此处理该语法分支。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         SQLExpr owner = x.getOwner();
         if (owner != null) {
@@ -621,6 +628,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLIntervalExpr、SQLCharExpr、SQLNumericLiteralExpr 等，对应分支可在此方法中定位。 */
     public static String type(Object x) {
         if (x instanceof SQLIntervalExpr) {
             return "interval";
@@ -671,11 +679,13 @@ public class SQLEvalVisitorUtils {
         return null;
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLCharExpr x) {
         x.putAttribute(EVAL_VALUE, x.getText());
         return true;
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLHexExpr x) {
         String hex = x.getHex();
         byte[] bytes = HexBin.decode(hex);
@@ -688,6 +698,7 @@ public class SQLEvalVisitorUtils {
         return true;
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putLong、putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLBinaryExpr x) {
         String text = x.getText();
 
@@ -719,6 +730,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLQueryExpr、SQLSelectQueryBlock，对应分支可在此方法中定位。 */
     public static SQLExpr unwrap(SQLExpr expr) {
         if (expr == null) {
             return null;
@@ -742,6 +754,7 @@ public class SQLEvalVisitorUtils {
         return expr;
     }
 
+    /** 处理 SQLEvalVisitor 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLBetweenExpr x) {
         SQLExpr testExpr = unwrap(x.getTestExpr());
         testExpr.accept(visitor);
@@ -782,11 +795,13 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 处理 SQLEvalVisitor 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLNullExpr x) {
         x.getAttributes().put(EVAL_VALUE, EVAL_VALUE_NULL);
         return false;
     }
 
+    /** 处理 SQLEvalVisitor 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLCaseExpr x) {
         Object value;
         if (x.getValueExpr() != null) {
@@ -833,6 +848,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 处理 SQLEvalVisitor 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLInListExpr x) {
         SQLExpr valueExpr = x.getExpr();
         valueExpr.accept(visitor);
@@ -857,6 +873,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLQueryExpr x) {
         if (WallVisitorUtils.isSimpleCountTableSource(null, ((SQLQueryExpr) x).getSubQuery())) {
             x.putAttribute(EVAL_VALUE, 1);
@@ -901,6 +918,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLUnaryExpr x) {
         final WallConditionContext wallConditionContext = WallVisitorUtils.getWallConditionContext();
         if (x.getOperator() == SQLUnaryOperator.Compl && wallConditionContext != null) {
@@ -955,6 +973,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLBinaryOpExpr x) {
         SQLExpr left = unwrap(x.getLeft());
         SQLExpr right = unwrap(x.getRight());
@@ -1183,6 +1202,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 List、Date，对应分支可在此方法中定位。 */
     @SuppressWarnings("rawtypes")
     private static Object processValue(Object value) {
         if (value instanceof List) {
@@ -1196,6 +1216,7 @@ public class SQLEvalVisitorUtils {
         return value;
     }
 
+    /** 根据运行时类型分别处理 SQLCharExpr，对应分支可在此方法中定位。 */
     private static boolean isAlwayTrueLikePattern(SQLExpr x) {
         if (x instanceof SQLCharExpr) {
             String text = ((SQLCharExpr) x).getText();
@@ -1212,11 +1233,13 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLNumericLiteralExpr x) {
         x.putAttribute(EVAL_VALUE, x.getNumber());
         return false;
     }
 
+    /** 访问 SQLEvalVisitor 时读取参数列表，由此处理该语法分支。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLVariantRefExpr x) {
         if (!"?".equals(x.getName())) {
             return false;
@@ -1243,6 +1266,7 @@ public class SQLEvalVisitorUtils {
         return false;
     }
 
+    /** 本方法向 visit、eq 等本类调用点返回 Boolean。 */
     public static Boolean castToBoolean(Object val) {
         if (val == null) {
             return null;
@@ -1273,6 +1297,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(val.getClass() + " not supported.");
     }
 
+    /** 本方法向 visit、gt 等本类调用点返回 String。 */
     public static String castToString(Object val) {
         Object value = val;
 
@@ -1283,6 +1308,7 @@ public class SQLEvalVisitorUtils {
         return value.toString();
     }
 
+    /** 根据运行时类型分别处理 Byte，对应分支可在此方法中定位。 */
     public static Byte castToByte(Object val) {
         if (val == null) {
             return null;
@@ -1299,6 +1325,7 @@ public class SQLEvalVisitorUtils {
         return ((Number) val).byteValue();
     }
 
+    /** 根据运行时类型分别处理 Short，对应分支可在此方法中定位。 */
     public static Short castToShort(Object val) {
         if (val == null || val == EVAL_VALUE_NULL) {
             return null;
@@ -1315,6 +1342,7 @@ public class SQLEvalVisitorUtils {
         return ((Number) val).shortValue();
     }
 
+    /** 根据运行时类型分别处理 List，对应分支可在此方法中定位。 */
     @SuppressWarnings("rawtypes")
     public static Integer castToInteger(Object val) {
         if (val == null) {
@@ -1351,6 +1379,7 @@ public class SQLEvalVisitorUtils {
         throw new FastsqlException("cast error");
     }
 
+    /** 根据运行时类型分别处理 List，对应分支可在此方法中定位。 */
     @SuppressWarnings("rawtypes")
     public static Long castToLong(Object val) {
         if (val == null) {
@@ -1383,6 +1412,7 @@ public class SQLEvalVisitorUtils {
         return ((Number) val).longValue();
     }
 
+    /** 根据运行时类型分别处理 Float，对应分支可在此方法中定位。 */
     public static Float castToFloat(Object val) {
         if (val == null || val == EVAL_VALUE_NULL) {
             return null;
@@ -1395,6 +1425,7 @@ public class SQLEvalVisitorUtils {
         return ((Number) val).floatValue();
     }
 
+    /** 根据运行时类型分别处理 Double，对应分支可在此方法中定位。 */
     public static Double castToDouble(Object val) {
         if (val == null || val == EVAL_VALUE_NULL) {
             return null;
@@ -1407,6 +1438,7 @@ public class SQLEvalVisitorUtils {
         return ((Number) val).doubleValue();
     }
 
+    /** 返回 BigInteger 实例，供调用方继续使用。 */
     public static BigInteger castToBigInteger(Object val) {
         if (val == null) {
             return null;
@@ -1423,6 +1455,7 @@ public class SQLEvalVisitorUtils {
         return BigInteger.valueOf(((Number) val).longValue());
     }
 
+    /** 返回 BigInteger、BigDecimal 实例，具体类型取决于当前分支。 */
     public static Number castToNumber(String val) {
         if (val == null) {
             return null;
@@ -1470,6 +1503,7 @@ public class SQLEvalVisitorUtils {
         }
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public static Date castToDate(Object val) {
         if (val == null) {
             return null;
@@ -1490,6 +1524,7 @@ public class SQLEvalVisitorUtils {
         throw new FastsqlException("can cast to date");
     }
 
+    /** 返回 SimpleDateFormat 实例，供调用方继续使用。 */
     public static Date castToDate(String text) {
         if (text == null || text.length() == 0) {
             return null;
@@ -1510,6 +1545,7 @@ public class SQLEvalVisitorUtils {
         }
     }
 
+    /** 返回 BigDecimal 实例，供调用方继续使用。 */
     public static BigDecimal castToDecimal(Object val) {
         if (val == null) {
             return null;
@@ -1534,6 +1570,7 @@ public class SQLEvalVisitorUtils {
         return BigDecimal.valueOf(((Number) val).longValue());
     }
 
+    /** 访问过程中复用 castToLong、castToInteger 处理本分支的数据。 */
     public static Object rightShift(Object a, Object b) {
         if (a == null || b == null) {
             return null;
@@ -1546,6 +1583,7 @@ public class SQLEvalVisitorUtils {
         return castToInteger(a).intValue() >> castToInteger(b).intValue();
     }
 
+    /** 访问过程中复用 castToNumber、castToLong 处理本分支的数据。 */
     public static Object bitAnd(Object a, Object b) {
         if (a == null || b == null) {
             return null;
@@ -1570,6 +1608,7 @@ public class SQLEvalVisitorUtils {
         return castToInteger(a).intValue() & castToInteger(b).intValue();
     }
 
+    /** 访问过程中复用 castToNumber、castToLong 处理本分支的数据。 */
     public static Object bitOr(Object a, Object b) {
         if (a == null || b == null) {
             return null;
@@ -1594,6 +1633,7 @@ public class SQLEvalVisitorUtils {
         return castToInteger(a).intValue() | castToInteger(b).intValue();
     }
 
+    /** 按 BigDecimal、Double 等对象类型分派，相关处理可继续读 castToNumber、castToDecimal。 */
     public static Object div(Object a, Object b) {
         if (a == null || b == null) {
             return null;
@@ -1687,6 +1727,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(a.getClass() + " and " + b.getClass() + " not supported.");
     }
 
+    /** 按 BigDecimal、BigInteger 等对象类型分派，相关处理可继续读 castToString、castToDecimal。 */
     public static boolean gt(Object a, Object b) {
         if (a == null || a == EVAL_VALUE_NULL) {
             return false;
@@ -1746,6 +1787,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(a.getClass() + " and " + b.getClass() + " not supported.");
     }
 
+    /** 访问过程中复用 eq、gt 处理本分支的数据。 */
     public static boolean gteq(Object a, Object b) {
         if (eq(a, b)) {
             return true;
@@ -1754,6 +1796,7 @@ public class SQLEvalVisitorUtils {
         return gt(a, b);
     }
 
+    /** 按 BigDecimal、BigInteger 等对象类型分派，相关处理可继续读 castToString、castToDecimal。 */
     public static boolean lt(Object a, Object b) {
         if (a == null) {
             return true;
@@ -1815,6 +1858,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(a.getClass() + " and " + b.getClass() + " not supported.");
     }
 
+    /** 访问过程中复用 eq、lt 处理本分支的数据。 */
     public static boolean lteq(Object a, Object b) {
         if (eq(a, b)) {
             return true;
@@ -1823,6 +1867,7 @@ public class SQLEvalVisitorUtils {
         return lt(a, b);
     }
 
+    /** 按 BigDecimal、BigInteger 等对象类型分派，相关处理可继续读 castToString、castToDecimal。 */
     public static boolean eq(Object a, Object b) {
         if (a == b) {
             return true;
@@ -1895,6 +1940,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(a.getClass() + " and " + b.getClass() + " not supported.");
     }
 
+    /** 按 BigDecimal、BigInteger 等对象类型分派，相关处理可继续读 castToNumber、castToDecimal。 */
     public static Object add(Object a, Object b) {
         if (a == null) {
             return b;
@@ -1966,6 +2012,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(a.getClass() + " and " + b.getClass() + " not supported.");
     }
 
+    /** 按 Date、BigDecimal 等对象类型分派，相关处理可继续读 castToNumber、castToDecimal。 */
     public static Object sub(Object a, Object b) {
         if (a == null) {
             return null;
@@ -2038,6 +2085,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(a.getClass() + " and " + b.getClass() + " not supported.");
     }
 
+    /** 按 BigDecimal、BigInteger 等对象类型分派，相关处理可继续读 castToNumber、castToDecimal。 */
     public static Object multi(Object a, Object b) {
         if (a == null || b == null) {
             return null;
@@ -2093,6 +2141,7 @@ public class SQLEvalVisitorUtils {
         throw new IllegalArgumentException(a.getClass() + " and " + b.getClass() + " not supported.");
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     public static boolean like(String input, String pattern) {
         if (pattern == null) {
             throw new IllegalArgumentException("pattern is null");
@@ -2160,6 +2209,7 @@ public class SQLEvalVisitorUtils {
         return Pattern.matches(regexpr, input);
     }
 
+    /** 处理 SQLEvalVisitor 节点时，将相应步骤交给 putAttribute。 */
     public static boolean visit(SQLEvalVisitor visitor, SQLIdentifierExpr x) {
         x.putAttribute(EVAL_EXPR, x);
         return false;

@@ -23,17 +23,22 @@ import com.alibaba.druid.sql.parser.SQLStatementParser;
 import com.alibaba.druid.sql.parser.Token;
 
 /**
+ * 从词法输入构建 phoenix 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。
+ *
  * Created by wenshao on 16/9/13.
  */
 public class PhoenixStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new PhoenixExprParser(sql)。 */
     public PhoenixStatementParser(String sql) {
         super(new PhoenixExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new PhoenixExprParser(lexer)。 */
     public PhoenixStatementParser(Lexer lexer) {
         super(new PhoenixExprParser(lexer));
     }
 
+    /** 解析 INSERT COLUMNS 时识别 RPAREN、IDENTIFIER、LPAREN 等词法标记。 */
     @Override
     protected void parseInsertColumns(SQLInsertInto insert) {
         if (lexer.token() == Token.RPAREN) {

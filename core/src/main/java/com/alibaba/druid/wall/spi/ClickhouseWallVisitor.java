@@ -20,11 +20,14 @@ import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.wall.WallProvider;
 import com.alibaba.druid.wall.WallVisitor;
 
+/** 组合通用 SQL 的访问器能力。由 WallVisitorBase 提供基础实现。 */
 public class ClickhouseWallVisitor extends WallVisitorBase implements WallVisitor, PGASTVisitor {
+    /** 通过父类构造入口传递 provider。 */
     public ClickhouseWallVisitor(WallProvider provider) {
         super(provider);
     }
 
+    /** 读取保存在 DbType.clickhouse 的 DbType 值。 */
     @Override
     public DbType getDbType() {
         return DbType.clickhouse;

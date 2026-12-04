@@ -19,6 +19,8 @@ import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlStatementImpl;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
 /**
+ * mysql 方言的 DECLARE CONDITION 语句节点，保存 conditionName、conditionValue。
+ *
  * @author zhujun [455910092@qq.com]
  */
 public class MySqlDeclareConditionStatement extends MySqlStatementImpl {
@@ -26,22 +28,27 @@ public class MySqlDeclareConditionStatement extends MySqlStatementImpl {
     //sp statement
     private ConditionValue conditionValue;
 
+    /** 读取 MySqlDeclareConditionStatement 保存的 conditionName 字符串。 */
     public String getConditionName() {
         return conditionName;
     }
 
+    /** 将 conditionName 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setConditionName(String conditionName) {
         this.conditionName = conditionName;
     }
 
+    /** 取得 conditionValue 的 ConditionValue 表示，供解析后的节点读取使用。 */
     public ConditionValue getConditionValue() {
         return conditionValue;
     }
 
+    /** 用传入的 ConditionValue 替换当前 ConditionValue 属性引用。 */
     public void setConditionValue(ConditionValue conditionValue) {
         this.conditionValue = conditionValue;
     }
 
+    /** 将当前 MySqlDeclareConditionStatement 交给 MySqlASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         // TODO Auto-generated method stub

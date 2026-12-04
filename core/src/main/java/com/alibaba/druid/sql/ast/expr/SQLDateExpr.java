@@ -23,6 +23,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/** 通用 SQL 的 DATE 表达式节点。 */
 public class SQLDateExpr extends SQLDateTypeExpr {
     public static final SQLDataType DATA_TYPE = new SQLDataTypeImpl(SQLDataType.Constants.DATE);
 
@@ -30,6 +31,7 @@ public class SQLDateExpr extends SQLDateTypeExpr {
         super(DATA_TYPE);
     }
 
+    /** 构造 SQLDateExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     @Override
     public SQLDateExpr clone() {
         SQLDateExpr x = new SQLDateExpr();
@@ -37,6 +39,7 @@ public class SQLDateExpr extends SQLDateTypeExpr {
         return x;
     }
 
+    /** 将当前 SQLDateExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问 SQL 数据类型，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -59,14 +62,17 @@ public class SQLDateExpr extends SQLDateTypeExpr {
         this.setValue(literal, timeZone);
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(String literal) {
         this.value = literal;
     }
 
+    /** 复用同名重载，实际传入 x, null。 */
     public void setValue(Date x) {
         setValue(x, null);
     }
 
+    /** 本类 SQLDateExpr 会调用此方法，处理其中的 setValue 步骤。 */
     public void setValue(Date x, TimeZone timeZone) {
         if (x == null) {
             this.value = null;
@@ -81,10 +87,12 @@ public class SQLDateExpr extends SQLDateTypeExpr {
         setValue(text);
     }
 
+    /** 复用同名重载，实际传入 null。 */
     public Date getDate() {
         return getDate(null);
     }
 
+    /** 由 MySqlUtils.parseDate 完成返回值计算。 */
     public Date getDate(TimeZone timeZone) {
         return MySqlUtils.parseDate(getValue(), timeZone);
     }
@@ -152,6 +160,7 @@ public class SQLDateExpr extends SQLDateTypeExpr {
         return false;
     }
 
+    /** 本方法向 getDate 等本类调用点返回 String。 */
     @Override
     public String getValue() {
         return (String) value;
@@ -285,6 +294,7 @@ public class SQLDateExpr extends SQLDateTypeExpr {
         }
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String format(Calendar calendar) {
         if (calendar == null) {
             return null;

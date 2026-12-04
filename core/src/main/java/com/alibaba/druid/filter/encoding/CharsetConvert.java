@@ -29,6 +29,7 @@ public class CharsetConvert {
 
     private final boolean enable;
 
+    /** 初始化 CharsetConvert，保存 clientEncoding、serverEncoding。 */
     public CharsetConvert(String clientEncoding, String serverEncoding) {
         this.clientEncoding = clientEncoding;
         this.serverEncoding = serverEncoding;
@@ -66,6 +67,8 @@ public class CharsetConvert {
     }
 
     /**
+     * 本方法向 encode、decode 等本类调用点返回 boolean。
+     *
      * Determines whether the specified string is null or empty.
      *
      * @param s the string to be checked

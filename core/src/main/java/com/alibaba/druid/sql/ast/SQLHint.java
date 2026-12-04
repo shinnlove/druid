@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.ast;
 
+/** 通用 SQL 语法树中的 SQLHint 契约，调用方可通过 clone 操作相应节点。 */
 public interface SQLHint extends SQLObject {
     SQLHint clone();
 }

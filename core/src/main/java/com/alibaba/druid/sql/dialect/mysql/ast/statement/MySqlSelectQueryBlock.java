@@ -30,6 +30,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** mysql 方言的 SELECT QUERY BLOCK 语法节点，保存 hignPriority、straightJoin、smallResult 等。 */
 public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlObject {
     private boolean hignPriority;
     private boolean straightJoin;
@@ -47,6 +48,7 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         dbType = DbType.mysql;
     }
 
+    /** 构造 MySqlSelectQueryBlock 的副本，procedureName、arg 使用各自的 clone 复制。 */
     public MySqlSelectQueryBlock clone() {
         MySqlSelectQueryBlock x = new MySqlSelectQueryBlock();
         cloneTo(x);
@@ -83,18 +85,22 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         return hints.size();
     }
 
+    /** 读取 MySqlSelectQueryBlock 上保存的 lockInShareMode 标志。 */
     public boolean isLockInShareMode() {
         return lockInShareMode;
     }
 
+    /** 将 lockInShareMode 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLockInShareMode(boolean lockInShareMode) {
         this.lockInShareMode = lockInShareMode;
     }
 
+    /** 取得 procedureName 对应的 SQLName 子结构。 */
     public SQLName getProcedureName() {
         return procedureName;
     }
 
+    /** 把传入的 SQLName 直接保存为 procedureName。 */
     public void setProcedureName(SQLName procedureName) {
         this.procedureName = procedureName;
     }
@@ -106,62 +112,77 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         return procedureArgumentList;
     }
 
+    /** 读取 MySqlSelectQueryBlock 上保存的 hignPriority 标志。 */
     public boolean isHignPriority() {
         return hignPriority;
     }
 
+    /** 将 hignPriority 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setHignPriority(boolean hignPriority) {
         this.hignPriority = hignPriority;
     }
 
+    /** 读取 MySqlSelectQueryBlock 上保存的 straightJoin 标志。 */
     public boolean isStraightJoin() {
         return straightJoin;
     }
 
+    /** 将 straightJoin 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setStraightJoin(boolean straightJoin) {
         this.straightJoin = straightJoin;
     }
 
+    /** 读取 MySqlSelectQueryBlock 上保存的 smallResult 标志。 */
     public boolean isSmallResult() {
         return smallResult;
     }
 
+    /** 将 smallResult 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setSmallResult(boolean smallResult) {
         this.smallResult = smallResult;
     }
 
+    /** 读取 MySqlSelectQueryBlock 上保存的 bigResult 标志。 */
     public boolean isBigResult() {
         return bigResult;
     }
 
+    /** 将 bigResult 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setBigResult(boolean bigResult) {
         this.bigResult = bigResult;
     }
 
+    /** 读取 MySqlSelectQueryBlock 上保存的 bufferResult 标志。 */
     public boolean isBufferResult() {
         return bufferResult;
     }
 
+    /** 将 bufferResult 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setBufferResult(boolean bufferResult) {
         this.bufferResult = bufferResult;
     }
 
+    /** 读取缓存，结果来自当前对象的 cache 字段。 */
     public Boolean getCache() {
         return cache;
     }
 
+    /** 更新缓存，后续读取使用当前字段 cache。 */
     public void setCache(Boolean cache) {
         this.cache = cache;
     }
 
+    /** 读取 MySqlSelectQueryBlock 上保存的 calcFoundRows 标志。 */
     public boolean isCalcFoundRows() {
         return calcFoundRows;
     }
 
+    /** 将 calcFoundRows 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setCalcFoundRows(boolean calcFoundRows) {
         this.calcFoundRows = calcFoundRows;
     }
 
+    /** 比较节点时使用 hignPriority、straightJoin、smallResult 等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -217,6 +238,7 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         return true;
     }
 
+    /** 按缓存、procedureName、procedureArgumentList 列表等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = super.hashCode();
@@ -235,6 +257,7 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         return result;
     }
 
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof MySqlASTVisitor) {
@@ -245,6 +268,7 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         super.accept0(visitor);
     }
 
+    /** 将当前 MySqlSelectQueryBlock 交给 MySqlASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -325,10 +349,12 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         visitor.endVisit(this);
     }
 
+    /** 取得 forcePartition 对应的 SQLName 子结构。 */
     public SQLName getForcePartition() {
         return forcePartition;
     }
 
+    /** 设置 forcePartition，并把传入子节点的父引用指向当前 MySqlSelectQueryBlock，使其能回溯所属语法结构。 */
     public void setForcePartition(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -336,6 +362,7 @@ public class MySqlSelectQueryBlock extends SQLSelectQueryBlock implements MySqlO
         this.forcePartition = x;
     }
 
+    /** 由 SQLUtils.toMySqlString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toMySqlString(this);
     }

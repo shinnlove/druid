@@ -33,6 +33,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
+ * 在多数据源选择流程中提供 RandomDataSourceValidateThread。它维护 checkingIntervalSeconds、validationSleepSeconds、blacklistThreshold 等。
+ *
  * A Thread trying to test all DataSource provided by HADataSource.
  * If a DataSource failed this test for 3 times (default value), it will be put into a blacklist.
  *
@@ -67,6 +69,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         }
     }
 
+    /** 初始化 RandomDataSourceValidateThread，保存 selector。 */
     public RandomDataSourceValidateThread(RandomDataSourceSelector selector) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("Create a RandomDataSourceValidateThread, hashCode=" + this.hashCode());
@@ -88,6 +91,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         }
     }
 
+    /** 本类 run 会调用此方法，处理其中的 sleepForNextValidation 步骤。 */
     private void sleepForNextValidation() {
         int errorCountBelowThreshold = 0;
 
@@ -112,6 +116,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         }
     }
 
+    /** 本类 run 会调用此方法，处理其中的 cleanup 步骤。 */
     private void cleanup() {
         Map<String, DataSource> dataSourceMap = selector.getFullDataSourceMap();
         Set<String> dataSources = new HashSet<String>();
@@ -125,6 +130,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         cleanupMap(lastCheckTimes, dataSources);
     }
 
+    /** 本类 cleanup 会调用此方法，处理其中的 cleanupMap 步骤。 */
     private void cleanupMap(Map<String, ?> mapToClean, Set<String> keys) {
         Set<String> keysToRemove = new HashSet<String>();
         for (String k : mapToClean.keySet()) {
@@ -137,6 +143,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         }
     }
 
+    /** 本类 run 会调用此方法，处理其中的 maintainBlacklist 步骤。 */
     private void maintainBlacklist() {
         Map<String, DataSource> dataSourceMap = selector.getFullDataSourceMap();
         for (String name : errorCounts.keySet()) {
@@ -160,6 +167,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         }
     }
 
+    /** 按 DruidDataSource 等对象类型分派，相关处理可继续读 isSkipChecking、check。 */
     private void checkAllDataSources() {
         Map<String, DataSource> dataSourceMap = selector.getFullDataSourceMap();
         List<Callable<Boolean>> tasks = new ArrayList<Callable<Boolean>>();
@@ -177,6 +185,7 @@ public class RandomDataSourceValidateThread implements Runnable {
             }
 
             tasks.add(new Callable<Boolean>() {
+                /** 处理 call 时通过 getName 与关联对象交互。 */
                 @Override
                 public Boolean call() {
                     DruidDataSource dataSource = (DruidDataSource) e.getValue();
@@ -217,6 +226,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         }
     }
 
+    /** 本方法向 checkAllDataSources 等本类调用点返回 boolean。 */
     private boolean isSkipChecking(DruidDataSource dataSource) {
         String name = dataSource.getName();
         Long lastSuccessTime = successTimes.get(dataSource.getName());
@@ -232,6 +242,7 @@ public class RandomDataSourceValidateThread implements Runnable {
                 && (!errorCounts.containsKey(name) || errorCounts.get(name) < 1);
     }
 
+    /** 本方法向 checkAllDataSources 等本类调用点返回 boolean。 */
     private boolean check(DruidDataSource dataSource) {
         boolean result = true;
         String name = dataSource.getName();
@@ -266,6 +277,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         return result;
     }
 
+    /** 本类 check 会调用此方法，处理其中的 sleepBeforeValidation 步骤。 */
     private void sleepBeforeValidation() {
         if (validationSleepSeconds <= 0) {
             return;
@@ -284,6 +296,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         return checkingIntervalSeconds;
     }
 
+    /** 将 checkingIntervalSeconds 数值写入当前 RandomDataSourceValidateThread 实例。 */
     public void setCheckingIntervalSeconds(int checkingIntervalSeconds) {
         this.checkingIntervalSeconds = checkingIntervalSeconds;
     }
@@ -292,6 +305,7 @@ public class RandomDataSourceValidateThread implements Runnable {
         return validationSleepSeconds;
     }
 
+    /** 将 validationSleepSeconds 数值写入当前 RandomDataSourceValidateThread 实例。 */
     public void setValidationSleepSeconds(int validationSleepSeconds) {
         this.validationSleepSeconds = validationSleepSeconds;
     }
@@ -300,14 +314,17 @@ public class RandomDataSourceValidateThread implements Runnable {
         return blacklistThreshold;
     }
 
+    /** 将 blacklistThreshold 数值写入当前 RandomDataSourceValidateThread 实例。 */
     public void setBlacklistThreshold(int blacklistThreshold) {
         this.blacklistThreshold = blacklistThreshold;
     }
 
+    /** 向调用方提供当前对象持有的 RandomDataSourceSelector，底层引用保存在 selector。 */
     public RandomDataSourceSelector getSelector() {
         return selector;
     }
 
+    /** 用传入的 RandomDataSourceSelector 替换当前 Selector 属性引用。 */
     public void setSelector(RandomDataSourceSelector selector) {
         this.selector = selector;
     }

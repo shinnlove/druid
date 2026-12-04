@@ -25,27 +25,33 @@ import com.alibaba.druid.wall.WallConfig;
 import com.alibaba.druid.wall.WallProvider;
 import com.alibaba.druid.wall.WallVisitor;
 
+/** 将 Oracle 方言的解析和访问规则接入 Wall 检查流程。 */
 public class OracleWallProvider extends WallProvider {
     public static final String DEFAULT_CONFIG_DIR = "META-INF/druid/wall/oracle";
 
+    /** 以 new WallConfig(DEFAULT_CONFIG_DIR) 委托给同类构造入口，复用其初始化逻辑。 */
     public OracleWallProvider() {
         this(new WallConfig(DEFAULT_CONFIG_DIR));
     }
 
+    /** 构造时将 oracle 方言传给父类作为解析或输出上下文。 */
     public OracleWallProvider(WallConfig config) {
         super(config, DbType.oracle);
     }
 
+    /** 构造 SQLStatementParser 时会创建 OracleStatementParser。 */
     @Override
     public SQLStatementParser createParser(String sql) {
         return new OracleStatementParser(sql, SQLParserFeature.EnableSQLBinaryOpExprGroup);
     }
 
+    /** 构造 WallVisitor 时会创建 OracleWallVisitor。 */
     @Override
     public WallVisitor createWallVisitor() {
         return new OracleWallVisitor(this);
     }
 
+    /** 构造 ExportParameterVisitor 时会创建 OracleExportParameterVisitor。 */
     @Override
     public ExportParameterVisitor createExportParameterVisitor() {
         return new OracleExportParameterVisitor();

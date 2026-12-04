@@ -18,6 +18,8 @@ package com.alibaba.druid.wall;
 import java.util.List;
 
 /**
+ * 定义 WallUpdateCheckHandler 的调用契约。从 check 可定位实现端需要提供的操作。
+ *
  * Created by wenshao on 13/08/2017.
  */
 public interface WallUpdateCheckHandler {

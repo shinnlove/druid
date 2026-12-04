@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.dialect.odps.visitor.OdpsASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** odps 方言的 SHOW GRANTS STMT 语法节点，保存 label、用户标识、objectType。 */
 public class OdpsShowGrantsStmt extends SQLStatementImpl {
     private boolean label;
 
@@ -27,11 +28,13 @@ public class OdpsShowGrantsStmt extends SQLStatementImpl {
 
     private SQLExpr objectType;
 
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         accept0((OdpsASTVisitor) visitor);
     }
 
+    /** 将当前 OdpsShowGrantsStmt 交给 OdpsASTVisitor。访问器要求继续时，依次访问用户标识、objectType，最后回调 endVisit。 */
     public void accept0(OdpsASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, user);
@@ -40,10 +43,12 @@ public class OdpsShowGrantsStmt extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得用户标识对应的 SQLExpr 子结构。 */
     public SQLExpr getUser() {
         return user;
     }
 
+    /** 设置用户标识，并把传入子节点的父引用指向当前 OdpsShowGrantsStmt，使其能回溯所属语法结构。 */
     public void setUser(SQLExpr user) {
         if (user != null) {
             user.setParent(this);
@@ -51,10 +56,12 @@ public class OdpsShowGrantsStmt extends SQLStatementImpl {
         this.user = user;
     }
 
+    /** 取得 objectType 对应的 SQLExpr 子结构。 */
     public SQLExpr getObjectType() {
         return objectType;
     }
 
+    /** 设置 objectType，并把传入子节点的父引用指向当前 OdpsShowGrantsStmt，使其能回溯所属语法结构。 */
     public void setObjectType(SQLExpr objectType) {
         if (objectType != null) {
             objectType.setParent(this);
@@ -62,10 +69,12 @@ public class OdpsShowGrantsStmt extends SQLStatementImpl {
         this.objectType = objectType;
     }
 
+    /** 读取 OdpsShowGrantsStmt 上保存的 label 标志。 */
     public boolean isLabel() {
         return label;
     }
 
+    /** 将 label 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLabel(boolean label) {
         this.label = label;
     }

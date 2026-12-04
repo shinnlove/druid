@@ -33,31 +33,38 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.parser.Token.*;
 
+/** 从词法输入构建 postgresql 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class PGSQLStatementParser extends SQLStatementParser {
     public static final String TIME_ZONE = "TIME ZONE";
     public static final String TIME = "TIME";
     public static final String LOCAL = "LOCAL";
 
+    /** 通过父类构造入口传递 parser。 */
     public PGSQLStatementParser(PGExprParser parser) {
         super(parser);
     }
 
+    /** 通过父类构造入口传递 new PGExprParser(sql)。 */
     public PGSQLStatementParser(String sql) {
         super(new PGExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new PGExprParser(sql, features)。 */
     public PGSQLStatementParser(String sql, SQLParserFeature... features) {
         super(new PGExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new PGExprParser(lexer)。 */
     public PGSQLStatementParser(Lexer lexer) {
         super(new PGExprParser(lexer));
     }
 
+    /** 构造 PGSelectParser 时会创建 PGSelectParser。 */
     public PGSelectParser createSQLSelectParser() {
         return new PGSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 UPDATE 时识别 UPDATE、FROM、WHERE 等词法标记，本分支构造 PGUpdateStatement。 */
     public SQLUpdateStatement parseUpdateStatement() {
         accept(Token.UPDATE);
 
@@ -96,6 +103,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return updateStatement;
     }
 
+    /** 解析 INSERT 时识别 INSERT、INTO、AS 等词法标记，本分支构造 PGInsertStatement、SQLListExpr。 */
     public PGInsertStatement parseInsert() {
         PGInsertStatement stmt = new PGInsertStatement();
 
@@ -230,6 +238,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE DATABASE 时识别 SEMI 词法标记，本分支构造 PGCreateDatabaseStatement、PGAttrExpr。 */
     @Override
     public PGCreateDatabaseStatement parseCreateDatabase() {
         accept(CREATE);
@@ -277,6 +286,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE SCHEMA 时识别 CREATE、SCHEMA、IF 等词法标记，本分支构造 PGCreateSchemaStatement。 */
     @Override
     public PGCreateSchemaStatement parseCreateSchema() {
         accept(Token.CREATE);
@@ -344,6 +354,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 ALTER、SCHEMA、RENAME、TO 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterSchema() {
         accept(Token.ALTER);
         accept(Token.SCHEMA);
@@ -365,6 +376,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
     }
 
     //with force
+    /** 解析 DROP DATABASE OR SCHEMA 时识别 DROP、SCHEMA、DATABASE 等词法标记，本分支构造 PGDropDatabaseStatement。 */
     @Override
     public PGDropDatabaseStatement parseDropDatabaseOrSchema(boolean acceptDrop) {
         if (acceptDrop) {
@@ -400,6 +412,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP SCHEMA 时识别 SCHEMA、DATABASE、IF 等词法标记，本分支构造 PGDropSchemaStatement。 */
     public PGDropSchemaStatement parseDropSchema(boolean physical) {
         PGDropSchemaStatement stmt = new PGDropSchemaStatement();
 
@@ -438,6 +451,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DELETE 时识别 FROM、ONLY、AS 等词法标记，本分支构造 PGDeleteStatement、SQLCurrentOfCursorExpr 等。 */
     public PGDeleteStatement parseDeleteStatement() {
         lexer.nextToken();
         PGDeleteStatement deleteStatement = new PGDeleteStatement();
@@ -505,6 +519,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 处理 CONNECT 对应的词法标记，内部用 parseBegin、parseEnd 等继续解析。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         switch (lexer.token()) {
             case BEGIN:
@@ -567,6 +582,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return super.parseCreate();
     }
 
+    /** 解析 CREATE EXTENSION 时识别 IF、NOT、EXISTS 等词法标记，本分支构造 PGCreateExtensionStatement。 */
     protected PGCreateExtensionStatement parseCreateExtension() {
         lexer.nextToken(); // skip EXTENSION
 
@@ -604,6 +620,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 COPY 时识别 LPAREN、RPAREN、FROM 等词法标记，本分支构造 PGCopyStatement、SQLExprTableSource。 */
     public SQLStatement parseCopy() {
         lexer.nextToken(); // skip COPY
 
@@ -680,6 +697,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 COPY TARGET 时处理当前语法分支，本分支构造 SQLIdentifierExpr。 */
     private void parseCopyTarget(PGCopyStatement stmt) {
         if (lexer.identifierEquals("STDIN")) {
             stmt.setTarget(new SQLIdentifierExpr("STDIN"));
@@ -696,6 +714,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 COPY OPTION 时识别 NULL、DEFAULT、COMMA 等词法标记，本分支构造 SQLAssignItem、SQLIdentifierExpr。 */
     private SQLAssignItem parseCopyOption() {
         SQLAssignItem item = new SQLAssignItem();
         // Handle reserved keywords that can appear as COPY option names (e.g., NULL, DEFAULT)
@@ -715,6 +734,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return item;
     }
 
+    /** 解析 DO 时识别 DO 词法标记，本分支构造 PGDoStatement。 */
     public PGDoStatement parseDo() {
         PGDoStatement stmt = new PGDoStatement();
         stmt.setDbType(dbType);
@@ -726,6 +746,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 BLOCK 时识别 VARIANT、IDENTIFIER、DECLARE 等词法标记，本分支构造 SQLBlockStatement。 */
     public SQLBlockStatement parseBlock() {
         SQLBlockStatement block = new SQLBlockStatement();
         block.setDbType(dbType);
@@ -798,6 +819,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return block;
     }
 
+    /** 解析 END DOLLAR QUOTE 时识别 SEMI、LANGUAGE 词法标记。 */
     private void parseEndDollarQuote(SQLBlockStatement block) {
         String dollarQuotedStr = lexer.stringVal();
         if (!dollarQuotedStr.endsWith("$")) {
@@ -815,6 +837,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 PARAMETERS 时识别 IN、OUT、INOUT 等词法标记，本分支构造 SQLParameter。 */
     private void parseParameters(List<SQLParameter> parameters, SQLObject parent) {
         for (;;) {
             SQLParameter parameter = new SQLParameter();
@@ -881,6 +904,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 BEGIN 时识别 START、BEGIN 词法标记，本分支构造 PGStartTransactionStatement。 */
     protected PGStartTransactionStatement parseBegin() {
         PGStartTransactionStatement stmt = new PGStartTransactionStatement();
         if (lexer.token() == Token.START) {
@@ -894,6 +918,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 END 时识别 END 词法标记，本分支构造 PGEndTransactionStatement。 */
     @Override
     public PGEndTransactionStatement parseEnd() {
         PGEndTransactionStatement stmt = new PGEndTransactionStatement();
@@ -901,6 +926,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CONNECT TO 时识别 TO 词法标记，本分支构造 PGConnectToStatement。 */
     public SQLStatement parseConnectTo() {
         acceptIdentifier("CONNECT");
         accept(Token.TO);
@@ -912,12 +938,14 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SELECT 时处理当前语法分支，本分支构造 PGSelectStatement。 */
     public PGSelectStatement parseSelect() {
         PGSelectParser selectParser = createSQLSelectParser();
         SQLSelect select = selectParser.select();
         return new PGSelectStatement(select);
     }
 
+    /** 解析 WITH 时识别 INSERT、SELECT、DELETE 等词法标记。 */
     public SQLStatement parseWith() {
         SQLWithSubqueryClause with = this.parseWithQuery();
         // PGWithClause with = this.parseWithClause();
@@ -948,6 +976,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         throw new ParserException("TODO. " + lexer.info());
     }
 
+    /** 解析 ALTER COLUMN 时识别 COLUMN、SET、NOT 等词法标记，本分支构造 SQLAlterTableAlterColumn。 */
     protected SQLAlterTableAlterColumn parseAlterColumn() {
         if (lexer.token() == Token.COLUMN) {
             lexer.nextToken();
@@ -1007,6 +1036,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return alterColumn;
     }
 
+    /** 解析 SHOW 时识别 SHOW、ALL 词法标记，本分支构造 PGShowStatement、SQLIdentifierExpr。 */
     public SQLStatement parseShow() {
         accept(Token.SHOW);
         PGShowStatement stmt = new PGShowStatement(dbType);
@@ -1022,6 +1052,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 COMMIT 时处理当前语法分支，本分支构造 SQLCommitStatement。 */
     @Override
     public SQLStatement parseCommit() {
         SQLCommitStatement stmt = new SQLCommitStatement();
@@ -1030,6 +1061,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SET 时识别 SET、SESSION、IDENTIFIER 等词法标记，本分支构造 SQLIdentifierExpr、SQLCharExpr 等。 */
     @Override
     public SQLStatement parseSet() {
         accept(Token.SET);
@@ -1117,6 +1149,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE、UNIQUE、INDEX 等词法标记，本分支构造 SQLCreateIndexStatement、SQLIdentifierExpr。 */
     public SQLCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
         SQLCreateIndexStatement stmt = new SQLCreateIndexStatement(getDbType());
@@ -1219,10 +1252,12 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 返回 PGCreateTableParser 实例，供调用方继续使用。 */
     public PGCreateTableParser getSQLCreateTableParser() {
         return new PGCreateTableParser(this.exprParser);
     }
 
+    /** 解析 ANALYZE TABLE 时识别 SEMI、EOF 词法标记，本分支构造 PGAnalyzeStatement、SQLExprTableSource。 */
     public PGAnalyzeStatement parseAnalyzeTable() {
         PGAnalyzeStatement stmt = new PGAnalyzeStatement(this.dbType);
         acceptIdentifier("ANALYZE");
@@ -1264,6 +1299,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 VACUUM TABLE 时识别 SEMI、EOF 词法标记，本分支构造 PGVacuumStatement、SQLExprTableSource。 */
     public PGVacuumStatement parseVacuumTable() {
         PGVacuumStatement stmt = new PGVacuumStatement(this.dbType);
         acceptIdentifier("VACUUM");
@@ -1352,6 +1388,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 ALTER、SCHEMA、DATABASE、TO 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public PGAlterDatabaseStatement alterDatabase() {
         accept(Token.ALTER);
         if (!lexer.nextIf(Token.SCHEMA)) {
@@ -1430,6 +1467,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE USER 时识别 CREATE、USER、WITH 词法标记，本分支构造 SQLCreateUserStatement。 */
     @Override
     public SQLStatement parseCreateUser() {
         accept(Token.CREATE);
@@ -1462,6 +1500,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 处理 COMMA 对应的词法标记。 */
     @Override
     protected void alterTableAlterComma() {
         if (lexer.token() == Token.COMMA) {
@@ -1469,6 +1508,7 @@ public class PGSQLStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 ALTER DROP REST 时识别 CASCADE、COMMA 词法标记。 */
     @Override
     public void parseAlterDropRest(SQLAlterTableStatement stmt, SQLAlterTableDropColumnItem item) {
         item.getColumns().add(this.exprParser.name());

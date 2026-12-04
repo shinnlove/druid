@@ -19,6 +19,8 @@ import java.sql.PreparedStatement;
 import java.util.Map;
 
 /**
+ * 定义 PreparedStatementProxy 的调用契约。从 getSql、getRawObject、getParameters 可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface PreparedStatementProxy extends PreparedStatement, StatementProxy {

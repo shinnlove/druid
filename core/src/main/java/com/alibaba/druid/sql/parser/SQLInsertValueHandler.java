@@ -3,6 +3,7 @@ package com.alibaba.druid.sql.parser;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
+/** 定义 SQLInsertValueHandler 的调用契约。从 newRow、processInteger、processString 等可定位实现端需要提供的操作。 */
 public interface SQLInsertValueHandler {
     Object newRow() throws SQLException;
 

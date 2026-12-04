@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.transact.ast;
 
 import com.alibaba.druid.sql.ast.SQLObject;
 
+/** transact 方言语法树中的 TransactSQLObject 契约，用作语法节点的类型标记。 */
 public interface TransactSQLObject extends SQLObject {
 }

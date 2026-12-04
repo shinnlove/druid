@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW JOB STATUS 语句节点，保存 sync、WHERE 筛选条件。 */
 public class MySqlShowJobStatusStatement extends MySqlStatementImpl implements MySqlShowStatement {
     private boolean sync;
     private SQLExpr where;
@@ -25,22 +26,27 @@ public class MySqlShowJobStatusStatement extends MySqlStatementImpl implements M
     public MySqlShowJobStatusStatement() {
     }
 
+    /** 读取 MySqlShowJobStatusStatement 上保存的 sync 标志。 */
     public boolean isSync() {
         return sync;
     }
 
+    /** 将 sync 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setSync(boolean sync) {
         this.sync = sync;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 WHERE 筛选条件。 */
     public void setWhere(SQLExpr where) {
         this.where = where;
     }
 
+    /** 将当前 MySqlShowJobStatusStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 WHERE 筛选条件，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, where);

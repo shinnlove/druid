@@ -35,18 +35,22 @@ public class Person extends BaseEntity {
 	@NotEmpty
 	private String lastName;
 
+	/** 读取保存在 this.firstName 的 String 值。 */
 	public String getFirstName() {
 		return this.firstName;
 	}
 
+	/** 将 firstName 文本写入当前 Person 实例。 */
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
 	}
 
+	/** 读取保存在 this.lastName 的 String 值。 */
 	public String getLastName() {
 		return this.lastName;
 	}
 
+	/** 将 lastName 文本写入当前 Person 实例。 */
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
 	}

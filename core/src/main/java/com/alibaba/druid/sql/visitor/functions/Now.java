@@ -20,9 +20,11 @@ import com.alibaba.druid.sql.visitor.SQLEvalVisitor;
 
 import java.util.Date;
 
+/** 在表达式求值访问器中实现 NOW 函数语义。从 eval 可查看实参处理。 */
 public class Now implements Function {
     public static final Now instance = new Now();
 
+    /** 为 SQL 函数 NOW 处理实参并计算结果。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         return new Date();
     }

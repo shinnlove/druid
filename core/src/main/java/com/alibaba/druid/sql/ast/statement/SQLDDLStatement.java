@@ -17,11 +17,14 @@ package com.alibaba.druid.sql.ast.statement;
 
 import com.alibaba.druid.sql.ast.SQLStatement;
 
+/** 通用 SQL 语法树中的 SQLDDLStatement 契约，调用方可通过 getDDLObjectType 操作相应节点。 */
 public interface SQLDDLStatement extends SQLStatement {
+    /** 返回 DDLObjectType.OTHER 这一固定标识。 */
     default DDLObjectType getDDLObjectType() {
         return DDLObjectType.OTHER;
     }
 
+    /** 列举通用 SQL 节点的 DDLObjectType 取值，包括 DATABASE、TABLE、VIEW 等。 */
     enum DDLObjectType {
         DATABASE,
         TABLE,

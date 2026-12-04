@@ -23,7 +23,9 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oracle 方言的 SEARCH 语法节点，保存类型标记、子项列表、orderingColumn。 */
 public class SearchClause extends OracleSQLObjectImpl {
+    /** 列举 oracle 方言节点的 Type 取值，包括 DEPTH、BREADTH。 */
     public static enum Type {
         DEPTH, BREADTH
     }
@@ -34,18 +36,22 @@ public class SearchClause extends OracleSQLObjectImpl {
 
     private SQLIdentifierExpr orderingColumn;
 
+    /** 读取类型标记，结果来自当前对象的 type 字段。 */
     public Type getType() {
         return type;
     }
 
+    /** 更新类型标记，后续读取使用当前字段 type。 */
     public void setType(Type type) {
         this.type = type;
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectOrderByItem> getItems() {
         return items;
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 SearchClause，使其能回溯所属语法结构。 */
     public void addItem(SQLSelectOrderByItem item) {
         if (item != null) {
             item.setParent(this);
@@ -53,10 +59,12 @@ public class SearchClause extends OracleSQLObjectImpl {
         this.items.add(item);
     }
 
+    /** 取得 orderingColumn 对应的 SQLIdentifierExpr 子结构。 */
     public SQLIdentifierExpr getOrderingColumn() {
         return orderingColumn;
     }
 
+    /** 设置 orderingColumn，并把传入子节点的父引用指向当前 SearchClause，使其能回溯所属语法结构。 */
     public void setOrderingColumn(SQLIdentifierExpr orderingColumn) {
         if (orderingColumn != null) {
             orderingColumn.setParent(this);
@@ -64,6 +72,7 @@ public class SearchClause extends OracleSQLObjectImpl {
         this.orderingColumn = orderingColumn;
     }
 
+    /** 将当前 SearchClause 交给 OracleASTVisitor。访问器要求继续时，依次访问子项列表、orderingColumn，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -73,6 +82,7 @@ public class SearchClause extends OracleSQLObjectImpl {
         visitor.endVisit(this);
     }
 
+    /** 构造 SearchClause 的副本，orderingColumn 使用各自的 clone 复制。 */
     public SearchClause clone() {
         SearchClause x = new SearchClause();
 

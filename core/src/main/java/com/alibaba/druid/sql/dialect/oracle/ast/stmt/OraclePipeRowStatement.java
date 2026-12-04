@@ -22,9 +22,11 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oracle 方言的 PIPE ROW 语句节点，保存参数列表。 */
 public class OraclePipeRowStatement extends OracleStatementImpl {
     private final List<SQLExpr> parameters = new ArrayList<SQLExpr>();
 
+    /** 将当前 OraclePipeRowStatement 交给 OracleASTVisitor。访问器要求继续时，依次访问参数列表，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -33,10 +35,12 @@ public class OraclePipeRowStatement extends OracleStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getParameters() {
         return parameters;
     }
 
+    /** 构造 OraclePipeRowStatement 的副本，表达式、提示元素使用各自的 clone 复制。 */
     @Override
     public OraclePipeRowStatement clone() {
         OraclePipeRowStatement x = new OraclePipeRowStatement();

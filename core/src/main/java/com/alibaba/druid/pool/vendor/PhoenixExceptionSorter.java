@@ -22,10 +22,13 @@ import com.alibaba.druid.support.logging.LogFactory;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/** 实现 Phoenix 的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。 */
 public class PhoenixExceptionSorter implements ExceptionSorter {
     private static final Log LOG = LogFactory.getLog(OracleExceptionSorter.class);
 
     /**
+     * 根据驱动错误消息识别 Phoenix 的致命连接异常，判断结果供池决定是否继续复用连接。
+     *
      * 解决phoenix 的错误 --Connection is null or closed
      *
      * @param e the exception

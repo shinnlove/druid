@@ -67,6 +67,7 @@ public class MySqlUtils {
     static volatile boolean method_6_getInstanceXA_error;
     static volatile Class<?> class_6_JDBC4SuspendableXAConnection;
 
+    /** 根据运行时类型分别处理 RuntimeException，对应分支可在此方法中定位。 */
     public static XAConnection createXAConnection(Driver driver, Connection physicalConn) throws SQLException {
         final int major = driver.getMajorVersion();
         if (major == 5) {
@@ -210,6 +211,7 @@ public class MySqlUtils {
 
     private static Set<String> keywords;
 
+    /** 本方法向 getTableDDL 等本类调用点返回 boolean。 */
     public static boolean isKeyword(String name) {
         if (name == null) {
             return false;
@@ -248,6 +250,7 @@ public class MySqlUtils {
         return dataTypes.contains(table_lower);
     }
 
+    /** 本方法向 getCreateTableScript 等本类调用点返回 List&lt;String&gt;。 */
     public static List<String> showTables(Connection conn) throws SQLException {
         List<String> tables = new ArrayList<String>();
 
@@ -268,6 +271,7 @@ public class MySqlUtils {
         return tables;
     }
 
+    /** 本方法向 getCreateTableScript 等本类调用点返回 List&lt;String&gt;。 */
     public static List<String> getTableDDL(Connection conn, List<String> tables) throws SQLException {
         List<String> ddlList = new ArrayList<String>();
 
@@ -300,10 +304,12 @@ public class MySqlUtils {
         return ddlList;
     }
 
+    /** 复用同名重载，实际传入 conn, true, true。 */
     public static String getCreateTableScript(Connection conn) throws SQLException {
         return getCreateTableScript(conn, true, true);
     }
 
+    /** 按 SQLCreateTableStatement 等对象类型分派，相关处理可继续读 showTables、getTableDDL。 */
     public static String getCreateTableScript(Connection conn, boolean sorted, boolean simplify) throws SQLException {
         List<String> tables = showTables(conn);
         List<String> ddlList = getTableDDL(conn, tables);
@@ -348,6 +354,7 @@ public class MySqlUtils {
     private static transient Method getIdleFor;
     private static transient boolean getIdleForError;
 
+    /** 本方法向 buildKillQuerySql 等本类调用点返回 Long。 */
     public static Long getId(Object conn) {
         if (conn == null) {
             return null;
@@ -533,6 +540,7 @@ public class MySqlUtils {
     public static final Charset UTF32 = Charset.forName("UTF-32");
     public static final Charset ASCII = Charset.forName("ASCII");
 
+    /** 由 Utils.loadFromFile 完成当前操作。 */
     public static void loadDataTypes(Set<String> dataTypes) {
         Utils.loadFromFile("META-INF/druid/parser/mysql/builtin_datatypes", dataTypes);
     }
@@ -783,6 +791,7 @@ public class MySqlUtils {
             new BigDecimal("-9999999999999999999999999999999999999.99"),
     };
 
+    /** 返回 BigDecimal 实例，供调用方继续使用。 */
     public static BigDecimal decimal(BigDecimal value, int precision, int scale) {
         int v_scale = value.scale();
 
@@ -881,6 +890,7 @@ public class MySqlUtils {
         return dateFormat;
     }
 
+    /** 返回 SimpleDateFormat 实例，供调用方继续使用。 */
     public static DateFormat toJavaFormat(String fmt) {
         if (fmt == null) {
             return null;
@@ -1433,6 +1443,7 @@ public class MySqlUtils {
                 .toEpochMilli();
     }
 
+    /** 本方法向 parseMillis 等本类调用点返回 ZonedDateTime。 */
     public static ZonedDateTime parseDateTime(final byte[] str, final int off, final int len, ZoneId zoneId) {
         if (str == null) {
             throw new IllegalArgumentException("str not be null");
@@ -1955,6 +1966,7 @@ public class MySqlUtils {
         return TimeZone.getTimeZone(str);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String utf32(String hex) {
         byte[] bytes = HexBin.decode(hex);
         if (bytes.length == 2) {
@@ -1963,6 +1975,7 @@ public class MySqlUtils {
         return new String(bytes, UTF32);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String utf16(String hex) {
         if (hex.length() % 2 == 1) {
             char[] chars = new char[hex.length() + 1];
@@ -1978,16 +1991,19 @@ public class MySqlUtils {
         return new String(bytes, UTF16);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String utf8(String hex) {
         byte[] bytes = HexBin.decode(hex);
         return new String(bytes, UTF8);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String gbk(String hex) {
         byte[] bytes = HexBin.decode(hex);
         return new String(bytes, GBK);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String big5(String hex) {
         byte[] bytes = HexBin.decode(hex);
         return new String(bytes, BIG5);

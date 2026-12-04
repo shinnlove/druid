@@ -23,9 +23,11 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.*;
 
+/** 在表达式求值访问器中实现 ISNULL 函数语义。从 eval 可查看实参处理。 */
 public class Isnull implements Function {
     public static final Isnull instance = new Isnull();
 
+    /** 为 SQL 函数 ISNULL 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         final List<SQLExpr> arguments = x.getArguments();
         if (arguments.isEmpty()) {

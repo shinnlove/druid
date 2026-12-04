@@ -61,6 +61,7 @@ public class SpringIbatisBeanTypeAutoProxyCreator extends AbstractAutoProxyCreat
         return DO_NOT_PROXY;
     }
 
+    /** 构造 Object 时会创建 SqlMapClientWrapper。 */
     @SuppressWarnings("rawtypes")
     protected Object createProxy(Class beanClass, String beanName, Object[] specificInterceptors,
                                  TargetSource targetSource) {
@@ -86,6 +87,8 @@ public class SpringIbatisBeanTypeAutoProxyCreator extends AbstractAutoProxyCreat
     }
 
     /**
+     * 由 PatternMatchUtils.simpleMatch 完成返回值计算。
+     *
      * Return if the given bean name matches the mapped name.
      * <p>
      * The default implementation checks for "xxx*", "*xxx" and "*xxx*" matches, as well as direct equality. Can be
@@ -100,10 +103,12 @@ public class SpringIbatisBeanTypeAutoProxyCreator extends AbstractAutoProxyCreat
         return PatternMatchUtils.simpleMatch(mappedName, beanName);
     }
 
+    /** 返回对象持有的 beanNames 集合，调用方取得的是同一个容器引用。 */
     public List<String> getBeanNames() {
         return beanNames;
     }
 
+    /** 返回对象持有的 proxyBeanNames 集合，调用方取得的是同一个容器引用。 */
     public List<String> getProxyBeanNames() {
         return proxyBeanNames;
     }

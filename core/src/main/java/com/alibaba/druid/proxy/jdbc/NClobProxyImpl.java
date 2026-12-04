@@ -20,11 +20,13 @@ import java.sql.NClob;
 public class NClobProxyImpl extends ClobProxyImpl implements NClobProxy {
     private final NClob nclob;
 
+    /** 初始化 NClobProxyImpl，保存 nclob。 */
     public NClobProxyImpl(DataSourceProxy dataSource, ConnectionProxy connection, NClob clob) {
         super(dataSource, connection, clob);
         this.nclob = clob;
     }
 
+    /** 向调用方提供当前对象持有的 NClob，底层引用保存在 nclob。 */
     @Override
     public NClob getRawNClob() {
         return nclob;

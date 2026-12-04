@@ -18,6 +18,8 @@ package com.alibaba.druid.support.http;
 import javax.servlet.http.HttpServletRequest;
 
 /**
+ * 定义 DruidWebSecurityProvider 的调用契约。从 isNotPermit 可定位实现端需要提供的操作。
+ *
  * Druid web console安全性控制SPI.
  *
  * 扩展此接口以匹配项目内的认证机制, 实现SSO.

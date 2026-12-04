@@ -19,12 +19,14 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.ast.expr.SQLIntegerExpr;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE BLOCK SIZE 语法节点，保存 size。 */
 public class SQLAlterTableBlockSize extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLIntegerExpr size;
 
     public SQLAlterTableBlockSize() {
     }
 
+    /** 将当前 SQLAlterTableBlockSize 交给 SQLASTVisitor。访问器要求继续时，依次访问 size，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -33,10 +35,12 @@ public class SQLAlterTableBlockSize extends SQLObjectImpl implements SQLAlterTab
         visitor.endVisit(this);
     }
 
+    /** 取得 size 对应的 SQLIntegerExpr 子结构。 */
     public SQLIntegerExpr getSize() {
         return size;
     }
 
+    /** 设置 size，并把传入子节点的父引用指向当前 SQLAlterTableBlockSize，使其能回溯所属语法结构。 */
     public void setSize(SQLIntegerExpr size) {
         if (size != null) {
             size.setParent(this);

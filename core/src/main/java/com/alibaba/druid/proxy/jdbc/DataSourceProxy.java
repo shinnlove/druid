@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Properties;
 
 /**
+ * 定义 DataSourceProxy 的调用契约。从 getDataSourceStat、getDataSourceId、getName 等可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface DataSourceProxy {

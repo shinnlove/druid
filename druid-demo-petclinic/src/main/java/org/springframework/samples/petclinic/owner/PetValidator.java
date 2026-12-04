@@ -54,6 +54,8 @@ public class PetValidator implements Validator {
 	}
 
 	/**
+	 * 由 Pet.class.isAssignableFrom 完成返回值计算。
+	 *
 	 * This Validator validates *just* Pet instances
 	 */
 	@Override

@@ -50,6 +50,8 @@ public class IPRange {
     // -------------------------------------------------------------------------
 
     /**
+     * 向调用方提供当前对象持有的 IPAddress，底层引用保存在 ipAddress。
+     *
      * Return the encapsulated IP address.
      *
      * @return The IP address.
@@ -61,6 +63,8 @@ public class IPRange {
     // -------------------------------------------------------------------------
 
     /**
+     * 向调用方提供当前对象持有的 IPAddress，底层引用保存在 ipSubnetMask。
+     *
      * Return the encapsulated subnet mask
      *
      * @return The IP range's subnet mask.
@@ -140,6 +144,8 @@ public class IPRange {
     // -------------------------------------------------------------------------
 
     /**
+     * 本方法向 parseRange 等本类调用点返回 int。
+     *
      * Compute the extended network prefix from the IP subnet mask.
      *
      * @param mask Reference to the subnet mask IP number.
@@ -162,6 +168,7 @@ public class IPRange {
         return result;
     }
 
+    /** 本方法向 computeMaskFromNetworkPrefix 等本类调用点返回 String。 */
     public static String toDecimalString(String inBinaryIpAddress) {
         StringBuilder decimalIp = new StringBuilder();
         String[] binary = new String[4];
@@ -180,6 +187,8 @@ public class IPRange {
     // -------------------------------------------------------------------------
 
     /**
+     * 返回 IPAddress 实例，供调用方继续使用。
+     *
      * Convert a extended network prefix integer into an IP number.
      *
      * @param prefix The network prefix number.

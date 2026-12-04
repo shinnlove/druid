@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE ADD INDEX 语法节点，保存索引定义。 */
 public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTableItem, SQLIndex {
     private SQLIndexDefinition indexDefinition = new SQLIndexDefinition();
 
@@ -29,10 +30,12 @@ public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTabl
         indexDefinition.setParent(this);
     }
 
+    /** 取得索引定义对应的 SQLIndexDefinition 子结构。 */
     public SQLIndexDefinition getIndexDefinition() {
         return indexDefinition;
     }
 
+    /** 将当前 SQLAlterTableAddIndex 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -56,18 +59,22 @@ public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTabl
         visitor.endVisit(this);
     }
 
+    /** 由 indexDefinition.getType 完成返回值计算。 */
     public boolean isUnique() {
         return indexDefinition.getType() != null && indexDefinition.getType().equalsIgnoreCase("UNIQUE");
     }
 
+    /** 由 indexDefinition.setType 完成当前操作。 */
     public void setUnique(boolean unique) {
         indexDefinition.setType("UNIQUE");
     }
 
+    /** 由 indexDefinition.getColumns 完成返回值计算。 */
     public List<SQLSelectOrderByItem> getItems() {
         return indexDefinition.getColumns();
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 SQLAlterTableAddIndex，使其能回溯所属语法结构。 */
     public void addItem(SQLSelectOrderByItem item) {
         if (item != null) {
             item.setParent(this);
@@ -75,18 +82,22 @@ public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTabl
         indexDefinition.getColumns().add(item);
     }
 
+    /** 由 indexDefinition.getName 完成返回值计算。 */
     public SQLName getName() {
         return indexDefinition.getName();
     }
 
+    /** 由 indexDefinition.setName 完成当前操作。 */
     public void setName(SQLName name) {
         indexDefinition.setName(name);
     }
 
+    /** 由 indexDefinition.getType 完成返回值计算。 */
     public String getType() {
         return indexDefinition.getType();
     }
 
+    /** 由 indexDefinition.setType 完成当前操作。 */
     public void setType(String type) {
         indexDefinition.setType(type);
     }
@@ -98,22 +109,27 @@ public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTabl
         return null;
     }
 
+    /** 由 indexDefinition.getOptions 完成当前操作。 */
     public void setUsing(String using) {
         indexDefinition.getOptions().setIndexType(using);
     }
 
+    /** 由 indexDefinition.isKey 完成返回值计算。 */
     public boolean isKey() {
         return indexDefinition.isKey();
     }
 
+    /** 由 indexDefinition.setKey 完成当前操作。 */
     public void setKey(boolean key) {
         indexDefinition.setKey(key);
     }
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     public void cloneTo(MySqlTableIndex x) {
         indexDefinition.cloneTo(x.getIndexDefinition());
     }
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     public void cloneTo(MySqlKey x) {
         indexDefinition.cloneTo(x.getIndexDefinition());
     }
@@ -125,6 +141,7 @@ public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTabl
         return null;
     }
 
+    /** 设置注释，并把传入子节点的父引用指向当前 SQLAlterTableAddIndex，使其能回溯所属语法结构。 */
     public void setComment(SQLExpr comment) {
         if (comment != null) {
             comment.setParent(this);
@@ -139,6 +156,7 @@ public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTabl
         return null;
     }
 
+    /** 由 indexDefinition.getOptions 完成当前操作。 */
     public void setKeyBlockSize(SQLExpr keyBlockSize) {
         indexDefinition.getOptions().setKeyBlockSize(keyBlockSize);
     }
@@ -150,75 +168,93 @@ public class SQLAlterTableAddIndex extends SQLObjectImpl implements SQLAlterTabl
         return null;
     }
 
+    /** 由 indexDefinition.getOptions 完成当前操作。 */
     public void setParserName(String parserName) {
         indexDefinition.getOptions().setParserName(parserName);
     }
 
+    /** 由 indexDefinition.isHashMapType 完成返回值计算。 */
     public boolean isHashMapType() {
         return indexDefinition.isHashMapType();
     }
 
+    /** 由 indexDefinition.setHashMapType 完成当前操作。 */
     public void setHashMapType(boolean hashMapType) {
         indexDefinition.setHashMapType(hashMapType);
     }
 
+    /** 由 indexDefinition.getOption 完成返回值计算。 */
     protected SQLExpr getOption(long hash64) {
         return indexDefinition.getOption(hash64);
     }
 
+    /** 由 indexDefinition.getDistanceMeasure 完成返回值计算。 */
     public String getDistanceMeasure() {
         return indexDefinition.getDistanceMeasure();
     }
 
+    /** 由 indexDefinition.getAlgorithm 完成返回值计算。 */
     public String getAlgorithm() {
         return indexDefinition.getAlgorithm();
     }
 
+    /** 由 indexDefinition.addOption 完成当前操作。 */
     public void addOption(String name, SQLExpr value) {
         indexDefinition.addOption(name, value);
     }
 
+    /** 由 indexDefinition.getCompatibleOptions 完成返回值计算。 */
     public List<SQLAssignItem> getOptions() {
         return indexDefinition.getCompatibleOptions();
     }
 
+    /** 由 indexDefinition.isGlobal 完成返回值计算。 */
     public boolean isGlobal() {
         return indexDefinition.isGlobal();
     }
 
+    /** 由 indexDefinition.setGlobal 完成当前操作。 */
     public void setGlobal(boolean global) {
         indexDefinition.setGlobal(global);
     }
 
+    /** 由 indexDefinition.getDbPartitionBy 完成返回值计算。 */
     public SQLExpr getDbPartitionBy() {
         return indexDefinition.getDbPartitionBy();
     }
 
+    /** 由 indexDefinition.setDbPartitionBy 完成当前操作。 */
     public void setDbPartitionBy(SQLExpr x) {
         indexDefinition.setDbPartitionBy(x);
     }
 
+    /** 由 indexDefinition.getTbPartitionBy 完成返回值计算。 */
     public SQLExpr getTablePartitionBy() {
         return indexDefinition.getTbPartitionBy();
     }
 
+    /** 由 indexDefinition.setTbPartitionBy 完成当前操作。 */
     public void setTablePartitionBy(SQLExpr x) {
         indexDefinition.setTbPartitionBy(x);
     }
 
+    /** 由 indexDefinition.getTbPartitions 完成返回值计算。 */
     public SQLExpr getTablePartitions() {
         return indexDefinition.getTbPartitions();
     }
 
+    /** 由 indexDefinition.setTbPartitions 完成当前操作。 */
     public void setTablePartitions(SQLExpr x) {
         indexDefinition.setTbPartitions(x);
     }
 
+    /** 由 indexDefinition.getCovering 完成返回值计算。 */
     @Override
     public List<SQLName> getCovering() {
         return indexDefinition.getCovering();
     }
 
+    /** 由 indexDefinition.getColumns 完成返回值计算。 */
     @Override
     public List<SQLSelectOrderByItem> getColumns() {
         return indexDefinition.getColumns();

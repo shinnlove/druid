@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.visitor;
 
+/** 组合通用 SQL 的访问器能力。由调用方根据访问目的选择相应实现。 */
 public interface PrintableVisitor extends SQLASTVisitor {
     boolean isUppCase();
 

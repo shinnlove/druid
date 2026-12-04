@@ -20,11 +20,14 @@ import com.alibaba.druid.pool.DruidDataSource;
 import java.sql.SQLException;
 
 /**
+ * 在多数据源选择流程中提供 DataSourceCreator。入口包括 create。
+ *
  * An utility class to create DruidDataSource dynamically.
  *
  * @author DigitalSonic
  */
 public class DataSourceCreator {
+    /** 构造 DruidDataSource 时会创建 DruidDataSource。 */
     public static DruidDataSource create(String name, String url, String username, String password,
                                          HighAvailableDataSource haDataSource) throws SQLException {
         DruidDataSource dataSource = new DruidDataSource();

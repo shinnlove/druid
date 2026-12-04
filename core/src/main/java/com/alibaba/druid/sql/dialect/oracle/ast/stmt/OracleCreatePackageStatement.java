@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * oracle 方言的 CREATE PACKAGE 语句节点，保存 orReplace、名称节点、主体等。
+ *
  * Created by wenshao on 23/05/2017.
  */
 public class OracleCreatePackageStatement extends OracleStatementImpl implements SQLCreateStatement {
@@ -39,6 +41,7 @@ public class OracleCreatePackageStatement extends OracleStatementImpl implements
         super.setDbType(DbType.oracle);
     }
 
+    /** 将当前 OracleCreatePackageStatement 交给 OracleASTVisitor。访问器要求继续时，依次访问名称节点、语句列表，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -48,6 +51,7 @@ public class OracleCreatePackageStatement extends OracleStatementImpl implements
         visitor.endVisit(this);
     }
 
+    /** 构造 OracleCreatePackageStatement 的副本，名称节点、stmt 使用各自的 clone 复制。 */
     public OracleCreatePackageStatement clone() {
         OracleCreatePackageStatement x = new OracleCreatePackageStatement();
 
@@ -66,26 +70,32 @@ public class OracleCreatePackageStatement extends OracleStatementImpl implements
         return x;
     }
 
+    /** 读取 OracleCreatePackageStatement 上保存的 orReplace 标志。 */
     public boolean isOrReplace() {
         return orReplace;
     }
 
+    /** 将 orReplace 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setOrReplace(boolean orReplace) {
         this.orReplace = orReplace;
     }
 
+    /** 读取主体，结果来自当前对象的 body 字段。 */
     public boolean isBody() {
         return body;
     }
 
+    /** 更新主体，后续读取使用当前字段 body。 */
     public void setBody(boolean body) {
         this.body = body;
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 OracleCreatePackageStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName name) {
         if (name != null) {
             name.setParent(this);
@@ -93,6 +103,7 @@ public class OracleCreatePackageStatement extends OracleStatementImpl implements
         this.name = name;
     }
 
+    /** 返回对象持有的 statements 集合，调用方取得的是同一个容器引用。 */
     public List<SQLStatement> getStatements() {
         return statements;
     }

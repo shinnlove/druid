@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 PURGE TABLE 语句节点，保存表节点、all、count。 */
 public class SQLPurgeTableStatement extends SQLStatementImpl implements SQLDropStatement {
     private SQLExprTableSource table;
     private boolean all;
@@ -28,10 +29,12 @@ public class SQLPurgeTableStatement extends SQLStatementImpl implements SQLDropS
     public SQLPurgeTableStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLPurgeTableStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLPurgeTableStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问表节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -40,6 +43,7 @@ public class SQLPurgeTableStatement extends SQLStatementImpl implements SQLDropS
         visitor.endVisit(this);
     }
 
+    /** 取得表节点对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getTable() {
         return table;
     }
@@ -53,6 +57,7 @@ public class SQLPurgeTableStatement extends SQLStatementImpl implements SQLDropS
         setTable(new SQLExprTableSource(x));
     }
 
+    /** 设置表节点，并把传入子节点的父引用指向当前 SQLPurgeTableStatement，使其能回溯所属语法结构。 */
     public void setTable(SQLExprTableSource x) {
         if (x != null) {
             x.setParent(this);
@@ -60,18 +65,22 @@ public class SQLPurgeTableStatement extends SQLStatementImpl implements SQLDropS
         this.table = x;
     }
 
+    /** 读取 SQLPurgeTableStatement 保存的 count 数值。 */
     public int getCount() {
         return count;
     }
 
+    /** 将 count 数值保存在当前语法节点上，供访问该节点时读取。 */
     public void setCount(int count) {
         this.count = count;
     }
 
+    /** 读取 SQLPurgeTableStatement 上保存的 all 标志。 */
     public boolean isAll() {
         return all;
     }
 
+    /** 将 all 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAll(boolean all) {
         this.all = all;
     }

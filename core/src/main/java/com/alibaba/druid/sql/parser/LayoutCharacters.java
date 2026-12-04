@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.parser;
 
 /**
+ * 集中定义 LayoutCharacters 常量，例如 TabInc、TAB、LF 等，供使用这一组标识的调用方共用。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface LayoutCharacters {

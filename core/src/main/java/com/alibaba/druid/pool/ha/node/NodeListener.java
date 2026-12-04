@@ -22,6 +22,8 @@ import com.alibaba.druid.support.logging.LogFactory;
 import java.util.*;
 
 /**
+ * 在多数据源选择流程中提供 NodeListener。它维护 prefix、properties、lastUpdateTime 等。
+ *
  * This abstract class defines a listener to monitor the change of DataSource nodes.
  *
  * @author DigitalSonic
@@ -58,6 +60,8 @@ public abstract class NodeListener extends Observable {
     }
 
     /**
+     * 复用同名重载，实际传入 refresh()。
+     *
      * Fire the refresh() method and notify the Observer.
      *
      * @see #refresh()
@@ -82,26 +86,32 @@ public abstract class NodeListener extends Observable {
         }
     }
 
+    /** 向调用方提供当前对象持有的 Observer，底层引用保存在 observer。 */
     public Observer getObserver() {
         return observer;
     }
 
+    /** 用传入的 Observer 替换当前 Observer 属性引用。 */
     public void setObserver(Observer observer) {
         this.observer = observer;
     }
 
+    /** 向调用方提供当前对象持有的 Date，底层引用保存在 lastUpdateTime。 */
     public Date getLastUpdateTime() {
         return lastUpdateTime;
     }
 
+    /** 用传入的 Date 替换当前 LastUpdateTime 属性引用。 */
     public void setLastUpdateTime(Date lastUpdateTime) {
         this.lastUpdateTime = lastUpdateTime;
     }
 
+    /** 向调用方提供当前对象持有的 Properties，底层引用保存在 properties。 */
     public Properties getProperties() {
         return properties;
     }
 
+    /** 用传入的 Properties 替换当前 Properties 属性引用。 */
     public void setProperties(Properties properties) {
         this.properties = properties;
     }
@@ -110,6 +120,7 @@ public abstract class NodeListener extends Observable {
         return prefix;
     }
 
+    /** 将 prefix 文本写入当前 NodeListener 实例。 */
     public void setPrefix(String prefix) {
         this.prefix = prefix;
     }

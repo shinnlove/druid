@@ -47,6 +47,8 @@ public class ConfigTools {
     }
 
     /**
+     * 本方法向 main 等本类调用点返回 int。
+     *
      * @return 0 when the keys were generated, 1 when the required password argument is missing
      */
     public static int run(String[] args) throws Exception {
@@ -62,6 +64,7 @@ public class ConfigTools {
         return 0;
     }
 
+    /** 复用同名重载，实际传入 (String) null, cipherText。 */
     public static String decrypt(String cipherText) throws Exception {
         return decrypt((String) null, cipherText);
     }
@@ -93,6 +96,7 @@ public class ConfigTools {
         }
     }
 
+    /** 本方法向 decrypt 等本类调用点返回 PublicKey。 */
     public static PublicKey getPublicKey(String publicKeyText) {
         if (publicKeyText == null || publicKeyText.length() == 0) {
             publicKeyText = ConfigTools.DEFAULT_PUBLIC_KEY_STRING;
@@ -136,6 +140,7 @@ public class ConfigTools {
         }
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String decrypt(PublicKey publicKey, String cipherText)
             throws Exception {
         Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
@@ -161,10 +166,12 @@ public class ConfigTools {
         return new String(plainBytes);
     }
 
+    /** 复用同名重载，实际传入 (String) null, plainText。 */
     public static String encrypt(String plainText) throws Exception {
         return encrypt((String) null, plainText);
     }
 
+    /** 本方法向 run 等本类调用点返回 String。 */
     public static String encrypt(String key, String plainText) throws Exception {
         if (key == null) {
             key = DEFAULT_PRIVATE_KEY_STRING;
@@ -174,6 +181,7 @@ public class ConfigTools {
         return encrypt(keyBytes, plainText);
     }
 
+    /** 本方法向 run 等本类调用点返回 String。 */
     public static String encrypt(byte[] keyBytes, String plainText)
             throws Exception {
         PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
@@ -197,6 +205,7 @@ public class ConfigTools {
         return encryptedString;
     }
 
+    /** 本方法向 genKeyPair 等本类调用点返回 byte[][]。 */
     public static byte[][] genKeyPairBytes(int keySize)
             throws NoSuchAlgorithmException, NoSuchProviderException {
         byte[][] keyPairBytes = new byte[2][];
@@ -211,6 +220,7 @@ public class ConfigTools {
         return keyPairBytes;
     }
 
+    /** 本方法向 run 等本类调用点返回 String[]。 */
     public static String[] genKeyPair(int keySize)
             throws NoSuchAlgorithmException, NoSuchProviderException {
         byte[][] keyPairBytes = genKeyPairBytes(keySize);

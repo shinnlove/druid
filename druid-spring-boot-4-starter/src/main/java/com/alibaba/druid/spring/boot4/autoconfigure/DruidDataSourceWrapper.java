@@ -25,6 +25,8 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceProperties;
 import java.util.List;
 
 /**
+ * Spring Boot 属性绑定与连接池之间的适配层。afterPropertiesSet 用通用数据源配置补齐缺项，再触发池初始化。
+ *
  * @author lihengming [89921218@qq.com]
  */
 @ConfigurationProperties("spring.datasource.druid")
@@ -32,6 +34,7 @@ public class DruidDataSourceWrapper extends DruidDataSource implements Initializ
     @Autowired
     private DataSourceProperties basicProperties;
 
+    /** 在 Spring 属性绑定完成后，用通用 DataSourceProperties 补上未显式填写的配置，再触发 DruidDataSource.init。 */
     @Override
     public void afterPropertiesSet() throws Exception {
         //if not found prefix 'spring.datasource.druid' jdbc properties ,'spring.datasource' prefix jdbc properties will be used.
@@ -51,6 +54,7 @@ public class DruidDataSourceWrapper extends DruidDataSource implements Initializ
         init();
     }
 
+    /** 将 Spring 容器注入的 Filter Bean 追加到当前数据源过滤器列表，随后的物理连接与 JDBC 操作可以进入该链。 */
     @Autowired(required = false)
     public void autoAddFilters(List<Filter> filters) {
         super.filters.addAll(filters);

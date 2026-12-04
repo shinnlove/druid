@@ -21,13 +21,16 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE TOUCH 语法节点，保存分区定义。 */
 public class SQLAlterTableTouch extends SQLObjectImpl implements SQLAlterTableItem {
     private final List<SQLAssignItem> partition = new ArrayList<SQLAssignItem>(4);
 
+    /** 返回对象持有的 partition 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartition() {
         return partition;
     }
 
+    /** 将当前 SQLAlterTableTouch 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);

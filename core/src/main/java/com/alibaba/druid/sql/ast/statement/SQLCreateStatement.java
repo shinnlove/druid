@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.ast.statement;
 
 import com.alibaba.druid.sql.ast.SQLName;
 
+/** 通用 SQL 语法树中的 SQLCreateStatement 契约，调用方可通过 getName 操作相应节点。 */
 public interface SQLCreateStatement extends SQLDDLStatement {
     default SQLName getName() {
         return null;

@@ -17,6 +17,7 @@ package com.alibaba.druid.support.ibatis;
 
 import java.util.List;
 
+/** 暴露 SpringIbatisBeanTypeAutoProxyCreator 的 JMX 管理契约。可从 getProxyBeanNames 查到具体可读属性或管理操作。 */
 public interface SpringIbatisBeanTypeAutoProxyCreatorMBean {
     List<String> getProxyBeanNames();
 }

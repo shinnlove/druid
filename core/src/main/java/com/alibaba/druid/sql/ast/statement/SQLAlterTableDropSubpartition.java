@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE DROP SUBPARTITION 语法节点，保存 partitionIds、subpartitionIds。 */
 public class SQLAlterTableDropSubpartition extends SQLObjectImpl implements SQLAlterTableItem {
     private List<SQLIntegerExpr> partitionIds = new ArrayList<SQLIntegerExpr>();
     private List<SQLIntegerExpr> subpartitionIds = new ArrayList<SQLIntegerExpr>();
@@ -29,6 +30,7 @@ public class SQLAlterTableDropSubpartition extends SQLObjectImpl implements SQLA
     public SQLAlterTableDropSubpartition() {
     }
 
+    /** 将当前 SQLAlterTableDropSubpartition 交给 SQLASTVisitor。访问器要求继续时，依次访问 partitionIds、subpartitionIds，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -38,18 +40,22 @@ public class SQLAlterTableDropSubpartition extends SQLObjectImpl implements SQLA
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 partitionIds 集合，调用方取得的是同一个容器引用。 */
     public List<SQLIntegerExpr> getPartitionIds() {
         return partitionIds;
     }
 
+    /** 将 partitionIds 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setPartitionIds(List<SQLIntegerExpr> partitionIds) {
         this.partitionIds = partitionIds;
     }
 
+    /** 返回对象持有的 subpartitionIds 集合，调用方取得的是同一个容器引用。 */
     public List<SQLIntegerExpr> getSubpartitionIds() {
         return subpartitionIds;
     }
 
+    /** 将 subpartitionIds 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setSubpartitionIds(List<SQLIntegerExpr> subpartitionIds) {
         this.subpartitionIds = subpartitionIds;
     }

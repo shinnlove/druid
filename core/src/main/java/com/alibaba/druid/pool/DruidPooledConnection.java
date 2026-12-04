@@ -38,6 +38,8 @@ import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 一次借用对业务代码可见的 JDBC 句柄。close 触发归还，recycle 最终解除当前句柄和 holder 的关联。下次借用可以取得同一个 holder，旧句柄的生命周期已经结束。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class DruidPooledConnection extends PoolableWrapper implements javax.sql.PooledConnection, Connection {
@@ -62,6 +64,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
     protected volatile int closing;
     protected FilterChain filterChain;
 
+    /** 初始化 DruidPooledConnection，保存 holder。 */
     public DruidPooledConnection(DruidConnectionHolder holder) {
         super(holder.getConnection());
 
@@ -73,14 +76,17 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         connectedTimeMillis = System.currentTimeMillis();
     }
 
+    /** 读取 connectedTimeMillis 时间（毫秒），结果来自当前对象的 connectedTimeMillis 字段。 */
     public long getConnectedTimeMillis() {
         return connectedTimeMillis;
     }
 
+    /** 向调用方提供当前对象持有的 Thread，底层引用保存在 ownerThread。 */
     public Thread getOwnerThread() {
         return ownerThread;
     }
 
+    /** 返回内部 connectStackTrace 数组的引用，读取时沿用当前数组的元素顺序。 */
     public StackTraceElement[] getConnectStackTrace() {
         return connectStackTrace;
     }
@@ -89,6 +95,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         this.connectStackTrace = connectStackTrace;
     }
 
+    /** 读取 connectedTimeNano 纳秒值，结果来自当前对象的 connectedTimeNano 字段。 */
     public long getConnectedTimeNano() {
         return connectedTimeNano;
     }
@@ -99,22 +106,27 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 更新 connectedTimeNano 纳秒值，后续读取使用当前字段 connectedTimeNano。 */
     public void setConnectedTimeNano(long connectedTimeNano) {
         this.connectedTimeNano = connectedTimeNano;
     }
 
+    /** 读取 traceEnable 开关，结果来自当前对象的 traceEnable 字段。 */
     public boolean isTraceEnable() {
         return traceEnable;
     }
 
+    /** 更新 traceEnable 开关，后续读取使用当前字段 traceEnable。 */
     public void setTraceEnable(boolean traceEnable) {
         this.traceEnable = traceEnable;
     }
 
+    /** 复用同名重载，实际传入 t, null。 */
     public SQLException handleException(Throwable t) throws SQLException {
         return handleException(t, null);
     }
 
+    /** 根据运行时类型分别处理 SQLException，对应分支可在此方法中定位。 */
     public SQLException handleException(Throwable t, String sql) throws SQLException {
         final DruidConnectionHolder holder = this.holder;
 
@@ -131,10 +143,12 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         throw new SQLException("Error", t);
     }
 
+    /** 由 holder.getDataSource 完成返回值计算。 */
     public boolean isOracle() {
         return holder.getDataSource().isOracle();
     }
 
+    /** 处理 closePoolableStatement 时通过 getStatementPool、clearResultSet 等与关联对象交互。 */
     public void closePoolableStatement(DruidPooledPreparedStatement stmt) throws SQLException {
         PreparedStatement rawStatement = stmt.stmt;
 
@@ -199,6 +213,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 向调用方提供当前对象持有的 DruidConnectionHolder，底层引用保存在 holder。 */
     public DruidConnectionHolder getConnectionHolder() {
         return holder;
     }
@@ -212,10 +227,12 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn;
     }
 
+    /** 复用同名重载，实际传入 null。 */
     public void disable() {
         disable(null);
     }
 
+    /** 处理 disable 时通过 clearStatementCache 与关联对象交互。 */
     public void disable(Throwable error) {
         if (this.holder != null) {
             this.holder.clearStatementCache();
@@ -228,10 +245,12 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         this.disableError = error;
     }
 
+    /** 读取 DruidPooledConnection 上保存的 disable 标志。 */
     public boolean isDisable() {
         return disable;
     }
 
+    /** 应用归还逻辑句柄的入口。检查重复关闭及跨线程关闭等情况，通知监听器，再经归还过滤器或直接进入 recycle。 */
     @Override
     public void close() throws SQLException {
         if (this.disable) {
@@ -287,6 +306,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         this.disable = true;
     }
 
+    /** 通过 lock 保护 syncClose 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void syncClose() throws SQLException {
         lock.lock();
         try {
@@ -326,6 +346,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 核对逻辑句柄可用性，非遗弃借用交回 holder 所属数据源。随后解除 holder、连接与事务引用，防止旧句柄继续指向已回池资源。 */
     public void recycle() throws SQLException {
         if (this.disable) {
             return;
@@ -339,10 +360,12 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
             return;
         }
 
+        // 正常归还由所属池负责，已标为遗弃的借用走自己的生命周期。
         if (!this.abandoned) {
             holder.dataSource.recycle(this);
         }
 
+        // 清理旧借用者的引用，物理连接仍可能通过 holder 服务下一个请求。
         this.holder = null;
         conn = null;
         transactionInfo = null;
@@ -351,6 +374,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
 
     // ////////////////////
 
+    /** 以 SQL、catalog 和 JDBC 方法类型构造缓存键。启用语句缓存时先在当前 holder 查找，再包装为本次借用专属的语句。 */
     @Override
     public PreparedStatement prepareStatement(String sql) throws SQLException {
         checkState();
@@ -382,11 +406,13 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return rtnVal;
     }
 
+    /** 本类 prepareStatement、prepareCall 会调用此方法，处理其中的 initStatement 步骤。 */
     private void initStatement(PreparedStatementHolder stmtHolder) throws SQLException {
         stmtHolder.incrementInUseCount();
         holder.getDataSource().initStatement(this, stmtHolder.statement);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareStatement。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency)
             throws SQLException {
@@ -421,6 +447,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return rtnVal;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareStatement。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency,
                                               int resultSetHoldability) throws SQLException {
@@ -456,6 +483,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return rtnVal;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareStatement。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int[] columnIndexes) throws SQLException {
         checkState();
@@ -487,6 +515,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return rtnVal;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareStatement。 */
     @Override
     public PreparedStatement prepareStatement(String sql, String[] columnNames) throws SQLException {
         checkState();
@@ -518,6 +547,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return rtnVal;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareStatement。 */
     @Override
     public PreparedStatement prepareStatement(String sql, int autoGeneratedKeys) throws SQLException {
         checkState();
@@ -551,6 +581,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
 
     // ////////////////////
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareCall。 */
     @Override
     public CallableStatement prepareCall(String sql) throws SQLException {
         checkState();
@@ -582,6 +613,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return rtnVal;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareCall。 */
     @Override
     public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency,
                                          int resultSetHoldability) throws SQLException {
@@ -617,6 +649,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return rtnVal;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 prepareCall。 */
     @Override
     public CallableStatement prepareCall(String sql, int resultSetType, int resultSetConcurrency) throws SQLException {
         checkState();
@@ -651,6 +684,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
 
     // ////////////////////
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createStatement。 */
     @Override
     public Statement createStatement() throws SQLException {
         checkState();
@@ -670,6 +704,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return poolableStatement;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createStatement。 */
     @Override
     public Statement createStatement(int resultSetType, int resultSetConcurrency, int resultSetHoldability)
             throws SQLException {
@@ -690,6 +725,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return poolableStatement;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createStatement。 */
     @Override
     public Statement createStatement(int resultSetType, int resultSetConcurrency) throws SQLException {
         checkState();
@@ -709,6 +745,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return poolableStatement;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 nativeSQL。 */
     @Override
     public String nativeSQL(String sql) throws SQLException {
         checkState();
@@ -716,6 +753,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.nativeSQL(sql);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setAutoCommit。 */
     @Override
     public void setAutoCommit(boolean autoCommit) throws SQLException {
         checkState();
@@ -737,6 +775,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 处理 transactionRecord 时通过 setLastExecTimeMillis、getDataSource 等与关联对象交互。 */
     protected void transactionRecord(String sql) throws SQLException {
         if (holder != null) {
             holder.setLastExecTimeMillis(System.currentTimeMillis());
@@ -756,6 +795,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getAutoCommit。 */
     @Override
     public boolean getAutoCommit() throws SQLException {
         checkState();
@@ -763,6 +803,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getAutoCommit();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 commit。 */
     @Override
     public void commit() throws SQLException {
         checkState();
@@ -779,16 +820,19 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 向调用方提供当前对象持有的 TransactionInfo，底层引用保存在 transactionInfo。 */
     public TransactionInfo getTransactionInfo() {
         return transactionInfo;
     }
 
+    /** 本类 getConnection、getMetaData 等会调用此方法，处理其中的 createTransactionInfo 步骤。 */
     protected void createTransactionInfo() {
         DruidAbstractDataSource dataSource = holder.getDataSource();
         dataSource.incrementStartTransactionCount();
         transactionInfo = new TransactionInfo(dataSource.createTransactionId());
     }
 
+    /** 处理 rollback 时通过 getDataSource、incrementRollbackCount 与关联对象交互。 */
     @Override
     public void rollback() throws SQLException {
         if (transactionInfo == null) {
@@ -811,6 +855,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setSavepoint。 */
     @Override
     public Savepoint setSavepoint(String name) throws SQLException {
         checkState();
@@ -823,6 +868,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 处理 rollback 时通过 getDataSource、incrementRollbackCount 与关联对象交互。 */
     @Override
     public void rollback(Savepoint savepoint) throws SQLException {
         if (holder == null) {
@@ -854,6 +900,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 releaseSavepoint。 */
     @Override
     public void releaseSavepoint(Savepoint savepoint) throws SQLException {
         checkState();
@@ -864,6 +911,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createClob。 */
     @Override
     public Clob createClob() throws SQLException {
         checkState();
@@ -881,10 +929,12 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return holder == null || closed || disable;
     }
 
+    /** 读取 DruidPooledConnection 上保存的 abandoned 标志。 */
     public boolean isAbandonded() {
         return this.abandoned;
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getMetaData。 */
     @Override
     public DatabaseMetaData getMetaData() throws SQLException {
         checkState();
@@ -896,6 +946,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getMetaData();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setReadOnly。 */
     @Override
     public void setReadOnly(boolean readOnly) throws SQLException {
         checkState();
@@ -916,6 +967,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         holder.setUnderlyingReadOnly(readOnly);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 isReadOnly。 */
     @Override
     public boolean isReadOnly() throws SQLException {
         checkState();
@@ -923,6 +975,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.isReadOnly();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setCatalog。 */
     @Override
     public void setCatalog(String catalog) throws SQLException {
         checkState();
@@ -934,6 +987,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getCatalog。 */
     @Override
     public String getCatalog() throws SQLException {
         checkState();
@@ -941,6 +995,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getCatalog();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setTransactionIsolation。 */
     @Override
     public void setTransactionIsolation(int level) throws SQLException {
         checkState();
@@ -960,6 +1015,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         holder.setUnderlyingTransactionIsolation(level);
     }
 
+    /** 处理 getTransactionIsolation 时通过 getUnderlyingTransactionIsolation 与关联对象交互。 */
     @Override
     public int getTransactionIsolation() throws SQLException {
         checkState();
@@ -967,6 +1023,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return holder.getUnderlyingTransactionIsolation();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getWarnings。 */
     @Override
     public SQLWarning getWarnings() throws SQLException {
         checkState();
@@ -974,6 +1031,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getWarnings();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 clearWarnings。 */
     @Override
     public void clearWarnings() throws SQLException {
         checkState();
@@ -984,6 +1042,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getTypeMap。 */
     @Override
     public Map<String, Class<?>> getTypeMap() throws SQLException {
         checkState();
@@ -991,6 +1050,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getTypeMap();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setTypeMap。 */
     @Override
     public void setTypeMap(Map<String, Class<?>> map) throws SQLException {
         checkState();
@@ -998,6 +1058,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         conn.setTypeMap(map);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setHoldability。 */
     @Override
     public void setHoldability(int holdability) throws SQLException {
         checkState();
@@ -1013,6 +1074,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         holder.setUnderlyingHoldability(holdability);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getHoldability。 */
     @Override
     public int getHoldability() throws SQLException {
         checkState();
@@ -1024,6 +1086,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getHoldability();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 setSavepoint。 */
     @Override
     public Savepoint setSavepoint() throws SQLException {
         checkState();
@@ -1036,6 +1099,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createBlob。 */
     @Override
     public Blob createBlob() throws SQLException {
         checkState();
@@ -1043,6 +1107,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.createBlob();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createNClob。 */
     @Override
     public NClob createNClob() throws SQLException {
         checkState();
@@ -1050,6 +1115,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.createNClob();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createSQLXML。 */
     @Override
     public SQLXML createSQLXML() throws SQLException {
         checkState();
@@ -1057,6 +1123,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.createSQLXML();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 isValid。 */
     @Override
     public boolean isValid(int timeout) throws SQLException {
         checkState();
@@ -1082,6 +1149,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         conn.setClientInfo(properties);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getClientInfo。 */
     @Override
     public String getClientInfo(String name) throws SQLException {
         checkState();
@@ -1089,6 +1157,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getClientInfo(name);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 getClientInfo。 */
     @Override
     public Properties getClientInfo() throws SQLException {
         checkState();
@@ -1096,6 +1165,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.getClientInfo();
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createArrayOf。 */
     @Override
     public Array createArrayOf(String typeName, Object[] elements) throws SQLException {
         checkState();
@@ -1103,6 +1173,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.createArrayOf(typeName, elements);
     }
 
+    /** 先检查当前池化句柄的状态，再调用底层 JDBC 对象的 createStruct。 */
     @Override
     public Struct createStruct(String typeName, Object[] attributes) throws SQLException {
         checkState();
@@ -1110,6 +1181,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         return conn.createStruct(typeName, attributes);
     }
 
+    /** 处理 addConnectionEventListener 时通过 getConnectionEventListeners 与关联对象交互。 */
     @Override
     public void addConnectionEventListener(ConnectionEventListener listener) {
         if (holder == null) {
@@ -1119,6 +1191,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         holder.getConnectionEventListeners().add(listener);
     }
 
+    /** 处理 removeConnectionEventListener 时通过 getConnectionEventListeners 与关联对象交互。 */
     @Override
     public void removeConnectionEventListener(ConnectionEventListener listener) {
         if (holder == null) {
@@ -1128,6 +1201,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         holder.getConnectionEventListeners().remove(listener);
     }
 
+    /** 处理 addStatementEventListener 时通过 getStatementEventListeners 与关联对象交互。 */
     @Override
     public void addStatementEventListener(StatementEventListener listener) {
         if (holder == null) {
@@ -1137,6 +1211,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         holder.getStatementEventListeners().add(listener);
     }
 
+    /** 处理 removeStatementEventListener 时通过 getStatementEventListeners 与关联对象交互。 */
     @Override
     public void removeStatementEventListener(StatementEventListener listener) {
         if (holder == null) {
@@ -1146,10 +1221,12 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         holder.getStatementEventListeners().remove(listener);
     }
 
+    /** 向调用方提供当前对象持有的 Throwable，底层引用保存在 disableError。 */
     public Throwable getDisableError() {
         return disableError;
     }
 
+    /** 通过 lock 保护 checkState 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void checkState() throws SQLException {
         final boolean asyncCloseEnabled;
         if (holder != null) {
@@ -1170,6 +1247,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 本类 checkState 会调用此方法，处理其中的 checkStateInternal 步骤。 */
     private void checkStateInternal() throws SQLException {
         if (closed) {
             if (disableError != null) {
@@ -1204,6 +1282,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 处理 setSchema 时通过 getDbType、clearStatementCache 与关联对象交互。 */
     public void setSchema(String schema) throws SQLException {
         if (JdbcUtils.isMysqlDbType(holder.dataSource.getDbType())) {
             if (holder.initSchema == null) {
@@ -1218,18 +1297,22 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         conn.setSchema(schema);
     }
 
+    /** 通过内部 conn 转发 getSchema，保持底层 JDBC 对象的行为。 */
     public String getSchema() throws SQLException {
         return conn.getSchema();
     }
 
+    /** 通过内部 conn 转发 abort，保持底层 JDBC 对象的行为。 */
     public void abort(Executor executor) throws SQLException {
         conn.abort(executor);
     }
 
+    /** 通过内部 conn 转发 setNetworkTimeout，保持底层 JDBC 对象的行为。 */
     public void setNetworkTimeout(Executor executor, int milliseconds) throws SQLException {
         conn.setNetworkTimeout(executor, milliseconds);
     }
 
+    /** 通过内部 conn 转发 getNetworkTimeout，保持底层 JDBC 对象的行为。 */
     public int getNetworkTimeout() throws SQLException {
         return conn.getNetworkTimeout();
     }
@@ -1253,6 +1336,7 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
         }
     }
 
+    /** 读取 DruidPooledConnection 上保存的 running 标志。 */
     boolean isRunning() {
         return running;
     }
@@ -1262,6 +1346,8 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
     }
 
     /**
+     * 由 this.holder.getCreateNanoSpan 完成返回值计算。
+     *
      * @since 1.0.17
      */
     public long getPhysicalConnectNanoSpan() {
@@ -1269,6 +1355,8 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
     }
 
     /**
+     * 由 this.holder.getUseCount 完成返回值计算。
+     *
      * @since 1.0.17
      */
     public long getPhysicalConnectionUsedCount() {
@@ -1276,6 +1364,8 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
     }
 
     /**
+     * 由 this.holder.getLastNotEmptyWaitNanos 完成返回值计算。
+     *
      * @since 1.0.17
      */
     public long getConnectNotEmptyWaitNanos() {
@@ -1283,6 +1373,8 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
     }
 
     /**
+     * 读取保存在 this.holder.variables 的 Map&lt;String, Object&gt; 值。
+     *
      * @since 1.0.28
      */
     public Map<String, Object> getVariables() {
@@ -1290,6 +1382,8 @@ public class DruidPooledConnection extends PoolableWrapper implements javax.sql.
     }
 
     /**
+     * 读取保存在 this.holder.globalVariables 的 Map&lt;String, Object&gt; 值。
+     *
      * @since 1.0.28
      */
     public Map<String, Object> getGloablVariables() {

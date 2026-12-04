@@ -16,6 +16,8 @@
 package com.alibaba.druid.pool.ha.node;
 
 /**
+ * 列出 NodeEventTypeEnum 的取值，包括 ADD、DELETE。
+ *
  * Enum that specifies the type of a NodeEvent.
  *
  * @author DigitalSonic

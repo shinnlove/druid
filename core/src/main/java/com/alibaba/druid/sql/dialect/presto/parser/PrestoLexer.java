@@ -14,6 +14,7 @@ import java.util.Map;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.AsDatabase;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.SQLDateExpr;
 
+/** 为 presto 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class PrestoLexer extends Lexer {
     static final Keywords PRESTO_KEYWORDS;
     static final DialectFeature PRESTO_FEATURE = new DialectFeature(
@@ -46,6 +47,7 @@ public class PrestoLexer extends Lexer {
         PRESTO_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 PRESTO_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return PRESTO_KEYWORDS;
@@ -58,6 +60,7 @@ public class PrestoLexer extends Lexer {
         }
     }
 
+    /** 以 input, DbType.presto, features 委托给同类构造入口，复用其初始化逻辑。 */
     public PrestoLexer(String input, SQLParserFeature... features) {
         this(input, DbType.presto, features);
     }

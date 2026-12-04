@@ -13,6 +13,7 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.SQLSelectListCache;
 import com.alibaba.druid.sql.parser.Token;
 
+/** 从词法输入构建 doris 方言的查询节点。实现继承 StarRocksSelectParser，重点读方言覆盖的解析入口。 */
 public class DorisSelectParser
         extends StarRocksSelectParser {
     public DorisSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
@@ -20,10 +21,12 @@ public class DorisSelectParser
         dbType = DbType.doris;
     }
 
+    /** 构造 DorisExprParser 时会创建 DorisExprParser。 */
     protected DorisExprParser createExprParser() {
         return new DorisExprParser(lexer);
     }
 
+    /** 解析 BEFORE SELECT LIST 时识别 DISTINCT、DISTINCTROW、ALL 等词法标记。 */
     @Override
     protected void parseBeforeSelectList(SQLSelectQueryBlock queryBlock) {
         if (lexer.token() == Token.DISTINCT) {
@@ -42,6 +45,7 @@ public class DorisSelectParser
         }
     }
 
+    /** 解析 AFTER TABLE SOURCE REST 时识别 PARTITION、LPAREN、COMMA 等词法标记，本分支构造 SQLTableSampling。 */
     @Override
     public void parseAfterTableSourceRest(SQLTableSource tableSource) {
         if (tableSource instanceof DorisExprTableSource) {
@@ -81,6 +85,7 @@ public class DorisSelectParser
 
         }
     }
+    /** 返回 DorisExprTableSource 实例，供调用方继续使用。 */
     @Override
     protected SQLExprTableSource getTableSource() {
         return new DorisExprTableSource();

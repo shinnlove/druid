@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE ADD COLUMN 语法节点，保存列清单、firstColumn、afterColumn 等。 */
 public class SQLAlterTableAddColumn extends SQLObjectImpl implements SQLAlterTableItem {
     private final List<SQLColumnDefinition> columns = new ArrayList<SQLColumnDefinition>();
 
@@ -36,6 +37,7 @@ public class SQLAlterTableAddColumn extends SQLObjectImpl implements SQLAlterTab
     public SQLAlterTableAddColumn() {
     }
 
+    /** 将当前 SQLAlterTableAddColumn 交给 SQLASTVisitor。访问器要求继续时，依次访问列清单，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -44,18 +46,22 @@ public class SQLAlterTableAddColumn extends SQLObjectImpl implements SQLAlterTab
         visitor.endVisit(this);
     }
 
+    /** 读取 IF NOT EXISTS 标志，结果来自当前对象的 ifNotExists 字段。 */
     public boolean isIfNotExists() {
         return ifNotExists;
     }
 
+    /** 更新 IF NOT EXISTS 标志，后续读取使用当前字段 ifNotExists。 */
     public void setIfNotExists(boolean ifNotExists) {
         this.ifNotExists = ifNotExists;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLColumnDefinition> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLAlterTableAddColumn，使其能回溯所属语法结构。 */
     public void addColumn(SQLColumnDefinition column) {
         if (column != null) {
             column.setParent(this);
@@ -63,30 +69,37 @@ public class SQLAlterTableAddColumn extends SQLObjectImpl implements SQLAlterTab
         this.columns.add(column);
     }
 
+    /** 取得 firstColumn 对应的 SQLName 子结构。 */
     public SQLName getFirstColumn() {
         return firstColumn;
     }
 
+    /** 把传入的 SQLName 直接保存为 firstColumn。 */
     public void setFirstColumn(SQLName first) {
         this.firstColumn = first;
     }
 
+    /** 读取 SQLAlterTableAddColumn 上保存的 first 标志。 */
     public boolean isFirst() {
         return first;
     }
 
+    /** 将 first 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setFirst(boolean first) {
         this.first = first;
     }
 
+    /** 取得 afterColumn 对应的 SQLName 子结构。 */
     public SQLName getAfterColumn() {
         return afterColumn;
     }
 
+    /** 把传入的 SQLName 直接保存为 afterColumn。 */
     public void setAfterColumn(SQLName after) {
         this.afterColumn = after;
     }
 
+    /** 读取 SQLAlterTableAddColumn 上保存的 restrict 标志。 */
     public Boolean getRestrict() {
         return restrict;
     }
@@ -98,14 +111,17 @@ public class SQLAlterTableAddColumn extends SQLObjectImpl implements SQLAlterTab
         return restrict;
     }
 
+    /** 将 restrict 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setRestrict(boolean restrict) {
         this.restrict = restrict;
     }
 
+    /** 读取级联标志，结果来自当前对象的 cascade 字段。 */
     public boolean isCascade() {
         return cascade;
     }
 
+    /** 更新级联标志，后续读取使用当前字段 cascade。 */
     public void setCascade(boolean cascade) {
         this.cascade = cascade;
     }

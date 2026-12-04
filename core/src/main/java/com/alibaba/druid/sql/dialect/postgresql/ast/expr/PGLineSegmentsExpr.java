@@ -23,9 +23,11 @@ import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** postgresql 方言的 LINE SEGMENTS 表达式节点，保存值。 */
 public class PGLineSegmentsExpr extends PGExprImpl implements SQLReplaceable {
     private SQLExpr value;
 
+    /** 构造 PGLineSegmentsExpr 的副本，值使用各自的 clone 复制。 */
     public PGLineSegmentsExpr clone() {
         PGLineSegmentsExpr x = new PGLineSegmentsExpr();
         if (value != null) {
@@ -34,14 +36,17 @@ public class PGLineSegmentsExpr extends PGExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() {
         return value;
     }
 
+    /** 把传入的 SQLExpr 直接保存为值。 */
     public void setValue(SQLExpr value) {
         this.value = value;
     }
 
+    /** 将当前 PGLineSegmentsExpr 交给 PGASTVisitor。访问器要求继续时，依次访问值，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -50,11 +55,13 @@ public class PGLineSegmentsExpr extends PGExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露值，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(value);
     }
 
+    /** 按值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -63,6 +70,7 @@ public class PGLineSegmentsExpr extends PGExprImpl implements SQLReplaceable {
         return result;
     }
 
+    /** 按原子节点引用定位可替换项，可更新值。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.value == expr) {
@@ -73,6 +81,7 @@ public class PGLineSegmentsExpr extends PGExprImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 比较节点时使用值。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

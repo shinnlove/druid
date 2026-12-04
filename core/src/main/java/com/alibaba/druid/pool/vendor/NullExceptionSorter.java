@@ -20,9 +20,11 @@ import com.alibaba.druid.pool.ExceptionSorter;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/** 实现 Null 的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。 */
 public class NullExceptionSorter implements ExceptionSorter {
     private static final NullExceptionSorter instance = new NullExceptionSorter();
 
+    /** 向调用方提供当前对象持有的 NullExceptionSorter，底层引用保存在 instance。 */
     public static final NullExceptionSorter getInstance() {
         return instance;
     }

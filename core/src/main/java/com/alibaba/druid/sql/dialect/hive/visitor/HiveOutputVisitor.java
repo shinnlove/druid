@@ -40,23 +40,31 @@ import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 import java.util.List;
 import java.util.Map;
 
+/** 将 hive 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVisitor {
+    /** 构造时将 hive 方言传给父类作为解析或输出上下文。 */
     public HiveOutputVisitor(StringBuilder appender) {
         super(appender, DbType.hive, Hive.DIALECT);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, dialect。 */
     public HiveOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect) {
         super(appender, dbType, dialect);
     }
 
+    /** 构造时将 hive 方言传给父类作为解析或输出上下文。 */
     public HiveOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.hive, Hive.DIALECT, parameterized);
     }
 
+    /** 构造时将 hive 方言传给父类作为解析或输出上下文。 */
     public HiveOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect, boolean parameterized) {
         super(appender, DbType.hive, Hive.DIALECT, parameterized);
     }
 
+    /**
+     * 输出 HiveInsert 的 SQL 片段，涉及 beforeCommentsDirect、insertBeforeCommentsDirect、表来源等，此分支使用 INSERT OVERWRITE TABLE、INSERT INTO TABLE 等关键字。
+     */
     @Override
     public boolean visit(HiveInsert x) {
         if (x.hasBeforeComment()) {
@@ -114,10 +122,12 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 SQLExternalRecordFormat 的 SQL 片段。 */
     public boolean visit(SQLExternalRecordFormat x) {
         return hiveVisit(x);
     }
 
+    /** 输出 HiveMultiInsertStatement 的 SQL 片段，涉及 with、FROM 子句中的数据来源、子项列表，此分支使用 FROM 关键字。 */
     @Override
     public boolean visit(HiveMultiInsertStatement x) {
         SQLWithSubqueryClause with = x.getWith();
@@ -158,6 +168,9 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /**
+     * 输出 HiveInsertStatement 的 SQL 片段，涉及 beforeCommentsDirect、with、insertBeforeCommentsDirect 等，此分支使用 INSERT OVERWRITE TABLE、INSERT INTO TABLE 等关键字。
+     */
     public boolean visit(HiveInsertStatement x) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -225,6 +238,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 SQLMergeStatement.WhenUpdate 的 SQL 片段，涉及否定标志、WHERE 筛选条件、子项列表，此分支使用 WHEN、AND 等关键字。 */
     public boolean visit(SQLMergeStatement.WhenUpdate x) {
         print0(ucase ? "WHEN" : "when");
         if (x.isNot()) {
@@ -254,6 +268,9 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /**
+     * 输出 HiveCreateFunctionStatement 的 SQL 片段，涉及临时对象标志、名称节点、location 等，此分支使用 CREATE TEMPORARY FUNCTION、CREATE FUNCTION 等关键字。
+     */
     @Override
     public boolean visit(HiveCreateFunctionStatement x) {
         if (x.isTemporary()) {
@@ -305,6 +322,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 HiveLoadDataStatement 的 SQL 片段，涉及 local、inpath、overwrite 等，此分支使用 LOAD DATA、LOCAL 等关键字。 */
     @Override
     public boolean visit(HiveLoadDataStatement x) {
         print0(ucase ? "LOAD DATA " : "load data ");
@@ -332,6 +350,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 HiveMsckRepairStatement 的 SQL 片段，涉及 headHintsDirect、数据库名、表节点等，此分支使用 MSCK REPAIR 关键字。 */
     @Override
     public boolean visit(HiveMsckRepairStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -361,6 +380,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 SQLAlterTableExchangePartition 的 SQL 片段，涉及分区清单、表节点、validation。 */
     @Override
     public boolean visit(SQLAlterTableExchangePartition x) {
         print0(ucase ? "EXCHANGE PARTITION (" : "exchange partition (");
@@ -380,6 +400,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 SQLCreateIndexStatement 的 SQL 片段，涉及名称节点、表节点、子项列表等，此分支使用 CREATE、INDEX 等关键字。 */
     @Override
     public boolean visit(SQLCreateIndexStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -449,6 +470,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 SQLCharExpr 的 SQL 片段，涉及 beforeCommentsDirect、文本、afterCommentsDirect，此分支使用 NULL 关键字。 */
     public boolean visit(SQLCharExpr x, boolean parameterized) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -504,12 +526,14 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         return false;
     }
 
+    /** 输出 HiveAddJarStatement 的 SQL 片段，涉及 path，此分支使用 ADD JAR 关键字。 */
     public boolean visit(HiveAddJarStatement x) {
         print0(ucase ? "ADD JAR " : "add jar ");
         print0(x.getPath());
         return false;
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     @Override
     protected void printTableOptionsPrefix(SQLCreateTableStatement x) {
         println();
@@ -518,15 +542,18 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         println();
     }
 
+    /** 输出 HiveCreateTableStatement 的 SQL 片段。 */
     public boolean visit(HiveCreateTableStatement x) {
         return visit((SQLCreateTableStatement) x);
     }
+    /** 输出 SQLCreateTableStatement 的 SQL 片段。 */
     @Override
     public boolean visit(SQLCreateTableStatement x) {
         printCreateTable(x, true, true);
         return false;
     }
 
+    /** 将 CREATE、TABLE、IF NOT EXISTS 等 SQL 片段写入访问器的输出。 */
     protected void printCreateTable(SQLCreateTableStatement x, boolean printSelect,
                                     boolean printCommentAdvance) {
         final SQLObject parent = x.getParent();
@@ -577,6 +604,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         printSelectAs(x, printSelect);
     }
 
+    /** 将 USING 等 SQL 片段写入访问器的输出。 */
     protected void printUsing(HiveCreateTableStatement x) {
         SQLExpr using = x.getUsing();
         if (using != null) {
@@ -586,6 +614,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         }
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     protected void printSkewedBy(HiveCreateTableStatement x) {
         List<SQLExpr> skewedBy = x.getSkewedBy();
         if (!skewedBy.isEmpty()) {
@@ -606,6 +635,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         }
     }
 
+    /** 将 ROW FORMAT 等 SQL 片段写入访问器的输出。 */
     protected void printRowFormat(SQLCreateTableStatement x) {
         SQLExternalRecordFormat format = x.getRowFormat();
         SQLExpr storedBy = x.getStoredBy();
@@ -624,6 +654,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         }
     }
 
+    /** 按 HiveCreateTableStatement 等对象类型分派，相关处理可继续读 printSerdeProperties。 */
     protected void printStoredBy(SQLCreateTableStatement x) {
         SQLExpr storedBy = x.getStoredBy();
         if (storedBy != null) {
@@ -636,6 +667,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         }
     }
 
+    /** 将 STORED BY 等 SQL 片段写入访问器的输出。 */
     protected void printStoredBy(SQLExpr storedBy) {
         if (storedBy == null) {
             return;
@@ -661,6 +693,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         printExpr(storedBy, parameterized);
     }
 
+    /** 将 STORED AS 等 SQL 片段写入访问器的输出。 */
     protected void printStoredAs(SQLCreateTableStatement x) {
         SQLExpr storedAs = x.getStoredAs();
         if (storedAs != null) {
@@ -686,6 +719,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         }
     }
 
+    /** 将 LIKE、AS 等 SQL 片段写入访问器的输出。 */
     protected void printSelectAs(SQLCreateTableStatement x, boolean printSelect) {
         SQLSelect select = x.getSelect();
         if (printSelect && select != null) {
@@ -704,6 +738,7 @@ public class HiveOutputVisitor extends SQLASTOutputVisitor implements HiveASTVis
         // do nothing
     }
 
+    /** 访问过程中复用 print0、isPrettyFormat 处理本分支的数据。 */
     protected void printTableElementsWithComment(SQLCreateTableStatement x) {
         final List<SQLTableElement> tableElementList = x.getTableElementList();
         int size = tableElementList.size();

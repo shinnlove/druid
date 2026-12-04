@@ -15,15 +15,19 @@ import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 
 import java.util.List;
 
+/** 将 dm 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class DmOutputVisitor extends SQLASTOutputVisitor implements DmASTVisitor, OracleASTVisitor {
+    /** 构造时将 dm 方言传给父类作为解析或输出上下文。 */
     public DmOutputVisitor(StringBuilder appender) {
         super(appender, DbType.dm, Dm.DIALECT);
     }
 
+    /** 构造时将 dm 方言传给父类作为解析或输出上下文。 */
     public DmOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.dm, Dm.DIALECT, parameterized);
     }
 
+    /** 输出 FetchClause 的 SQL 片段，涉及选项、count，此分支使用 FETCH、FIRST 等关键字。 */
     @Override
     public boolean visit(FetchClause x) {
         print0(ucase ? "FETCH " : "fetch ");
@@ -37,6 +41,7 @@ public class DmOutputVisitor extends SQLASTOutputVisitor implements DmASTVisitor
         return false;
     }
 
+    /** 输出 ForClause 的 SQL 片段，涉及选项、of、noWait 等，此分支使用 FOR、UPDATE 等关键字。 */
     @Override
     public boolean visit(ForClause x) {
         print0(ucase ? "FOR " : "for ");
@@ -68,6 +73,7 @@ public class DmOutputVisitor extends SQLASTOutputVisitor implements DmASTVisitor
         return false;
     }
 
+    /** 输出 DmSelectQueryBlock 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、distionOption 等，此分支使用 SELECT、ALL 等关键字。 */
     @Override
     public boolean visit(DmSelectQueryBlock x) {
         if ((!isParameterized()) && isPrettyFormat() && x.hasBeforeComment()) {
@@ -164,6 +170,7 @@ public class DmOutputVisitor extends SQLASTOutputVisitor implements DmASTVisitor
         return false;
     }
 
+    /** 输出 DmDeleteStatement 的 SQL 片段，涉及表来源、别名、WHERE 筛选条件，此分支使用 DELETE、FROM 等关键字。 */
     @Override
     public boolean visit(DmDeleteStatement x) {
         print0(ucase ? "DELETE " : "delete ");
@@ -187,6 +194,7 @@ public class DmOutputVisitor extends SQLASTOutputVisitor implements DmASTVisitor
         return false;
     }
 
+    /** 输出 DmInsertStatement 的 SQL 片段，涉及表来源、列清单、valuesList 列表等，此分支使用 INSERT INTO、VALUES 关键字。 */
     @Override
     public boolean visit(DmInsertStatement x) {
         print0(ucase ? "INSERT INTO " : "insert into ");
@@ -218,6 +226,7 @@ public class DmOutputVisitor extends SQLASTOutputVisitor implements DmASTVisitor
         return false;
     }
 
+    /** 输出 DmUpdateStatement 的 SQL 片段，涉及表来源、子项列表、FROM 子句中的数据来源等，此分支使用 UPDATE、SET 等关键字。 */
     @Override
     public boolean visit(DmUpdateStatement x) {
         print0(ucase ? "UPDATE " : "update ");
@@ -258,16 +267,19 @@ public class DmOutputVisitor extends SQLASTOutputVisitor implements DmASTVisitor
         return false;
     }
 
+    /** 输出 DmSelectStatement 的 SQL 片段，涉及查询节点。 */
     @Override
     public boolean visit(DmSelectStatement x) {
         return visit(x.getSelect());
     }
 
+    /** 离开 DmSelectStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(DmSelectStatement x) {
     }
 
     // Oracle AST visitor default implementations for DM Oracle-compatibility
+    /** 输出 OracleSelectQueryBlock 的 SQL 片段。 */
     @Override
     public boolean visit(OracleSelectQueryBlock x) {
         return visit((SQLSelectQueryBlock) x);

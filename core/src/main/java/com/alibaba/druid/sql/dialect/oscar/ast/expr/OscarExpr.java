@@ -18,5 +18,6 @@ package com.alibaba.druid.sql.dialect.oscar.ast.expr;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.oscar.ast.OscarObject;
 
+/** oscar 方言语法树中的 OscarExpr 契约，用作语法节点的类型标记。 */
 public interface OscarExpr extends SQLExpr, OscarObject {
 }

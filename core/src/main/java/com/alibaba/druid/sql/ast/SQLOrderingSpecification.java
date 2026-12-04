@@ -15,12 +15,14 @@
  */
 package com.alibaba.druid.sql.ast;
 
+/** 列举通用 SQL 节点的 SQLOrderingSpecification 取值，包括 ASC、DESC。 */
 public enum SQLOrderingSpecification {
     ASC("ASC"), DESC("DESC");
 
     public final String name;
     public final String nameLCase;
 
+    /** 初始化 SQLOrderingSpecification，保存名称节点。 */
     private SQLOrderingSpecification(String name) {
         this.name = name;
         this.nameLCase = name.toLowerCase();

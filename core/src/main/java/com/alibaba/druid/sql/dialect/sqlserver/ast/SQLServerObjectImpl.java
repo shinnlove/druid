@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.dialect.sqlserver.ast;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.dialect.sqlserver.visitor.SQLServerASTVisitor;
 
+/** sqlserver 方言的 SERVER OBJECT 语法节点。 */
 public abstract class SQLServerObjectImpl extends SQLObjectImpl implements SQLServerObject {
     public SQLServerObjectImpl() {
     }

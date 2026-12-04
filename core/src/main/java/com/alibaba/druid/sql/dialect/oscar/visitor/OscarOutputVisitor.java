@@ -37,15 +37,19 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/** 将 oscar 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTVisitor, OracleASTVisitor {
+    /** 构造时将 oscar 方言传给父类作为解析或输出上下文。 */
     public OscarOutputVisitor(StringBuilder appender) {
     super(appender, DbType.oscar, Oscar.DIALECT);
     }
 
+    /** 构造时将 oscar 方言传给父类作为解析或输出上下文。 */
     public OscarOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.oscar, Oscar.DIALECT, parameterized);
     }
 
+    /** 输出 FetchClause 的 SQL 片段，涉及选项、count，此分支使用 FETCH、FIRST 等关键字。 */
     @Override
     public boolean visit(FetchClause x) {
         print0(ucase ? "FETCH " : "fetch ");
@@ -59,6 +63,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ForClause 的 SQL 片段，涉及选项、of、noWait 等，此分支使用 FOR、UPDATE 等关键字。 */
     @Override
     public boolean visit(ForClause x) {
         print0(ucase ? "FOR " : "for ");
@@ -87,6 +92,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OscarSelectQueryBlock 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、distionOption 等，此分支使用 SELECT、ALL 等关键字。 */
     public boolean visit(OscarSelectQueryBlock x) {
         if ((!isParameterized()) && isPrettyFormat() && x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -197,6 +203,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLTruncateStatement 的 SQL 片段，涉及 only、tableSources、restartIdentity 等，此分支使用 TRUNCATE TABLE、ONLY 关键字。 */
     @Override
     public boolean visit(SQLTruncateStatement x) {
         print0(ucase ? "TRUNCATE TABLE " : "truncate table ");
@@ -224,6 +231,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OscarDeleteStatement 的 SQL 片段，涉及 with、only、表名等，此分支使用 DELETE FROM、ONLY 等关键字。 */
     @Override
     public boolean visit(OscarDeleteStatement x) {
         if (x.getWith() != null) {
@@ -267,6 +275,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OscarInsertStatement 的 SQL 片段，涉及 with、表来源、列清单等，此分支使用 INSERT INTO、VALUES 等关键字。 */
     @Override
     public boolean visit(OscarInsertStatement x) {
         if (x.getWith() != null) {
@@ -341,11 +350,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OscarSelectStatement 的 SQL 片段。 */
     @Override
     public boolean visit(OscarSelectStatement x) {
         return visit((SQLSelectStatement) x);
     }
 
+    /** 输出 OscarUpdateStatement 的 SQL 片段，涉及 with、only、表来源等，此分支使用 UPDATE、ONLY 等关键字。 */
     @Override
     public boolean visit(OscarUpdateStatement x) {
         SQLWithSubqueryClause with = x.getWith();
@@ -398,6 +409,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OscarFunctionTableSource 的 SQL 片段，涉及表达式、别名、参数列表。 */
     @Override
     public boolean visit(OscarFunctionTableSource x) {
         x.getExpr().accept(this);
@@ -416,6 +428,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLBinaryExpr 的 SQL 片段，涉及文本。 */
     @Override
     public boolean visit(SQLBinaryExpr x) {
         print0(ucase ? "B'" : "b'");
@@ -425,6 +438,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OscarShowStatement 的 SQL 片段，涉及表达式，此分支使用 SHOW 关键字。 */
     @Override
     public boolean visit(OscarShowStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -432,6 +446,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLLimit 的 SQL 片段，涉及行数、偏移量，此分支使用 LIMIT 关键字。 */
     public boolean visit(SQLLimit x) {
         print0(ucase ? "LIMIT " : "limit ");
 
@@ -444,12 +459,14 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OscarStartTransactionStatement 的 SQL 片段，此分支使用 START TRANSACTION 关键字。 */
     @Override
     public boolean visit(OscarStartTransactionStatement x) {
         print0(ucase ? "START TRANSACTION" : "start transaction");
         return false;
     }
 
+    /** 输出 OscarConnectToStatement 的 SQL 片段，涉及目标节点，此分支使用 CONNECT TO 关键字。 */
     @Override
     public boolean visit(OscarConnectToStatement x) {
         print0(ucase ? "CONNECT TO " : "connect to ");
@@ -457,6 +474,9 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /**
+     * 输出 OscarCreateSchemaStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、模式名、authorization 等，此分支使用 CREATE SCHEMA、IF NOT EXISTS 等关键字。
+     */
     @Override
     public boolean visit(OscarCreateSchemaStatement x) {
         printUcase("CREATE SCHEMA ");
@@ -475,6 +495,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 离开 OscarDropSchemaStatement 时处理 IF EXISTS 标志、模式名。 */
     @Override
     public void endVisit(OscarDropSchemaStatement x) {
         printUcase("DROP SCHEMA ");
@@ -484,11 +505,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         x.getSchemaName().accept(this);
     }
 
+    /** 访问 OscarDropSchemaStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OscarDropSchemaStatement x) {
         return false;
     }
 
+    /** 输出 OscarAlterSchemaStatement 的 SQL 片段，涉及模式名、newName、newOwner，此分支使用 ALTER SCHEMA 关键字。 */
     @Override
     public boolean visit(OscarAlterSchemaStatement x) {
         printUcase("ALTER SCHEMA ");
@@ -504,6 +527,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLSetStatement 的 SQL 片段，涉及选项、子项列表，此分支使用 SET、TIME ZONE 关键字。 */
     @Override
     public boolean visit(SQLSetStatement x) {
         print0(ucase ? "SET " : "set ");
@@ -549,6 +573,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLCreateUserStatement 的 SQL 片段，涉及用户标识、口令，此分支使用 CREATE USER 关键字。 */
     @Override
     public boolean visit(SQLCreateUserStatement x) {
         print0(ucase ? "CREATE USER " : "create user ");
@@ -568,6 +593,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 print。 */
     protected void printGrantPrivileges(SQLGrantStatement x) {
         List<SQLPrivilegeItem> privileges = x.getPrivileges();
         int i = 0;
@@ -589,6 +615,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         }
     }
 
+    /** 输出 SQLGrantStatement 的 SQL 片段，涉及 resource、users、privileges，此分支使用 ALTER ROLE、CONNECT 等关键字。 */
     public boolean visit(SQLGrantStatement x) {
         if (x.getResource() == null) {
             print("ALTER ROLE ");
@@ -624,6 +651,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
     }
     /** **************************************************************************/
     // for oracle to postsql
+    // 输出 OracleSysdateExpr 的 SQL 片段，此分支使用 CURRENT_TIMESTAMP 关键字。
     /** **************************************************************************/
 
     public boolean visit(OracleSysdateExpr x) {
@@ -631,136 +659,163 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 访问 SQLExceptionStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLExceptionStatement x) {
         return false;
     }
 
+    /** 访问 SQLExceptionStatement.Item 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLExceptionStatement.Item x) {
         return false;
     }
 
+    /** 访问 OracleArgumentExpr 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleArgumentExpr x) {
         return false;
     }
 
+    /** 访问 OracleSetTransactionStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleSetTransactionStatement x) {
         return false;
     }
 
+    /** 访问 OracleExplainStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleExplainStatement x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableDropPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableDropPartition x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableTruncatePartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableTruncatePartition x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition.TableSpaceItem 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition.TableSpaceItem x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition.UpdateIndexesClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition.UpdateIndexesClause x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition.NestedTablePartitionSpec 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition.NestedTablePartitionSpec x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableModify 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableModify x) {
         return false;
     }
 
+    /** 访问 OracleCreateIndexStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleCreateIndexStatement x) {
         return false;
     }
 
+    /** 访问 OracleForStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleForStatement x) {
         return false;
     }
 
+    /** 访问 OracleFileSpecification 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleFileSpecification x) {
         return false;
     }
 
+    /** 访问 OracleAlterTablespaceAddDataFile 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTablespaceAddDataFile x) {
         return false;
     }
 
+    /** 访问 OracleAlterTablespaceStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTablespaceStatement x) {
         return false;
     }
 
+    /** 访问 OracleExitStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleExitStatement x) {
         return false;
     }
 
+    /** 访问 OracleContinueStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleContinueStatement x) {
         return false;
     }
 
+    /** 访问 OracleRaiseStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleRaiseStatement x) {
         return false;
     }
 
+    /** 访问 OracleCreateDatabaseDbLinkStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleCreateDatabaseDbLinkStatement x) {
         return false;
     }
 
+    /** 访问 OracleDropDbLinkStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleDropDbLinkStatement x) {
         return false;
     }
 
+    /** 访问 OracleDataTypeIntervalYear 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleDataTypeIntervalYear x) {
         return false;
     }
 
+    /** 访问 OracleDataTypeIntervalDay 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleDataTypeIntervalDay x) {
         return false;
     }
 
+    /** 访问 OracleUsingIndexClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleUsingIndexClause x) {
         return false;
     }
 
+    /** 访问 OracleLobStorageClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleLobStorageClause x) {
         return false;
     }
 
+    /** 输出 OracleSelectTableReference 的 SQL 片段，涉及 only、表达式、分区定义等。 */
     public boolean visit(OracleSelectTableReference x) {
         if (x.isOnly()) {
             print0(ucase ? "ONLY (" : "only (");
@@ -806,11 +861,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 访问 PartitionExtensionClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(PartitionExtensionClause x) {
         return false;
     }
 
+    /** 访问过程中复用 print0、printAndAccept 处理本分支的数据。 */
     private void printHints(List<SQLHint> hints) {
         if (hints.size() > 0) {
             print0("/*+ ");
@@ -819,6 +876,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         }
     }
 
+    /** 输出 OracleIntervalExpr 的 SQL 片段，涉及值、类型标记、精度等，此分支使用 INTERVAL 关键字。 */
     public boolean visit(OracleIntervalExpr x) {
         if (x.getValue() instanceof SQLLiteralExpr || x.getValue() instanceof SQLVariantRefExpr) {
             print0(ucase ? "INTERVAL " : "interval ");
@@ -851,6 +909,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleOuterExpr 的 SQL 片段，涉及表达式。 */
     @Override
     public boolean visit(OracleOuterExpr x) {
         x.getExpr().accept(this);
@@ -858,6 +917,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleBinaryFloatExpr 的 SQL 片段，涉及值。 */
     public boolean visit(OracleBinaryFloatExpr x) {
         if (x != null && x.getValue() != null) {
             print0(x.getValue().toString());
@@ -866,6 +926,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleBinaryDoubleExpr 的 SQL 片段，涉及值。 */
     public boolean visit(OracleBinaryDoubleExpr x) {
         if (x != null && x.getValue() != null) {
             print0(x.getValue().toString());
@@ -874,6 +935,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleIsSetExpr 的 SQL 片段，涉及 nestedTable。 */
     @Override
     public boolean visit(OracleIsSetExpr x) {
         x.getNestedTable().accept(this);
@@ -881,6 +943,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause.ReturnRowsClause 的 SQL 片段，涉及 all，此分支使用 RETURN ALL ROWS、RETURN UPDATED ROWS 关键字。 */
     @Override
     public boolean visit(ModelClause.ReturnRowsClause x) {
         if (x.isAll()) {
@@ -891,6 +954,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause.MainModelClause 的 SQL 片段，涉及 mainModelName、modelColumnClause、cellReferenceOptions 等。 */
     @Override
     public boolean visit(ModelClause.MainModelClause x) {
         if (x.getMainModelName() != null) {
@@ -912,6 +976,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause.ModelColumnClause 的 SQL 片段，涉及 queryPartitionClause、dimensionByColumns、measuresColumns。 */
     @Override
     public boolean visit(ModelClause.ModelColumnClause x) {
         if (x.getQueryPartitionClause() != null) {
@@ -930,6 +995,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause.QueryPartitionClause 的 SQL 片段，涉及 exprList 列表。 */
     @Override
     public boolean visit(ModelClause.QueryPartitionClause x) {
         print0(ucase ? "PARTITION BY (" : "partition by (");
@@ -938,6 +1004,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause.ModelColumn 的 SQL 片段，涉及表达式、别名。 */
     @Override
     public boolean visit(ModelClause.ModelColumn x) {
         x.getExpr().accept(this);
@@ -948,6 +1015,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause.ModelRulesClause 的 SQL 片段，涉及选项集合、iterate、until 等，此分支使用 RULES 关键字。 */
     @Override
     public boolean visit(ModelClause.ModelRulesClause x) {
         if (x.getOptions().size() > 0) {
@@ -977,6 +1045,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
 
     }
 
+    /** 输出 ModelClause.CellAssignmentItem 的 SQL 片段，涉及选项、cellAssignment、ORDER BY 排序子句等。 */
     @Override
     public boolean visit(ModelClause.CellAssignmentItem x) {
         if (x.getOption() != null) {
@@ -997,6 +1066,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause.CellAssignment 的 SQL 片段，涉及 measureColumn、conditions。 */
     @Override
     public boolean visit(ModelClause.CellAssignment x) {
         x.getMeasureColumn().accept(this);
@@ -1006,6 +1076,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 ModelClause 的 SQL 片段，涉及 cellReferenceOptions、returnRowsClause、referenceModelClauses 等，此分支使用 MODEL 关键字。 */
     @Override
     public boolean visit(ModelClause x) {
         print0(ucase ? "MODEL" : "model");
@@ -1032,6 +1103,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleReturningClause 的 SQL 片段，涉及子项列表、值列表，此分支使用 RETURNING 关键字。 */
     @Override
     public boolean visit(OracleReturningClause x) {
         print0(ucase ? "RETURNING " : "returning ");
@@ -1042,6 +1114,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleInsertStatement 的 SQL 片段，涉及提示列表、表来源、列清单等，此分支使用 INSERT、INTO 等关键字。 */
     @Override
     public boolean visit(OracleInsertStatement x) {
         //visit((SQLInsertStatement) x);
@@ -1083,6 +1156,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleMultiInsertStatement.InsertIntoClause 的 SQL 片段，涉及表来源、列清单、值列表等，此分支使用 INTO、VALUES 关键字。 */
     @Override
     public boolean visit(OracleMultiInsertStatement.InsertIntoClause x) {
         print0(ucase ? "INTO " : "into ");
@@ -1120,6 +1194,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleMultiInsertStatement 的 SQL 片段，涉及提示列表、选项、entries 等，此分支使用 INSERT 关键字。 */
     @Override
     public boolean visit(OracleMultiInsertStatement x) {
         print0(ucase ? "INSERT " : "insert ");
@@ -1146,6 +1221,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleMultiInsertStatement.ConditionalInsertClause 的 SQL 片段，涉及子项列表、elseItem，此分支使用 ELSE 关键字。 */
     @Override
     public boolean visit(OracleMultiInsertStatement.ConditionalInsertClause x) {
         for (int i = 0, size = x.getItems().size(); i < size; ++i) {
@@ -1170,6 +1246,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleMultiInsertStatement.ConditionalInsertClauseItem 的 SQL 片段，涉及 WHEN 条件、THEN 分支，此分支使用 WHEN 关键字。 */
     @Override
     public boolean visit(OracleMultiInsertStatement.ConditionalInsertClauseItem x) {
         print0(ucase ? "WHEN " : "when ");
@@ -1182,6 +1259,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleSelectQueryBlock 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、hintsSize 等，此分支使用 SELECT、ALL 等关键字。 */
     @Override
     public boolean visit(OracleSelectQueryBlock x) {
         if (isPrettyFormat() && x.hasBeforeComment()) {
@@ -1271,6 +1349,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleLockTableStatement 的 SQL 片段，涉及表节点、lockMode、noWait 等，此分支使用 LOCK TABLE、NOWAIT 等关键字。 */
     @Override
     public boolean visit(OracleLockTableStatement x) {
         print0(ucase ? "LOCK TABLE " : "lock table ");
@@ -1287,6 +1366,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleAlterSessionStatement 的 SQL 片段，涉及子项列表，此分支使用 ALTER SESSION SET 关键字。 */
     @Override
     public boolean visit(OracleAlterSessionStatement x) {
         print0(ucase ? "ALTER SESSION SET " : "alter session set ");
@@ -1294,6 +1374,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleRangeExpr 的 SQL 片段，涉及 lowBound、upBound。 */
     public boolean visit(OracleRangeExpr x) {
         x.getLowBound().accept(this);
         print0("..");
@@ -1301,11 +1382,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleCheck 的 SQL 片段。 */
     public boolean visit(OracleCheck x) {
         visit((SQLCheck) x);
         return false;
     }
 
+    /** 输出 OracleSupplementalIdKey 的 SQL 片段，涉及 all、primaryKey、唯一性约束等，此分支使用 ALL、PRIMARY KEY 等关键字。 */
     @Override
     public boolean visit(OracleSupplementalIdKey x) {
         print0(ucase ? "SUPPLEMENTAL LOG DATA (" : "supplemental log data (");
@@ -1353,6 +1436,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleSupplementalLogGrp 的 SQL 片段，涉及分组子句、列清单、always，此分支使用 SUPPLEMENTAL LOG GROUP 关键字。 */
     @Override
     public boolean visit(OracleSupplementalLogGrp x) {
         print0(ucase ? "SUPPLEMENTAL LOG GROUP " : "supplemental log group ");
@@ -1366,6 +1450,9 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /**
+     * 输出 OracleCreateTableStatement.Organization 的 SQL 片段，涉及类型标记、pctthreshold、pctfree 等，此分支使用 ORGANIZATION、PCTTHRESHOLD 等关键字。
+     */
     @Override
     public boolean visit(OracleCreateTableStatement.Organization x) {
         String type = x.getType();
@@ -1428,6 +1515,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleCreateTableStatement.OIDIndex 的 SQL 片段，涉及名称节点，此分支使用 OIDINDEX 关键字。 */
     @Override
     public boolean visit(OracleCreateTableStatement.OIDIndex x) {
         print0(ucase ? "OIDINDEX" : "oidindex");
@@ -1445,6 +1533,9 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /**
+     * 输出 OracleCreatePackageStatement 的 SQL 片段，涉及 orReplace、主体、名称节点等，此分支使用 CREATE OR REPLACE PACKAGE、CREATE PACKAGE 等关键字。
+     */
     @Override
     public boolean visit(OracleCreatePackageStatement x) {
         if (x.isOrReplace()) {
@@ -1485,6 +1576,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleExecuteImmediateStatement 的 SQL 片段，涉及 dynamicSql、INTO 目标、实参列表等，此分支使用 EXECUTE IMMEDIATE 关键字。 */
     @Override
     public boolean visit(OracleExecuteImmediateStatement x) {
         print0(ucase ? "EXECUTE IMMEDIATE " : "execute immediate ");
@@ -1510,6 +1602,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleTreatExpr 的 SQL 片段，涉及表达式、ref、类型标记，此分支使用 REF 关键字。 */
     @Override
     public boolean visit(OracleTreatExpr x) {
         print0(ucase ? "TREAT (" : "treat (");
@@ -1523,6 +1616,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleCreateSynonymStatement 的 SQL 片段，涉及 orReplace、public、名称节点等，此分支使用 CREATE OR REPLACE、CREATE 等关键字。 */
     @Override
     public boolean visit(OracleCreateSynonymStatement x) {
         if (x.isOrReplace()) {
@@ -1545,6 +1639,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleCreateTypeStatement 的 SQL 片段，涉及 orReplace、主体、名称节点等，此分支使用 CREATE OR REPLACE TYPE、CREATE TYPE 等关键字。 */
     @Override
     public boolean visit(OracleCreateTypeStatement x) {
         if (x.isOrReplace()) {
@@ -1651,6 +1746,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OraclePipeRowStatement 的 SQL 片段，涉及参数列表。 */
     @Override
     public boolean visit(OraclePipeRowStatement x) {
         print0(ucase ? "PIPE ROW(" : "pipe row(");
@@ -1659,11 +1755,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OraclePrimaryKey 的 SQL 片段。 */
     public boolean visit(OraclePrimaryKey x) {
         visit((SQLPrimaryKey) x);
         return false;
     }
 
+    /** 输出 OracleCreateTableStatement 的 SQL 片段，涉及 of、oidIndex、organization 等，此分支使用 OF、IN_MEMORY_METADATA 等关键字。 */
     @Override
     public boolean visit(OracleCreateTableStatement x) {
         printCreateTable(x, false);
@@ -1752,11 +1850,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 访问 OracleStorageClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleStorageClause x) {
         return false;
     }
 
+    /** 输出 OracleGotoStatement 的 SQL 片段，涉及 label，此分支使用 GOTO 关键字。 */
     @Override
     public boolean visit(OracleGotoStatement x) {
         print0(ucase ? "GOTO " : "GOTO ");
@@ -1764,6 +1864,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleLabelStatement 的 SQL 片段，涉及 label。 */
     @Override
     public boolean visit(OracleLabelStatement x) {
         print0("<<");
@@ -1772,6 +1873,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleAlterTriggerStatement 的 SQL 片段，涉及名称节点、compile、enable，此分支使用 ALTER TRIGGER、ENABLE 等关键字。 */
     @Override
     public boolean visit(OracleAlterTriggerStatement x) {
         print0(ucase ? "ALTER TRIGGER " : "alter trigger ");
@@ -1791,6 +1893,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleAlterSynonymStatement 的 SQL 片段，涉及名称节点、compile、enable，此分支使用 ALTER SYNONYM、ENABLE 等关键字。 */
     @Override
     public boolean visit(OracleAlterSynonymStatement x) {
         print0(ucase ? "ALTER SYNONYM " : "alter synonym ");
@@ -1810,6 +1913,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleAlterViewStatement 的 SQL 片段，涉及名称节点、compile、enable，此分支使用 ALTER VIEW、ENABLE 等关键字。 */
     @Override
     public boolean visit(OracleAlterViewStatement x) {
         print0(ucase ? "ALTER VIEW " : "alter view ");
@@ -1829,6 +1933,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleAlterTableMoveTablespace 的 SQL 片段，涉及名称节点。 */
     @Override
     public boolean visit(OracleAlterTableMoveTablespace x) {
         print0(ucase ? " MOVE TABLESPACE " : " move tablespace ");
@@ -1836,16 +1941,19 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleForeignKey 的 SQL 片段。 */
     public boolean visit(OracleForeignKey x) {
         visit((SQLForeignKeyImpl) x);
         return false;
     }
 
+    /** 输出 OracleUnique 的 SQL 片段。 */
     public boolean visit(OracleUnique x) {
         visit((SQLUnique) x);
         return false;
     }
 
+    /** 输出 OracleSelectSubqueryTableSource 的 SQL 片段，涉及查询节点、pivot、unpivot 等。 */
     public boolean visit(OracleSelectSubqueryTableSource x) {
         print('(');
         this.indentCount++;
@@ -1876,6 +1984,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLUnpivot 的 SQL 片段，涉及 nullsIncludeType、子项列表、pivotFor 等，此分支使用 UNPIVOT 关键字。 */
     @Override
     public boolean visit(SQLUnpivot x) {
         print0(ucase ? "UNPIVOT" : "unpivot");
@@ -1914,6 +2023,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleUpdateStatement 的 SQL 片段，涉及提示列表、only、表来源等，此分支使用 UPDATE、SET 等关键字。 */
     @Override
     public boolean visit(OracleUpdateStatement x) {
         print0(ucase ? "UPDATE " : "update ");
@@ -1962,6 +2072,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SampleClause 的 SQL 片段，涉及 block、percent、seedValue，此分支使用 SAMPLE、BLOCK 关键字。 */
     @Override
     public boolean visit(SampleClause x) {
         print0(ucase ? "SAMPLE " : "sample ");
@@ -1983,6 +2094,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleSelectJoin 的 SQL 片段，涉及左操作数、右操作数、连接方式等。 */
     public boolean visit(OracleSelectJoin x) {
         x.getLeft().accept(this);
         SQLTableSource right = x.getRight();
@@ -2034,6 +2146,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleSelectRestriction.CheckOption 的 SQL 片段，涉及约束，此分支使用 CHECK OPTION 关键字。 */
     @Override
     public boolean visit(OracleSelectRestriction.CheckOption x) {
         print0(ucase ? "CHECK OPTION" : "check option");
@@ -2045,6 +2158,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleSelectRestriction.ReadOnly 的 SQL 片段，涉及约束，此分支使用 READ ONLY 关键字。 */
     @Override
     public boolean visit(OracleSelectRestriction.ReadOnly x) {
         print0(ucase ? "READ ONLY" : "read only");
@@ -2056,10 +2170,12 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleDeleteStatement 的 SQL 片段。 */
     public boolean visit(OracleDeleteStatement x) {
         return visit((SQLDeleteStatement) x);
     }
 
+    /** 将 AS OF 等 SQL 片段写入访问器的输出。 */
     private void printFlashback(SQLExpr flashback) {
         if (flashback == null) {
             return;
@@ -2075,6 +2191,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         }
     }
 
+    /** 输出 OracleWithSubqueryEntry 的 SQL 片段，涉及别名、列清单、子查询等。 */
     public boolean visit(OracleWithSubqueryEntry x) {
         print0(x.getAlias());
 
@@ -2105,6 +2222,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SearchClause 的 SQL 片段，涉及类型标记、子项列表、orderingColumn，此分支使用 SEARCH 关键字。 */
     @Override
     public boolean visit(SearchClause x) {
         print0(ucase ? "SEARCH " : "search ");
@@ -2117,6 +2235,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 CycleClause 的 SQL 片段，涉及 aliases、mark、值等，此分支使用 CYCLE 关键字。 */
     @Override
     public boolean visit(CycleClause x) {
         print0(ucase ? "CYCLE " : "cycle ");
@@ -2131,6 +2250,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleAnalytic 的 SQL 片段，涉及分区子句、ORDER BY 排序子句、windowing，此分支使用 PARTITION BY 关键字。 */
     public boolean visit(OracleAnalytic x) {
         print0(ucase ? "(" : "(");
 
@@ -2164,6 +2284,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleAnalyticWindowing 的 SQL 片段，涉及类型标记、表达式。 */
     public boolean visit(OracleAnalyticWindowing x) {
         print0(x.getType().name().toUpperCase());
         print(' ');
@@ -2171,6 +2292,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleIsOfTypeExpr 的 SQL 片段，涉及表达式、types，此分支使用 ONLY 关键字。 */
     @Override
     public boolean visit(OracleIsOfTypeExpr x) {
         printExpr(x.getExpr());
@@ -2192,6 +2314,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 OracleRunStatement 的 SQL 片段，涉及表达式。 */
     @Override
     public boolean visit(OracleRunStatement x) {
         print0("@@");
@@ -2199,11 +2322,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 访问 OracleXmlColumnProperties 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleXmlColumnProperties x) {
         return false;
     }
 
+    /** 输出 SQLIfStatement.Else 的 SQL 片段，涉及语句列表，此分支使用 ELSE 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.Else x) {
         print0(ucase ? "ELSE" : "else");
@@ -2222,6 +2347,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLIfStatement.ElseIf 的 SQL 片段，涉及条件表达式、语句列表，此分支使用 ELSE IF 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.ElseIf x) {
         print0(ucase ? "ELSE IF " : "else if ");
@@ -2239,6 +2365,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLIfStatement 的 SQL 片段，涉及条件表达式、语句列表、elseIfList 列表等，此分支使用 IF、THEN 等关键字。 */
     @Override
     public boolean visit(SQLIfStatement x) {
         print0(ucase ? "IF " : "if ");
@@ -2276,6 +2403,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLCreateIndexStatement 的 SQL 片段，涉及类型标记、IF NOT EXISTS 标志、concurrently 等，此分支使用 CREATE、INDEX 关键字。 */
     @Override
     public boolean visit(SQLCreateIndexStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -2374,6 +2502,7 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 输出 SQLAlterTableAddColumn 的 SQL 片段，涉及列清单，此分支使用 ADD COLUMN 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddColumn x) {
         boolean odps = isOdps();
@@ -2382,11 +2511,13 @@ public class OscarOutputVisitor extends SQLASTOutputVisitor implements OscarASTV
         return false;
     }
 
+    /** 访问 OracleXmlColumnProperties.OracleXMLTypeStorage 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleXmlColumnProperties.OracleXMLTypeStorage x) {
         return false;
     }
 
+    /** 输出 SQLArrayDataType 的 SQL 片段，涉及 componentType、实参列表。 */
     public boolean visit(SQLArrayDataType x) {
         x.getComponentType().accept(this);
         print('[');

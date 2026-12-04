@@ -24,6 +24,7 @@ public class HiveUtils {
         return dataTypes.contains(table_lower);
     }
 
+    /** 由 Utils.loadFromFile 完成当前操作。 */
     public static void loadDataTypes(Set<String> dataTypes) {
         Utils.loadFromFile("META-INF/druid/parser/hive/builtin_datatypes", dataTypes);
     }

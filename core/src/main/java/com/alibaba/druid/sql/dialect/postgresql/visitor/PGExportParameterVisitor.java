@@ -28,12 +28,14 @@ import com.alibaba.druid.sql.visitor.ExportParameterVisitorUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 将 postgresql 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class PGExportParameterVisitor extends PGOutputVisitor implements ExportParameterVisitor {
     /**
      * true= if require parameterized sql output
      */
     private final boolean requireParameterizedOutput;
 
+    /** 初始化 PGExportParameterVisitor，保存参数列表、requireParameterizedOutput。 */
     public PGExportParameterVisitor(final List<Object> parameters,
                                     final StringBuilder appender,
                                     final boolean wantParameterizedOutput) {
@@ -42,22 +44,27 @@ public class PGExportParameterVisitor extends PGOutputVisitor implements ExportP
         this.requireParameterizedOutput = wantParameterizedOutput;
     }
 
+    /** 以 new ArrayList&lt;Object&gt;() 委托给同类构造入口，复用其初始化逻辑。 */
     public PGExportParameterVisitor() {
         this(new ArrayList<Object>());
     }
 
+    /** 以 parameters, new StringBuilder(), false 委托给同类构造入口，复用其初始化逻辑。 */
     public PGExportParameterVisitor(final List<Object> parameters) {
         this(parameters, new StringBuilder(), false);
     }
 
+    /** 以 new ArrayList&lt;Object&gt;(), appender, true 委托给同类构造入口，复用其初始化逻辑。 */
     public PGExportParameterVisitor(final StringBuilder appender) {
         this(new ArrayList<Object>(), appender, true);
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<Object> getParameters() {
         return parameters;
     }
 
+    /** 处理 SQLSelectItem 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLSelectItem x) {
         if (requireParameterizedOutput) {
@@ -66,6 +73,7 @@ public class PGExportParameterVisitor extends PGOutputVisitor implements ExportP
         return false;
     }
 
+    /** 处理 SQLOrderBy 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLOrderBy x) {
         if (requireParameterizedOutput) {
@@ -74,6 +82,7 @@ public class PGExportParameterVisitor extends PGOutputVisitor implements ExportP
         return false;
     }
 
+    /** 处理 SQLSelectGroupByClause 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(SQLSelectGroupByClause x) {
         if (requireParameterizedOutput) {
@@ -82,6 +91,7 @@ public class PGExportParameterVisitor extends PGOutputVisitor implements ExportP
         return false;
     }
 
+    /** 访问 SQLMethodInvokeExpr 时读取实参列表，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLMethodInvokeExpr x) {
         if (requireParameterizedOutput) {
@@ -92,6 +102,7 @@ public class PGExportParameterVisitor extends PGOutputVisitor implements ExportP
         return true;
     }
 
+    /** 访问 SQLInListExpr 时读取 targetList 列表，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLInListExpr x) {
         if (requireParameterizedOutput) {

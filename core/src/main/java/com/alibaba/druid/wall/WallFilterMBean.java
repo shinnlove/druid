@@ -18,6 +18,7 @@ package com.alibaba.druid.wall;
 import java.sql.SQLException;
 import java.util.Set;
 
+/** 暴露 WallFilter 的 JMX 管理契约。可从 getDbType、isLogViolation、setLogViolation 等查到具体可读属性或管理操作。 */
 public interface WallFilterMBean {
     String getDbType();
 

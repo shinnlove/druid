@@ -15,7 +15,9 @@
  */
 package com.alibaba.druid.sql.ast.statement;
 
+/** 通用 SQL 语法树中的 SQLAlterStatement 契约，调用方可通过 getDDLObjectType 操作相应节点。 */
 public interface SQLAlterStatement extends SQLDDLStatement {
+    /** 返回 DDLObjectType.OTHER 这一固定标识。 */
     default DDLObjectType getDDLObjectType() {
         return DDLObjectType.OTHER;
     }

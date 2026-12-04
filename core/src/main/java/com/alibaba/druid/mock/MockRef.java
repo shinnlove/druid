@@ -19,14 +19,17 @@ import java.sql.Ref;
 import java.sql.SQLException;
 import java.util.Map;
 
+/** 为测试或演示提供 MockRef，使上层可以在可控的 JDBC 调用环境中运行。对象持有 baseTypeName、object。 */
 public class MockRef implements Ref {
     private String baseTypeName;
     private Object object;
 
+    /** 将 baseTypeName 文本写入当前 MockRef 实例。 */
     public void setBaseTypeName(String baseTypeName) {
         this.baseTypeName = baseTypeName;
     }
 
+    /** 读取 MockRef 保存的 baseTypeName 字符串。 */
     @Override
     public String getBaseTypeName() throws SQLException {
         return baseTypeName;
@@ -42,6 +45,7 @@ public class MockRef implements Ref {
         return object;
     }
 
+    /** 用传入的 Object 替换当前 Object 属性引用。 */
     @Override
     public void setObject(Object value) throws SQLException {
         this.object = value;

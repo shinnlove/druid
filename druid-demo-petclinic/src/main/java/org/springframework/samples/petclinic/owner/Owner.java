@@ -64,30 +64,37 @@ public class Owner extends Person {
 	@OrderBy("name")
 	private List<Pet> pets = new ArrayList<>();
 
+	/** 读取保存在 this.address 的 String 值。 */
 	public String getAddress() {
 		return this.address;
 	}
 
+	/** 更新 address，同一字段也在 toString 中使用。 */
 	public void setAddress(String address) {
 		this.address = address;
 	}
 
+	/** 读取保存在 this.city 的 String 值。 */
 	public String getCity() {
 		return this.city;
 	}
 
+	/** 更新 city，同一字段也在 toString 中使用。 */
 	public void setCity(String city) {
 		this.city = city;
 	}
 
+	/** 读取保存在 this.telephone 的 String 值。 */
 	public String getTelephone() {
 		return this.telephone;
 	}
 
+	/** 更新 telephone，同一字段也在 toString 中使用。 */
 	public void setTelephone(String telephone) {
 		this.telephone = telephone;
 	}
 
+	/** 返回对象持有的 pets 集合，调用方取得的是同一个容器引用。 */
 	public List<Pet> getPets() {
 		return this.pets;
 	}
@@ -99,6 +106,8 @@ public class Owner extends Person {
 	}
 
 	/**
+	 * 复用同名重载，实际传入 name, false。
+	 *
 	 * Return the Pet with the given name, or null if none found for this Owner.
 	 * @param name to test
 	 * @return a pet if pet name is already in use
@@ -108,6 +117,8 @@ public class Owner extends Person {
 	}
 
 	/**
+	 * 本方法向 addVisit 等本类调用点返回 Pet。
+	 *
 	 * Return the Pet with the given id, or null if none found for this Owner.
 	 * @param id to test
 	 * @return a pet if pet id is already in use
@@ -143,6 +154,7 @@ public class Owner extends Person {
 		return null;
 	}
 
+	/** 返回 ToStringCreator 实例，供调用方继续使用。 */
 	@Override
 	public String toString() {
 		return new ToStringCreator(this).append("id", this.getId()).append("new", this.isNew())

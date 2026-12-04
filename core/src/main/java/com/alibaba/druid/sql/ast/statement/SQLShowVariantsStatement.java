@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 SHOW VARIANTS 语句节点，保存全局标志、会话标志、LIKE 匹配条件等。 */
 public class SQLShowVariantsStatement extends SQLStatementImpl implements SQLShowStatement {
     private boolean global;
     private boolean session;
@@ -26,38 +27,47 @@ public class SQLShowVariantsStatement extends SQLStatementImpl implements SQLSho
     private SQLExpr like;
     private SQLExpr where;
 
+    /** 读取全局标志，结果来自当前对象的 global 字段。 */
     public boolean isGlobal() {
         return global;
     }
 
+    /** 更新全局标志，后续读取使用当前字段 global。 */
     public void setGlobal(boolean global) {
         this.global = global;
     }
 
+    /** 读取会话标志，结果来自当前对象的 session 字段。 */
     public boolean isSession() {
         return session;
     }
 
+    /** 更新会话标志，后续读取使用当前字段 session。 */
     public void setSession(boolean session) {
         this.session = session;
     }
 
+    /** 取得 LIKE 匹配条件对应的 SQLExpr 子结构。 */
     public SQLExpr getLike() {
         return like;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 LIKE 匹配条件。 */
     public void setLike(SQLExpr like) {
         this.like = like;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 WHERE 筛选条件。 */
     public void setWhere(SQLExpr where) {
         this.where = where;
     }
 
+    /** 将当前 SQLShowVariantsStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问 LIKE 匹配条件、WHERE 筛选条件，最后回调 endVisit。 */
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, like);

@@ -19,7 +19,9 @@ import com.alibaba.druid.sql.ast.statement.SQLShowProcessListStatement;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** mysql 方言的 SHOW PROCESS LIST 语句节点。 */
 public class MySqlShowProcessListStatement extends SQLShowProcessListStatement implements MySqlShowStatement {
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof MySqlASTVisitor) {
             accept0((MySqlASTVisitor) visitor);
@@ -28,6 +30,7 @@ public class MySqlShowProcessListStatement extends SQLShowProcessListStatement i
         }
     }
 
+    /** 将当前 MySqlShowProcessListStatement 交给 MySqlASTVisitor，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);

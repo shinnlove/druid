@@ -25,16 +25,19 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** oracle 方言的 OUTER 表达式节点，保存表达式。 */
 public class OracleOuterExpr extends SQLExprImpl implements OracleExpr, SQLReplaceable {
     private SQLExpr expr;
 
     public OracleOuterExpr() {
     }
 
+    /** 初始化 OracleOuterExpr，保存表达式。 */
     public OracleOuterExpr(SQLExpr expr) {
         this.expr = expr;
     }
 
+    /** 构造 OracleOuterExpr 的副本，表达式使用各自的 clone 复制。 */
     public OracleOuterExpr clone() {
         OracleOuterExpr x = new OracleOuterExpr();
         if (expr != null) {
@@ -43,14 +46,17 @@ public class OracleOuterExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         return x;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 把传入的 SQLExpr 直接保存为表达式。 */
     public void setExpr(SQLExpr expr) {
         this.expr = expr;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {
@@ -60,6 +66,7 @@ public class OracleOuterExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         return false;
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof OracleASTVisitor) {
@@ -69,6 +76,7 @@ public class OracleOuterExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         }
     }
 
+    /** 将当前 OracleOuterExpr 交给 OracleASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.expr);
@@ -77,11 +85,13 @@ public class OracleOuterExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表达式，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.expr);
     }
 
+    /** 按表达式组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -90,6 +100,7 @@ public class OracleOuterExpr extends SQLExprImpl implements OracleExpr, SQLRepla
         return result;
     }
 
+    /** 比较节点时使用表达式。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

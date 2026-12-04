@@ -28,25 +28,30 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oscar 方言的 FUNCTION 表来源节点，保存参数列表。 */
 public class OscarFunctionTableSource extends SQLExprTableSource implements OscarObject {
     private final List<SQLParameter> parameters = new ArrayList<SQLParameter>();
 
     public OscarFunctionTableSource() {
     }
 
+    /** 初始化 OscarFunctionTableSource，保存表达式。 */
     public OscarFunctionTableSource(SQLExpr expr) {
         this.expr = expr;
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<SQLParameter> getParameters() {
         return parameters;
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         this.accept0((PGASTVisitor) visitor);
     }
 
+    /** 将当前 OscarFunctionTableSource 交给 OscarASTVisitor。访问器要求继续时，依次访问表达式、参数列表，最后回调 endVisit。 */
     public void accept0(OscarASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.expr);
@@ -55,6 +60,7 @@ public class OscarFunctionTableSource extends SQLExprTableSource implements Osca
         visitor.endVisit(this);
     }
 
+    /** 构造 OscarFunctionTableSource 的副本，flashback 使用各自的 clone 复制。 */
     @Override
     public PGFunctionTableSource clone() {
         PGFunctionTableSource x = new PGFunctionTableSource();

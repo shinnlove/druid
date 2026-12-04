@@ -24,6 +24,8 @@ package com.alibaba.druid.util;
  */
 public class Base64 {
     /**
+     * 复用同名重载，实际传入 a, false。
+     *
      * Translates the specified byte array into a Base64 string as per Preferences.put(byte[]).
      */
     public static String byteArrayToBase64(byte[] a) {
@@ -39,6 +41,7 @@ public class Base64 {
         return byteArrayToBase64(a, true);
     }
 
+    /** 本方法向 byteArrayToAltBase64 等本类调用点返回 String。 */
     private static String byteArrayToBase64(byte[] a, boolean alternate) {
         int aLen = a.length;
         int numFullGroups = aLen / 3;
@@ -100,6 +103,8 @@ public class Base64 {
             '3', '4', '5', '6', '7', '8', '9', '+', '?'};
 
     /**
+     * 复用同名重载，实际传入 s, false。
+     *
      * Translates the specified Base64 string (as per Preferences.get(byte[])) into a byte array.
      */
     public static byte[] base64ToByteArray(String s) {
@@ -113,6 +118,7 @@ public class Base64 {
         return base64ToByteArray(s, true);
     }
 
+    /** 本方法向 altBase64ToByteArray 等本类调用点返回 byte[]。 */
     private static byte[] base64ToByteArray(String s, boolean alternate) {
         byte[] alphaToInt = (alternate ? altBase64ToInt : base64ToInt);
         int sLen = s.length();
@@ -162,6 +168,8 @@ public class Base64 {
     }
 
     /**
+     * 本方法向 base64ToByteArray 等本类调用点返回 int。
+     *
      * Translates the specified character, which is assumed to be in the "Base 64 Alphabet" into its equivalent 6-bit
      * positive integer.
      *

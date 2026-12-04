@@ -24,6 +24,7 @@ import com.alibaba.druid.util.Utils;
 
 import java.math.BigDecimal;
 
+/** 通用 SQL 的 NUMBER 表达式节点，保存 chars。 */
 public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableExpr {
     public static final SQLDataType DATA_TYPE_NUMBER = new SQLDataTypeImpl("number");
 
@@ -36,22 +37,26 @@ public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableE
         super(new SQLDataTypeImpl(SQLDataType.Constants.NUMBER));
     }
 
+    /** 初始化 SQLNumberExpr，保存值。 */
     public SQLNumberExpr(Number number) {
         this();
         this.value = number;
     }
 
+    /** 初始化 SQLNumberExpr，保存 chars、父节点。 */
     public SQLNumberExpr(char[] chars, SQLObject parent) {
         this();
         this.chars = chars;
         this.parent = parent;
     }
 
+    /** 初始化 SQLNumberExpr，保存 chars。 */
     public SQLNumberExpr(char[] chars) {
         this();
         this.chars = chars;
     }
 
+    /** 本方法向 hashCode、equals 等本类调用点返回 Number。 */
     public Number getNumber() {
         if (chars != null && value == null) {
             boolean exp = false;
@@ -70,6 +75,7 @@ public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableE
         return getValue();
     }
 
+    /** 本方法向 getNumber 等本类调用点返回 Number。 */
     public Number getValue() {
         return (Number) value;
     }
@@ -87,11 +93,13 @@ public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableE
         }
     }
 
+    /** 将当前 SQLNumberExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 按数值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         Number number = getNumber();
@@ -102,6 +110,7 @@ public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableE
         return number.hashCode();
     }
 
+    /** 比较节点时使用值、getNumber。 */
     @Override
     public boolean equals(Object obj) {
         if (chars != null && value == null) {
@@ -122,6 +131,7 @@ public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableE
         return Utils.equals(getNumber(), other.getNumber());
     }
 
+    /** 构造 SQLNumberExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLNumberExpr clone() {
         SQLNumberExpr x = new SQLNumberExpr();
         x.chars = chars;
@@ -129,10 +139,12 @@ public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableE
         return x;
     }
 
+    /** 返回固定的 DATA_TYPE_NUMBER 标识，供调用方区分当前实现。 */
     public SQLDataType computeDataType() {
         return DATA_TYPE_NUMBER;
     }
 
+    /** 根据运行时类型分别处理 SQLNumberExpr，对应分支可在此方法中定位。 */
     public static boolean isZero(SQLExpr x) {
         if (x instanceof SQLNumberExpr) {
             Number number = ((SQLNumberExpr) x).getNumber();
@@ -146,6 +158,7 @@ public class SQLNumberExpr extends SQLNumericLiteralExpr implements SQLValuableE
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLNumberExpr，对应分支可在此方法中定位。 */
     public static boolean isOne(SQLExpr x) {
         if (x instanceof SQLNumberExpr) {
             Number number = ((SQLNumberExpr) x).getNumber();

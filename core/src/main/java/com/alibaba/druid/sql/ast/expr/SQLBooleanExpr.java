@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 BOOLEAN 表达式节点，保存值。 */
 public final class SQLBooleanExpr extends SQLTypeExpr {
     public static final SQLDataType DATA_TYPE = new SQLDataTypeImpl(SQLDataType.Constants.BOOLEAN);
 
@@ -31,6 +32,7 @@ public final class SQLBooleanExpr extends SQLTypeExpr {
         super(new SQLDataTypeImpl(SQLDataType.Constants.BOOLEAN));
     }
 
+    /** 初始化 SQLBooleanExpr，保存值。 */
     public SQLBooleanExpr(boolean value) {
         this();
         this.value = value;
@@ -40,14 +42,17 @@ public final class SQLBooleanExpr extends SQLTypeExpr {
         return getValue();
     }
 
+    /** 本方法向 getBooleanValue、output 等本类调用点返回 Boolean。 */
     public Boolean getValue() {
         return (Boolean) value;
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(boolean value) {
         this.value = value;
     }
 
+    /** 将当前 SQLBooleanExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
@@ -55,10 +60,12 @@ public final class SQLBooleanExpr extends SQLTypeExpr {
         visitor.endVisit(this);
     }
 
+    /** 由 buf.append 完成当前操作。 */
     public void output(StringBuilder buf) {
         buf.append(getValue() ? "true" : "false");
     }
 
+    /** 按本方法选取的相等性字段组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -67,6 +74,7 @@ public final class SQLBooleanExpr extends SQLTypeExpr {
         return result;
     }
 
+    /** 比较节点时使用值。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -85,15 +93,18 @@ public final class SQLBooleanExpr extends SQLTypeExpr {
         return true;
     }
 
+    /** 构造 SQLBooleanExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLBooleanExpr clone() {
         return new SQLBooleanExpr(getValue());
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List getChildren() {
         return Collections.emptyList();
     }
 
+    /** 列举通用 SQL 节点的 Type 取值，包括 ON_OFF。 */
     public static enum Type {
         ON_OFF
     }

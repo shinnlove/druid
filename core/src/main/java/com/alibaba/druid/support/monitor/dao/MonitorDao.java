@@ -28,6 +28,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+/** 定义 MonitorDao 的调用契约。从 saveSql、saveSqlWall、saveSpringMethod 等可定位实现端需要提供的操作。 */
 public interface MonitorDao {
     void saveSql(MonitorContext ctx, List<DruidDataSourceStatValue> statList);
 

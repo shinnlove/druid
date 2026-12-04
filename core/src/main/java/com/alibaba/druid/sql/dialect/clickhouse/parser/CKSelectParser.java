@@ -17,16 +17,20 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.List;
 
+/** 从词法输入构建 clickhouse 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class CKSelectParser
         extends SQLSelectParser {
+    /** 通过父类构造入口传递 lexer。 */
     public CKSelectParser(Lexer lexer) {
         super(lexer);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public CKSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 解析 WITH 时识别 WITH、RECURSIVE、AS 等词法标记，本分支构造 SQLWithSubqueryClause。 */
     @Override
     public SQLWithSubqueryClause parseWith() {
         SQLWithSubqueryClause withQueryClause = new SQLWithSubqueryClause();
@@ -76,11 +80,13 @@ public class CKSelectParser
         return withQueryClause;
     }
 
+    /** 构造 SQLSelectQueryBlock 时会创建 CKSelectQueryBlock。 */
     @Override
     protected SQLSelectQueryBlock createSelectQueryBlock() {
         return new CKSelectQueryBlock();
     }
 
+    /** 解析 WHERE 时识别 PREWHERE 词法标记。 */
     @Override
     public void parseWhere(SQLSelectQueryBlock queryBlock) {
         if (lexer.nextIf(Token.PREWHERE)) {
@@ -90,6 +96,7 @@ public class CKSelectParser
         super.parseWhere(queryBlock);
     }
 
+    /** 解析 FROM 时识别 FROM、FINAL 词法标记。 */
     @Override
     public void parseFrom(SQLSelectQueryBlock queryBlock) {
         List<String> comments = null;
@@ -118,6 +125,7 @@ public class CKSelectParser
         }
     }
 
+    /** 以 SETTINGS、COMMA、FORMAT 等标记区分语法分支，内部用 parseAssignItem 继续解析。 */
     @Override
     protected void afterParseFetchClause(SQLSelectQueryBlock queryBlock) {
         if (queryBlock instanceof CKSelectQueryBlock) {
@@ -142,6 +150,7 @@ public class CKSelectParser
         }
     }
 
+    /** 处理 WITH 对应的词法标记。 */
     @Override
     protected void afterParseLimitClause(SQLSelectQueryBlock queryBlock) {
         if (queryBlock instanceof CKSelectQueryBlock) {
@@ -153,6 +162,7 @@ public class CKSelectParser
         }
     }
 
+    /** 以 CUBE、ROLLUP 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     @Override
     protected void parseOrderByWith(SQLSelectGroupByClause groupBy, SQLSelectQueryBlock queryBlock) {
         Lexer.SavePoint mark = lexer.mark();
@@ -172,6 +182,7 @@ public class CKSelectParser
         }
     }
 
+    /** 解析 AFTER ORDER BY 时识别 WITH 词法标记。 */
     @Override
     protected void parseAfterOrderBy(SQLSelectQueryBlock queryBlock) {
         if (lexer.token() == Token.WITH) {

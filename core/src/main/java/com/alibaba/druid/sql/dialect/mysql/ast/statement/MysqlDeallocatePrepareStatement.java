@@ -22,17 +22,21 @@ import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** mysql 方言的 DEALLOCATE PREPARE 语句节点，保存 statementName。 */
 public class MysqlDeallocatePrepareStatement extends MySqlStatementImpl {
     private SQLName statementName;
 
+    /** 取得 statementName 对应的 SQLName 子结构。 */
     public SQLName getStatementName() {
         return statementName;
     }
 
+    /** 把传入的 SQLName 直接保存为 statementName。 */
     public void setStatementName(SQLName statementName) {
         this.statementName = statementName;
     }
 
+    /** 将当前 MysqlDeallocatePrepareStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 statementName，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, statementName);
@@ -40,6 +44,7 @@ public class MysqlDeallocatePrepareStatement extends MySqlStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 statementName，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(statementName);

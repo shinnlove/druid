@@ -21,10 +21,12 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 WITH SUBQUERY 语法节点，保存 recursive、entries。 */
 public class SQLWithSubqueryClause extends SQLObjectImpl {
     private Boolean recursive;
     private final List<Entry> entries = new ArrayList<Entry>();
 
+    /** 将当前节点内容复制到目标对象，entry 使用各自的 clone 复制。 */
     protected void cloneTo(SQLWithSubqueryClause x) {
         super.cloneTo(x);
         x.recursive = recursive;
@@ -36,12 +38,14 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
         }
     }
 
+    /** 新建 SQLWithSubqueryClause，交给 cloneTo 复制节点内容后返回。 */
     public SQLWithSubqueryClause clone() {
         SQLWithSubqueryClause x = new SQLWithSubqueryClause();
         cloneTo(x);
         return x;
     }
 
+    /** 返回对象持有的 entries 集合，调用方取得的是同一个容器引用。 */
     public List<Entry> getEntries() {
         return entries;
     }
@@ -58,6 +62,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
         return null;
     }
 
+    /** 追加 entry，并把传入子节点的父引用指向当前 SQLWithSubqueryClause，使其能回溯所属语法结构。 */
     public void addEntry(Entry entry) {
         if (entry != null) {
             entry.setParent(this);
@@ -65,14 +70,17 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
         this.entries.add(entry);
     }
 
+    /** 读取 SQLWithSubqueryClause 上保存的 recursive 标志。 */
     public Boolean getRecursive() {
         return recursive;
     }
 
+    /** 将 recursive 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setRecursive(Boolean recursive) {
         this.recursive = recursive;
     }
 
+    /** 将当前 SQLWithSubqueryClause 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -86,6 +94,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
         visitor.endVisit(this);
     }
 
+    /** 通用 SQL 的 ENTRY 语法节点，保存列清单、子查询、returningStatement 等。 */
     public static class Entry extends SQLTableSourceImpl implements SQLReplaceable {
         protected final List<SQLName> columns = new ArrayList<SQLName>();
         protected SQLSelect subQuery;
@@ -108,6 +117,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             this.setExpr(expr);
         }
 
+        /** 将当前节点内容复制到目标对象，列节点、子查询、returningStatement 使用各自的 clone 复制。 */
         public void cloneTo(Entry x) {
             for (SQLName column : columns) {
                 SQLName column2 = column.clone();
@@ -129,10 +139,12 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             x.materialized = materialized;
         }
 
+        /** 读取 Entry 上保存的 materialized 标志。 */
         public Boolean getMaterialized() {
             return materialized;
         }
 
+        /** 将 materialized 标志保存在当前语法节点上，供访问该节点时读取。 */
         public void setMaterialized(Boolean materialized) {
             this.materialized = materialized;
         }
@@ -147,6 +159,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             return null;
         }
 
+        /** 按原子节点引用定位可替换项，可更新 flashback、父节点。 */
         @Override
         public boolean replace(SQLExpr expr, SQLExpr target) {
             if (flashback == expr) {
@@ -164,20 +177,24 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             return false;
         }
 
+        /** 新建 Entry，交给 cloneTo 复制节点内容后返回。 */
         public Entry clone() {
             Entry x = new Entry();
             cloneTo(x);
             return x;
         }
 
+        /** 取得表达式对应的 SQLExpr 子结构。 */
         public SQLExpr getExpr() {
             return expr;
         }
 
+        /** 把传入的 SQLExpr 直接保存为表达式。 */
         public void setExpr(SQLExpr expr) {
             this.expr = expr;
         }
 
+        /** 将当前 Entry 交给 SQLASTVisitor，最后回调 endVisit。 */
         @Override
         protected void accept0(SQLASTVisitor visitor) {
             if (visitor.visit(this)) {
@@ -203,10 +220,12 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             visitor.endVisit(this);
         }
 
+        /** 取得子查询对应的 SQLSelect 子结构。 */
         public SQLSelect getSubQuery() {
             return subQuery;
         }
 
+        /** 设置子查询，并把传入子节点的父引用指向当前 Entry，使其能回溯所属语法结构。 */
         public void setSubQuery(SQLSelect subQuery) {
             if (subQuery != null) {
                 subQuery.setParent(this);
@@ -214,10 +233,12 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             this.subQuery = subQuery;
         }
 
+        /** 取得 returningStatement 对应的 SQLStatement 子结构。 */
         public SQLStatement getReturningStatement() {
             return returningStatement;
         }
 
+        /** 设置 returningStatement，并把传入子节点的父引用指向当前 Entry，使其能回溯所属语法结构。 */
         public void setReturningStatement(SQLStatement returningStatement) {
             if (returningStatement != null) {
                 returningStatement.setParent(this);
@@ -225,6 +246,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             this.returningStatement = returningStatement;
         }
 
+        /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
         public List<SQLName> getColumns() {
             return columns;
         }
@@ -247,14 +269,17 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             return null;
         }
 
+        /** 读取 Entry 上保存的 prefixAlias 标志。 */
         public boolean isPrefixAlias() {
             return prefixAlias;
         }
 
+        /** 将 prefixAlias 标志保存在当前语法节点上，供访问该节点时读取。 */
         public void setPrefixAlias(boolean prefixAlias) {
             this.prefixAlias = prefixAlias;
         }
 
+        /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -278,6 +303,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
             return returningStatement != null ? returningStatement.equals(entry.returningStatement) : entry.returningStatement == null;
         }
 
+        /** 按列清单、子查询、returningStatement 组合哈希值，供基于哈希的集合使用。 */
         @Override
         public int hashCode() {
             int result = super.hashCode();
@@ -302,6 +328,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
         return null;
     }
 
+    /** 比较节点时使用 recursive、entries。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -319,6 +346,7 @@ public class SQLWithSubqueryClause extends SQLObjectImpl {
         return entries.equals(that.entries);
     }
 
+    /** 按 recursive、entries 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = recursive != null ? recursive.hashCode() : 0;

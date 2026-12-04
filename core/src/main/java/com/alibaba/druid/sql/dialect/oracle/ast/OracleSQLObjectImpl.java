@@ -22,10 +22,12 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oracle 方言的 SQL OBJECT 语法节点。 */
 public abstract class OracleSQLObjectImpl extends SQLObjectImpl implements OracleSQLObject {
     public OracleSQLObjectImpl() {
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor v) {
         if (v instanceof OracleASTVisitor) {
@@ -40,6 +42,7 @@ public abstract class OracleSQLObjectImpl extends SQLObjectImpl implements Oracl
 
     public abstract void accept0(OracleASTVisitor visitor);
 
+    /** 此实现没有提供该操作，调用 clone 会抛出 UnsupportedOperationException。 */
     public OracleSQLObject clone() {
         throw new UnsupportedOperationException(this.getClass().getName());
     }
@@ -48,6 +51,7 @@ public abstract class OracleSQLObjectImpl extends SQLObjectImpl implements Oracl
         return null;
     }
 
+    /** 由 SQLUtils.toOracleString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toOracleString(this);
     }

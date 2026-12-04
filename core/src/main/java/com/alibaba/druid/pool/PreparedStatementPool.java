@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 每个 holder 自己的预编译语句缓存。同一池中的不同物理连接各有自己的语句归属，归还缓存条目与关闭数据库端句柄是两个时点。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class PreparedStatementPool {
@@ -38,6 +40,7 @@ public class PreparedStatementPool {
     private final LRUCache map;
     private final DruidAbstractDataSource dataSource;
 
+    /** 处理 PreparedStatementPool 时通过 getDataSource 与关联对象交互。 */
     public PreparedStatementPool(DruidConnectionHolder holder) {
         this.dataSource = holder.getDataSource();
         int initCapacity = holder.getDataSource().getMaxPoolPreparedStatementPerConnectionSize();
@@ -47,10 +50,12 @@ public class PreparedStatementPool {
         map = new LRUCache(initCapacity);
     }
 
+    /** 列出 MethodType 的取值，包括 M1、M2、M3、M4、M5 等。 */
     public static enum MethodType {
         M1, M2, M3, M4, M5, M6, Precall_1, Precall_2, Precall_3
     }
 
+    /** 处理 get 时通过 isInUse、isSharePreparedStatements 等与关联对象交互。 */
     public PreparedStatementHolder get(PreparedStatementKey key) throws SQLException {
         PreparedStatementHolder holder = map.get(key);
 
@@ -79,6 +84,7 @@ public class PreparedStatementPool {
         closeRemovedStatement(stmtHolder);
     }
 
+    /** 按 PreparedStatementProxy、CallableStatementProxy 等对象类型分派，相关处理可继续读 closeRemovedStatement。 */
     public void put(PreparedStatementHolder stmtHolder) throws SQLException {
         PreparedStatement stmt = stmtHolder.statement;
 
@@ -140,6 +146,7 @@ public class PreparedStatementPool {
         }
     }
 
+    /** 根据运行时类型分别处理 PreparedStatementProxy、CallableStatementProxy，对应分支可在此方法中定位。 */
     public void closeRemovedStatement(PreparedStatementHolder holder) {
         if (LOG.isDebugEnabled()) {
             String message = null;
@@ -174,10 +181,12 @@ public class PreparedStatementPool {
         dataSource.closePreapredStatement(holder);
     }
 
+    /** 返回对象持有的 map 映射，调用方取得的是同一个容器引用。 */
     public Map<PreparedStatementKey, PreparedStatementHolder> getMap() {
         return map;
     }
 
+    /** 由 this.map.size 完成返回值计算。 */
     public int size() {
         return this.map.size();
     }
@@ -185,10 +194,12 @@ public class PreparedStatementPool {
     public class LRUCache extends LinkedHashMap<PreparedStatementKey, PreparedStatementHolder> {
         private static final long serialVersionUID = 1L;
 
+        /** 通过父类构造入口传递 maxSize, 0.75f, true。 */
         public LRUCache(int maxSize) {
             super(maxSize, 0.75f, true);
         }
 
+        /** 处理 removeEldestEntry 时通过 getMaxPoolPreparedStatementPerConnectionSize 与关联对象交互。 */
         protected boolean removeEldestEntry(Entry<PreparedStatementKey, PreparedStatementHolder> eldest) {
             boolean remove = (size() > dataSource.getMaxPoolPreparedStatementPerConnectionSize());
 

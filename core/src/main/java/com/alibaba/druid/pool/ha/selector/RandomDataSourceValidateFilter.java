@@ -22,6 +22,8 @@ import com.alibaba.druid.proxy.jdbc.ResultSetProxy;
 import com.alibaba.druid.proxy.jdbc.StatementProxy;
 
 /**
+ * 在多数据源选择流程中提供 RandomDataSourceValidateFilter。入口包括 statementExecuteUpdateAfter、statementExecuteQueryAfter、statementExecuteAfter 等。
+ *
  * A Druid Filter that records the last success execute time.
  *
  * @author DigitalSonic
@@ -43,6 +45,7 @@ public class RandomDataSourceValidateFilter extends FilterEventAdapter {
         recordTime(statement);
     }
 
+    /** 本类 statementExecuteUpdateAfter、statementExecuteQueryAfter 等会调用此方法，处理其中的 recordTime 步骤。 */
     private void recordTime(StatementProxy statement) {
         ConnectionProxy conn = statement.getConnectionProxy();
         if (conn != null) {

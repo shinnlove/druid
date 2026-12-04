@@ -20,16 +20,19 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 PURGE TEMPORARY OUTPUT 语句节点，保存名称节点。 */
 public class SQLPurgeTemporaryOutputStatement extends SQLStatementImpl implements SQLDropStatement {
     private SQLName name;
 
     public SQLPurgeTemporaryOutputStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLPurgeTemporaryOutputStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLPurgeTemporaryOutputStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -38,10 +41,12 @@ public class SQLPurgeTemporaryOutputStatement extends SQLStatementImpl implement
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLPurgeTemporaryOutputStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName x) {
         if (x != null) {
             x.setParent(this);

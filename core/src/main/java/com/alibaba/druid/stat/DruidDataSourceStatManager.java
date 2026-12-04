@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
+/** 登记当前进程中的数据源及其管理对象名。对着空白的监控页排查时，可从 getInstances 检查数据源是否已经完成注册。 */
 @SuppressWarnings("rawtypes")
 public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBean {
     private static final Lock staticLock = new ReentrantLock();
@@ -50,10 +51,12 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
 
     private static final String MBEAN_NAME = "com.alibaba.druid:type=DruidDataSourceStat";
 
+    /** 向调用方提供当前对象持有的 DruidDataSourceStatManager，底层引用保存在 instance。 */
     public static DruidDataSourceStatManager getInstance() {
         return instance;
     }
 
+    /** 通过 staticLock 保护 clear 中共享状态的访问，锁的释放与临界区成对出现。 */
     public static void clear() {
         staticLock.lock();
         try {
@@ -81,6 +84,7 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
         }
     }
 
+    /** 取得进程内登记的池集合，延迟初始化让没有启用监控查询的路径也可共享注册机制。 */
     @SuppressWarnings("unchecked")
     public static Map<Object, ObjectName> getInstances() {
         Map<Object, ObjectName> tmp = dataSources;
@@ -103,11 +107,13 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
         return dataSources;
     }
 
+    /** 本方法向 getInstances 等本类调用点返回 boolean。 */
     public static boolean isRegisterToSystemProperty() {
         String value = System.getProperty(SYS_PROP_REGISTER_SYS_PROPERTY);
         return "true".equals(value);
     }
 
+    /** 本方法向 getInstances 等本类调用点返回 Map&lt;Object, ObjectName&gt;。 */
     @SuppressWarnings("unchecked")
     static Map<Object, ObjectName> getInstances0() {
         Properties properties = System.getProperties();
@@ -127,6 +133,7 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
         return instances;
     }
 
+    /** 为数据源选择管理对象名并在实例表中登记，统计门面可以从这里反查运行中的池。 */
     public static synchronized ObjectName addDataSource(Object dataSource, String name) {
         final Map<Object, ObjectName> instances = getInstances();
 
@@ -211,6 +218,7 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
         return dataSources.keySet();
     }
 
+    /** 通过 resetCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void reset() {
         Map<Object, ObjectName> dataSources = getInstances();
 
@@ -226,6 +234,7 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
         resetCount.incrementAndGet();
     }
 
+    /** 通过 resetCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void logAndResetDataSource() {
         Map<Object, ObjectName> dataSources = getInstances();
 
@@ -241,6 +250,7 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
         resetCount.incrementAndGet();
     }
 
+    /** 由 resetCount.get 完成返回值计算。 */
     public long getResetCount() {
         return resetCount.get();
     }
@@ -260,6 +270,7 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
         return data;
     }
 
+    /** 返回 CompositeDataSupport 实例，供调用方继续使用。 */
     public CompositeDataSupport getCompositeData(Object dataSource) throws JMException {
         CompositeType rowType = getDruidDataSourceCompositeType();
 
@@ -270,6 +281,7 @@ public class DruidDataSourceStatManager implements DruidDataSourceStatManagerMBe
 
     private static CompositeType COMPOSITE_TYPE;
 
+    /** 本方法向 getDataSourceList、getCompositeData 等本类调用点返回 CompositeType。 */
     public static CompositeType getDruidDataSourceCompositeType() throws JMException {
         if (COMPOSITE_TYPE != null) {
             return COMPOSITE_TYPE;

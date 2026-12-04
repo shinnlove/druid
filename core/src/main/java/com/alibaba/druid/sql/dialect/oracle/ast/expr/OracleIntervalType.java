@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.dialect.oracle.ast.expr;
 
+/** 列举 oracle 方言节点的 OracleIntervalType 取值，包括 YEAR、MONTH、DAY 等。 */
 public enum OracleIntervalType {
     YEAR, MONTH, DAY, HOUR, MINUTE, SECOND;
 }

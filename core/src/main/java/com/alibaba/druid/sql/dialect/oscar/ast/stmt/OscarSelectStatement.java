@@ -21,15 +21,19 @@ import com.alibaba.druid.sql.ast.statement.SQLSelectStatement;
 import com.alibaba.druid.sql.dialect.oscar.visitor.OscarASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oscar 方言的 SELECT 语句节点。 */
 public class OscarSelectStatement extends SQLSelectStatement implements OscarStatement {
+    /** 构造时将 oscar 方言传给父类作为解析或输出上下文。 */
     public OscarSelectStatement() {
         super(DbType.oscar);
     }
 
+    /** 构造时将 oscar 方言传给父类作为解析或输出上下文。 */
     public OscarSelectStatement(SQLSelect select) {
         super(select, DbType.oscar);
     }
 
+    /** 将通用访问器分派到 OscarASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof OscarASTVisitor) {
             accept0((OscarASTVisitor) visitor);
@@ -38,6 +42,7 @@ public class OscarSelectStatement extends SQLSelectStatement implements OscarSta
         }
     }
 
+    /** 将当前 OscarSelectStatement 交给 OscarASTVisitor。访问器要求继续时，依次访问查询节点，最后回调 endVisit。 */
     public void accept0(OscarASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.select);

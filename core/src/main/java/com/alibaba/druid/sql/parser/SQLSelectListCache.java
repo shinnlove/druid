@@ -29,6 +29,7 @@ public class SQLSelectListCache {
     private final DbType dbType;
     private final List<Entry> entries = new CopyOnWriteArrayList<Entry>();
 
+    /** 初始化 SQLSelectListCache，保存数据库方言。 */
     public SQLSelectListCache(DbType dbType) {
         this.dbType = dbType;
     }
@@ -64,10 +65,12 @@ public class SQLSelectListCache {
         }
     }
 
+    /** 由 entries.size 完成返回值计算。 */
     public int getSize() {
         return entries.size();
     }
 
+    /** 通过 entries.clear 更新内部集合。 */
     public void clear() {
         entries.clear();
     }
@@ -103,6 +106,7 @@ public class SQLSelectListCache {
         public final String printSql;
         public final long printSqlHash;
 
+        /** 初始化 Entry，保存 SQL 文本、查询块、printSql 等。 */
         public Entry(String sql, SQLSelectQueryBlock queryBlock, String printSql, long printSqlHash) {
             this.sql = sql;
             this.queryBlock = queryBlock;

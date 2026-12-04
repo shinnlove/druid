@@ -28,11 +28,13 @@ import com.alibaba.druid.sql.dialect.oracle.ast.clause.ModelClause;
 import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oracle 方言的 SELECT QUERY BLOCK 语法节点，保存 modelClause、skipLocked。 */
 public class OracleSelectQueryBlock extends SQLSelectQueryBlock implements OracleSQLObject {
     private ModelClause modelClause;
 
     private boolean skipLocked;
 
+    /** 构造 OracleSelectQueryBlock 的副本，modelClause 使用各自的 clone 复制。 */
     public OracleSelectQueryBlock clone() {
         OracleSelectQueryBlock x = new OracleSelectQueryBlock();
 
@@ -59,22 +61,27 @@ public class OracleSelectQueryBlock extends SQLSelectQueryBlock implements Oracl
         dbType = DbType.oracle;
     }
 
+    /** 取得 modelClause 的 ModelClause 表示，供解析后的节点读取使用。 */
     public ModelClause getModelClause() {
         return modelClause;
     }
 
+    /** 用传入的 ModelClause 替换当前 ModelClause 属性引用。 */
     public void setModelClause(ModelClause modelClause) {
         this.modelClause = modelClause;
     }
 
+    /** 读取 OracleSelectQueryBlock 上保存的 skipLocked 标志。 */
     public boolean isSkipLocked() {
         return skipLocked;
     }
 
+    /** 将 skipLocked 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setSkipLocked(boolean skipLocked) {
         this.skipLocked = skipLocked;
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof OracleASTVisitor) {
@@ -85,6 +92,7 @@ public class OracleSelectQueryBlock extends SQLSelectQueryBlock implements Oracl
         super.accept0(visitor);
     }
 
+    /** 将当前 OracleSelectQueryBlock 交给 OracleASTVisitor。访问器要求继续时，依次访问提示列表、投影列清单、INTO 目标、FROM 子句中的数据来源等，最后回调 endVisit。 */
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.hints);
@@ -104,10 +112,12 @@ public class OracleSelectQueryBlock extends SQLSelectQueryBlock implements Oracl
         visitor.endVisit(this);
     }
 
+    /** 由 SQLUtils.toOracleString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toOracleString(this);
     }
 
+    /** 此实现没有提供该操作，调用 limit 会抛出 UnsupportedOperationException。 */
     public void limit(int rowCount, int offset) {
         if (offset <= 0) {
             SQLExpr rowCountExpr = new SQLIntegerExpr(rowCount);

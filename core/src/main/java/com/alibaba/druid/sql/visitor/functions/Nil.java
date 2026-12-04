@@ -18,9 +18,11 @@ package com.alibaba.druid.sql.visitor.functions;
 import com.alibaba.druid.sql.ast.expr.SQLMethodInvokeExpr;
 import com.alibaba.druid.sql.visitor.SQLEvalVisitor;
 
+/** 在表达式求值访问器中实现 NIL 函数语义。从 eval 可查看实参处理。 */
 public class Nil implements Function {
     public static final Nil instance = new Nil();
 
+    /** 为 SQL 函数 NIL 处理实参并计算结果。 */
     @Override
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         return null;

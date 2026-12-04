@@ -21,17 +21,21 @@ import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oracle 方言的 STATEMENT 语句节点。 */
 public abstract class OracleStatementImpl extends SQLStatementImpl implements OracleStatement {
+    /** 构造时将 oracle 方言传给父类作为解析或输出上下文。 */
     public OracleStatementImpl() {
         super(DbType.oracle);
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     protected void accept0(SQLASTVisitor visitor) {
         accept0((OracleASTVisitor) visitor);
     }
 
     public abstract void accept0(OracleASTVisitor visitor);
 
+    /** 由 SQLUtils.toOracleString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toOracleString(this);
     }

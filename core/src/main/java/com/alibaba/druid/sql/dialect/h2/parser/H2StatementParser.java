@@ -34,23 +34,29 @@ import com.alibaba.druid.sql.parser.Token;
 import static com.alibaba.druid.sql.parser.Token.LPAREN;
 import static com.alibaba.druid.sql.parser.Token.RPAREN;
 
+/** 从词法输入构建 h2 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class H2StatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new H2ExprParser(sql)。 */
     public H2StatementParser(String sql) {
         super(new H2ExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new H2ExprParser(sql, features)。 */
     public H2StatementParser(String sql, SQLParserFeature... features) {
         super(new H2ExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new H2ExprParser(lexer)。 */
     public H2StatementParser(Lexer lexer) {
         super(new H2ExprParser(lexer));
     }
 
+    /** 构造 H2SelectParser 时会创建 H2SelectParser。 */
     public H2SelectParser createSQLSelectParser() {
         return new H2SelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 MERGE 时识别 MERGE、INTO、KEY 等词法标记，本分支构造 SQLReplaceStatement、SQLQueryExpr。 */
     public SQLStatement parseMerge() {
         accept(Token.MERGE);
         accept(Token.INTO);
@@ -90,6 +96,7 @@ public class H2StatementParser extends SQLStatementParser {
         parseSetStatement(insertStatement);
     }
 
+    /** 解析 SET 时识别 SET、EQ、COLONEQ 等词法标记。 */
     private void parseSetStatement(SQLInsertInto insertStatement) {
         if (lexer.token() == Token.SET) {
             lexer.nextToken();
@@ -115,6 +122,7 @@ public class H2StatementParser extends SQLStatementParser {
         }
     }
 
+    /** 从 alterTableAddRestSpecific 继续追踪语法处理时，可在 parseAlterTableAddColumn、accept 观察输入如何被消费。 */
     @Override
     protected void alterTableAddRestSpecific(SQLAlterTableStatement stmt) {
         if (lexer.token() == LPAREN) {

@@ -20,21 +20,26 @@ import com.alibaba.druid.sql.ast.statement.SQLUpdateStatement;
 import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** postgresql 方言的 UPDATE 语句节点，保存 only。 */
 public class PGUpdateStatement extends SQLUpdateStatement implements PGSQLStatement {
     private boolean only;
 
+    /** 构造时将 postgresql 方言传给父类作为解析或输出上下文。 */
     public PGUpdateStatement() {
         super(DbType.postgresql);
     }
 
+    /** 读取 PGUpdateStatement 上保存的 only 标志。 */
     public boolean isOnly() {
         return only;
     }
 
+    /** 将 only 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setOnly(boolean only) {
         this.only = only;
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
             accept0((PGASTVisitor) visitor);
@@ -44,6 +49,7 @@ public class PGUpdateStatement extends SQLUpdateStatement implements PGSQLStatem
         super.accept0(visitor);
     }
 
+    /** 将当前 PGUpdateStatement 交给 PGASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {

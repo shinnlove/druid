@@ -20,44 +20,55 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.expr.SQLMethodInvokeExpr;
 
 /**
+ * 提供 SQLFunctionBuilder 的 SQL 构建能力。与 SQLFunctionBuilder、length、lower 等对照，可以看到支持的构建操作。
+ *
  * Created by wenshao on 09/07/2017.
  */
 public class SQLFunctionBuilder {
     private final DbType dbType;
 
+    /** 初始化 SQLFunctionBuilder，保存数据库方言。 */
     public SQLFunctionBuilder(DbType dbType) {
         this.dbType = dbType;
     }
 
     // for character function
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr length(SQLExpr expr) {
         return new SQLMethodInvokeExpr("length", null, expr);
     }
 
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr lower(SQLExpr expr) {
         return new SQLMethodInvokeExpr("lower", null, expr);
     }
 
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr upper(SQLExpr expr) {
         return new SQLMethodInvokeExpr("upper", null, expr);
     }
 
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr substr(SQLExpr expr) {
         return new SQLMethodInvokeExpr("substr", null, expr);
     }
 
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr ltrim(SQLExpr expr) {
         return new SQLMethodInvokeExpr("ltrim", null, expr);
     }
 
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr rtrim(SQLExpr expr) {
         return new SQLMethodInvokeExpr("rtrim", null, expr);
     }
 
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr trim(SQLExpr expr) {
         return new SQLMethodInvokeExpr("trim", null, expr);
     }
 
+    /** 返回 SQLMethodInvokeExpr 实例，供调用方继续使用。 */
     public SQLMethodInvokeExpr ifnull(SQLExpr expr1, SQLExpr expr2) {
         switch (dbType) {
             case ads:

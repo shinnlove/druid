@@ -42,6 +42,7 @@ import static com.alibaba.druid.sql.parser.Token.OVERWRITE;
 import static com.alibaba.druid.sql.parser.Token.PARTITION;
 import static com.alibaba.druid.sql.parser.Token.RPAREN;
 
+/** 从词法输入构建 odps 方言的语句节点。实现继承 HiveStatementParser，重点读方言覆盖的解析入口。 */
 public class OdpsStatementParser extends HiveStatementParser {
     public OdpsStatementParser(String sql) {
         super(new OdpsExprParser(sql));
@@ -58,6 +59,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         dbType = DbType.odps;
     }
 
+    /** 解析 SELECT 时处理当前语法分支，本分支构造 OdpsSelectParser、SQLSelectStatement。 */
     public SQLSelectStatement parseSelect() {
         SQLSelect select = new OdpsSelectParser(this.exprParser)
                 .select();
@@ -72,15 +74,18 @@ public class OdpsStatementParser extends HiveStatementParser {
         return new SQLSelectStatement(select, DbType.odps);
     }
 
+    /** 解析 CREATE TABLE 时处理当前语法分支，本分支构造 OdpsCreateTableParser。 */
     public SQLCreateTableStatement parseCreateTable() {
         SQLCreateTableParser parser = new OdpsCreateTableParser(this.exprParser);
         return parser.parseCreateTable();
     }
 
+    /** 返回 OdpsCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new OdpsCreateTableParser(this.exprParser);
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 FROM、USER、TABLE 等词法标记，本分支构造 OdpsAddStatisticStatement、OdpsAddUserStatement 等。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.token() == Token.FROM) {
             SQLStatement stmt = this.parseInsert();
@@ -624,6 +629,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return false;
     }
 
+    /** 解析 IF 时识别 IF、END、SEMI 等词法标记，本分支构造 SQLIfStatement。 */
     public SQLStatement parseIf() {
         accept(Token.IF);
         SQLIfStatement ifStmt = new SQLIfStatement();
@@ -664,6 +670,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return ifStmt;
     }
 
+    /** 解析 KILL 时处理当前语法分支，本分支构造 MySqlKillStatement。 */
     public SQLStatement parseKill() {
         acceptIdentifier("KILL");
         MySqlKillStatement stmt = new MySqlKillStatement();
@@ -672,6 +679,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return stmt;
     }
 
+    /** 解析 UNLOAD 时识别 FROM、LPAREN、SELECT 等词法标记，本分支构造 OdpsUnloadStatement。 */
     public SQLStatement parseUnload() {
         acceptIdentifier("UNLOAD");
         OdpsUnloadStatement stmt = new OdpsUnloadStatement();
@@ -741,6 +749,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return (OdpsExprParser) exprParser;
     }
 
+    /** 解析 CLONE 时识别 TABLE、PARTITION、TO 等词法标记，本分支构造 SQLCloneTableStatement。 */
     public SQLStatement parseClone() {
         acceptIdentifier("CLONE");
         accept(Token.TABLE);
@@ -775,6 +784,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return stmt;
     }
 
+    /** 解析 BLOCK 时识别 BEGIN、END 词法标记，本分支构造 SQLBlockStatement。 */
     public SQLStatement parseBlock() {
         SQLBlockStatement block = new SQLBlockStatement();
         if (lexer.identifierEquals(FnvHash.Constants.BEGIN)) {
@@ -787,6 +797,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return block;
     }
 
+    /** 本方法向 parseStatementListDialect 等本类调用点返回 OdpsStatisticClause。 */
     protected OdpsStatisticClause parseStaticClause() {
         if (lexer.identifierEquals("TABLE_COUNT")) {
             lexer.nextToken();
@@ -826,6 +837,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         }
     }
 
+    /** 解析 INSERT 时识别 FROM、IDENTIFIER、VARIANT 等词法标记，本分支构造 HiveMultiInsertStatement、SQLExprTableSource 等。 */
     public SQLStatement parseInsert() {
         if (lexer.token() == Token.FROM) {
             lexer.nextToken();
@@ -954,10 +966,12 @@ public class OdpsStatementParser extends HiveStatementParser {
         return parseHiveInsertStmt();
     }
 
+    /** 构造 SQLSelectParser 时会创建 OdpsSelectParser。 */
     public SQLSelectParser createSQLSelectParser() {
         return new OdpsSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 SHOW 时识别 SHOW、PARTITION、LPAREN 等词法标记，本分支构造 SQLShowPartitionsStmt、SQLExprTableSource 等。 */
     public SQLStatement parseShow() {
         accept(Token.SHOW);
 
@@ -1251,6 +1265,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 解析 COST 时处理当前语法分支，本分支构造 SQLCostStatement。 */
     public SQLStatement parseCost() {
         acceptIdentifier("COST");
         acceptIdentifier("SQL");
@@ -1260,6 +1275,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return cost;
     }
 
+    /** 解析 SET 时识别 SET、EQ、TO 等词法标记，本分支构造 SQLSetStatement、OdpsSetLabelStatement 等。 */
     public SQLStatement parseSet() {
         List<String> comments = null;
         if (lexer.isKeepComments() && lexer.hasComment()) {
@@ -1337,6 +1353,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         }
     }
 
+    /** 解析 GRANT 时识别 GRANT、ON、FUNCTION 等词法标记，本分支构造 OdpsGrantStmt。 */
     public OdpsGrantStmt parseGrant() {
         accept(Token.GRANT);
         OdpsGrantStmt stmt = new OdpsGrantStmt();
@@ -1418,6 +1435,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return stmt;
     }
 
+    /** 解析 PRIVILEGE 时识别 ALL、SELECT、UPDATE 等词法标记，本分支构造 SQLIdentifierExpr、SQLPrivilegeItem。 */
     protected void parsePrivilege(List<SQLPrivilegeItem> privileges, SQLObject parent) {
         for (; ; ) {
             String privilege = null;
@@ -1522,6 +1540,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return parseHiveCreateFunction();
     }
 
+    /** 解析 LOAD 时识别 INTO、TABLE、PARTITION 等词法标记，本分支构造 HiveLoadDataStatement。 */
     protected HiveLoadDataStatement parseLoad() {
         acceptIdentifier("LOAD");
 
@@ -1617,6 +1636,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return stmt;
     }
 
+    /** 解析 COPY 时处理当前语法分支，本分支构造 OdpsCopyStmt。 */
     public SQLStatement parseCopy() {
         lexer.nextToken();
         int semiPos = lexer.text.indexOf(';', lexer.pos());
@@ -1636,6 +1656,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return stmt;
     }
 
+    /** 以 RANGE、CLUSTERED、BY、LPAREN 等标记区分语法分支，内部用 identifierEquals、parseSelectOrderByItem 继续解析。 */
     @Override
     protected boolean alterTableAfterNameRest(SQLAlterTableStatement stmt) {
         if (lexer.identifierEquals("MERGE")) {
@@ -1693,6 +1714,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         return false;
     }
 
+    /** 处理 TO 对应的词法标记。 */
     @Override
     protected void alterTableChangeOwner(SQLAlterTableStatement stmt) {
         lexer.nextToken();
@@ -1702,6 +1724,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         stmt.addItem(item);
     }
 
+    /** 解析 CREATE MATERIALIZED VIEW REST 时识别 PARTITIONED 词法标记。 */
     @Override
     protected void parseCreateMaterializedViewRest(SQLCreateMaterializedViewStatement stmt) {
         if (lexer.identifierEquals(FnvHash.Constants.LIFECYCLE)) {
@@ -1743,6 +1766,7 @@ public class OdpsStatementParser extends HiveStatementParser {
         }
     }
 
+    /** 以 STRING、INT、BIGINT 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     @Override
     protected void parseWithQuerySkip() {
         if (lexer.identifierEquals(FnvHash.Constants.STRING)

@@ -15,6 +15,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 redshift 方言的表达式节点。实现继承 PGExprParser，重点读方言覆盖的解析入口。 */
 public class RedshiftExprParser
         extends PGExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
@@ -36,6 +37,7 @@ public class RedshiftExprParser
         }
     }
 
+    /** 初始化 RedshiftExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public RedshiftExprParser(String sql, SQLParserFeature... features) {
         super(new RedshiftLexer(sql, features));
         lexer.nextToken();
@@ -44,6 +46,7 @@ public class RedshiftExprParser
         this.aggregateFunctionHashCodes = AGGREGATE_FUNCTIONS_CODES;
     }
 
+    /** 初始化 RedshiftExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public RedshiftExprParser(Lexer lexer) {
         super(lexer);
         dbType = DbType.redshift;
@@ -51,6 +54,7 @@ public class RedshiftExprParser
         this.aggregateFunctionHashCodes = AGGREGATE_FUNCTIONS_CODES;
     }
 
+    /** 解析 COLUMN SPECIFIC 时识别 AUTO、DISTKEY 词法标记，本分支构造 SQLIdentifierExpr。 */
     @Override
     protected SQLColumnDefinition parseColumnSpecific(SQLColumnDefinition column) {
         switch (lexer.token()) {
@@ -89,6 +93,7 @@ public class RedshiftExprParser
         }
     }
 
+    /** 解析 COLUMN REST 时识别 BY、DEFAULT、AS 等词法标记。 */
     @Override
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.identifierEquals(FnvHash.Constants.GENERATED)) {
@@ -106,6 +111,7 @@ public class RedshiftExprParser
         return super.parseColumnRest(column);
     }
 
+    /** 解析 IDENTITY 时识别 LPAREN、LITERAL_INT、COMMA 等词法标记。 */
     @Override
     protected SQLColumnDefinition.Identity parseIdentity() {
         accept(Token.LPAREN);

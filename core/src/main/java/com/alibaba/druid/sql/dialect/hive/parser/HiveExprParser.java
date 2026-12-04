@@ -27,6 +27,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 hive 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class HiveExprParser extends SQLExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -54,10 +55,12 @@ public class HiveExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 以 lexer, DbType.hive 委托给同类构造入口，复用其初始化逻辑。 */
     public HiveExprParser(Lexer lexer) {
         this(lexer, DbType.hive);
     }
 
+    /** 初始化 HiveExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public HiveExprParser(Lexer lexer, DbType dbType) {
         super(lexer, dbType);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -70,6 +73,7 @@ public class HiveExprParser extends SQLExprParser {
         lexer.nextToken();
         return sqlExpr;
     }
+    /** 以 LITERAL_INT、LITERAL_FLOAT 等标记区分语法分支。 */
     @Override
     protected String doRestSpecific(SQLExpr expr) {
         String name = null;
@@ -80,6 +84,7 @@ public class HiveExprParser extends SQLExprParser {
         return name;
     }
 
+    /** 以 SEMI、COLONEQ 等标记区分语法分支。 */
     @Override
     protected SQLExpr relationalRestEqeq(SQLExpr expr) {
         Lexer.SavePoint mark = lexer.mark();
@@ -103,6 +108,7 @@ public class HiveExprParser extends SQLExprParser {
         return new SQLBinaryOpExpr(expr, SQLBinaryOperator.Equality, rightExp, dbType);
     }
 
+    /** 解析 ASSIGN ITEM ON COLON 时识别 COLON 词法标记，本分支构造 SQLIdentifierExpr。 */
     @Override
     protected SQLExpr parseAssignItemOnColon(SQLExpr sqlExpr) {
         if (lexer.token() == Token.COLON) {
@@ -115,6 +121,7 @@ public class HiveExprParser extends SQLExprParser {
         return sqlExpr;
     }
 
+    /** 解析 SELECT ITEM REST 时识别 LITERAL_CHARS、LPAREN 词法标记，本分支构造 SQLBinaryOpExpr、SQLIdentifierExpr 等。 */
     @Override
     protected SQLExpr parseSelectItemRest(String ident, long hash_lower) {
         SQLExpr expr = null;
@@ -201,6 +208,7 @@ public class HiveExprParser extends SQLExprParser {
         return expr;
     }
 
+    /** 以 COLON、RBRACKET、LITERAL_CHARS、LITERAL_ALIAS 等标记区分语法分支，内部用 primaryRest、identifierEquals 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (lexer.token() == Token.COLON) {
             lexer.nextToken();
@@ -245,6 +253,7 @@ public class HiveExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 以 OUTLINE、CURRENT_TIMESTAMP、CURRENT_DATE、CURRENT_USER 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     public SQLExpr primary() {
         final Token tok = lexer.token();
         switch (tok) {
@@ -298,6 +307,7 @@ public class HiveExprParser extends SQLExprParser {
         return super.primary();
     }
 
+    /** 解析 ALIAS 时处理当前语法分支，本分支构造 SQLCharExpr。 */
     protected SQLExpr parseAliasExpr(String alias) {
         String chars = alias.substring(1, alias.length() - 1);
 
@@ -339,6 +349,7 @@ public class HiveExprParser extends SQLExprParser {
         return new SQLCharExpr(chars);
     }
 
+    /** 解析 COLUMN REST 时识别 BY 词法标记。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.identifierEquals(FnvHash.Constants.MAPPED)) {
             lexer.nextToken();
@@ -354,6 +365,7 @@ public class HiveExprParser extends SQLExprParser {
         return super.parseColumnRest(column);
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、AS、RPAREN 等词法标记，本分支构造 SQLIdentifierExpr、SQLIntervalExpr。 */
     protected SQLExpr parseInterval() {
         String str = lexer.stringVal();
         accept(Token.INTERVAL);

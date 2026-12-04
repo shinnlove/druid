@@ -21,15 +21,19 @@ import com.alibaba.druid.sql.visitor.SQLASTParameterizedVisitor;
 
 import java.util.List;
 
+/** 接收 mysql 方言语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class MySqlParameterizedVisitor extends SQLASTParameterizedVisitor implements MySqlASTVisitor {
+    /** 构造时将 mysql 方言传给父类作为解析或输出上下文。 */
     public MySqlParameterizedVisitor() {
         super(DbType.mysql);
     }
 
+    /** 构造时将 mysql 方言传给父类作为解析或输出上下文。 */
     public MySqlParameterizedVisitor(List<Object> outParameters) {
         super(DbType.mysql, outParameters);
     }
 
+    /** 处理 MySqlCharExpr 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
     @Override
     public boolean visit(MySqlCharExpr x) {
         parameterizeAndExportPara(x);

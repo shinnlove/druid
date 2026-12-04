@@ -21,18 +21,22 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER SYSTEM SET CONFIG 语句节点，保存选项集合。 */
 public class SQLAlterSystemSetConfigStatement extends SQLStatementImpl implements SQLAlterStatement {
     private List<SQLAssignItem> options = new ArrayList<SQLAssignItem>();
 
+    /** 返回对象持有的 options 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getOptions() {
         return options;
     }
 
+    /** 追加选项，并把传入子节点的父引用指向当前 SQLAlterSystemSetConfigStatement，使其能回溯所属语法结构。 */
     public void addOption(SQLAssignItem item) {
         item.setParent(this);
         this.options.add(item);
     }
 
+    /** 将当前 SQLAlterSystemSetConfigStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问选项集合，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

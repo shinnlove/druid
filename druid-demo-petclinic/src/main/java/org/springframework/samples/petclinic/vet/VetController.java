@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
+ * 示例应用的 Web 控制器，处理 /vets.html 等请求。
+ *
  * @author Juergen Hoeller
  * @author Mark Fisher
  * @author Ken Krebs
@@ -37,6 +39,7 @@ class VetController {
 
 	private final VetRepository vetRepository;
 
+	/** 初始化 VetController，保存 vetRepository。 */
 	public VetController(VetRepository clinicService) {
 		this.vetRepository = clinicService;
 	}
@@ -52,6 +55,7 @@ class VetController {
 
 	}
 
+	/** 本方法向 showVetList 等本类调用点返回 String。 */
 	private String addPaginationModel(int page, Page<Vet> paginated, Model model) {
 		List<Vet> listVets = paginated.getContent();
 		model.addAttribute("currentPage", page);
@@ -61,6 +65,7 @@ class VetController {
 		return "vets/vetList";
 	}
 
+	/** 本方法向 showVetList 等本类调用点返回 Page&lt;Vet&gt;。 */
 	private Page<Vet> findPaginated(int page) {
 		int pageSize = 5;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);

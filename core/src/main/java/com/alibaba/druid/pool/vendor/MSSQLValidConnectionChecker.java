@@ -23,6 +23,8 @@ import java.io.Serializable;
 import java.sql.Connection;
 
 /**
+ * 为 MSSQL 连接提供存活校验，供池在创建、借出或归还的相应策略中调用。
+ *
  * A MSSQLValidConnectionChecker.
  */
 public class MSSQLValidConnectionChecker extends ValidConnectionCheckerAdapter implements ValidConnectionChecker, Serializable {
@@ -32,6 +34,7 @@ public class MSSQLValidConnectionChecker extends ValidConnectionCheckerAdapter i
     public MSSQLValidConnectionChecker() {
     }
 
+    /** 校验 MSSQL 连接的可用性，检查过程会调用 isClosed。 */
     public boolean isValidConnection(final Connection conn,
                                      String validateQuery,
                                      int validationQueryTimeout) throws Exception {

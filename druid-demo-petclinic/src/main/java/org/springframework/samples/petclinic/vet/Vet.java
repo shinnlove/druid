@@ -50,6 +50,7 @@ public class Vet extends Person {
 			inverseJoinColumns = @JoinColumn(name = "specialty_id"))
 	private Set<Specialty> specialties;
 
+	/** 本方法向 getSpecialties、getNrOfSpecialties 等本类调用点返回 Set&lt;Specialty&gt;。 */
 	protected Set<Specialty> getSpecialtiesInternal() {
 		if (this.specialties == null) {
 			this.specialties = new HashSet<>();
@@ -57,6 +58,7 @@ public class Vet extends Person {
 		return this.specialties;
 	}
 
+	/** 将 specialties 切换为传入的集合引用，元素沿用调用方传入的实例。 */
 	protected void setSpecialtiesInternal(Set<Specialty> specialties) {
 		this.specialties = specialties;
 	}
@@ -68,6 +70,7 @@ public class Vet extends Person {
 		return Collections.unmodifiableList(sortedSpecs);
 	}
 
+	/** 以 getSpecialtiesInternal() 的当前元素数作为返回值。 */
 	public int getNrOfSpecialties() {
 		return getSpecialtiesInternal().size();
 	}

@@ -21,6 +21,7 @@ import com.alibaba.druid.sql.ast.expr.SQLIntegerExpr;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 PARTITION BY 语法节点，保存 subPartitionBy、partitionsCount 计数、linear 等。 */
 public abstract class SQLPartitionBy extends SQLObjectImpl {
     protected SQLSubPartitionBy subPartitionBy;
     protected SQLExpr partitionsCount;
@@ -33,10 +34,12 @@ public abstract class SQLPartitionBy extends SQLObjectImpl {
 
     protected SQLIntegerExpr lifeCycle;
 
+    /** 返回对象持有的 partitions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLPartition> getPartitions() {
         return partitions;
     }
 
+    /** 追加分区定义，并把传入子节点的父引用指向当前 SQLPartitionBy，使其能回溯所属语法结构。 */
     public void addPartition(SQLPartition partition) {
         if (partition != null) {
             partition.setParent(this);
@@ -44,10 +47,12 @@ public abstract class SQLPartitionBy extends SQLObjectImpl {
         this.partitions.add(partition);
     }
 
+    /** 取得 subPartitionBy 对应的 SQLSubPartitionBy 子结构。 */
     public SQLSubPartitionBy getSubPartitionBy() {
         return subPartitionBy;
     }
 
+    /** 设置 subPartitionBy，并把传入子节点的父引用指向当前 SQLPartitionBy，使其能回溯所属语法结构。 */
     public void setSubPartitionBy(SQLSubPartitionBy subPartitionBy) {
         if (subPartitionBy != null) {
             subPartitionBy.setParent(this);
@@ -55,10 +60,12 @@ public abstract class SQLPartitionBy extends SQLObjectImpl {
         this.subPartitionBy = subPartitionBy;
     }
 
+    /** 取得 partitionsCount 计数对应的 SQLExpr 子结构。 */
     public SQLExpr getPartitionsCount() {
         return partitionsCount;
     }
 
+    /** 设置 partitionsCount 计数，并把传入子节点的父引用指向当前 SQLPartitionBy，使其能回溯所属语法结构。 */
     public void setPartitionsCount(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -66,26 +73,32 @@ public abstract class SQLPartitionBy extends SQLObjectImpl {
         this.partitionsCount = x;
     }
 
+    /** 将传入配置转换为 new SQLIntegerExpr(partitionsCount) 后写入 partitionsCount。 */
     public void setPartitionsCount(int partitionsCount) {
         this.partitionsCount = new SQLIntegerExpr(partitionsCount);
     }
 
+    /** 读取 SQLPartitionBy 上保存的 linear 标志。 */
     public boolean isLinear() {
         return linear;
     }
 
+    /** 将 linear 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLinear(boolean linear) {
         this.linear = linear;
     }
 
+    /** 返回对象持有的 storeIn 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getStoreIn() {
         return storeIn;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLPartitionBy，使其能回溯所属语法结构。 */
     public void addColumn(SQLExpr column) {
         if (column != null) {
             column.setParent(this);
@@ -93,22 +106,27 @@ public abstract class SQLPartitionBy extends SQLObjectImpl {
         this.columns.add(column);
     }
 
+    /** 读取 SQLPartitionBy 上保存的 auto 标志。 */
     public Boolean getAuto() {
         return this.auto;
     }
 
+    /** 将 auto 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAuto(Boolean auto) {
         this.auto = auto;
     }
 
+    /** 读取 SQLPartitionBy 上保存的 logical 标志。 */
     public Boolean getLogical() {
         return logical;
     }
 
+    /** 将 logical 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLogical(Boolean logical) {
         this.logical = logical;
     }
 
+    /** 将当前节点内容复制到目标对象，subPartitionBy、partitionsCount 计数、p 等使用各自的 clone 复制。 */
     public void cloneTo(SQLPartitionBy x) {
         if (subPartitionBy != null) {
             x.setSubPartitionBy(subPartitionBy.clone());
@@ -131,6 +149,7 @@ public abstract class SQLPartitionBy extends SQLObjectImpl {
         x.lifeCycle = lifeCycle;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public boolean isPartitionByColumn(long columnNameHashCode64) {
         for (SQLExpr column : columns) {
             if (column instanceof SQLIdentifierExpr
@@ -146,10 +165,12 @@ public abstract class SQLPartitionBy extends SQLObjectImpl {
         return false;
     }
 
+    /** 取得 lifeCycle 对应的 SQLIntegerExpr 子结构。 */
     public SQLIntegerExpr getLifeCycle() {
         return lifeCycle;
     }
 
+    /** 把传入的 SQLIntegerExpr 直接保存为 lifeCycle。 */
     public void setLifeCycle(SQLIntegerExpr x) {
         this.lifeCycle = x;
     }

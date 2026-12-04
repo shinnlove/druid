@@ -18,9 +18,11 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW CREATE EVENT 语句节点，保存 eventName。 */
 public class MySqlShowCreateEventStatement extends MySqlStatementImpl implements MySqlShowStatement {
     private SQLExpr eventName;
 
+    /** 将当前 MySqlShowCreateEventStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 eventName，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, eventName);
@@ -28,10 +30,12 @@ public class MySqlShowCreateEventStatement extends MySqlStatementImpl implements
         visitor.endVisit(this);
     }
 
+    /** 取得 eventName 对应的 SQLExpr 子结构。 */
     public SQLExpr getEventName() {
         return eventName;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 eventName。 */
     public void setEventName(SQLExpr eventName) {
         this.eventName = eventName;
     }

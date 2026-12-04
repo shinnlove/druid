@@ -22,10 +22,12 @@ import javax.management.MBeanServer;
 import java.lang.management.ManagementFactory;
 
 public class MBeanServerFactoryBean implements FactoryBean {
+    /** 由 ManagementFactory.getPlatformMBeanServer 完成返回值计算。 */
     public Object getObject() throws Exception {
         return ManagementFactory.getPlatformMBeanServer();
     }
 
+    /** 读取保存在 MBeanServer.class 的 Class&lt;?&gt; 值。 */
     public Class<?> getObjectType() {
         return MBeanServer.class;
     }

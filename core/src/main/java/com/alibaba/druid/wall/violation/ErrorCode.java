@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.wall.violation;
 
+/** 集中定义 ErrorCode 常量，例如 SYNTAX_ERROR、SELECT_NOT_ALLOW、SELECT_INTO_NOT_ALLOW 等，供使用这一组标识的调用方共用。 */
 public interface ErrorCode {
     public static final int SYNTAX_ERROR = 1001;
     public static final int SELECT_NOT_ALLOW = 1002;

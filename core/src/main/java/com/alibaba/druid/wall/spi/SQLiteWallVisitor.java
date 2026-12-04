@@ -21,11 +21,14 @@ import com.alibaba.druid.sql.dialect.sqlite.visitor.SQLiteASTVisitor;
 import com.alibaba.druid.wall.WallProvider;
 import com.alibaba.druid.wall.WallVisitor;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class SQLiteWallVisitor extends WallVisitorBase implements WallVisitor, SQLiteASTVisitor {
+    /** 通过父类构造入口传递 provider。 */
     public SQLiteWallVisitor(WallProvider provider) {
         super(provider);
     }
 
+    /** 读取保存在 DbType.sqlite 的 DbType 值。 */
     @Override
     public DbType getDbType() {
         return DbType.sqlite;

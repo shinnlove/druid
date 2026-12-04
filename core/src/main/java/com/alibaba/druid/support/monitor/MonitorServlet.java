@@ -20,6 +20,7 @@ import com.alibaba.druid.support.http.ResourceServlet;
 import java.util.HashSet;
 import java.util.Set;
 
+/** 可选采集模块的资源入口，共用部分前端文件。该版本的 process 方法是返回空值的占位实现。 */
 @SuppressWarnings("serial")
 public class MonitorServlet extends ResourceServlet {
     private String mappingPath = "support/http/resources";
@@ -41,6 +42,7 @@ public class MonitorServlet extends ResourceServlet {
         return super.getFilePath(fileName);
     }
 
+    /** 此版本保留了数据查询扩展入口，当前方法直接返回空值。 */
     @Override
     protected String process(String url) {
         // data.json?type=dataSource

@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.dialect.mysql.ast.clause;
 
 /**
+ * 列举 mysql 方言节点的 MySqlHandlerType 取值，包括 CONTINUE、EXIT、UNDO。
+ *
  * @author zhujun [zhujunxxxxx@163.com]
  */
 public enum MySqlHandlerType {

@@ -22,6 +22,7 @@ import org.apache.calcite.util.TimestampString;
 
 import java.util.*;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
     static Map<Long, SqlOperator> operators = new HashMap<Long, SqlOperator>();
 
@@ -37,12 +38,14 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         operators.put(FnvHash.Constants.CEILING, SqlStdOperatorTable.CEIL);
     }
 
+    /** 由 operators.get 完成返回值计算。 */
     static SqlOperator func(long hash) {
         return operators.get(hash);
     }
 
     private SqlNode sqlNode;
 
+    /** 向调用方提供当前对象持有的 SqlNode，底层引用保存在 sqlNode。 */
     public SqlNode getSqlNode() {
         return sqlNode;
     }
@@ -85,10 +88,12 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 复用同名重载，实际传入 (SQLInsertStatement) x。 */
     public boolean visit(MySqlInsertStatement x) {
         return visit((SQLInsertStatement) x);
     }
 
+    /** 访问过程中复用 convertToSingleValuesIfNeed、convertToSqlNode 处理本分支的数据。 */
     private boolean visit(List<SQLInsertStatement.ValuesClause> valuesList) {
         boolean isBatch = false;
         List<SQLInsertStatement.ValuesClause> newValuesList = convertToSingleValuesIfNeed(valuesList);
@@ -233,6 +238,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
 
     }
 
+    /** 复用同名重载，实际传入 (SQLSelectQueryBlock) x。 */
     public boolean visit(MySqlSelectQueryBlock x) {
         return visit((SQLSelectQueryBlock) x);
     }
@@ -658,6 +664,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 SqlTypeName。 */
     private SqlTypeName toSqlTypeName(SQLDataType dataType) {
         long nameHashCode64 = dataType.nameHashCode64();
         SqlTypeName sqlTypeName = nameHashCode64SqlTypeNameMapping.get(nameHashCode64);
@@ -888,10 +895,12 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     private boolean isSqlAllExpr(SQLExpr x) {
         return x.getClass() == SQLAllExpr.class;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     private boolean isAnyOrSomeExpr(SQLExpr x) {
         return x.getClass() == SQLAnyExpr.class || x.getClass() == SQLSomeExpr.class;
     }
@@ -936,10 +945,12 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 构造 SqlIdentifier 时会创建 SqlIdentifier。 */
     SqlIdentifier buildIdentifier(SQLIdentifierExpr x) {
         return new SqlIdentifier(SQLUtils.normalize(x.getName()), SqlParserPos.ZERO);
     }
 
+    /** 构造 SqlIdentifier 时会创建 SqlIdentifier。 */
     SqlIdentifier buildIdentifier(SQLPropertyExpr x) {
         String name = SQLUtils.normalize(x.getName());
         if ("*".equals(name)) {
@@ -962,6 +973,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return new SqlIdentifier(names, SqlParserPos.ZERO);
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     void buildIdentifier(SQLPropertyExpr x, List<String> names) {
         String name = SQLUtils.normalize(x.getName());
 
@@ -1290,6 +1302,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 处理 visit 时通过 accept 与关联对象交互。 */
     public boolean visit(SQLAggregateExpr x) {
         SqlOperator functionOperator;
 
@@ -1378,6 +1391,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 SqlNode。 */
     protected static SqlNode createSymbol(SQLOver.WindowingBound bound) {
         if (bound == null) {
             return null;
@@ -1498,6 +1512,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 返回 SqlNodeList 实例，供调用方继续使用。 */
     protected SqlNodeList convertToSqlNodeList(SQLExpr expr) {
         if (expr instanceof SQLListExpr) {
             return convertToSqlNodeList(((SQLListExpr) expr).getItems());
@@ -1507,6 +1522,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         }
     }
 
+    /** 返回 SqlNodeList 实例，供调用方继续使用。 */
     protected SqlNodeList convertToSqlNodeList(List<? extends SQLExpr> exprList) {
         final int size = exprList.size();
 
@@ -1525,6 +1541,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return new SqlNodeList(nodes, SqlParserPos.ZERO);
     }
 
+    /** 本方法向 visit、convertToSqlNodeList 等本类调用点返回 SqlNode。 */
     protected SqlNode convertToSqlNode(SQLObject ast) {
         if (ast == null) {
             return null;
@@ -1534,6 +1551,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return visitor.getSqlNode();
     }
 
+    /** 返回 SqlNodeList 实例，供调用方继续使用。 */
     private SqlNodeList convertOrderby(SQLOrderBy orderBy) {
         if (orderBy == null) {
             return new SqlNodeList(new ArrayList(), SqlParserPos.ZERO);
@@ -1566,6 +1584,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return new SqlNodeList(orderByNodes, SqlParserPos.ZERO);
     }
 
+    /** 返回 SqlNodeList 实例，供调用方继续使用。 */
     private SqlNodeList convertHints(List<SQLCommentHint> hints) {
         if (hints == null) {
             return null;
@@ -1583,6 +1602,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
 
     }
 
+    /** 返回 SqlNodeList 实例，供调用方继续使用。 */
     private SqlNodeList convertTDDLHint(TDDLHint hint) {
         List<TDDLHint.Function> functions = hint.getFunctions();
         List<SqlNode> funNodes = new ArrayList<SqlNode>(functions.size());
@@ -1628,6 +1648,8 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
     }
 
     /**
+     * 根据运行时类型分别处理 SQLVariantRefExpr，对应分支可在此方法中定位。
+     *
      * Converts a list of SQLInsertStatement.ValuesClause objects to a single values clause if necessary.
      *
      * @param valuesClauseList the list of SQLInsertStatement.ValuesClause objects to be converted
@@ -1663,6 +1685,7 @@ public class CalciteMySqlNodeVisitor extends MySqlASTVisitorAdapter {
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 TimeUnit[]。 */
     public static TimeUnit[] getTimeUnit(SQLIntervalUnit unit) {
         TimeUnit[] timeUnits = new TimeUnit[2];
         switch (unit) {

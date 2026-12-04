@@ -16,6 +16,8 @@
 package com.alibaba.druid.filter.stat;
 
 /**
+ * 暴露 StatFilter 的 JMX 管理契约。可从 isMergeSql、setMergeSql、isLogSlowSql 等查到具体可读属性或管理操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface StatFilterMBean {

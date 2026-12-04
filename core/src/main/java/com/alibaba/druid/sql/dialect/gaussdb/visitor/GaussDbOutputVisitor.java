@@ -20,15 +20,19 @@ import com.alibaba.druid.sql.dialect.postgresql.visitor.PGOutputVisitor;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/** 将 gaussdb 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTVisitor {
+    /** 构造时将 gaussdb 方言传给父类作为解析或输出上下文。 */
     public GaussDbOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.gaussdb, GaussDb.DIALECT, parameterized);
     }
 
+    /** 构造时将 gaussdb 方言传给父类作为解析或输出上下文。 */
     public GaussDbOutputVisitor(StringBuilder appender) {
         super(appender, DbType.gaussdb, GaussDb.DIALECT);
     }
 
+    /** 输出 GaussDbCreateTableStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、表来源、注释，此分支使用 CREATE、TABLE 等关键字。 */
     @Override
     public boolean visit(GaussDbCreateTableStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -74,6 +78,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 将 WRITE ONLY、READ ONLY、READ WRITE 等 SQL 片段写入访问器的输出。 */
     public void printForeignMode(GaussDbCreateTableStatement x) {
         if (x.getForeignTableMode() != null) {
             switch (x.getForeignTableMode()) {
@@ -89,6 +94,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
             }
         }
     }
+    /** 将 SERVER 等 SQL 片段写入访问器的输出。 */
     public void printServer(GaussDbCreateTableStatement x) {
         if (x.getServer() != null) {
             println();
@@ -97,6 +103,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
             println();
         }
     }
+    /** 访问过程中复用 println、print 处理本分支的数据。 */
     public void printRowMovement(GaussDbCreateTableStatement x) {
         if (x.getRowMovementType() != null) {
             println();
@@ -111,6 +118,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
             x.getCompressType().accept(this);
         }
     }
+    /** 将 ON COMMIT 等 SQL 片段写入访问器的输出。 */
     public void printOnCommit(GaussDbCreateTableStatement x) {
         if (x.getOnCommitExpr() != null) {
             println();
@@ -126,6 +134,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         }
     }
 
+    /** 将 TO GROUP 等 SQL 片段写入访问器的输出。 */
     public void printToGroup(GaussDbCreateTableStatement x) {
         if (x.getToGroup() != null) {
             println();
@@ -134,6 +143,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         }
     }
 
+    /** 将 TO NODE 等 SQL 片段写入访问器的输出。 */
     public void printToNode(GaussDbCreateTableStatement x) {
         if (x.getToNode() != null) {
             println();
@@ -142,6 +152,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         }
     }
 
+    /** 输出 SQLPartitionByRange 的 SQL 片段，涉及列清单、分区清单，此分支使用 RANGE 关键字。 */
     @Override
     public boolean visit(SQLPartitionByRange x) {
         print0(ucase ? "RANGE" : "range");
@@ -150,6 +161,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 输出 SQLPartitionByList 的 SQL 片段，涉及列清单、分区清单，此分支使用 LIST 关键字。 */
     @Override
     public boolean visit(SQLPartitionByList x) {
         print0(ucase ? "LIST" : "list");
@@ -158,6 +170,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     @Override
     protected void printTableOptionsPrefix(SQLCreateTableStatement x) {
         println();
@@ -166,6 +179,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         println();
     }
 
+    /** 访问过程中复用 print0、println 处理本分支的数据。 */
     protected void printTableElements(GaussDbCreateTableStatement x) {
         int size = x.getTableElementList().size();
         if (size == 0) {
@@ -193,6 +207,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         print(')');
     }
 
+    /** 输出 SQLPartitionValue 的 SQL 片段，此分支使用 VALUES LESS THAN、VALUES 关键字。 */
     @Override
     public boolean visit(SQLPartitionValue value) {
         if (value instanceof GaussDbPartitionValue) {
@@ -248,6 +263,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 输出 SQLPartitionSingle 的 SQL 片段，涉及值列表、名称节点，此分支使用 SLICE、PARTITION 关键字。 */
     @Override
     public boolean visit(SQLPartitionSingle x) {
         GaussDbPartitionValue values = (GaussDbPartitionValue) x.getValues();
@@ -262,6 +278,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 按 SQLName 等对象类型分派，相关处理可继续读 print0、print。 */
     public void printColumns(List<SQLExpr> columns) {
         for (SQLExpr column : columns) {
             if (!(column instanceof SQLName)) {
@@ -279,6 +296,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         }
     }
 
+    /** 输出 SQLColumnDefinition 的 SQL 片段，涉及 onUpdate。 */
     @Override
     public boolean visit(SQLColumnDefinition x) {
         super.visit(x);
@@ -289,6 +307,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 访问过程中复用 print、println 处理本分支的数据。 */
     public void printPartitionsValue(List<SQLPartition> partitions) {
         print(" (");
         this.indentCount++;
@@ -305,6 +324,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         print(')');
     }
 
+    /** 输出 GaussDbDistributeBy 的 SQL 片段，涉及类型标记、列清单、distributions，此分支使用 DISTRIBUTE BY 关键字。 */
     @Override
     public boolean visit(GaussDbDistributeBy x) {
         println();
@@ -319,6 +339,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 输出 SQLInsertStatement 的 SQL 片段。 */
     @Override
     public boolean visit(SQLInsertStatement x) {
         if (x instanceof GaussDbInsertStatement) {
@@ -327,6 +348,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return super.visit(x);
     }
 
+    /** 输出 PGInsertStatement 的 SQL 片段。 */
     @Override
     public boolean visit(PGInsertStatement x) {
         if (x instanceof GaussDbInsertStatement) {
@@ -335,6 +357,9 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return super.visit(x);
     }
 
+    /**
+     * 输出 GaussDbInsertStatement 的 SQL 片段，涉及 headHintsDirect、insertBeforeCommentsDirect、with 等，此分支使用 INSERT、OVERWRITE 等关键字。
+     */
     @Override
     public boolean visit(GaussDbInsertStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -399,6 +424,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 将 SEPARATOR 等 SQL 片段写入访问器的输出。 */
     protected void visitAggregateRest(SQLAggregateExpr x) {
         super.visitAggregateRest(x);
         Object value = x.getAttribute("SEPARATOR");
@@ -415,6 +441,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         }
     }
 
+    /** 输出 SQLIntervalExpr 的 SQL 片段，涉及值、unit，此分支使用 INTERVAL 关键字。 */
     @Override
     public boolean visit(SQLIntervalExpr x) {
         print0(ucase ? "INTERVAL " : "interval ");
@@ -443,6 +470,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         return false;
     }
 
+    /** 将 DELTAMERGE、HDFSDIRECTORY 等 SQL 片段写入访问器的输出。 */
     @Override
     protected void printVacuumRest(PGVacuumStatement x) {
         if (x.isDeltaMerge()) {
@@ -453,6 +481,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         }
     }
 
+    /** 将 OR REPLACE、FOREIGN 等 SQL 片段写入访问器的输出。 */
     protected void printCreateTableFeatures(SQLCreateTableStatement x) {
         if (x.isEnabled(SQLCreateTableStatement.Feature.OrReplace)) {
             print0(ucase ? "OR REPLACE " : "or replace ");
@@ -482,6 +511,7 @@ public class GaussDbOutputVisitor extends PGOutputVisitor implements GaussDbASTV
         }
     }
 
+    /** 访问过程中复用 print0、println 处理本分支的数据。 */
     protected void printTableOptions(SQLCreateTableStatement x) {
         List<SQLAssignItem> tblProperties = x.getTableOptions();
         if (tblProperties.isEmpty()) {

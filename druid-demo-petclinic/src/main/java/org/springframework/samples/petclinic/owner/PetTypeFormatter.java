@@ -38,11 +38,13 @@ public class PetTypeFormatter implements Formatter<PetType> {
 
 	private final OwnerRepository owners;
 
+	/** 初始化 PetTypeFormatter，保存 owners。 */
 	@Autowired
 	public PetTypeFormatter(OwnerRepository owners) {
 		this.owners = owners;
 	}
 
+	/** 由 petType.getName 完成返回值计算。 */
 	@Override
 	public String print(PetType petType, Locale locale) {
 		return petType.getName();

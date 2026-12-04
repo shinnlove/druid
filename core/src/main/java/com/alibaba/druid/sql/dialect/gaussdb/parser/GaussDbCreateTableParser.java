@@ -11,15 +11,19 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 gaussdb 方言的建表节点。实现继承 PGCreateTableParser，重点读方言覆盖的解析入口。 */
 public class GaussDbCreateTableParser extends PGCreateTableParser {
+    /** 通过父类构造入口传递 new GaussDbExprParser(sql)。 */
     public GaussDbCreateTableParser(String sql) {
         super(new GaussDbExprParser(sql));
     }
 
+    /** 构造 SQLCreateTableStatement 时会创建 GaussDbCreateTableStatement。 */
     protected SQLCreateTableStatement newCreateStatement() {
         return new GaussDbCreateTableStatement();
     }
 
+    /** 本方法向 partitionByRange、partitionByList 等本类调用点返回 GaussDbExprParser。 */
     @Override
     public GaussDbExprParser getExprParser() {
         return (GaussDbExprParser) exprParser;
@@ -30,6 +34,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         dbType = DbType.gaussdb;
     }
 
+    /** 以 PARTIAL、CLUSTER、KEY、LPAREN 等标记区分语法分支，内部用 parseSelectOrderByItem 继续解析。 */
     protected void createTableBodyItem(SQLCreateTableStatement createTable) {
         if (lexer.token() == Token.PARTIAL) {
             lexer.nextToken();
@@ -52,6 +57,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         }
     }
 
+    /** 解析 CREATE TABLE REST 时识别 LPAREN、RPAREN、ONLY 等词法标记。 */
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         GaussDbCreateTableStatement gdStmt = (GaussDbCreateTableStatement) stmt;
         if (lexer.identifierEquals(FnvHash.Constants.SERVER)) {
@@ -118,6 +124,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
             gdStmt.setComment(comment);
         }
     }
+    /** 解析 ROW MOVEMENT 时识别 ENABLE、DISABLE、ROW 词法标记。 */
     public void parseRowMovement(GaussDbCreateTableStatement stmt) {
         if (lexer.token() == Token.ENABLE || lexer.token() == Token.DISABLE) {
             stmt.setRowMovementType(exprParser.name());
@@ -126,6 +133,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         }
     }
 
+    /** 解析 PARTITION BY 时识别 PARTITION、BY、LPAREN 等词法标记，本分支构造 SQLPartitionByHash。 */
     public SQLPartitionBy parsePartitionBy() {
         if (lexer.nextIf(Token.PARTITION)) {
             accept(Token.BY);
@@ -155,6 +163,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         return null;
     }
 
+    /** 以 LPAREN、COMMA、RPAREN 等标记区分语法分支，内部用 parsePartition 继续解析。 */
     protected SQLPartitionByRange partitionByRange() {
         SQLPartitionByRange rangePartition = new SQLPartitionByRange();
         accept(Token.LPAREN);
@@ -180,6 +189,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         return rangePartition;
     }
 
+    /** 以 LPAREN、COMMA、RPAREN、PARTITION 等标记区分语法分支，内部用 parsePartition 继续解析。 */
     private SQLPartitionByList partitionByList() {
         SQLPartitionByList listPartition = new SQLPartitionByList();
         accept(Token.LPAREN);
@@ -212,6 +222,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         parseTableType(createTable);
     }
 
+    /** 解析 TABLE TYPE 时识别 LOCAL、FOREIGN 词法标记。 */
     private void parseTableType(SQLCreateTableStatement createTable) {
         if (lexer.nextIfIdentifier("UNLOGGED")) {
             createTable.config(SQLCreateTableStatement.Feature.Unlogged);
@@ -226,6 +237,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         }
     }
 
+    /** 解析 DISTRIBUTE BY 时识别 DISTRIBUTE、BY、LPAREN 等词法标记。 */
     public GaussDbDistributeBy parseDistributeBy() {
         if (lexer.token() == Token.DISTRIBUTE) {
             lexer.nextToken();
@@ -256,6 +268,7 @@ public class GaussDbCreateTableParser extends PGCreateTableParser {
         return null;
     }
 
+    /** 以 LPAREN、COMMA、RPAREN 等标记区分语法分支，内部用 parseDistribution 继续解析。 */
     public GaussDbDistributeBy distributionByContent(GaussDbDistributeBy distributeBy) {
         accept(Token.LPAREN);
         for (; ; ) {

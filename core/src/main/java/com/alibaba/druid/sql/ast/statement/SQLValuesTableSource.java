@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 通用 SQL 的 VALUES 表来源节点，保存 parenthesized、值列表、列清单。
+ *
  * Created by wenshao on 23/02/2017.
  */
 public class SQLValuesTableSource extends SQLTableSourceImpl implements SQLSelectQuery, SQLReplaceable {
@@ -37,10 +39,12 @@ public class SQLValuesTableSource extends SQLTableSourceImpl implements SQLSelec
     public SQLValuesTableSource() {
     }
 
+    /** 返回对象持有的 values 集合，调用方取得的是同一个容器引用。 */
     public List<SQLListExpr> getValues() {
         return values;
     }
 
+    /** 追加值，并把传入子节点的父引用指向当前 SQLValuesTableSource，使其能回溯所属语法结构。 */
     public void addValue(SQLListExpr row) {
         if (row == null) {
             return;
@@ -50,19 +54,23 @@ public class SQLValuesTableSource extends SQLTableSourceImpl implements SQLSelec
         values.add(row);
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLValuesTableSource，使其能回溯所属语法结构。 */
     public void addColumn(SQLName column) {
         column.setParent(this);
         columns.add(column);
     }
 
+    /** 复用同名重载，实际传入 new SQLIdentifierExpr(column)。 */
     public void addColumn(String column) {
         addColumn(new SQLIdentifierExpr(column));
     }
 
+    /** 将当前 SQLValuesTableSource 交给 SQLASTVisitor。访问器要求继续时，依次访问值列表、列清单，最后回调 endVisit。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -73,16 +81,19 @@ public class SQLValuesTableSource extends SQLTableSourceImpl implements SQLSelec
         visitor.endVisit(this);
     }
 
+    /** 读取 SQLValuesTableSource 上保存的 parenthesized 标志。 */
     @Override
     public boolean isParenthesized() {
         return parenthesized;
     }
 
+    /** 将 parenthesized 标志保存在当前语法节点上，供访问该节点时读取。 */
     @Override
     public void setParenthesized(boolean paren) {
         this.parenthesized = paren;
     }
 
+    /** 构造 SQLValuesTableSource 的副本，flashback 使用各自的 clone 复制。 */
     @Override
     public SQLValuesTableSource clone() {
         SQLValuesTableSource x = new SQLValuesTableSource();
@@ -116,6 +127,7 @@ public class SQLValuesTableSource extends SQLTableSourceImpl implements SQLSelec
         return x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         for (int i = 0; i < values.size(); i++) {

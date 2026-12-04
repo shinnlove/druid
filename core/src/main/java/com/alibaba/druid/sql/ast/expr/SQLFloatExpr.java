@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 FLOAT 表达式节点，保存值。 */
 public class SQLFloatExpr extends SQLNumericLiteralExpr implements SQLValuableExpr, Comparable<SQLFloatExpr> {
     private float value;
 
@@ -35,39 +36,47 @@ public class SQLFloatExpr extends SQLNumericLiteralExpr implements SQLValuableEx
         this.value = Float.parseFloat(value);
     }
 
+    /** 初始化 SQLFloatExpr，保存值。 */
     public SQLFloatExpr(float value) {
         this();
         this.value = value;
     }
 
+    /** 构造 SQLFloatExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLFloatExpr clone() {
         return new SQLFloatExpr(value);
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     @Override
     public Float getNumber() {
         return value;
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     public Float getValue() {
         return value;
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(float value) {
         this.value = value;
     }
 
+    /** 将当前 SQLFloatExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
 
         visitor.endVisit(this);
     }
 
+    /** 比较节点时使用值。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -98,6 +107,7 @@ public class SQLFloatExpr extends SQLNumericLiteralExpr implements SQLValuableEx
         this.setValue(number.floatValue());
     }
 
+    /** 由 Float.compare 完成返回值计算。 */
     @Override
     public int compareTo(SQLFloatExpr o) {
         return Float.compare(value, o.value);

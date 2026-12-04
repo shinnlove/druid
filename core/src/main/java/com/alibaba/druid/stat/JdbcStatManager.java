@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+/** 提供 JDBC 统计的管理入口和调用上下文，StatFilter 从这里取得调用方指定的统计信息。 */
 public final class JdbcStatManager implements JdbcStatManagerMBean {
     private final AtomicLong sqlIdSeed = new AtomicLong(1000);
 
@@ -42,40 +43,49 @@ public final class JdbcStatManager implements JdbcStatManagerMBean {
     private JdbcStatManager() {
     }
 
+    /** 由 contextLocal.get 完成返回值计算。 */
     public JdbcStatContext getStatContext() {
         return contextLocal.get();
     }
 
+    /** 由 contextLocal.set 完成当前操作。 */
     public void setStatContext(JdbcStatContext context) {
         contextLocal.set(context);
     }
 
+    /** 构造 JdbcStatContext 时会创建 JdbcStatContext。 */
     public JdbcStatContext createStatContext() {
         return new JdbcStatContext();
     }
 
+    /** 通过 sqlIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public long generateSqlId() {
         return sqlIdSeed.incrementAndGet();
     }
 
+    /** 向调用方提供当前对象持有的 JdbcStatManager，底层引用保存在 instance。 */
     public static JdbcStatManager getInstance() {
         return instance;
     }
 
+    /** 向调用方提供当前对象持有的 JdbcStatementStat，底层引用保存在 statementStat。 */
     public JdbcStatementStat getStatementStat() {
         return statementStat;
     }
 
+    /** 向调用方提供当前对象持有的 JdbcResultSetStat，底层引用保存在 resultSetStat。 */
     public JdbcResultSetStat getResultSetStat() {
         return resultSetStat;
     }
 
+    /** 向调用方提供当前对象持有的 JdbcConnectionStat，底层引用保存在 connectionStat。 */
     public JdbcConnectionStat getConnectionStat() {
         return connectionStat;
     }
 
     private static CompositeType COMPOSITE_TYPE;
 
+    /** 本方法向 getDataSourceList 等本类调用点返回 CompositeType。 */
     public static CompositeType getDataSourceCompositeType() throws JMException {
         if (COMPOSITE_TYPE != null) {
             return COMPOSITE_TYPE;
@@ -252,6 +262,7 @@ public final class JdbcStatManager implements JdbcStatManagerMBean {
         return COMPOSITE_TYPE;
     }
 
+    /** 处理 getDataSourceList 时通过 getCompositeData 与关联对象交互。 */
     @Override
     public TabularData getDataSourceList() throws JMException {
         CompositeType rowType = getDataSourceCompositeType();
@@ -275,6 +286,7 @@ public final class JdbcStatManager implements JdbcStatManagerMBean {
         return data;
     }
 
+    /** 处理 getSqlList 时通过 getDataSourceStat、getUrl 与关联对象交互。 */
     @Override
     public TabularData getSqlList() throws JMException {
         CompositeType rowType = JdbcSqlStat.getCompositeType();
@@ -338,6 +350,7 @@ public final class JdbcStatManager implements JdbcStatManagerMBean {
         return data;
     }
 
+    /** 处理 getConnectionList 时通过 getDataSourceStat 与关联对象交互。 */
     public TabularData getConnectionList() throws JMException {
         CompositeType rowType = JdbcConnectionStat.Entry.getCompositeType();
         String[] indexNames = rowType.keySet().toArray(new String[rowType.keySet().size()]);
@@ -365,6 +378,7 @@ public final class JdbcStatManager implements JdbcStatManagerMBean {
         return data;
     }
 
+    /** 通过 resetCount 原子递增共享状态，供并发调用更新同一对象。 */
     @Override
     public void reset() {
         resetCount.incrementAndGet();
@@ -383,6 +397,7 @@ public final class JdbcStatManager implements JdbcStatManagerMBean {
         }
     }
 
+    /** 由 resetCount.get 完成返回值计算。 */
     @Override
     public long getResetCount() {
         return resetCount.get();

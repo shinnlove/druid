@@ -18,7 +18,9 @@ package com.alibaba.druid.sql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE DROP PRIMARY KEY 语法节点。 */
 public class SQLAlterTableDropPrimaryKey extends SQLObjectImpl implements SQLAlterTableItem {
+    /** 将当前 SQLAlterTableDropPrimaryKey 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);

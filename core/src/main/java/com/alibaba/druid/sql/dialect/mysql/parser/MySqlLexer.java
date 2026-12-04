@@ -29,6 +29,7 @@ import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.LayoutCharacters.EOI;
 import static com.alibaba.druid.sql.parser.Token.LITERAL_CHARS;
 
+/** 为 mysql 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class MySqlLexer extends Lexer {
     public static SymbolTable quoteTable = new SymbolTable(8192);
     public static DialectFeature MYSQL_FEATURE = new DialectFeature(
@@ -93,6 +94,7 @@ public class MySqlLexer extends Lexer {
         MYSQL_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 MYSQL_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return MYSQL_KEYWORDS;
@@ -103,10 +105,12 @@ public class MySqlLexer extends Lexer {
         this.dbType = DbType.mysql;
     }
 
+    /** 以 input, true, true 委托给同类构造入口，复用其初始化逻辑。 */
     public MySqlLexer(String input) {
         this(input, true, true);
     }
 
+    /** 初始化 MySqlLexer，保存 keepComments。 */
     public MySqlLexer(String input, SQLParserFeature... features) {
         super(input, true);
         this.keepComments = true;
@@ -117,6 +121,7 @@ public class MySqlLexer extends Lexer {
         }
     }
 
+    /** 初始化 MySqlLexer，保存 skipComment、keepComments。 */
     public MySqlLexer(String input, boolean skipComment, boolean keepComments) {
         super(input, skipComment);
         this.skipComment = skipComment;
@@ -124,6 +129,7 @@ public class MySqlLexer extends Lexer {
         this.dbType = DbType.mysql;
     }
 
+    /** 扫描当前输入时识别 LINE_COMMENT 词法标记。 */
     public void scanSharp() {
         if (ch != '#') {
             throw new ParserException("illegal stat. " + info());
@@ -181,6 +187,7 @@ public class MySqlLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 VARIANT 词法标记。 */
     public void scanVariable() {
         if (ch != ':' && ch != '#' && ch != '$') {
             throw new ParserException("illegal variable. " + info());
@@ -253,6 +260,7 @@ public class MySqlLexer extends Lexer {
         token = Token.VARIANT;
     }
 
+    /** 扫描当前输入时识别 VARIANT 词法标记。 */
     protected void scanVariable_at() {
         if (ch != '@') {
             throw new ParserException("illegal variable. " + info());
@@ -308,6 +316,7 @@ public class MySqlLexer extends Lexer {
         token = Token.VARIANT;
     }
 
+    /** 扫描当前输入时识别 BITS、IDENTIFIER 词法标记。 */
     public void scanIdentifier() {
         hashLCase = 0;
         hash = 0;
@@ -484,6 +493,7 @@ public class MySqlLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 AS 词法标记。 */
     @Override
     protected final void scanString() {
         {
@@ -641,6 +651,7 @@ public class MySqlLexer extends Lexer {
         }
     }
 
+    /** 以 ERROR、SELECT、INSERT、UPDATE 等标记区分语法分支。 */
     public void skipFirstHintsOrMultiCommentAndNextToken() {
         int starIndex = pos + 2;
 
@@ -723,6 +734,7 @@ public class MySqlLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 SUB、PLUS、ERROR 等词法标记。 */
     public void scanComment() {
         Token lastToken = this.token;
 
@@ -959,6 +971,7 @@ public class MySqlLexer extends Lexer {
         //identifierFlags['-'] = true; // mysql
     }
 
+    /** 本方法向 scanVariable_at、scanIdentifier 等本类调用点返回 boolean。 */
     public static boolean isIdentifierChar(char c) {
         if (c < identifierFlags.length) {
             return identifierFlags[c];
@@ -967,6 +980,8 @@ public class MySqlLexer extends Lexer {
     }
 
     /**
+     * 本方法向 scanVariable 等本类调用点返回 boolean。
+     *
      * employee.code=:employee.code 解析异常
      * 修复:变量名支持含符号.
      *

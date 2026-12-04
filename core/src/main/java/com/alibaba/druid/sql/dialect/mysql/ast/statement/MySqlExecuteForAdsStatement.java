@@ -23,12 +23,14 @@ import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** mysql 方言的 EXECUTE FOR ADS 语句节点，保存 action、role、targetId 等。 */
 public class MySqlExecuteForAdsStatement extends MySqlStatementImpl {
     private SQLName action;
     private SQLName role;
     private SQLCharExpr targetId;
     private SQLName status;
 
+    /** 将当前 MySqlExecuteForAdsStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 action、role、targetId、status，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -40,38 +42,47 @@ public class MySqlExecuteForAdsStatement extends MySqlStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 action 对应的 SQLName 子结构。 */
     public SQLName getAction() {
         return action;
     }
 
+    /** 把传入的 SQLName 直接保存为 action。 */
     public void setAction(SQLName action) {
         this.action = action;
     }
 
+    /** 取得 role 对应的 SQLName 子结构。 */
     public SQLName getRole() {
         return role;
     }
 
+    /** 把传入的 SQLName 直接保存为 role。 */
     public void setRole(SQLName role) {
         this.role = role;
     }
 
+    /** 取得 targetId 对应的 SQLCharExpr 子结构。 */
     public SQLCharExpr getTargetId() {
         return targetId;
     }
 
+    /** 把传入的 SQLCharExpr 直接保存为 targetId。 */
     public void setTargetId(SQLCharExpr targetId) {
         this.targetId = targetId;
     }
 
+    /** 取得 status 对应的 SQLName 子结构。 */
     public SQLName getStatus() {
         return status;
     }
 
+    /** 把传入的 SQLName 直接保存为 status。 */
     public void setStatus(SQLName status) {
         this.status = status;
     }
 
+    /** 以子节点列表形式暴露 action、role、targetId、status，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

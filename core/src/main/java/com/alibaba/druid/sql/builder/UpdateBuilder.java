@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.builder;
 
+/** 提供 UpdateBuilder 的 SQL 构建能力。与 from、limit、where 等对照，可以看到支持的构建操作。 */
 public interface UpdateBuilder {
     UpdateBuilder from(String table);
 

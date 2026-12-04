@@ -28,23 +28,29 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.List;
 
+/** 从词法输入构建 oscar 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class OscarSelectParser extends SQLSelectParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public OscarSelectParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public OscarSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 以 new OscarExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public OscarSelectParser(String sql) {
         this(new OscarExprParser(sql));
     }
 
+    /** 构造 OscarExprParser 时会创建 OscarExprParser。 */
     protected OscarExprParser createExprParser() {
         return new OscarExprParser(lexer);
     }
 
+    /** 以 VALUES、LPAREN、RPAREN、SELECT 等标记区分语法分支，内部用 queryRest、parseTop 等继续解析。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == Token.VALUES) {
@@ -248,6 +254,7 @@ public class OscarSelectParser extends SQLSelectParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 本方法向 query 等本类调用点返回 SQLLimit。 */
     private SQLLimit getOrInitLimit(SQLSelectQueryBlock queryBlock) {
         SQLLimit limit = queryBlock.getLimit();
         if (limit == null) {
@@ -257,6 +264,7 @@ public class OscarSelectParser extends SQLSelectParser {
         return limit;
     }
 
+    /** 解析 TABLE SOURCE REST 时识别 AS、IDENTIFIER、LPAREN 等词法标记。 */
     public SQLTableSource parseTableSourceRest(SQLTableSource tableSource) {
         if (lexer.token() == Token.AS && tableSource instanceof SQLExprTableSource) {
             lexer.nextToken();
@@ -290,6 +298,7 @@ public class OscarSelectParser extends SQLSelectParser {
         return super.parseTableSourceRest(tableSource);
     }
 
+    /** 解析 R PARAMETERS 时识别 COMMA、SEMI、BEGIN 等词法标记，本分支构造 SQLParameter。 */
     private void parserParameters(List<SQLParameter> parameters) {
         for (;;) {
             SQLParameter parameter = new SQLParameter();

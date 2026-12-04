@@ -30,15 +30,18 @@ import java.util.Calendar;
 public class CallableStatementProxyImpl extends PreparedStatementProxyImpl implements CallableStatementProxy {
     private final CallableStatement statement;
 
+    /** 初始化 CallableStatementProxyImpl，保存语句对象。 */
     public CallableStatementProxyImpl(ConnectionProxy connection, CallableStatement statement, String sql, long id) {
         super(connection, statement, sql, id);
         this.statement = statement;
     }
 
+    /** 读取语句对象，结果来自当前对象的 statement 字段。 */
     public CallableStatement getRawObject() {
         return this.statement;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_registerOutParameter 执行，finally 中归还链对象。 */
     @Override
     public void registerOutParameter(int parameterIndex, int sqlType) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -46,6 +49,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_registerOutParameter 执行，finally 中归还链对象。 */
     @Override
     public void registerOutParameter(int parameterIndex, int sqlType, int scale) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -53,6 +57,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_wasNull 执行，finally 中归还链对象。 */
     @Override
     public boolean wasNull() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -61,6 +66,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return wasNull;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getString 执行，finally 中归还链对象。 */
     @Override
     public String getString(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -69,6 +75,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBoolean 执行，finally 中归还链对象。 */
     @Override
     public boolean getBoolean(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -77,6 +84,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getByte 执行，finally 中归还链对象。 */
     @Override
     public byte getByte(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -85,6 +93,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getShort 执行，finally 中归还链对象。 */
     @Override
     public short getShort(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -93,6 +102,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getInt 执行，finally 中归还链对象。 */
     @Override
     public int getInt(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -101,6 +111,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getLong 执行，finally 中归还链对象。 */
     @Override
     public long getLong(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -109,6 +120,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getFloat 执行，finally 中归还链对象。 */
     @Override
     public float getFloat(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -117,6 +129,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getDouble 执行，finally 中归还链对象。 */
     @Override
     public double getDouble(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -125,6 +138,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public BigDecimal getBigDecimal(int parameterIndex, int scale) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -133,6 +147,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return decimal;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBytes 执行，finally 中归还链对象。 */
     @Override
     public byte[] getBytes(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -141,6 +156,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return bytes;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getDate 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Date getDate(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -149,6 +165,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTime 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Time getTime(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -157,6 +174,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Timestamp getTimestamp(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -165,6 +183,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -173,6 +192,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public BigDecimal getBigDecimal(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -181,6 +201,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return decimal;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(int parameterIndex, java.util.Map<String, Class<?>> map) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -189,6 +210,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getRef 执行，finally 中归还链对象。 */
     @Override
     public Ref getRef(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -197,6 +219,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBlob 执行，finally 中归还链对象。 */
     @Override
     public Blob getBlob(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -205,6 +228,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getClob 执行，finally 中归还链对象。 */
     @Override
     public Clob getClob(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -213,6 +237,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getArray 执行，finally 中归还链对象。 */
     @Override
     public Array getArray(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -221,6 +246,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getDate 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Date getDate(int parameterIndex, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -229,6 +255,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return date;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTime 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Time getTime(int parameterIndex, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -237,6 +264,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return time;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Timestamp getTimestamp(int parameterIndex, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -245,6 +273,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return timestamp;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_registerOutParameter 执行，finally 中归还链对象。 */
     @Override
     public void registerOutParameter(int parameterIndex, int sqlType, String typeName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -252,6 +281,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_registerOutParameter 执行，finally 中归还链对象。 */
     @Override
     public void registerOutParameter(String parameterName, int sqlType) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -259,6 +289,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_registerOutParameter 执行，finally 中归还链对象。 */
     @Override
     public void registerOutParameter(String parameterName, int sqlType, int scale) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -266,6 +297,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_registerOutParameter 执行，finally 中归还链对象。 */
     @Override
     public void registerOutParameter(String parameterName, int sqlType, String typeName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -273,6 +305,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getURL 执行，finally 中归还链对象。 */
     @Override
     public java.net.URL getURL(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -281,6 +314,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return url;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setURL 执行，finally 中归还链对象。 */
     @Override
     public void setURL(String parameterName, java.net.URL val) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -288,6 +322,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNull 执行，finally 中归还链对象。 */
     @Override
     public void setNull(String parameterName, int sqlType) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -295,6 +330,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBoolean 执行，finally 中归还链对象。 */
     @Override
     public void setBoolean(String parameterName, boolean x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -302,6 +338,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setByte 执行，finally 中归还链对象。 */
     @Override
     public void setByte(String parameterName, byte x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -309,6 +346,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setShort 执行，finally 中归还链对象。 */
     @Override
     public void setShort(String parameterName, short x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -316,6 +354,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setInt 执行，finally 中归还链对象。 */
     @Override
     public void setInt(String parameterName, int x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -323,6 +362,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setLong 执行，finally 中归还链对象。 */
     @Override
     public void setLong(String parameterName, long x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -330,6 +370,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setFloat 执行，finally 中归还链对象。 */
     @Override
     public void setFloat(String parameterName, float x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -337,6 +378,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setDouble 执行，finally 中归还链对象。 */
     @Override
     public void setDouble(String parameterName, double x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -344,6 +386,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public void setBigDecimal(String parameterName, BigDecimal x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -351,6 +394,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setString 执行，finally 中归还链对象。 */
     @Override
     public void setString(String parameterName, String x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -358,6 +402,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBytes 执行，finally 中归还链对象。 */
     @Override
     public void setBytes(String parameterName, byte[] x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -365,6 +410,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setDate 执行，finally 中归还链对象。 */
     @Override
     public void setDate(String parameterName, java.sql.Date x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -372,6 +418,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setTime 执行，finally 中归还链对象。 */
     @Override
     public void setTime(String parameterName, java.sql.Time x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -379,6 +426,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setTimestamp 执行，finally 中归还链对象。 */
     @Override
     public void setTimestamp(String parameterName, java.sql.Timestamp x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -386,6 +434,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void setAsciiStream(String parameterName, java.io.InputStream x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -393,6 +442,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void setBinaryStream(String parameterName, java.io.InputStream x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -400,6 +450,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setObject 执行，finally 中归还链对象。 */
     @Override
     public void setObject(String parameterName, Object x, int targetSqlType, int scale) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -407,6 +458,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setObject 执行，finally 中归还链对象。 */
     @Override
     public void setObject(String parameterName, Object x, int targetSqlType) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -414,6 +466,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setObject 执行，finally 中归还链对象。 */
     @Override
     public void setObject(String parameterName, Object x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -421,6 +474,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void setCharacterStream(String parameterName, java.io.Reader reader, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -428,6 +482,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setDate 执行，finally 中归还链对象。 */
     @Override
     public void setDate(String parameterName, java.sql.Date x, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -435,6 +490,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setTime 执行，finally 中归还链对象。 */
     @Override
     public void setTime(String parameterName, java.sql.Time x, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -442,6 +498,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setTimestamp 执行，finally 中归还链对象。 */
     @Override
     public void setTimestamp(String parameterName, java.sql.Timestamp x, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -449,6 +506,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNull 执行，finally 中归还链对象。 */
     @Override
     public void setNull(String parameterName, int sqlType, String typeName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -456,6 +514,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getString 执行，finally 中归还链对象。 */
     @Override
     public String getString(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -464,6 +523,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBoolean 执行，finally 中归还链对象。 */
     @Override
     public boolean getBoolean(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -472,6 +532,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getByte 执行，finally 中归还链对象。 */
     @Override
     public byte getByte(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -480,6 +541,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getShort 执行，finally 中归还链对象。 */
     @Override
     public short getShort(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -488,6 +550,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getInt 执行，finally 中归还链对象。 */
     @Override
     public int getInt(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -496,6 +559,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getLong 执行，finally 中归还链对象。 */
     @Override
     public long getLong(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -504,6 +568,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getFloat 执行，finally 中归还链对象。 */
     @Override
     public float getFloat(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -512,6 +577,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getDouble 执行，finally 中归还链对象。 */
     @Override
     public double getDouble(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -520,6 +586,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBytes 执行，finally 中归还链对象。 */
     @Override
     public byte[] getBytes(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -528,6 +595,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getDate 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Date getDate(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -536,6 +604,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return date;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTime 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Time getTime(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -544,6 +613,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return time;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Timestamp getTimestamp(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -552,6 +622,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return timestamp;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -560,6 +631,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public BigDecimal getBigDecimal(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -568,6 +640,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return decimal;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(String parameterName, java.util.Map<String, Class<?>> map) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -576,6 +649,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getRef 执行，finally 中归还链对象。 */
     @Override
     public Ref getRef(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -584,6 +658,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getBlob 执行，finally 中归还链对象。 */
     @Override
     public Blob getBlob(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -592,6 +667,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getClob 执行，finally 中归还链对象。 */
     @Override
     public Clob getClob(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -600,6 +676,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return clob;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getArray 执行，finally 中归还链对象。 */
     @Override
     public Array getArray(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -608,6 +685,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return array;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getDate 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Date getDate(String parameterName, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -616,6 +694,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return date;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTime 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Time getTime(String parameterName, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -624,6 +703,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return time;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public java.sql.Timestamp getTimestamp(String parameterName, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -632,6 +712,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return timestamp;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getURL 执行，finally 中归还链对象。 */
     @Override
     public java.net.URL getURL(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -640,6 +721,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return url;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getRowId 执行，finally 中归还链对象。 */
     @Override
     public RowId getRowId(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -648,6 +730,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return rowId;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getRowId 执行，finally 中归还链对象。 */
     @Override
     public RowId getRowId(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -656,6 +739,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return rowId;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setRowId 执行，finally 中归还链对象。 */
     @Override
     public void setRowId(String parameterName, RowId x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -663,6 +747,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNString 执行，finally 中归还链对象。 */
     @Override
     public void setNString(String parameterName, String value) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -670,6 +755,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void setNCharacterStream(String parameterName, Reader value, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -677,6 +763,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNClob 执行，finally 中归还链对象。 */
     @Override
     public void setNClob(String parameterName, NClob value) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -684,6 +771,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setClob 执行，finally 中归还链对象。 */
     @Override
     public void setClob(String parameterName, Reader reader, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -691,6 +779,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBlob 执行，finally 中归还链对象。 */
     @Override
     public void setBlob(String parameterName, InputStream inputStream, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -698,6 +787,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNClob 执行，finally 中归还链对象。 */
     @Override
     public void setNClob(String parameterName, Reader reader, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -705,6 +795,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getNClob 执行，finally 中归还链对象。 */
     @Override
     public NClob getNClob(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -713,6 +804,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getNClob 执行，finally 中归还链对象。 */
     @Override
     public NClob getNClob(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -721,6 +813,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setSQLXML 执行，finally 中归还链对象。 */
     @Override
     public void setSQLXML(String parameterName, SQLXML xmlObject) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -728,6 +821,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getSQLXML 执行，finally 中归还链对象。 */
     @Override
     public SQLXML getSQLXML(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -736,6 +830,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getSQLXML 执行，finally 中归还链对象。 */
     @Override
     public SQLXML getSQLXML(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -744,6 +839,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getNString 执行，finally 中归还链对象。 */
     @Override
     public String getNString(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -752,6 +848,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getNString 执行，finally 中归还链对象。 */
     @Override
     public String getNString(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -760,6 +857,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public java.io.Reader getNCharacterStream(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -768,6 +866,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return reader;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public java.io.Reader getNCharacterStream(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -776,6 +875,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return reader;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public java.io.Reader getCharacterStream(int parameterIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -784,6 +884,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return reader;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_getCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public java.io.Reader getCharacterStream(String parameterName) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -792,6 +893,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         return reader;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBlob 执行，finally 中归还链对象。 */
     @Override
     public void setBlob(String parameterName, Blob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -799,6 +901,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setClob 执行，finally 中归还链对象。 */
     @Override
     public void setClob(String parameterName, Clob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -806,6 +909,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void setAsciiStream(String parameterName, java.io.InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -813,6 +917,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void setBinaryStream(String parameterName, java.io.InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -820,6 +925,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void setCharacterStream(String parameterName, java.io.Reader reader, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -827,6 +933,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void setAsciiStream(String parameterName, java.io.InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -834,6 +941,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void setBinaryStream(String parameterName, java.io.InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -841,6 +949,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void setCharacterStream(String parameterName, java.io.Reader reader) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -848,6 +957,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void setNCharacterStream(String parameterName, Reader value) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -855,6 +965,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setClob 执行，finally 中归还链对象。 */
     @Override
     public void setClob(String parameterName, Reader reader) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -862,6 +973,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setBlob 执行，finally 中归还链对象。 */
     @Override
     public void setBlob(String parameterName, InputStream inputStream) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -869,6 +981,7 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 callableStatement_setNClob 执行，finally 中归还链对象。 */
     @Override
     public void setNClob(String parameterName, Reader reader) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -876,14 +989,17 @@ public class CallableStatementProxyImpl extends PreparedStatementProxyImpl imple
         recycleFilterChain(chain);
     }
 
+    /** 通过内部 statement 转发 getObject，保持底层 JDBC 对象的行为。 */
     public <T> T getObject(int parameterIndex, Class<T> type) throws SQLException {
         return statement.getObject(parameterIndex, type);
     }
 
+    /** 通过内部 statement 转发 getObject，保持底层 JDBC 对象的行为。 */
     public <T> T getObject(String parameterName, Class<T> type) throws SQLException {
         return statement.getObject(parameterName, type);
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     public <T> T unwrap(Class<T> iface) throws SQLException {
         if (iface == PreparedStatement.class || iface == CallableStatement.class) {

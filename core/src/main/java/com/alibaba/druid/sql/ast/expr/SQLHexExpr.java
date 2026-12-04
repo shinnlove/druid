@@ -21,13 +21,16 @@ import com.alibaba.druid.util.HexBin;
 
 import java.nio.charset.StandardCharsets;
 
+/** 通用 SQL 的 HEX 表达式节点，保存 hex。 */
 public class SQLHexExpr extends SQLExprImpl implements SQLLiteralExpr, SQLValuableExpr {
     private final String hex;
 
+    /** 初始化 SQLHexExpr，保存 hex。 */
     public SQLHexExpr(String hex) {
         this.hex = hex;
     }
 
+    /** 返回 hex 字段，同一属性也由 SQLHexExpr、output 等访问。 */
     public String getHex() {
         return hex;
     }
@@ -48,11 +51,13 @@ public class SQLHexExpr extends SQLExprImpl implements SQLLiteralExpr, SQLValuab
         }
     }
 
+    /** 将当前 SQLHexExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 按 hex 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -61,6 +66,7 @@ public class SQLHexExpr extends SQLExprImpl implements SQLLiteralExpr, SQLValuab
         return result;
     }
 
+    /** 比较节点时使用 hex。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -83,10 +89,12 @@ public class SQLHexExpr extends SQLExprImpl implements SQLLiteralExpr, SQLValuab
         return true;
     }
 
+    /** 由 HexBin.decode 完成返回值计算。 */
     public byte[] toBytes() {
         return HexBin.decode(this.hex);
     }
 
+    /** 构造 SQLHexExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLHexExpr clone() {
         return new SQLHexExpr(hex);
     }
@@ -95,6 +103,7 @@ public class SQLHexExpr extends SQLExprImpl implements SQLLiteralExpr, SQLValuab
         return toBytes();
     }
 
+    /** 返回 SQLCharExpr 实例，供调用方继续使用。 */
     public SQLCharExpr toCharExpr() {
         byte[] bytes = toBytes();
         if (bytes == null) {

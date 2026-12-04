@@ -18,23 +18,28 @@ package com.alibaba.druid.filter.stat;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/** 把 JDBC 回调广播给注册的监听器。Web 统计监听器收到回调后，使用当前线程绑定的 WebRequestStat 更新本次请求。 */
 public class StatFilterContext {
     private List<StatFilterContextListener> listeners = new CopyOnWriteArrayList<StatFilterContextListener>();
 
     private static final StatFilterContext instance = new StatFilterContext();
 
+    /** 向调用方提供当前对象持有的 StatFilterContext，底层引用保存在 instance。 */
     public static final StatFilterContext getInstance() {
         return instance;
     }
 
+    /** 通过 this.listeners.add 更新内部集合，本次使用 listener。 */
     public void addContextListener(StatFilterContextListener listener) {
         this.listeners.add(listener);
     }
 
+    /** 通过 listeners.remove 更新内部集合，本次使用 listener。 */
     public boolean removeContextListener(StatFilterContextListener listener) {
         return listeners.remove(listener);
     }
 
+    /** 返回对象持有的 listeners 集合，调用方取得的是同一个容器引用。 */
     public List<StatFilterContextListener> getListeners() {
         return listeners;
     }

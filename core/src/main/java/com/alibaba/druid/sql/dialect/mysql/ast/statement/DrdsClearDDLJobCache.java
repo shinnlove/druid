@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * mysql 方言的 CLEAR DDL JOB CACHE 语法节点，保存 allJobs、jobIds。
+ *
  * version 1.0
  * Author zzy
  * Date 2019-07-22 10:09
@@ -15,23 +17,28 @@ public class DrdsClearDDLJobCache extends MySqlStatementImpl implements SQLState
     private boolean allJobs;
     private List<Long> jobIds = new ArrayList<Long>();
 
+    /** 将当前 DrdsClearDDLJobCache 交给 MySqlASTVisitor，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 读取 DrdsClearDDLJobCache 上保存的 allJobs 标志。 */
     public boolean isAllJobs() {
         return allJobs;
     }
 
+    /** 将 allJobs 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAllJobs(boolean allJobs) {
         this.allJobs = allJobs;
     }
 
+    /** 返回对象持有的 jobIds 集合，调用方取得的是同一个容器引用。 */
     public List<Long> getJobIds() {
         return jobIds;
     }
 
+    /** 通过 jobIds.add 更新内部集合，本次使用 id。 */
     public void addJobId(long id) {
         jobIds.add(id);
     }

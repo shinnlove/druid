@@ -31,6 +31,7 @@ public class MonitorInstance {
         return id;
     }
 
+    /** 将 id 数值写入当前 MonitorInstance 实例。 */
     public void setId(long id) {
         this.id = id;
     }
@@ -39,6 +40,7 @@ public class MonitorInstance {
         return domain;
     }
 
+    /** 将 domain 文本写入当前 MonitorInstance 实例。 */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -47,6 +49,7 @@ public class MonitorInstance {
         return app;
     }
 
+    /** 将 app 文本写入当前 MonitorInstance 实例。 */
     public void setApp(String app) {
         this.app = app;
     }
@@ -55,6 +58,7 @@ public class MonitorInstance {
         return cluster;
     }
 
+    /** 将 cluster 文本写入当前 MonitorInstance 实例。 */
     public void setCluster(String cluster) {
         this.cluster = cluster;
     }
@@ -63,6 +67,7 @@ public class MonitorInstance {
         return host;
     }
 
+    /** 将 host 文本写入当前 MonitorInstance 实例。 */
     public void setHost(String host) {
         this.host = host;
     }
@@ -71,22 +76,27 @@ public class MonitorInstance {
         return ip;
     }
 
+    /** 将 ip 文本写入当前 MonitorInstance 实例。 */
     public void setIp(String ip) {
         this.ip = ip;
     }
 
+    /** 向调用方提供当前对象持有的 Date，底层引用保存在 lastActiveTime。 */
     public Date getLastActiveTime() {
         return lastActiveTime;
     }
 
+    /** 用传入的 Date 替换当前 LastActiveTime 属性引用。 */
     public void setLastActiveTime(Date lastActiveTime) {
         this.lastActiveTime = lastActiveTime;
     }
 
+    /** 读取 MonitorInstance 保存的 lastPID 数值。 */
     public Long getLastPID() {
         return lastPID;
     }
 
+    /** 将 lastPID 数值写入当前 MonitorInstance 实例。 */
     public void setLastPID(Long lastPID) {
         this.lastPID = lastPID;
     }

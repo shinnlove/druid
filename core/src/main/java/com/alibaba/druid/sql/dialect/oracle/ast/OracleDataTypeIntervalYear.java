@@ -19,16 +19,19 @@ import com.alibaba.druid.sql.ast.SQLDataTypeImpl;
 import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oracle 方言的 DATA TYPE INTERVAL YEAR 语法节点。 */
 public class OracleDataTypeIntervalYear extends SQLDataTypeImpl implements OracleSQLObject {
     public OracleDataTypeIntervalYear() {
         this.setName("INTERVAL YEAR");
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         this.accept0((OracleASTVisitor) visitor);
     }
 
+    /** 将当前 OracleDataTypeIntervalYear 交给 OracleASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -37,6 +40,7 @@ public class OracleDataTypeIntervalYear extends SQLDataTypeImpl implements Oracl
         visitor.endVisit(this);
     }
 
+    /** 新建 OracleDataTypeIntervalYear，交给 cloneTo 复制节点内容后返回。 */
     public OracleDataTypeIntervalYear clone() {
         OracleDataTypeIntervalYear x = new OracleDataTypeIntervalYear();
 

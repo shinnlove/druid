@@ -5,6 +5,7 @@ import com.alibaba.druid.sql.dialect.postgresql.parser.PGExprParser;
 import com.alibaba.druid.sql.parser.Lexer;
 import com.alibaba.druid.sql.parser.SQLParserFeature;
 
+/** 从词法输入构建 hologres 方言的表达式节点。实现继承 PGExprParser，重点读方言覆盖的解析入口。 */
 public class HologresExprParser
         extends PGExprParser {
     public HologresExprParser(String sql, SQLParserFeature... features) {

@@ -22,9 +22,11 @@ import java.io.OutputStream;
 import java.sql.Blob;
 import java.sql.SQLException;
 
+/** 为测试或演示提供 MockBlob，使上层可以在可控的 JDBC 调用环境中运行。对象持有 out。 */
 public class MockBlob implements Blob {
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
+    /** 由 out.size 完成返回值计算。 */
     @Override
     public long length() throws SQLException {
         return out.size();
@@ -38,6 +40,7 @@ public class MockBlob implements Blob {
         return bytes;
     }
 
+    /** 返回 ByteArrayInputStream 实例，供调用方继续使用。 */
     @Override
     public InputStream getBinaryStream() throws SQLException {
         return new ByteArrayInputStream(out.toByteArray());

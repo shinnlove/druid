@@ -25,17 +25,21 @@ import com.alibaba.druid.wall.WallConfig;
 import com.alibaba.druid.wall.WallProvider;
 import com.alibaba.druid.wall.WallVisitor;
 
+/** 将 PG 方言的解析和访问规则接入 Wall 检查流程。 */
 public class PGWallProvider extends WallProvider {
     public static final String DEFAULT_CONFIG_DIR = "META-INF/druid/wall/postgres";
 
+    /** 以 new WallConfig(DEFAULT_CONFIG_DIR) 委托给同类构造入口，复用其初始化逻辑。 */
     public PGWallProvider() {
         this(new WallConfig(DEFAULT_CONFIG_DIR));
     }
 
+    /** 构造时将 postgresql 方言传给父类作为解析或输出上下文。 */
     public PGWallProvider(WallConfig config) {
         super(config, DbType.postgresql);
     }
 
+    /** 构造 SQLStatementParser 时会创建 PGSQLStatementParser。 */
     @Override
     public SQLStatementParser createParser(String sql) {
         return new PGSQLStatementParser(sql, SQLParserFeature.EnableSQLBinaryOpExprGroup);
@@ -46,6 +50,7 @@ public class PGWallProvider extends WallProvider {
         return new com.alibaba.druid.wall.spi.PGWallVisitor(this);
     }
 
+    /** 构造 ExportParameterVisitor 时会创建 PGExportParameterVisitor。 */
     @Override
     public ExportParameterVisitor createExportParameterVisitor() {
         return new PGExportParameterVisitor();

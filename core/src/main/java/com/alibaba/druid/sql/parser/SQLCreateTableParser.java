@@ -28,7 +28,9 @@ import java.util.List;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.CreateTableBodySupplemental;
 import static com.alibaba.druid.sql.parser.SQLParserFeature.Template;
 
+/** 从词法输入构建通用 SQL 的建表节点。实现继承 SQLDDLParser，重点读方言覆盖的解析入口。 */
 public class SQLCreateTableParser extends SQLDDLParser {
+    /** 通过父类构造入口传递 sql。 */
     public SQLCreateTableParser(String sql) {
         super(sql);
     }
@@ -38,6 +40,7 @@ public class SQLCreateTableParser extends SQLDDLParser {
         dbType = exprParser.dbType;
     }
 
+    /** 解析 CREATE TABLE 时识别 CREATE、TABLE 词法标记。 */
     public SQLCreateTableStatement parseCreateTable() {
         List<String> comments = null;
         if (lexer.isKeepComments() && lexer.hasComment()) {
@@ -74,10 +77,12 @@ public class SQLCreateTableParser extends SQLDDLParser {
         return createTable;
     }
 
+    /** 由 this.createSQLSelectParser 完成返回值计算。 */
     protected SQLSelect createTableQueryRest() {
         return this.createSQLSelectParser().select();
     }
 
+    /** 以 AS、IDENTIFIER、VARIANT 等标记区分语法分支。 */
     protected void createTableQuery(SQLCreateTableStatement createTable) {
         if (lexer.nextIf(Token.AS)) {
             SQLSelect select;
@@ -94,6 +99,7 @@ public class SQLCreateTableParser extends SQLDDLParser {
         }
     }
 
+    /** 以 LPAREN、COMMA、RPAREN 等标记区分语法分支。 */
     protected void createTableBody(SQLCreateTableStatement createTable) {
         if (lexer.nextIf(Token.LPAREN)) {
             for (; ; ) {
@@ -114,6 +120,9 @@ public class SQLCreateTableParser extends SQLDDLParser {
         }
     }
 
+    /**
+     * 以 SUPPLEMENTAL、IDENTIFIER、LITERAL_ALIAS、PRIMARY 等标记区分语法分支，内部用 identifierEquals、parseCreateTableSupplementalLoggingProps 等继续解析。
+     */
     protected void createTableBodyItem(SQLCreateTableStatement createTable) {
         Token token = lexer.token;
         if (lexer.identifierEquals(FnvHash.Constants.SUPPLEMENTAL)
@@ -166,11 +175,13 @@ public class SQLCreateTableParser extends SQLDDLParser {
         }
     }
 
+    /** 本类 createTableBodyItem 会调用此方法，处理其中的 parseIndex 步骤。 */
     protected void parseIndex(SQLCreateTableStatement createTable) {
         SQLColumnDefinition column = this.exprParser.parseColumn();
         createTable.getTableElementList().add(column);
     }
 
+    /** 以 LOCAL、DIMENSION 等标记区分语法分支。 */
     protected void createTableBefore(SQLCreateTableStatement createTable) {
         if (lexer.nextIfIdentifier("GLOBAL")) {
             createTable.config(SQLCreateTableStatement.Feature.Global);
@@ -193,6 +204,7 @@ public class SQLCreateTableParser extends SQLDDLParser {
         }
     }
 
+    /** 以 IF、NOT、EXISTS 等标记区分语法分支。 */
     protected void createTableBeforeName(SQLCreateTableStatement createTable) {
         if (lexer.nextIf(Token.IF) || lexer.nextIfIdentifier("IF")) {
             accept(Token.NOT);
@@ -204,6 +216,7 @@ public class SQLCreateTableParser extends SQLDDLParser {
 
     protected void createTableAfterName(SQLCreateTableStatement createTable) {}
 
+    /** 以 INHERITS、LPAREN、RPAREN 等标记区分语法分支。 */
     protected void createTableAfter(SQLCreateTableStatement stmt) {
         if (lexer.nextIfIdentifier(FnvHash.Constants.INHERITS)) {
             accept(Token.LPAREN);
@@ -213,6 +226,7 @@ public class SQLCreateTableParser extends SQLDDLParser {
         }
     }
 
+    /** 解析 CREATE TABLE REST 时识别 PARTITION、OF、BY 等词法标记。 */
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         // For partition of for PG
         if (lexer.token() == Token.PARTITION) {
@@ -238,22 +252,27 @@ public class SQLCreateTableParser extends SQLDDLParser {
         }
     }
 
+    /** 本方法向 parseCreateTableRest 等本类调用点返回 SQLPartitionBy。 */
     public SQLPartitionBy parsePartitionBy() {
         return null;
     }
 
+    /** 本方法向 parseCreateTableRest 等本类调用点返回 SQLPartitionOf。 */
     public SQLPartitionOf parsePartitionOf() {
         return null;
     }
 
+    /** 本方法向 createTableBodyItem 等本类调用点返回 SQLTableElement。 */
     protected SQLTableElement parseCreateTableSupplementalLoggingProps() {
         throw new ParserException("SUPPLEMENTAL LOGGING is not supported for current dialect. " + lexer.info());
     }
 
+    /** 构造 SQLCreateTableStatement 时会创建 SQLCreateTableStatement。 */
     protected SQLCreateTableStatement newCreateStatement() {
         return new SQLCreateTableStatement(getDbType());
     }
 
+    /** 解析 OPTIONS 时识别 LPAREN、EQ、COMMA 等词法标记。 */
     protected void parseOptions(SQLCreateTableStatement stmt) {
         lexer.nextToken();
         accept(Token.LPAREN);
@@ -281,6 +300,8 @@ public class SQLCreateTableParser extends SQLDDLParser {
     }
 
     /**
+     * 解析 TABLE COMMENT 时识别 COMMENT、EQ 词法标记。
+     *
      * Parse table COMMENT clause, common across multiple dialects (Hive, ClickHouse, GaussDB, StarRocks, BigQuery).
      * Usage: call this in dialect-specific parseCreateTableRest() when COMMENT token is encountered.
      *
@@ -298,6 +319,8 @@ public class SQLCreateTableParser extends SQLDDLParser {
     }
 
     /**
+     * 解析 TABLE ENGINE 时识别 EQ 词法标记。
+     *
      * Parse ENGINE = expr clause, common across MySQL, Hive, ClickHouse, StarRocks and other dialects.
      *
      * @return true if ENGINE was parsed, false otherwise
@@ -315,6 +338,8 @@ public class SQLCreateTableParser extends SQLDDLParser {
     }
 
     /**
+     * 解析 TABLE PROPERTIES 时识别 LPAREN、COMMA、RPAREN 词法标记。
+     *
      * Parse table-level assignment properties like WITH (key=value, ...) or TBLPROPERTIES (key=value, ...).
      * Common across PostgreSQL, GaussDB, Hive, and other dialects.
      *

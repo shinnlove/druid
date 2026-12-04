@@ -10,10 +10,12 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 TYPE 表达式节点，保存 SQL 数据类型、值。 */
 public abstract class SQLTypeExpr extends SQLExprImpl implements SQLLiteralExpr, SQLValuableExpr, SQLReplaceable {
     protected SQLDataType dataType;
     protected Object value;
 
+    /** 初始化 SQLTypeExpr，保存 SQL 数据类型。 */
     public SQLTypeExpr(SQLDataType sqlDataType) {
         if (sqlDataType != null) {
             sqlDataType.setParent(this);
@@ -21,6 +23,7 @@ public abstract class SQLTypeExpr extends SQLExprImpl implements SQLLiteralExpr,
         this.dataType = sqlDataType;
     }
 
+    /** 设置值，并把传入子节点的父引用指向当前 SQLTypeExpr，使其能回溯所属语法结构。 */
     public void setValue(Object value) {
         this.value = value;
         if (value instanceof SQLExpr) {
@@ -28,12 +31,14 @@ public abstract class SQLTypeExpr extends SQLExprImpl implements SQLLiteralExpr,
         }
     }
 
+    /** 设置 SQL 数据类型，并把传入子节点的父引用指向当前 SQLTypeExpr，使其能回溯所属语法结构。 */
     public void setDataType(SQLDataType dataType) {
         if (dataType != null) {
             dataType.setParent(this);
         }
         this.dataType = dataType;
     }
+    /** 取得 SQL 数据类型对应的 SQLDataType 子结构。 */
     public SQLDataType getDataType() {
         return dataType;
     }
@@ -41,14 +46,17 @@ public abstract class SQLTypeExpr extends SQLExprImpl implements SQLLiteralExpr,
     @Override
     public abstract Object getValue();
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
     }
+    /** 取得 SQL 数据类型对应的 SQLDataType 子结构。 */
     @Override
     public SQLDataType computeDataType() {
         return dataType;
     }
+    /** 将当前 SQLTypeExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问 SQL 数据类型，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -60,6 +68,7 @@ public abstract class SQLTypeExpr extends SQLExprImpl implements SQLLiteralExpr,
         visitor.endVisit(this);
     }
 
+    /** 按原子节点引用定位可替换项，可更新 SQL 数据类型、值。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (expr == this.dataType && target instanceof SQLDataType) {
@@ -72,6 +81,7 @@ public abstract class SQLTypeExpr extends SQLExprImpl implements SQLLiteralExpr,
         }
         return false;
     }
+    /** 按值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -80,6 +90,7 @@ public abstract class SQLTypeExpr extends SQLExprImpl implements SQLLiteralExpr,
         return result;
     }
 
+    /** 比较节点时使用值。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

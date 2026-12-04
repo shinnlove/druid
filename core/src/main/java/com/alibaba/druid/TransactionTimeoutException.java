@@ -17,6 +17,7 @@ package com.alibaba.druid;
 
 import java.sql.SQLException;
 
+/** 用 TransactionTimeoutException 区分此类失败，调用方可按该类型处理异常。继承 SQLException。 */
 public class TransactionTimeoutException extends SQLException {
     private static final long serialVersionUID = 1L;
 

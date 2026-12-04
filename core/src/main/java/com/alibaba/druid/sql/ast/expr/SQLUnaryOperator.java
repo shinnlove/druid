@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.ast.expr;
 
+/** 列举通用 SQL 节点的 SQLUnaryOperator 取值，包括 Plus、Negative、Not 等。 */
 public enum SQLUnaryOperator {
     Plus("+"),
     Negative("-"),
@@ -31,6 +32,7 @@ public enum SQLUnaryOperator {
 
     public final String name;
 
+    /** 初始化 SQLUnaryOperator，保存名称节点。 */
     SQLUnaryOperator(String name) {
         this.name = name;
     }

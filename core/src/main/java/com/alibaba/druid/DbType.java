@@ -2,6 +2,7 @@ package com.alibaba.druid;
 
 import com.alibaba.druid.util.FnvHash;
 
+/** 列出 DbType 的取值，包括 other、jtds、hsql、db2、postgresql 等。 */
 public enum DbType {
     other(1 << 0),
     jtds(1 << 1),
@@ -123,6 +124,7 @@ public enum DbType {
     public final long mask;
     public final long hashCode64;
 
+    /** 初始化 DbType，保存 mask。 */
     private DbType(long mask) {
         this.mask = mask;
         this.hashCode64 = FnvHash.hashCode64(name());

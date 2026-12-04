@@ -19,6 +19,7 @@ import com.alibaba.druid.DbType;
 
 import java.util.List;
 
+/** 组合通用 SQL 的访问器能力。由调用方根据访问目的选择相应实现。 */
 public interface ParameterizedVisitor extends PrintableVisitor {
     int getReplaceCount();
 

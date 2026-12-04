@@ -57,6 +57,8 @@ import java.util.logging.Logger;
 import static com.alibaba.druid.util.JdbcConstants.POSTGRESQL_DRIVER;
 
 /**
+ * 连接池共用的配置与物理建连逻辑。这里将池的用户名、超时和驱动属性转成一次 JDBC connect 调用，并在新连接交给具体池之前设置会话初值、执行初始化 SQL 或校验连接。
+ *
  * @author wenshao [szujobs@hotmail.com]
  * @author ljw [ljw2083@alibaba-inc.com]
  */
@@ -101,10 +103,14 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     protected volatile PasswordCallback passwordCallback;
     protected volatile NameCallback userCallback;
 
+    /** 初始化阶段尝试建立的物理连接数。 */
     protected volatile int initialSize = DEFAULT_INITIAL_SIZE;
+    /** 控制池容量的上限，空闲和活跃连接共同占用容量。 */
     protected volatile int maxActive = DEFAULT_MAX_ACTIVE_SIZE;
+    /** 空闲维护使用的目标底数，补足时机取决于初始化、保活等配置。 */
     protected volatile int minIdle = DEFAULT_MIN_IDLE;
     protected volatile int maxIdle = DEFAULT_MAX_IDLE;
+    /** 单次取连接的等待预算，单位毫秒。 */
     protected volatile long maxWait = DEFAULT_MAX_WAIT;
     protected int notFullTimeoutRetryCount;
 
@@ -240,7 +246,9 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     protected boolean useOracleImplicitCache = true;
 
     protected ReentrantLock lock;
+    /** 借用者等待空闲连接的条件，新建或归还连接入池时通知它。 */
     protected Condition notEmpty;
+    /** 创建方等待补给需求的条件，借用者发现空池会通知它。 */
     protected Condition empty;
 
     protected ReentrantLock activeConnectionLock = new ReentrantLock();
@@ -300,6 +308,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         empty = lock.newCondition();
     }
 
+    /** 构造 FilterChainImpl 时会创建 FilterChainImpl。 */
     protected FilterChainImpl createChain() {
         FilterChainImpl chain = filterChainUpdater.getAndSet(this, null);
         if (chain == null) {
@@ -308,27 +317,33 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return chain;
     }
 
+    /** 本类 createPhysicalConnection 会调用此方法，处理其中的 recycleFilterChain 步骤。 */
     protected void recycleFilterChain(FilterChainImpl chain) {
         chain.reset();
         filterChainUpdater.lazySet(this, chain);
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 useLocalSessionState 标志。 */
     public boolean isUseLocalSessionState() {
         return useLocalSessionState;
     }
 
+    /** 将 useLocalSessionState 标志写入当前 DruidAbstractDataSource 实例。 */
     public void setUseLocalSessionState(boolean useLocalSessionState) {
         this.useLocalSessionState = useLocalSessionState;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 keepConnectionUnderlyingTransactionIsolation 标志。 */
     public boolean isKeepConnectionUnderlyingTransactionIsolation() {
         return keepConnectionUnderlyingTransactionIsolation;
     }
 
+    /** 将 keepConnectionUnderlyingTransactionIsolation 标志写入当前 DruidAbstractDataSource 实例。 */
     public void setKeepConnectionUnderlyingTransactionIsolation(boolean keepConnectionUnderlyingTransactionIsolation) {
         this.keepConnectionUnderlyingTransactionIsolation = keepConnectionUnderlyingTransactionIsolation;
     }
 
+    /** 向调用方提供当前对象持有的 DruidDataSourceStatLogger，底层引用保存在 statLogger。 */
     public DruidDataSourceStatLogger getStatLogger() {
         return statLogger;
     }
@@ -344,18 +359,22 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 用传入的 DruidDataSourceStatLogger 替换当前 StatLogger 属性引用。 */
     public void setStatLogger(DruidDataSourceStatLogger statLogger) {
         this.statLogger = statLogger;
     }
 
+    /** 读取 timeBetweenLogStatsMillis 毫秒值，结果来自当前对象的 timeBetweenLogStatsMillis 字段。 */
     public long getTimeBetweenLogStatsMillis() {
         return timeBetweenLogStatsMillis;
     }
 
+    /** 更新 timeBetweenLogStatsMillis 毫秒值，后续读取使用当前字段 timeBetweenLogStatsMillis。 */
     public void setTimeBetweenLogStatsMillis(long timeBetweenLogStatsMillis) {
         this.timeBetweenLogStatsMillis = timeBetweenLogStatsMillis;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 isOracle 标志。 */
     public boolean isOracle() {
         return isOracle;
     }
@@ -371,6 +390,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return !lock.isFair();
     }
 
+    /** 通过 lock 保护 setUseUnfairLock 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void setUseUnfairLock(boolean useUnfairLock) {
         if (lock.isFair() == !useUnfairLock) {
             return;
@@ -391,6 +411,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 useOracleImplicitCache 标志。 */
     public boolean isUseOracleImplicitCache() {
         return useOracleImplicitCache;
     }
@@ -408,14 +429,17 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 向调用方提供当前对象持有的 Throwable，底层引用保存在 lastCreateError。 */
     public Throwable getLastCreateError() {
         return lastCreateError;
     }
 
+    /** 读取保存在 this.lastError 的 Throwable 值。 */
     public Throwable getLastError() {
         return this.lastError;
     }
 
+    /** 读取 lastErrorTimeMillis 时间（毫秒），结果来自当前对象的 lastErrorTimeMillis 字段。 */
     public long getLastErrorTimeMillis() {
         return lastErrorTimeMillis;
     }
@@ -424,18 +448,22 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return lastErrorTimeMillis <= 0 ? null : new java.util.Date(lastErrorTimeMillis);
     }
 
+    /** 读取 lastCreateErrorTimeMillis 时间（毫秒），结果来自当前对象的 lastCreateErrorTimeMillis 字段。 */
     public long getLastCreateErrorTimeMillis() {
         return lastCreateErrorTimeMillis;
     }
 
+    /** 本方法向 getCompositeData 等本类调用点返回 java.util.Date。 */
     public java.util.Date getLastCreateErrorTime() {
         return lastCreateErrorTimeMillis <= 0 ? null : new java.util.Date(lastCreateErrorTimeMillis);
     }
 
+    /** 本方法向 initStatement 等本类调用点返回 int。 */
     public int getTransactionQueryTimeout() {
         return transactionQueryTimeout <= 0 ? queryTimeout : transactionQueryTimeout;
     }
 
+    /** 更新 transactionQueryTimeout 超时设置，后续读取使用当前字段 transactionQueryTimeout。 */
     public void setTransactionQueryTimeout(int transactionQueryTimeout) {
         this.transactionQueryTimeout = transactionQueryTimeout;
     }
@@ -444,14 +472,17 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return executeCount + executeQueryCount + executeUpdateCount + executeBatchCount;
     }
 
+    /** 读取 executeUpdateCount 计数，结果来自当前对象的 executeUpdateCount 字段。 */
     public long getExecuteUpdateCount() {
         return executeUpdateCount;
     }
 
+    /** 读取 executeQueryCount 计数，结果来自当前对象的 executeQueryCount 字段。 */
     public long getExecuteQueryCount() {
         return executeQueryCount;
     }
 
+    /** 读取 executeBatchCount 计数，结果来自当前对象的 executeBatchCount 字段。 */
     public long getExecuteBatchCount() {
         return executeBatchCount;
     }
@@ -463,70 +494,87 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
                 + executeBatchCountUpdater.getAndSet(this, 0);
     }
 
+    /** 读取 executeCount 计数，结果来自当前对象的 executeCount 字段。 */
     public long getExecuteCount2() {
         return executeCount;
     }
 
+    /** 通过 executeCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementExecuteCount() {
         this.executeCountUpdater.incrementAndGet(this);
     }
 
+    /** 累计 executeUpdateCount 计数，更新 DruidAbstractDataSource 上的本次统计。 */
     public void incrementExecuteUpdateCount() {
         this.executeUpdateCount++;
     }
 
+    /** 累计 executeQueryCount 计数，更新 DruidAbstractDataSource 上的本次统计。 */
     public void incrementExecuteQueryCount() {
         this.executeQueryCount++;
     }
 
+    /** 累计 executeBatchCount 计数，更新 DruidAbstractDataSource 上的本次统计。 */
     public void incrementExecuteBatchCount() {
         this.executeBatchCount++;
     }
 
+    /** 读取 dupCloseLogEnable 开关，结果来自当前对象的 dupCloseLogEnable 字段。 */
     public boolean isDupCloseLogEnable() {
         return dupCloseLogEnable;
     }
 
+    /** 更新 dupCloseLogEnable 开关，后续读取使用当前字段 dupCloseLogEnable。 */
     public void setDupCloseLogEnable(boolean dupCloseLogEnable) {
         this.dupCloseLogEnable = dupCloseLogEnable;
     }
 
+    /** 读取对象名，结果来自当前对象的 objectName 字段。 */
     public ObjectName getObjectName() {
         return objectName;
     }
 
+    /** 更新对象名，后续读取使用当前字段 objectName。 */
     public void setObjectName(ObjectName objectName) {
         this.objectName = objectName;
     }
 
+    /** 读取 transactionHistogram 分布直方图，结果来自当前对象的 transactionHistogram 字段。 */
     public Histogram getTransactionHistogram() {
         return transactionHistogram;
     }
 
+    /** 通过 cachedPreparedStatementCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementCachedPreparedStatementCount() {
         cachedPreparedStatementCountUpdater.incrementAndGet(this);
     }
 
+    /** 通过 cachedPreparedStatementCountUpdater 原子递减共享状态，供并发调用更新同一对象。 */
     public void decrementCachedPreparedStatementCount() {
         cachedPreparedStatementCountUpdater.decrementAndGet(this);
     }
 
+    /** 通过 cachedPreparedStatementDeleteCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementCachedPreparedStatementDeleteCount() {
         cachedPreparedStatementDeleteCountUpdater.incrementAndGet(this);
     }
 
+    /** 通过 cachedPreparedStatementMissCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementCachedPreparedStatementMissCount() {
         cachedPreparedStatementMissCountUpdater.incrementAndGet(this);
     }
 
+    /** 通过 userPasswordVersionUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     protected void incrementUserPasswordVersion() {
         userPasswordVersionUpdater.incrementAndGet(this);
     }
 
+    /** 由 userPasswordVersionUpdater.get 完成返回值计算。 */
     protected long getUserPasswordVersion() {
         return userPasswordVersionUpdater.get(this);
     }
 
+    /** 读取 cachedPreparedStatementMissCount 计数，结果来自当前对象的 cachedPreparedStatementMissCount 字段。 */
     public long getCachedPreparedStatementMissCount() {
         return cachedPreparedStatementMissCount;
     }
@@ -535,133 +583,165 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return cachedPreparedStatementMissCount + cachedPreparedStatementHitCount;
     }
 
+    /** 读取 cachedPreparedStatementDeleteCount 计数，结果来自当前对象的 cachedPreparedStatementDeleteCount 字段。 */
     public long getCachedPreparedStatementDeleteCount() {
         return cachedPreparedStatementDeleteCount;
     }
 
+    /** 读取 cachedPreparedStatementCount 计数，结果来自当前对象的 cachedPreparedStatementCount 字段。 */
     public long getCachedPreparedStatementCount() {
         return cachedPreparedStatementCount;
     }
 
+    /** 通过 closedPreparedStatementCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementClosedPreparedStatementCount() {
         closedPreparedStatementCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 closedPreparedStatementCount 计数，结果来自当前对象的 closedPreparedStatementCount 字段。 */
     public long getClosedPreparedStatementCount() {
         return closedPreparedStatementCount;
     }
 
+    /** 通过 preparedStatementCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementPreparedStatementCount() {
         preparedStatementCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 preparedStatementCount 计数，结果来自当前对象的 preparedStatementCount 字段。 */
     public long getPreparedStatementCount() {
         return preparedStatementCount;
     }
 
+    /** 通过 cachedPreparedStatementHitCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementCachedPreparedStatementHitCount() {
         cachedPreparedStatementHitCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 cachedPreparedStatementHitCount 计数，结果来自当前对象的 cachedPreparedStatementHitCount 字段。 */
     public long getCachedPreparedStatementHitCount() {
         return cachedPreparedStatementHitCount;
     }
 
+    /** 读取 transactionThresholdMillis 毫秒值，结果来自当前对象的 transactionThresholdMillis 字段。 */
     public long getTransactionThresholdMillis() {
         return transactionThresholdMillis;
     }
 
+    /** 更新 transactionThresholdMillis 毫秒值，后续读取使用当前字段 transactionThresholdMillis。 */
     public void setTransactionThresholdMillis(long transactionThresholdMillis) {
         this.transactionThresholdMillis = transactionThresholdMillis;
     }
 
     public abstract void logTransaction(TransactionInfo info);
 
+    /** 由 transactionHistogram.toArray 完成返回值计算。 */
     public long[] getTransactionHistogramValues() {
         return transactionHistogram.toArray();
     }
 
+    /** 由 transactionHistogram.getRanges 完成返回值计算。 */
     public long[] getTransactionHistogramRanges() {
         return transactionHistogram.getRanges();
     }
 
+    /** 读取 commitCount 计数，结果来自当前对象的 commitCount 字段。 */
     public long getCommitCount() {
         return commitCount;
     }
 
+    /** 通过 commitCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementCommitCount() {
         commitCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 rollbackCount 计数，结果来自当前对象的 rollbackCount 字段。 */
     public long getRollbackCount() {
         return rollbackCount;
     }
 
+    /** 通过 rollbackCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementRollbackCount() {
         rollbackCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 startTransactionCount 计数，结果来自当前对象的 startTransactionCount 字段。 */
     public long getStartTransactionCount() {
         return startTransactionCount;
     }
 
+    /** 通过 startTransactionCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementStartTransactionCount() {
         startTransactionCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 breakAfterAcquireFailure 标志。 */
     public boolean isBreakAfterAcquireFailure() {
         return breakAfterAcquireFailure;
     }
 
+    /** 更新 breakAfterAcquireFailure，同一字段也在 cloneTo 中使用。 */
     public void setBreakAfterAcquireFailure(boolean breakAfterAcquireFailure) {
         this.breakAfterAcquireFailure = breakAfterAcquireFailure;
     }
 
+    /** 返回 connectionErrorRetryAttempts 字段，同一属性也由 cloneTo 访问。 */
     public int getConnectionErrorRetryAttempts() {
         return connectionErrorRetryAttempts;
     }
 
+    /** 更新 connectionErrorRetryAttempts，同一字段也在 cloneTo 中使用。 */
     public void setConnectionErrorRetryAttempts(int connectionErrorRetryAttempts) {
         this.connectionErrorRetryAttempts = connectionErrorRetryAttempts;
     }
 
+    /** 读取 dupCloseCount 计数，结果来自当前对象的 dupCloseCount 字段。 */
     public long getDupCloseCount() {
         return dupCloseCount;
     }
 
+    /** 返回 maxPoolPreparedStatementPerConnectionSize 字段，同一属性也由 cloneTo 访问。 */
     public int getMaxPoolPreparedStatementPerConnectionSize() {
         return maxPoolPreparedStatementPerConnectionSize;
     }
 
+    /** 本类 setMaxOpenPreparedStatements 会调用此方法，处理其中的 setMaxPoolPreparedStatementPerConnectionSize 步骤。 */
     public void setMaxPoolPreparedStatementPerConnectionSize(int maxPoolPreparedStatementPerConnectionSize) {
         this.poolPreparedStatements = maxPoolPreparedStatementPerConnectionSize > 0;
         this.maxPoolPreparedStatementPerConnectionSize = maxPoolPreparedStatementPerConnectionSize;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 sharePreparedStatements 标志。 */
     public boolean isSharePreparedStatements() {
         return sharePreparedStatements;
     }
 
+    /** 更新 sharePreparedStatements，同一字段也在 cloneTo 中使用。 */
     public void setSharePreparedStatements(boolean sharePreparedStatements) {
         this.sharePreparedStatements = sharePreparedStatements;
     }
 
+    /** 通过 dupCloseCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementDupCloseCount() {
         dupCloseCountUpdater.incrementAndGet(this);
     }
 
+    /** 向调用方提供当前对象持有的 ValidConnectionChecker，底层引用保存在 validConnectionChecker。 */
     public ValidConnectionChecker getValidConnectionChecker() {
         return validConnectionChecker;
     }
 
+    /** 用传入的 ValidConnectionChecker 替换当前 ValidConnectionChecker 属性引用。 */
     public void setValidConnectionChecker(ValidConnectionChecker validConnectionChecker) {
         this.validConnectionChecker = validConnectionChecker;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 usePingMethod 标志。 */
     public boolean isUsePingMethod() {
         return usePingMethod;
     }
 
+    /** 将 usePingMethod 标志写入当前 DruidAbstractDataSource 实例。 */
     public void setUsePingMethod(boolean usePingMethod) {
         this.usePingMethod = usePingMethod;
     }
@@ -685,14 +765,17 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 读取数据库类型名，结果来自当前对象的 dbTypeName 字段。 */
     public String getDbType() {
         return dbTypeName;
     }
 
+    /** 将传入配置转换为 dbType == null ? null : dbType.name() 后写入 dbTypeName。 */
     public void setDbType(DbType dbType) {
         this.dbTypeName = dbType == null ? null : dbType.name();
     }
 
+    /** 更新数据库类型名，后续读取使用当前字段 dbTypeName。 */
     public void setDbType(String dbType) {
         this.dbTypeName = dbType;
     }
@@ -709,10 +792,12 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         connectProperties.put(name, value);
     }
 
+    /** 本方法向 initSqls 等本类调用点返回 Collection&lt;String&gt;。 */
     public Collection<String> getConnectionInitSqls() {
         return connectionInitSqls == null ? Collections.emptyList() : connectionInitSqls;
     }
 
+    /** 从配置的 SQL 集合中筛选要在新建连接上执行的初始化语句，供物理建连流程读取。 */
     public void setConnectionInitSqls(Collection<? extends Object> connectionInitSqls) {
         if ((connectionInitSqls != null) && (connectionInitSqls.size() > 0)) {
             ArrayList<String> newVal = null;
@@ -738,54 +823,67 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 读取 timeBetweenConnectErrorMillis 毫秒值，结果来自当前对象的 timeBetweenConnectErrorMillis 字段。 */
     public long getTimeBetweenConnectErrorMillis() {
         return timeBetweenConnectErrorMillis;
     }
 
+    /** 更新 timeBetweenConnectErrorMillis 毫秒值，后续读取使用当前字段 timeBetweenConnectErrorMillis。 */
     public void setTimeBetweenConnectErrorMillis(long timeBetweenConnectErrorMillis) {
         this.timeBetweenConnectErrorMillis = timeBetweenConnectErrorMillis;
     }
 
+    /** 返回 maxPoolPreparedStatementPerConnectionSize 字段，同一属性也由 cloneTo 访问。 */
     public int getMaxOpenPreparedStatements() {
         return maxPoolPreparedStatementPerConnectionSize;
     }
 
+    /** 由 this.setMaxPoolPreparedStatementPerConnectionSize 完成当前操作。 */
     public void setMaxOpenPreparedStatements(int maxOpenPreparedStatements) {
         this.setMaxPoolPreparedStatementPerConnectionSize(maxOpenPreparedStatements);
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 logAbandoned 标志。 */
     public boolean isLogAbandoned() {
         return logAbandoned;
     }
 
+    /** 更新 logAbandoned，同一字段也在 cloneTo 中使用。 */
     public void setLogAbandoned(boolean logAbandoned) {
         this.logAbandoned = logAbandoned;
     }
 
+    /** 从内部计时值换算 getRemoveAbandonedTimeout 所用单位，计算为 (int) (removeAbandonedTimeoutMillis / 1000)。 */
     public int getRemoveAbandonedTimeout() {
         return (int) (removeAbandonedTimeoutMillis / 1000);
     }
 
+    /** 将传入配置转换为 (long) removeAbandonedTimeout * 1000 后写入 removeAbandonedTimeoutMillis。 */
     public void setRemoveAbandonedTimeout(int removeAbandonedTimeout) {
         this.removeAbandonedTimeoutMillis = (long) removeAbandonedTimeout * 1000;
     }
 
+    /** 更新 removeAbandonedTimeoutMillis 毫秒值，后续读取使用当前字段 removeAbandonedTimeoutMillis。 */
     public void setRemoveAbandonedTimeoutMillis(long removeAbandonedTimeoutMillis) {
         this.removeAbandonedTimeoutMillis = removeAbandonedTimeoutMillis;
     }
 
+    /** 读取 removeAbandonedTimeoutMillis 毫秒值，结果来自当前对象的 removeAbandonedTimeoutMillis 字段。 */
     public long getRemoveAbandonedTimeoutMillis() {
         return removeAbandonedTimeoutMillis;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 removeAbandoned 标志。 */
     public boolean isRemoveAbandoned() {
         return removeAbandoned;
     }
 
+    /** 更新 removeAbandoned，同一字段也在 cloneTo 中使用。 */
     public void setRemoveAbandoned(boolean removeAbandoned) {
         this.removeAbandoned = removeAbandoned;
     }
 
+    /** 读取 minEvictableIdleTimeMillis 时间（毫秒），结果来自当前对象的 minEvictableIdleTimeMillis 字段。 */
     public long getMinEvictableIdleTimeMillis() {
         return minEvictableIdleTimeMillis;
     }
@@ -797,6 +895,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.minEvictableIdleTimeMillis = minEvictableIdleTimeMillis;
     }
 
+    /** 读取 keepAliveBetweenTimeMillis 时间（毫秒），结果来自当前对象的 keepAliveBetweenTimeMillis 字段。 */
     public long getKeepAliveBetweenTimeMillis() {
         return keepAliveBetweenTimeMillis;
     }
@@ -808,6 +907,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.keepAliveBetweenTimeMillis = keepAliveBetweenTimeMillis;
     }
 
+    /** 读取 maxEvictableIdleTimeMillis 时间（毫秒），结果来自当前对象的 maxEvictableIdleTimeMillis 字段。 */
     public long getMaxEvictableIdleTimeMillis() {
         return maxEvictableIdleTimeMillis;
     }
@@ -824,27 +924,34 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.maxEvictableIdleTimeMillis = maxEvictableIdleTimeMillis;
     }
 
+    /** 读取 phyTimeoutMillis 毫秒值，结果来自当前对象的 phyTimeoutMillis 字段。 */
     public long getPhyTimeoutMillis() {
         return phyTimeoutMillis;
     }
 
+    /** 更新 phyTimeoutMillis 毫秒值，后续读取使用当前字段 phyTimeoutMillis。 */
     public void setPhyTimeoutMillis(long phyTimeoutMillis) {
         this.phyTimeoutMillis = phyTimeoutMillis;
     }
 
+    /** 读取 phyMaxUseCount 计数，结果来自当前对象的 phyMaxUseCount 字段。 */
     public long getPhyMaxUseCount() {
         return phyMaxUseCount;
     }
 
+    /** 更新 phyMaxUseCount 计数，后续读取使用当前字段 phyMaxUseCount。 */
     public void setPhyMaxUseCount(long phyMaxUseCount) {
         this.phyMaxUseCount = phyMaxUseCount;
     }
 
+    /** 返回 numTestsPerEvictionRun 字段，同一属性也由 cloneTo 访问。 */
     public int getNumTestsPerEvictionRun() {
         return numTestsPerEvictionRun;
     }
 
     /**
+     * 更新 numTestsPerEvictionRun，同一字段也在 cloneTo 中使用。
+     *
      * @param numTestsPerEvictionRun number of tests per eviction run
      */
     @Deprecated
@@ -852,6 +959,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.numTestsPerEvictionRun = numTestsPerEvictionRun;
     }
 
+    /** 读取 timeBetweenEvictionRunsMillis 毫秒值，结果来自当前对象的 timeBetweenEvictionRunsMillis 字段。 */
     public long getTimeBetweenEvictionRunsMillis() {
         return timeBetweenEvictionRunsMillis;
     }
@@ -864,22 +972,27 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.timeBetweenEvictionRunsMillis = timeBetweenEvictionRunsMillis;
     }
 
+    /** 读取 maxWaitThreadCount 计数，结果来自当前对象的 maxWaitThreadCount 字段。 */
     public int getMaxWaitThreadCount() {
         return maxWaitThreadCount;
     }
 
+    /** 更新 maxWaitThreadCount 计数，后续读取使用当前字段 maxWaitThreadCount。 */
     public void setMaxWaitThreadCount(int maxWaithThreadCount) {
         this.maxWaitThreadCount = maxWaithThreadCount;
     }
 
+    /** 返回 validationQuery 字段，同一属性也由 cloneTo 访问。 */
     public String getValidationQuery() {
         return validationQuery;
     }
 
+    /** 更新 validationQuery，同一字段也在 cloneTo 中使用。 */
     public void setValidationQuery(String validationQuery) {
         this.validationQuery = validationQuery;
     }
 
+    /** 读取 validationQueryTimeout 超时设置，结果来自当前对象的 validationQueryTimeout 字段。 */
     public int getValidationQueryTimeout() {
         return validationQueryTimeout;
     }
@@ -891,74 +1004,92 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.validationQueryTimeout = validationQueryTimeout;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 accessToUnderlyingConnectionAllowed 标志。 */
     public boolean isAccessToUnderlyingConnectionAllowed() {
         return accessToUnderlyingConnectionAllowed;
     }
 
+    /** 更新 accessToUnderlyingConnectionAllowed，同一字段也在 cloneTo 中使用。 */
     public void setAccessToUnderlyingConnectionAllowed(boolean accessToUnderlyingConnectionAllowed) {
         this.accessToUnderlyingConnectionAllowed = accessToUnderlyingConnectionAllowed;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 testOnBorrow 标志。 */
     public boolean isTestOnBorrow() {
         return testOnBorrow;
     }
 
+    /** 更新 testOnBorrow，同一字段也在 cloneTo 中使用。 */
     public void setTestOnBorrow(boolean testOnBorrow) {
         this.testOnBorrow = testOnBorrow;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 testOnReturn 标志。 */
     public boolean isTestOnReturn() {
         return testOnReturn;
     }
 
+    /** 更新 testOnReturn，同一字段也在 cloneTo 中使用。 */
     public void setTestOnReturn(boolean testOnReturn) {
         this.testOnReturn = testOnReturn;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 testWhileIdle 标志。 */
     public boolean isTestWhileIdle() {
         return testWhileIdle;
     }
 
+    /** 更新 testWhileIdle，同一字段也在 cloneTo 中使用。 */
     public void setTestWhileIdle(boolean testWhileIdle) {
         this.testWhileIdle = testWhileIdle;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 defaultAutoCommit 标志。 */
     public boolean isDefaultAutoCommit() {
         return defaultAutoCommit;
     }
 
+    /** 更新 defaultAutoCommit，同一字段也在 cloneTo 中使用。 */
     public void setDefaultAutoCommit(boolean defaultAutoCommit) {
         this.defaultAutoCommit = defaultAutoCommit;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 defaultReadOnly 标志。 */
     public Boolean getDefaultReadOnly() {
         return defaultReadOnly;
     }
 
+    /** 更新 defaultReadOnly，同一字段也在 cloneTo 中使用。 */
     public void setDefaultReadOnly(Boolean defaultReadOnly) {
         this.defaultReadOnly = defaultReadOnly;
     }
 
+    /** 返回 defaultTransactionIsolation 字段，同一属性也由 cloneTo 访问。 */
     public Integer getDefaultTransactionIsolation() {
         return defaultTransactionIsolation;
     }
 
+    /** 更新 defaultTransactionIsolation，同一字段也在 cloneTo 中使用。 */
     public void setDefaultTransactionIsolation(Integer defaultTransactionIsolation) {
         this.defaultTransactionIsolation = defaultTransactionIsolation;
     }
 
+    /** 返回 defaultCatalog 字段，同一属性也由 cloneTo 访问。 */
     public String getDefaultCatalog() {
         return defaultCatalog;
     }
 
+    /** 更新 defaultCatalog，同一字段也在 cloneTo 中使用。 */
     public void setDefaultCatalog(String defaultCatalog) {
         this.defaultCatalog = defaultCatalog;
     }
 
+    /** 向调用方提供当前对象持有的 PasswordCallback，底层引用保存在 passwordCallback。 */
     public PasswordCallback getPasswordCallback() {
         return passwordCallback;
     }
 
+    /** 用传入的 PasswordCallback 替换当前 PasswordCallback 属性引用。 */
     public void setPasswordCallback(PasswordCallback passwordCallback) {
         this.passwordCallback = passwordCallback;
     }
@@ -973,31 +1104,39 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 向调用方提供当前对象持有的 NameCallback，底层引用保存在 userCallback。 */
     public NameCallback getUserCallback() {
         return userCallback;
     }
 
+    /** 用传入的 NameCallback 替换当前 UserCallback 属性引用。 */
     public void setUserCallback(NameCallback userCallback) {
         this.userCallback = userCallback;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 initVariants 标志。 */
     public boolean isInitVariants() {
         return initVariants;
     }
 
+    /** 将 initVariants 标志写入当前 DruidAbstractDataSource 实例。 */
     public void setInitVariants(boolean initVariants) {
         this.initVariants = initVariants;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 initGlobalVariants 标志。 */
     public boolean isInitGlobalVariants() {
         return initGlobalVariants;
     }
 
+    /** 将 initGlobalVariants 标志写入当前 DruidAbstractDataSource 实例。 */
     public void setInitGlobalVariants(boolean initGlobalVariants) {
         this.initGlobalVariants = initGlobalVariants;
     }
 
     /**
+     * 读取 queryTimeout 超时设置，结果来自当前对象的 queryTimeout 字段。
+     *
      * Retrieves the number of seconds the driver will wait for a <code>Statement</code> object to execute. If the limit
      * is exceeded, a <code>SQLException</code> is thrown.
      *
@@ -1010,6 +1149,8 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     }
 
     /**
+     * 更新 queryTimeout 超时设置，后续读取使用当前字段 queryTimeout。
+     *
      * Sets the number of seconds the driver will wait for a <code>Statement</code> object to execute to the given
      * number of seconds. If the limit is exceeded, an <code>SQLException</code> is thrown. A JDBC driver must apply
      * this limit to the <code>execute</code>, <code>executeQuery</code> and <code>executeUpdate</code> methods. JDBC
@@ -1024,6 +1165,8 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     }
 
     /**
+     * 读取 connectTimeout 超时设置，结果来自当前对象的 connectTimeout 字段。
+     *
      * @since 1.2.12
      */
     public int getConnectTimeout() {
@@ -1048,6 +1191,8 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     }
 
     /**
+     * 读取 socketTimeout 超时设置，结果来自当前对象的 socketTimeout 字段。
+     *
      * @since 1.2.12
      */
     public int getSocketTimeout() {
@@ -1071,6 +1216,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.socketTimeoutStr = null;
     }
 
+    /** 本方法向 getCompositeData 等本类调用点返回 String。 */
     public String getName() {
         if (name != null) {
             return name;
@@ -1078,16 +1224,19 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return "DataSource-" + System.identityHashCode(this);
     }
 
+    /** 更新名称节点，后续读取使用当前字段 name。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 poolPreparedStatements 标志。 */
     public boolean isPoolPreparedStatements() {
         return poolPreparedStatements;
     }
 
     public abstract void setPoolPreparedStatements(boolean value);
 
+    /** 读取借连接等待预算（毫秒），结果来自当前对象的 maxWait 字段。 */
     public long getMaxWait() {
         return maxWait;
     }
@@ -1104,14 +1253,17 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.maxWait = maxWaitMillis;
     }
 
+    /** 读取 notFullTimeoutRetryCount 计数，结果来自当前对象的 notFullTimeoutRetryCount 字段。 */
     public int getNotFullTimeoutRetryCount() {
         return notFullTimeoutRetryCount;
     }
 
+    /** 更新 notFullTimeoutRetryCount 计数，后续读取使用当前字段 notFullTimeoutRetryCount。 */
     public void setNotFullTimeoutRetryCount(int notFullTimeoutRetryCount) {
         this.notFullTimeoutRetryCount = notFullTimeoutRetryCount;
     }
 
+    /** 读取最小空闲目标，结果来自当前对象的 minIdle 字段。 */
     public int getMinIdle() {
         return minIdle;
     }
@@ -1132,6 +1284,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.minIdle = value;
     }
 
+    /** 返回 maxIdle 字段，同一属性也由 cloneTo 访问。 */
     public int getMaxIdle() {
         return maxIdle;
     }
@@ -1142,6 +1295,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.maxIdle = maxIdle;
     }
 
+    /** 读取初始连接数，结果来自当前对象的 initialSize 字段。 */
     public int getInitialSize() {
         return initialSize;
     }
@@ -1158,16 +1312,19 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.initialSize = initialSize;
     }
 
+    /** 读取 createErrorCount 计数，结果来自当前对象的 createErrorCount 字段。 */
     public long getCreateErrorCount() {
         return createErrorCount;
     }
 
+    /** 读取池容量上限，结果来自当前对象的 maxActive 字段。 */
     public int getMaxActive() {
         return maxActive;
     }
 
     public abstract void setMaxActive(int maxActive);
 
+    /** 读取用户名，结果来自当前对象的 username 字段。 */
     public String getUsername() {
         return username;
     }
@@ -1184,6 +1341,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.username = username;
     }
 
+    /** 读取口令，结果来自当前对象的 password 字段。 */
     public String getPassword() {
         return password;
     }
@@ -1200,12 +1358,14 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.password = password;
     }
 
+    /** 向调用方提供当前对象持有的 Properties，底层引用保存在 connectProperties。 */
     public Properties getConnectProperties() {
         return connectProperties;
     }
 
     public abstract void setConnectProperties(Properties properties);
 
+    /** 把字符串属性拆分成键值对，作为底层 JDBC 驱动建连时所用的连接参数。 */
     public void setConnectionProperties(String connectionProperties) {
         if (connectionProperties == null || connectionProperties.trim().length() == 0) {
             setConnectProperties(null);
@@ -1232,10 +1392,12 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         setConnectProperties(properties);
     }
 
+    /** 读取 JDBC 连接地址，结果来自当前对象的 jdbcUrl 字段。 */
     public String getUrl() {
         return jdbcUrl;
     }
 
+    /** 读取 JDBC 连接地址，结果来自当前对象的 jdbcUrl 字段。 */
     public String getRawJdbcUrl() {
         return jdbcUrl;
     }
@@ -1260,6 +1422,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         // }
     }
 
+    /** 返回 driverClass 字段，同一属性也由 setDriverClassName、createPhysicalConnection 等访问。 */
     public String getDriverClassName() {
         return driverClass;
     }
@@ -1285,38 +1448,46 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.driverClass = driverClass;
     }
 
+    /** 向调用方提供当前对象持有的 ClassLoader，底层引用保存在 driverClassLoader。 */
     public ClassLoader getDriverClassLoader() {
         return driverClassLoader;
     }
 
+    /** 用传入的 ClassLoader 替换当前 DriverClassLoader 属性引用。 */
     public void setDriverClassLoader(ClassLoader driverClassLoader) {
         this.driverClassLoader = driverClassLoader;
     }
 
+    /** 向调用方提供当前对象持有的 PrintWriter，底层引用保存在 logWriter。 */
     @Override
     public PrintWriter getLogWriter() {
         return logWriter;
     }
 
+    /** 用传入的 PrintWriter 替换当前 LogWriter 属性引用。 */
     @Override
     public void setLogWriter(PrintWriter out) throws SQLException {
         this.logWriter = out;
     }
 
+    /** 由 DriverManager.setLoginTimeout 完成当前操作。 */
     @Override
     public void setLoginTimeout(int seconds) {
         DriverManager.setLoginTimeout(seconds);
     }
 
+    /** 由 DriverManager.getLoginTimeout 完成返回值计算。 */
     @Override
     public int getLoginTimeout() {
         return DriverManager.getLoginTimeout();
     }
 
+    /** 向调用方提供当前对象持有的 Driver，底层引用保存在 driver。 */
     public Driver getDriver() {
         return driver;
     }
 
+    /** 用传入的 Driver 替换当前 Driver 属性引用。 */
     public void setDriver(Driver driver) {
         this.driver = driver;
     }
@@ -1337,6 +1508,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return this.driver.getMinorVersion();
     }
 
+    /** 向调用方提供当前对象持有的 ExceptionSorter，底层引用保存在 exceptionSorter。 */
     public ExceptionSorter getExceptionSorter() {
         return exceptionSorter;
     }
@@ -1349,15 +1521,18 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return exceptionSorter.getClass().getName();
     }
 
+    /** 用传入的 ExceptionSorter 替换当前 ExceptionSorter 属性引用。 */
     public void setExceptionSorter(ExceptionSorter exceptionSoter) {
         this.exceptionSorter = exceptionSoter;
     }
 
     // 兼容JBOSS
+    /** 由 this.setExceptionSorter 完成当前操作。 */
     public void setExceptionSorterClassName(String exceptionSorter) throws Exception {
         this.setExceptionSorter(exceptionSorter);
     }
 
+    /** 本类 setExceptionSorterClassName 会调用此方法，处理其中的 setExceptionSorter 步骤。 */
     public void setExceptionSorter(String exceptionSorter) throws SQLException {
         if (exceptionSorter == null) {
             this.exceptionSorter = NullExceptionSorter.getInstance();
@@ -1382,6 +1557,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 返回对象持有的 filters 集合，调用方取得的是同一个容器引用。 */
     @Override
     public List<Filter> getProxyFilters() {
         return filters;
@@ -1393,6 +1569,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 本方法向 getCompositeData 等本类调用点返回 String[]。 */
     public String[] getFilterClasses() {
         List<Filter> filterConfigList = getProxyFilters();
 
@@ -1412,6 +1589,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.addFilters(filters);
     }
 
+    /** 本类 setFilters 会调用此方法，处理其中的 addFilters 步骤。 */
     public void addFilters(String filters) throws SQLException {
         if (filters == null || filters.length() == 0) {
             return;
@@ -1424,6 +1602,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 本类 setFilters 会调用此方法，处理其中的 clearFilters 步骤。 */
     public void clearFilters() {
         if (!isClearFiltersEnable()) {
             return;
@@ -1431,6 +1610,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.filters.clear();
     }
 
+    /** 通过 lock 保护 validateConnection 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void validateConnection(Connection conn) throws SQLException {
         String query = getValidationQuery();
         if (conn.isClosed()) {
@@ -1504,12 +1684,15 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     }
 
     /**
+     * 复用同名重载，实际传入 null, conn。
+     *
      * @deprecated
      */
     protected boolean testConnectionInternal(Connection conn) {
         return testConnectionInternal(null, conn);
     }
 
+    /** 通过 lock 保护 testConnectionInternal 中共享状态的访问，锁的释放与临界区成对出现。 */
     protected boolean testConnectionInternal(DruidConnectionHolder holder, Connection conn) {
         String sqlFile = JdbcSqlStat.getContextSqlFile();
         String sqlName = JdbcSqlStat.getContextSqlName();
@@ -1589,6 +1772,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 在锁保护下读取 getActiveConnections 所需的状态，退出时释放锁。 */
     public Set<DruidPooledConnection> getActiveConnections() {
         activeConnectionLock.lock();
         try {
@@ -1608,23 +1792,28 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return list;
     }
 
+    /** 读取 DruidAbstractDataSource 保存的 createTimespan 数值。 */
     public long getCreateTimespanNano() {
         return createTimespan;
     }
 
+    /** 从内部计时值换算 getCreateTimespanMillis 所用单位，计算为 createTimespan / (1000 * 1000)。 */
     public long getCreateTimespanMillis() {
         return createTimespan / (1000 * 1000);
     }
 
+    /** 向调用方提供当前对象持有的 Driver，底层引用保存在 driver。 */
     @Override
     public Driver getRawDriver() {
         return driver;
     }
 
+    /** 读取 clearFiltersEnable 开关，结果来自当前对象的 clearFiltersEnable 字段。 */
     public boolean isClearFiltersEnable() {
         return clearFiltersEnable;
     }
 
+    /** 更新 clearFiltersEnable 开关，后续读取使用当前字段 clearFiltersEnable。 */
     public void setClearFiltersEnable(boolean clearFiltersEnable) {
         this.clearFiltersEnable = clearFiltersEnable;
     }
@@ -1641,22 +1830,27 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     static final AtomicLongFieldUpdater<DruidAbstractDataSource> transactionIdSeedUpdater = AtomicLongFieldUpdater.newUpdater(DruidAbstractDataSource.class, "transactionIdSeed");
     static final AtomicLongFieldUpdater<DruidAbstractDataSource> metaDataIdSeedUpdater = AtomicLongFieldUpdater.newUpdater(DruidAbstractDataSource.class, "metaDataIdSeed");
 
+    /** 通过 connectionIdSeedUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public long createConnectionId() {
         return connectionIdSeedUpdater.incrementAndGet(this);
     }
 
+    /** 通过 statementIdSeedUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public long createStatementId() {
         return statementIdSeedUpdater.getAndIncrement(this);
     }
 
+    /** 通过 metaDataIdSeedUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public long createMetaDataId() {
         return metaDataIdSeedUpdater.getAndIncrement(this);
     }
 
+    /** 通过 resultSetIdSeedUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public long createResultSetId() {
         return resultSetIdSeedUpdater.getAndIncrement(this);
     }
 
+    /** 通过 transactionIdSeedUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     @Override
     public long createTransactionId() {
         return transactionIdSeedUpdater.getAndIncrement(this);
@@ -1672,6 +1866,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 复用同名重载，实际传入 conn, t, null。 */
     public void handleConnectionException(DruidPooledConnection conn, Throwable t) throws SQLException {
         handleConnectionException(conn, t, null);
     }
@@ -1684,6 +1879,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
 
     protected abstract void recycle(DruidPooledConnection pooledConnection) throws SQLException;
 
+    /** 把一组已解析的属性交给 JDBC 层。存在过滤器时通过 connection_connect 建立可观察的物理连接，无过滤器时直接使用原始驱动。 */
     public Connection createPhysicalConnection(String url, Properties info) throws SQLException {
         Connection conn;
         if (getProxyFilters().isEmpty()) {
@@ -1701,6 +1897,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return conn;
     }
 
+    /** 把 URL、登录属性与超时合成驱动需要的参数，依次记录建连、会话初始化和校验的时点。失败时关闭已取得的半成品连接，完成后返回携带阶段时间的 PhysicalConnectionInfo。 */
     public PhysicalConnectionInfo createPhysicalConnection() throws SQLException {
         String url = this.getUrl();
         Properties connectProperties = getConnectProperties();
@@ -1808,6 +2005,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         createStartNanosUpdater.set(this, connectStartNanos);
         creatingCountUpdater.incrementAndGet(this);
         try {
+            // 从这里跨入驱动或 JDBC 过滤器链，connectedNanos 截止于驱动返回。
             conn = createPhysicalConnection(url, physicalConnectProperties);
             connectedNanos = System.nanoTime();
 
@@ -1815,6 +2013,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
                 throw new SQLException("connect error, url " + url + ", driverClass " + this.driverClass);
             }
 
+            // 底层连接已经取得，接下来设置会话默认值，再执行初始化 SQL 或校验。
             initPhysicalConnection(conn, variables, globalVariables);
             initedNanos = System.nanoTime();
 
@@ -1837,6 +2036,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
             }
             validatedNanos = System.nanoTime();
 
+            // 整条建连、初始化、校验路径成功后，清除连续失败状态。
             setFailContinuous(false);
             setCreateError(null);
         } catch (SQLException ex) {
@@ -1861,6 +2061,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return new PhysicalConnectionInfo(conn, connectStartNanos, connectedNanos, initedNanos, validatedNanos, variables, globalVariables);
     }
 
+    /** 通过 createErrorCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     protected void setCreateError(Throwable ex) {
         if (ex == null) {
             lock.lock();
@@ -1890,6 +2091,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return failContinuousUpdater.get(this) == 1;
     }
 
+    /** 本类 createPhysicalConnection 会调用此方法，处理其中的 setFailContinuous 步骤。 */
     protected void setFailContinuous(boolean fail) {
         if (fail) {
             failContinuousTimeMillisUpdater.set(this, System.currentTimeMillis());
@@ -1915,6 +2117,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 复用同名重载，实际传入 conn, null, null。 */
     public void initPhysicalConnection(Connection conn) throws SQLException {
         initPhysicalConnection(conn, null, null);
     }
@@ -1945,6 +2148,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         }
     }
 
+    /** 按 ConnectionProxyImpl 等对象类型分派，相关处理可继续读 getConnectionInitSqls。 */
     private boolean initSqls(Connection conn,
             Map<String, Object> variables,
             Map<String, Object> globalVariables) throws SQLException {
@@ -2011,6 +2215,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
 
     public abstract int getActivePeak();
 
+    /** 返回 CompositeDataSupport 实例，供调用方继续使用。 */
     @Override
     public CompositeDataSupport getCompositeData() throws JMException {
         Map<String, Object> map = new HashMap<String, Object>();
@@ -2059,6 +2264,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return new CompositeDataSupport(JdbcStatManager.getDataSourceCompositeType(), map);
     }
 
+    /** 本类 getCompositeData 会调用此方法，处理其中的 fillStatDataToMap 步骤。 */
     public static void fillStatDataToMap(final JdbcDataSourceStat stat, final Map<String, Object> map) {
         map.put("ConnectionConnectLastTime", stat.getConnectionStat().getConnectLastTime());
         // 10 - 14
@@ -2109,6 +2315,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         map.put("StatementHistogram", stat.getStatementStat().getHistogramValues());
     }
 
+    /** 读取保存在 this.id 的 long 值。 */
     public long getID() {
         return this.id;
     }
@@ -2117,6 +2324,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     public long getDataSourceId() {
         return getID();
     }
+    /** 向调用方提供当前对象持有的 java.util.Date，底层引用保存在 createdTime。 */
     public java.util.Date getCreatedTime() {
         return createdTime;
     }
@@ -2127,10 +2335,12 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
 
     public abstract String getProperties();
 
+    /** 此实现没有提供该操作，调用 getParentLogger 会抛出 SQLFeatureNotSupportedException。 */
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 通过 closedPreparedStatementCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void closePreapredStatement(PreparedStatementHolder stmtHolder) {
         if (stmtHolder == null) {
             return;
@@ -2142,6 +2352,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         JdbcUtils.close(stmtHolder.statement);
     }
 
+    /** 把当前数据源的配置复制给另一个数据源实例。阅读时可以对照哪些字段是连接配置、哪些是运行期池状态。 */
     protected void cloneTo(DruidAbstractDataSource to) {
         to.defaultAutoCommit = this.defaultAutoCommit;
         to.defaultReadOnly = this.defaultReadOnly;
@@ -2212,6 +2423,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
      */
     public abstract boolean discardConnection(Connection realConnection);
 
+    /** 复用同名重载，实际传入 holder.getConnection()。 */
     public boolean discardConnection(DruidConnectionHolder holder) {
         return discardConnection(holder.getConnection());
     }
@@ -2223,10 +2435,12 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return asyncCloseConnectionEnable;
     }
 
+    /** 更新 asyncCloseConnectionEnable 开关，后续读取使用当前字段 asyncCloseConnectionEnable。 */
     public void setAsyncCloseConnectionEnable(boolean asyncCloseConnectionEnable) {
         this.asyncCloseConnectionEnable = asyncCloseConnectionEnable;
     }
 
+    /** 向调用方提供当前对象持有的 ScheduledExecutorService，底层引用保存在 createScheduler。 */
     public ScheduledExecutorService getCreateScheduler() {
         return createScheduler;
     }
@@ -2238,6 +2452,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.createScheduler = createScheduler;
     }
 
+    /** 向调用方提供当前对象持有的 ScheduledExecutorService，底层引用保存在 destroyScheduler。 */
     public ScheduledExecutorService getDestroyScheduler() {
         return destroyScheduler;
     }
@@ -2249,10 +2464,12 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.destroyScheduler = destroyScheduler;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 inited 标志。 */
     public boolean isInited() {
         return this.inited;
     }
 
+    /** 读取 maxCreateTaskCount 计数，结果来自当前对象的 maxCreateTaskCount 字段。 */
     public int getMaxCreateTaskCount() {
         return maxCreateTaskCount;
     }
@@ -2265,10 +2482,12 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         this.maxCreateTaskCount = maxCreateTaskCount;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 failFast 标志。 */
     public boolean isFailFast() {
         return failFast;
     }
 
+    /** 将 failFast 标志写入当前 DruidAbstractDataSource 实例。 */
     public void setFailFast(boolean failFast) {
         this.failFast = failFast;
     }
@@ -2277,15 +2496,19 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
         return onFatalErrorMaxActive;
     }
 
+    /** 将 onFatalErrorMaxActive 数值写入当前 DruidAbstractDataSource 实例。 */
     public void setOnFatalErrorMaxActive(int onFatalErrorMaxActive) {
         this.onFatalErrorMaxActive = onFatalErrorMaxActive;
     }
 
+    /** 读取 DruidAbstractDataSource 上保存的 onFatalError 标志。 */
     public boolean isOnFatalError() {
         return onFatalError;
     }
 
     /**
+     * 读取 DruidAbstractDataSource 上保存的 initExceptionThrow 标志。
+     *
      * @since 1.1.11
      */
     public boolean isInitExceptionThrow() {
@@ -2293,6 +2516,8 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
     }
 
     /**
+     * 将 initExceptionThrow 标志写入当前 DruidAbstractDataSource 实例。
+     *
      * @since 1.1.11
      */
     public void setInitExceptionThrow(boolean initExceptionThrow) {
@@ -2310,6 +2535,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
 
         long createTaskId;
 
+        /** 把当前参数转换为同类完整构造入口需要的形式。 */
         public PhysicalConnectionInfo(
                 Connection connection,
                 long connectStartNanos,
@@ -2320,6 +2546,7 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
             this(connection, connectStartNanos, connectedNanos, initedNanos, validatedNanos, null, null);
         }
 
+        /** 初始化 PhysicalConnectionInfo，保存连接对象、connectStartNanos 纳秒值、connectedNanos 纳秒值等。 */
         public PhysicalConnectionInfo(
                 Connection connection,
                 long connectStartNanos,
@@ -2339,22 +2566,27 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
             this.globalVairiables = globalVairiables;
         }
 
+        /** 读取连接对象，结果来自当前对象的 connection 字段。 */
         public Connection getPhysicalConnection() {
             return connection;
         }
 
+        /** 读取 connectStartNanos 纳秒值，结果来自当前对象的 connectStartNanos 字段。 */
         public long getConnectStartNanos() {
             return connectStartNanos;
         }
 
+        /** 读取 connectedNanos 纳秒值，结果来自当前对象的 connectedNanos 字段。 */
         public long getConnectedNanos() {
             return connectedNanos;
         }
 
+        /** 读取 initedNanos 纳秒值，结果来自当前对象的 initedNanos 字段。 */
         public long getInitedNanos() {
             return initedNanos;
         }
 
+        /** 读取 validatedNanos 纳秒值，结果来自当前对象的 validatedNanos 字段。 */
         public long getValidatedNanos() {
             return validatedNanos;
         }
@@ -2363,10 +2595,12 @@ public abstract class DruidAbstractDataSource extends WrapperAdapter implements 
             return connectedNanos - connectStartNanos;
         }
 
+        /** 返回对象持有的 vairiables 映射，调用方取得的是同一个容器引用。 */
         public Map<String, Object> getVairiables() {
             return vairiables;
         }
 
+        /** 返回对象持有的 globalVairiables 映射，调用方取得的是同一个容器引用。 */
         public Map<String, Object> getGlobalVairiables() {
             return globalVairiables;
         }

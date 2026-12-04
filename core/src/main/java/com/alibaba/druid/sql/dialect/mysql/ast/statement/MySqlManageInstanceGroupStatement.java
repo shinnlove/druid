@@ -23,11 +23,15 @@ import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** mysql 方言的 MANAGE INSTANCE GROUP 语句节点，保存 groupNames、replication、operation。 */
 public class MySqlManageInstanceGroupStatement extends MySqlStatementImpl {
     private List<SQLExpr> groupNames = new ArrayList<SQLExpr>();
     private SQLIntegerExpr replication;
     private SQLName operation;
 
+    /**
+     * 将当前 MySqlManageInstanceGroupStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 groupNames、replication、operation，最后回调 endVisit。
+     */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -46,22 +50,27 @@ public class MySqlManageInstanceGroupStatement extends MySqlStatementImpl {
         return names;
     }
 
+    /** 返回对象持有的 groupNames 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getGroupNames() {
         return groupNames;
     }
 
+    /** 取得 replication 对应的 SQLIntegerExpr 子结构。 */
     public SQLIntegerExpr getReplication() {
         return replication;
     }
 
+    /** 把传入的 SQLIntegerExpr 直接保存为 replication。 */
     public void setReplication(SQLIntegerExpr replication) {
         this.replication = replication;
     }
 
+    /** 取得 operation 对应的 SQLName 子结构。 */
     public SQLName getOperation() {
         return operation;
     }
 
+    /** 把传入的 SQLName 直接保存为 operation。 */
     public void setOperation(SQLName operation) {
         this.operation = operation;
     }

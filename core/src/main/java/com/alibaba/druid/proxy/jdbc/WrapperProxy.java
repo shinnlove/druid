@@ -19,6 +19,8 @@ import java.sql.Wrapper;
 import java.util.Map;
 
 /**
+ * 定义 WrapperProxy 的调用契约。从 getId、getRawObject、getAttributesSize 等可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface WrapperProxy extends Wrapper {

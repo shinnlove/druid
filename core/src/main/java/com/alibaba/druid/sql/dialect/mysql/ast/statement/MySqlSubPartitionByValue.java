@@ -26,9 +26,11 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** mysql 方言的 SUB PARTITION BY VALUE 语法节点，保存列清单。 */
 public class MySqlSubPartitionByValue extends SQLSubPartitionBy implements MySqlObject {
     private List<SQLExpr> columns = new ArrayList<SQLExpr>();
 
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof MySqlASTVisitor) {
@@ -38,6 +40,7 @@ public class MySqlSubPartitionByValue extends SQLSubPartitionBy implements MySql
         }
     }
 
+    /** 将当前 MySqlSubPartitionByValue 交给 MySqlASTVisitor。访问器要求继续时，依次访问列清单、subPartitionsCount 计数，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -47,10 +50,12 @@ public class MySqlSubPartitionByValue extends SQLSubPartitionBy implements MySql
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 MySqlSubPartitionByValue，使其能回溯所属语法结构。 */
     public void addColumn(SQLExpr column) {
         if (column != null) {
             column.setParent(this);
@@ -58,6 +63,7 @@ public class MySqlSubPartitionByValue extends SQLSubPartitionBy implements MySql
         this.columns.add(column);
     }
 
+    /** 将当前节点内容复制到目标对象，列节点使用各自的 clone 复制。 */
     public void cloneTo(MySqlSubPartitionByValue x) {
         super.cloneTo(x);
         for (SQLExpr column : columns) {
@@ -68,12 +74,14 @@ public class MySqlSubPartitionByValue extends SQLSubPartitionBy implements MySql
 
     }
 
+    /** 新建 MySqlSubPartitionByValue，交给 cloneTo 复制节点内容后返回。 */
     public MySqlSubPartitionByValue clone() {
         MySqlSubPartitionByValue x = new MySqlSubPartitionByValue();
         cloneTo(x);
         return x;
     }
 
+    /** 根据运行时类型分别处理 SQLName、SQLMethodInvokeExpr，对应分支可在此方法中定位。 */
     public boolean isPartitionByColumn(long columnNameHashCode64) {
         for (SQLExpr column : columns) {
             if (column instanceof SQLName) {

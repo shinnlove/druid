@@ -22,16 +22,19 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oracle 方言的 CYCLE 语法节点，保存 aliases、mark、值等。 */
 public class CycleClause extends OracleSQLObjectImpl {
     private final List<SQLExpr> aliases = new ArrayList<SQLExpr>();
     private SQLExpr mark;
     private SQLExpr value;
     private SQLExpr defaultValue;
 
+    /** 取得 mark 对应的 SQLExpr 子结构。 */
     public SQLExpr getMark() {
         return mark;
     }
 
+    /** 设置 mark，并把传入子节点的父引用指向当前 CycleClause，使其能回溯所属语法结构。 */
     public void setMark(SQLExpr mark) {
         if (mark != null) {
             mark.setParent(this);
@@ -39,10 +42,12 @@ public class CycleClause extends OracleSQLObjectImpl {
         this.mark = mark;
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() {
         return value;
     }
 
+    /** 设置值，并把传入子节点的父引用指向当前 CycleClause，使其能回溯所属语法结构。 */
     public void setValue(SQLExpr value) {
         if (value != null) {
             value.setParent(this);
@@ -50,10 +55,12 @@ public class CycleClause extends OracleSQLObjectImpl {
         this.value = value;
     }
 
+    /** 取得默认值对应的 SQLExpr 子结构。 */
     public SQLExpr getDefaultValue() {
         return defaultValue;
     }
 
+    /** 设置默认值，并把传入子节点的父引用指向当前 CycleClause，使其能回溯所属语法结构。 */
     public void setDefaultValue(SQLExpr defaultValue) {
         if (defaultValue != null) {
             defaultValue.setParent(this);
@@ -61,10 +68,12 @@ public class CycleClause extends OracleSQLObjectImpl {
         this.defaultValue = defaultValue;
     }
 
+    /** 返回对象持有的 aliases 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getAliases() {
         return aliases;
     }
 
+    /** 将当前 CycleClause 交给 OracleASTVisitor。访问器要求继续时，依次访问 aliases、mark、值、默认值，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -76,6 +85,7 @@ public class CycleClause extends OracleSQLObjectImpl {
         visitor.endVisit(this);
     }
 
+    /** 构造 CycleClause 的副本，别名、mark、值等使用各自的 clone 复制。 */
     public CycleClause clone() {
         CycleClause x = new CycleClause();
 

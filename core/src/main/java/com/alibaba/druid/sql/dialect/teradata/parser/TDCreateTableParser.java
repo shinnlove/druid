@@ -10,6 +10,7 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 teradata 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class TDCreateTableParser extends SQLCreateTableParser {
   /** <p>
    * CREATE [ SET | MULTISET ] [ GLOBAL TEMPORARY | VOLATILE ] TABLE table_specification
@@ -59,6 +60,7 @@ public class TDCreateTableParser extends SQLCreateTableParser {
         parseTableType(createTable);
     }
 
+    /** 解析 TABLE TYPE 时识别 SET 词法标记。 */
     private void parseTableType(SQLCreateTableStatement createTable) {
         if (lexer.nextIf(Token.SET)) {
             createTable.config(SQLCreateTableStatement.Feature.Set);
@@ -73,6 +75,7 @@ public class TDCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 CREATE TABLE REST 时识别 PRIMARY、ON、DELETE 词法标记。 */
     @Override
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         super.parseCreateTableRest(stmt);
@@ -96,6 +99,7 @@ public class TDCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 构造 SQLCreateTableStatement 时会创建 TDCreateTableStatement。 */
     @Override
     protected SQLCreateTableStatement newCreateStatement() {
         return new TDCreateTableStatement(getDbType());

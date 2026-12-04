@@ -22,6 +22,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 CONTAINS 表达式节点，保存否定标志、表达式、targetList 列表。 */
 public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable, Serializable {
     private static final long serialVersionUID = 1L;
     private boolean not;
@@ -35,11 +36,13 @@ public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable
         this.setExpr(expr);
     }
 
+    /** 初始化 SQLContainsExpr，保存否定标志。 */
     public SQLContainsExpr(SQLExpr expr, boolean not) {
         this.setExpr(expr);
         this.not = not;
     }
 
+    /** 构造 SQLContainsExpr 的副本，表达式使用各自的 clone 复制。 */
     public SQLContainsExpr clone() {
         SQLContainsExpr x = new SQLContainsExpr();
         x.not = not;
@@ -54,18 +57,22 @@ public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable
         return x;
     }
 
+    /** 读取否定标志，结果来自当前对象的 not 字段。 */
     public boolean isNot() {
         return this.not;
     }
 
+    /** 更新否定标志，后续读取使用当前字段 not。 */
     public void setNot(boolean not) {
         this.not = not;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLContainsExpr，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -74,14 +81,17 @@ public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable
         this.expr = expr;
     }
 
+    /** 返回对象持有的 targetList 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getTargetList() {
         return this.targetList;
     }
 
+    /** 更新 targetList 列表，后续读取使用当前字段 targetList。 */
     public void setTargetList(List<SQLExpr> targetList) {
         this.targetList = targetList;
     }
 
+    /** 将当前 SQLContainsExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.expr != null) {
@@ -100,6 +110,7 @@ public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表达式、targetList 列表，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
         if (this.expr != null) {
@@ -109,6 +120,7 @@ public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable
         return children;
     }
 
+    /** 按表达式、targetList 列表组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -119,6 +131,7 @@ public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable
         return result;
     }
 
+    /** 比较节点时使用表达式、否定标志、targetList 列表。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -155,6 +168,7 @@ public final class SQLContainsExpr extends SQLExprImpl implements SQLReplaceable
         return SQLBooleanExpr.DATA_TYPE;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式、父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {

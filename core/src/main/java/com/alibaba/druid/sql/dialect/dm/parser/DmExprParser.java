@@ -12,6 +12,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 dm 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class DmExprParser extends SQLExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
     public static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -46,6 +47,7 @@ public class DmExprParser extends SQLExprParser {
         this.dbType = DbType.dm;
     }
 
+    /** 初始化 DmExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public DmExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -53,6 +55,7 @@ public class DmExprParser extends SQLExprParser {
         this.dbType = DbType.dm;
     }
 
+    /** 解析 DATA TYPE 时识别 TYPE 词法标记。 */
     @Override
     public SQLDataType parseDataType() {
         if (lexer.token() == Token.TYPE) {
@@ -61,10 +64,12 @@ public class DmExprParser extends SQLExprParser {
         return super.parseDataType();
     }
 
+    /** 构造 DmSelectParser 时会创建 DmSelectParser。 */
     public DmSelectParser createSelectParser() {
         return new DmSelectParser(this);
     }
 
+    /** 以 VALUES、LPAREN、RPAREN、COMMA 等标记区分语法分支。 */
     @Override
     public SQLExpr primary() {
         if (lexer.token() == Token.VALUES) {
@@ -96,6 +101,7 @@ public class DmExprParser extends SQLExprParser {
         return super.primary();
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、LITERAL_CHARS、VARIANT 等词法标记，本分支构造 OracleIntervalExpr、SQLCharExpr 等。 */
     @Override
     protected SQLExpr parseInterval() {
         accept(Token.INTERVAL);
@@ -179,6 +185,7 @@ public class DmExprParser extends SQLExprParser {
         return interval;
     }
 
+    /** 以 COMMA、RPAREN、TIMESTAMP、LITERAL_ALIAS 等标记区分语法分支，内部用 primaryRest、identifierEquals 等继续解析。 */
     @Override
     public SQLExpr primaryRest(SQLExpr expr) {
         if (expr.getClass() == SQLIdentifierExpr.class) {
@@ -234,6 +241,7 @@ public class DmExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 解析 EXTRACT 时识别 LPAREN、FROM、RPAREN 词法标记，本分支构造 SQLMethodInvokeExpr、SQLIdentifierExpr。 */
     private SQLExpr parseExtract(String ident) {
         accept(Token.LPAREN);
 
@@ -253,6 +261,7 @@ public class DmExprParser extends SQLExprParser {
         return primaryRest(extract);
     }
 
+    /** 解析 COLUMN REST 时识别 IDENTITY、LPAREN 词法标记。 */
     @Override
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         // DM supports IDENTITY [(seed, increment)] syntax

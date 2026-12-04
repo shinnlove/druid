@@ -55,6 +55,7 @@ import java.util.*;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 组合通用 SQL 的访问器能力。由调用方根据访问目的选择相应实现。 */
 public class WallVisitorUtils {
     private static final Log LOG = LogFactory.getLog(WallVisitorUtils.class);
 
@@ -66,6 +67,7 @@ public class WallVisitorUtils {
     public static void check(WallVisitor visitor, SQLInListExpr x) {
     }
 
+    /** 按 SQLMethodInvokeExpr、SQLLiteralExpr 等对象类型分派，相关处理可继续读 addViolation。 */
     public static boolean check(WallVisitor visitor, SQLBinaryOpExpr x) {
         if (x.getOperator() == SQLBinaryOperator.BooleanOr
                 || x.getOperator() == SQLBinaryOperator.BooleanAnd) {
@@ -149,6 +151,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 按 SQLVariantRefExpr、SQLAllColumnExpr 等对象类型分派，相关处理可继续读 isTopSelectItem、addViolation。 */
     public static void check(WallVisitor visitor, SQLSelectItem x) {
         SQLExpr expr = x.getExpr();
 
@@ -177,6 +180,7 @@ public class WallVisitorUtils {
         checkSchema(visitor, x.getOwner());
     }
 
+    /** 访问过程中复用 checkReadOnly、addViolation 处理本分支的数据。 */
     public static void checkInsert(WallVisitor visitor, SQLInsertInto x) {
         checkReadOnly(visitor, x.getTableSource());
 
@@ -195,6 +199,7 @@ public class WallVisitorUtils {
     public static void checkSelelct(WallVisitor visitor, SQLSelectQueryBlock x) {
         checkSelect(visitor, x);
     }
+    /** 按 SQLUnionQuery 等对象类型分派，相关处理可继续读 checkReadOnly、addViolation。 */
     public static void checkSelect(WallVisitor visitor, SQLSelectQueryBlock x) {
         if (x.getInto() != null) {
             checkReadOnly(visitor, x.getInto());
@@ -236,6 +241,7 @@ public class WallVisitorUtils {
         // checkConditionForMultiTenant(visitor, x.getWhere(), x);
     }
 
+    /** 访问过程中复用 getConditionValue、isSimpleConstExpr 处理本分支的数据。 */
     public static void checkHaving(WallVisitor visitor, SQLExpr x) {
         if (x == null) {
             return;
@@ -250,6 +256,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 按 MySqlDeleteStatement、SQLJoinTableSource 等对象类型分派，相关处理可继续读 checkReadOnly、addViolation。 */
     public static void checkDelete(WallVisitor visitor, SQLDeleteStatement x) {
         checkReadOnly(visitor, x.getTableSource());
 
@@ -292,6 +299,7 @@ public class WallVisitorUtils {
         // checkConditionForMultiTenant(visitor, x.getWhere(), x);
     }
 
+    /** 本方法向 checkSelect、checkHaving 等本类调用点返回 boolean。 */
     private static boolean isSimpleConstExpr(SQLExpr sqlExpr) {
         List<SQLExpr> parts = getParts(sqlExpr);
         if (parts.isEmpty()) {
@@ -337,6 +345,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 本类 checkSelect、checkDelete 等会调用此方法，处理其中的 checkCondition 步骤。 */
     private static void checkCondition(WallVisitor visitor, SQLExpr x) {
         if (x == null) {
             return;
@@ -353,6 +362,7 @@ public class WallVisitorUtils {
 
     }
 
+    /** 根据运行时类型分别处理 SQLExprTableSource、SQLIdentifierExpr，对应分支可在此方法中定位。 */
     private static void checkJoinSelectForMultiTenant(WallVisitor visitor, SQLJoinTableSource join,
                                                       SQLSelectQueryBlock x) {
         TenantCallBack tenantCallBack = visitor.getConfig().getTenantCallBack();
@@ -399,6 +409,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 本方法向 checkSelectForMultiTenant 等本类调用点返回 boolean。 */
     private static boolean isSelectStatmentForMultiTenant(SQLSelectQueryBlock queryBlock) {
         SQLObject parent = queryBlock.getParent();
         while (parent != null) {
@@ -422,6 +433,9 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /**
+     * 按 SQLExprTableSource、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 isSelectStatmentForMultiTenant、checkJoinSelectForMultiTenant。
+     */
     private static void checkSelectForMultiTenant(WallVisitor visitor, SQLSelectQueryBlock x) {
         TenantCallBack tenantCallBack = visitor.getConfig().getTenantCallBack();
         String tenantTablePattern = visitor.getConfig().getTenantTablePattern();
@@ -508,6 +522,7 @@ public class WallVisitorUtils {
         visitor.setSqlModified(true);
     }
 
+    /** 按 SQLExprTableSource、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 generateTenantValue。 */
     private static void checkUpdateForMultiTenant(WallVisitor visitor, SQLUpdateStatement x) {
         TenantCallBack tenantCallBack = visitor.getConfig().getTenantCallBack();
         String tenantTablePattern = visitor.getConfig().getTenantTablePattern();
@@ -563,6 +578,7 @@ public class WallVisitorUtils {
         visitor.setSqlModified(true);
     }
 
+    /** 按 SQLIdentifierExpr、MySqlInsertStatement 等对象类型分派，相关处理可继续读 generateTenantValue、splitSQLSelectQuery。 */
     private static void checkInsertForMultiTenant(WallVisitor visitor, SQLInsertInto x) {
         TenantCallBack tenantCallBack = visitor.getConfig().getTenantCallBack();
         String tenantTablePattern = visitor.getConfig().getTenantTablePattern();
@@ -642,6 +658,7 @@ public class WallVisitorUtils {
         visitor.setSqlModified(true);
     }
 
+    /** 本方法向 checkInsertForMultiTenant 等本类调用点返回 List&lt;SQLSelectQueryBlock&gt;。 */
     private static List<SQLSelectQueryBlock> splitSQLSelectQuery(SQLSelectQuery x) {
         List<SQLSelectQueryBlock> groupList = new ArrayList<SQLSelectQueryBlock>();
         Stack<SQLSelectQuery> stack = new Stack<SQLSelectQuery>();
@@ -660,6 +677,9 @@ public class WallVisitorUtils {
         return groupList;
     }
 
+    /**
+     * 按 SQLDeleteStatement、SQLUpdateStatement 等对象类型分派，相关处理可继续读 checkJoinConditionForMultiTenant、createTenantCondition。
+     */
     @Deprecated
     public static void checkConditionForMultiTenant(WallVisitor visitor, SQLExpr x, SQLObject parent) {
         String tenantTablePattern = visitor.getConfig().getTenantTablePattern();
@@ -745,6 +765,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 按 SQLExprTableSource、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 createTenantCondition。 */
     @Deprecated
     public static void checkJoinConditionForMultiTenant(WallVisitor visitor, SQLJoinTableSource join,
                                                         boolean checkLeft, StatementType statementType) {
@@ -783,6 +804,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 构造 SQLBinaryOpExpr 时会创建 SQLPropertyExpr、SQLIdentifierExpr 等。 */
     @Deprecated
     private static SQLBinaryOpExpr createTenantCondition(WallVisitor visitor, String alias,
                                                          StatementType statementType, String tableName) {
@@ -798,6 +820,7 @@ public class WallVisitorUtils {
         return tenantCondition;
     }
 
+    /** 本方法向 checkUpdateForMultiTenant、checkInsertForMultiTenant 等本类调用点返回 SQLExpr。 */
     private static SQLExpr generateTenantValue(WallVisitor visitor, String alias, StatementType statementType,
                                                String tableName) {
         SQLExpr value;
@@ -818,6 +841,7 @@ public class WallVisitorUtils {
         return value;
     }
 
+    /** 按 SQLExprTableSource、SQLName 等对象类型分派，相关处理可继续读 addViolation。 */
     public static void checkReadOnly(WallVisitor visitor, SQLTableSource tableSource) {
         if (tableSource instanceof SQLExprTableSource) {
             String tableName = null;
@@ -838,6 +862,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 按 MySqlUpdateStatement、SQLBinaryOpExpr 等对象类型分派，相关处理可继续读 checkReadOnly、addViolation。 */
     public static void checkUpdate(WallVisitor visitor, SQLUpdateStatement x) {
         checkReadOnly(visitor, x.getTableSource());
 
@@ -972,6 +997,7 @@ public class WallVisitorUtils {
         checkUpdateForMultiTenant(visitor, x);
     }
 
+    /** 访问过程中复用 getValue_or、getValue_and 处理本分支的数据。 */
     public static Object getValue(WallVisitor visitor, SQLBinaryOpExprGroup x) {
         List<SQLExpr> groupList = x.getItems();
 
@@ -986,6 +1012,7 @@ public class WallVisitorUtils {
         return null;
     }
 
+    /** 按 SQLName、SQLValuableExpr 等对象类型分派，相关处理可继续读 getValue_or、getValue_and。 */
     public static Object getValue(WallVisitor visitor, SQLBinaryOpExpr x) {
         if (x.getOperator() == SQLBinaryOperator.BooleanOr) {
             List<SQLExpr> groupList = SQLBinaryOpExpr.split(x);
@@ -1078,6 +1105,7 @@ public class WallVisitorUtils {
         return eval(visitor, dbType, x, Collections.emptyList());
     }
 
+    /** 本方法向 getValue 等本类调用点返回 Object。 */
     private static Object getValue_or(WallVisitor visitor, List<SQLExpr> groupList) {
         int falseCount = 0;
         for (int i = groupList.size() - 1; i >= 0; --i) {
@@ -1104,6 +1132,7 @@ public class WallVisitorUtils {
         return null;
     }
 
+    /** 访问过程中复用 isFirst、addViolation 处理本分支的数据。 */
     private static Object getValue_and(WallVisitor visitor, List<SQLExpr> groupList) {
         int dalConst = 0;
         int trueCount = 0;
@@ -1144,6 +1173,7 @@ public class WallVisitorUtils {
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public static SQLExpr getFirst(SQLExpr x) {
         if (x instanceof SQLBinaryOpExpr) {
             SQLBinaryOpExpr binary = (SQLBinaryOpExpr) x;
@@ -1156,6 +1186,7 @@ public class WallVisitorUtils {
         return x;
     }
 
+    /** 本方法向 isSimpleConstExpr 等本类调用点返回 List&lt;SQLExpr&gt;。 */
     public static List<SQLExpr> getParts(SQLExpr x) {
         List<SQLExpr> exprs = new ArrayList<SQLExpr>();
         exprs.add(x);
@@ -1172,6 +1203,7 @@ public class WallVisitorUtils {
         return exprs;
     }
 
+    /** 本方法向 getParts 等本类调用点返回 List&lt;SQLExpr&gt;。 */
     public static List<SQLExpr> partExpr(List<SQLExpr> exprs) {
         List<SQLExpr> partList = new ArrayList<SQLExpr>();
 
@@ -1191,6 +1223,7 @@ public class WallVisitorUtils {
         return partList;
     }
 
+    /** 本方法向 isSimpleConstExpr、getValue_or 等本类调用点返回 boolean。 */
     public static boolean isFirst(SQLObject x) {
         if (x == null) {
             return true;
@@ -1218,6 +1251,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 本方法向 isWhereOrHaving 等本类调用点返回 boolean。 */
     private static boolean hasWhere(SQLSelectQuery selectQuery) {
         if (selectQuery instanceof SQLSelectQueryBlock) {
             return ((SQLSelectQueryBlock) selectQuery).getWhere() != null;
@@ -1228,6 +1262,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLSelectGroupByClause、SQLOrderBy、SQLLimit 等，对应分支可在此方法中定位。 */
     public static boolean checkSqlExpr(SQLExpr x) { // check groupby, orderby, limit
         if (x == null) {
             return false;
@@ -1255,6 +1290,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 本方法向 checkFunction、isFirstSelectTableSource 等本类调用点返回 boolean。 */
     public static boolean isWhereOrHaving(SQLObject x) {
         if (x == null) {
             return false;
@@ -1330,6 +1366,7 @@ public class WallVisitorUtils {
             return fromSysTable;
         }
 
+        /** 将 fromSysTable 标志写入当前 WallTopStatementContext 实例。 */
         public void setFromSysTable(boolean fromSysTable) {
             this.fromSysTable = fromSysTable;
         }
@@ -1338,6 +1375,7 @@ public class WallVisitorUtils {
             return fromSysSchema;
         }
 
+        /** 将 fromSysSchema 标志写入当前 WallTopStatementContext 实例。 */
         public void setFromSysSchema(boolean fromSysSchema) {
             this.fromSysSchema = fromSysSchema;
         }
@@ -1346,6 +1384,7 @@ public class WallVisitorUtils {
             return fromPermitTable;
         }
 
+        /** 将 fromPermitTable 标志写入当前 WallTopStatementContext 实例。 */
         public void setFromPermitTable(boolean fromPermitTable) {
             this.fromPermitTable = fromPermitTable;
         }
@@ -1358,42 +1397,52 @@ public class WallVisitorUtils {
         private boolean xor;
         private boolean bitwise;
 
+        /** 读取 WallConditionContext 上保存的 partAlwayTrue 标志。 */
         public boolean hasPartAlwayTrue() {
             return partAlwayTrue;
         }
 
+        /** 将 partAlwayTrue 标志写入当前 WallConditionContext 实例。 */
         public void setPartAlwayTrue(boolean partAllowTrue) {
             this.partAlwayTrue = partAllowTrue;
         }
 
+        /** 读取 WallConditionContext 上保存的 partAlwayFalse 标志。 */
         public boolean hasPartAlwayFalse() {
             return partAlwayFalse;
         }
 
+        /** 将 partAlwayFalse 标志写入当前 WallConditionContext 实例。 */
         public void setPartAlwayFalse(boolean partAlwayFalse) {
             this.partAlwayFalse = partAlwayFalse;
         }
 
+        /** 读取 WallConditionContext 上保存的 constArithmetic 标志。 */
         public boolean hasConstArithmetic() {
             return constArithmetic;
         }
 
+        /** 将 constArithmetic 标志写入当前 WallConditionContext 实例。 */
         public void setConstArithmetic(boolean constArithmetic) {
             this.constArithmetic = constArithmetic;
         }
 
+        /** 读取 WallConditionContext 上保存的 xor 标志。 */
         public boolean hasXor() {
             return xor;
         }
 
+        /** 将 xor 标志写入当前 WallConditionContext 实例。 */
         public void setXor(boolean xor) {
             this.xor = xor;
         }
 
+        /** 读取 WallConditionContext 上保存的 bitwise 标志。 */
         public boolean hasBitwise() {
             return bitwise;
         }
 
+        /** 将 bitwise 标志写入当前 WallConditionContext 实例。 */
         public void setBitwise(boolean bitwise) {
             this.bitwise = bitwise;
         }
@@ -1403,22 +1452,27 @@ public class WallVisitorUtils {
     private static ThreadLocal<WallConditionContext> wallConditionContextLocal = new ThreadLocal<WallConditionContext>();
     private static ThreadLocal<WallTopStatementContext> wallTopStatementContextLocal = new ThreadLocal<WallTopStatementContext>();
 
+    /** 由 wallConditionContextLocal.get 完成返回值计算。 */
     public static WallConditionContext getWallConditionContext() {
         return wallConditionContextLocal.get();
     }
 
+    /** 由 wallTopStatementContextLocal.get 完成返回值计算。 */
     public static WallTopStatementContext getWallTopStatementContext() {
         return wallTopStatementContextLocal.get();
     }
 
+    /** 由 wallTopStatementContextLocal.set 完成当前操作。 */
     public static void clearWallTopStatementContext() {
         wallTopStatementContextLocal.set(null);
     }
 
+    /** 由 wallTopStatementContextLocal.set 完成当前操作。 */
     public static void initWallTopStatementContext() {
         wallTopStatementContextLocal.set(new WallTopStatementContext());
     }
 
+    /** 访问过程中复用 isFirst、addViolation 处理本分支的数据。 */
     public static Object getConditionValue(WallVisitor visitor, SQLExpr x, boolean alwayTrueCheck) {
         final WallConditionContext old = wallConditionContextLocal.get();
         try {
@@ -1464,6 +1518,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 本方法向 getValue、eval 等本类调用点返回 Object。 */
     public static Object getValueFromAttributes(WallVisitor visitor, SQLObject sqlObject) {
         if (sqlObject == null) {
             return null;
@@ -1476,10 +1531,12 @@ public class WallVisitorUtils {
         return sqlObject.getAttribute(EVAL_VALUE);
     }
 
+    /** 复用同名重载，实际传入 null, x。 */
     public static Object getValue(SQLExpr x) {
         return getValue(null, x);
     }
 
+    /** 按 SQLBinaryOpExpr、SQLBinaryOpExprGroup 等对象类型分派，相关处理可继续读 getValueFromAttributes、isSimpleCountTableSource。 */
     public static Object getValue(WallVisitor visitor, SQLExpr x) {
         if (x != null && x.containsAttribute(EVAL_VALUE)) {
             return getValueFromAttributes(visitor, x);
@@ -1586,6 +1643,7 @@ public class WallVisitorUtils {
         return null;
     }
 
+    /** 按 SQLNumericLiteralExpr 等对象类型分派，相关处理可继续读 getValueFromAttributes。 */
     public static Object eval(WallVisitor wallVisitor, DbType dbType, SQLObject sqlObject, List<Object> parameters) {
         SQLEvalVisitor visitor = SQLEvalVisitorUtils.createEvalVisitor(dbType);
         visitor.setParameters(parameters);
@@ -1602,6 +1660,7 @@ public class WallVisitorUtils {
         return getValueFromAttributes(wallVisitor, sqlObject);
     }
 
+    /** 本方法向 getValue 等本类调用点返回 boolean。 */
     public static boolean isSimpleCountTableSource(WallVisitor visitor, SQLTableSource tableSource) {
         if (!(tableSource instanceof SQLSubqueryTableSource)) {
             return false;
@@ -1612,6 +1671,7 @@ public class WallVisitorUtils {
         return isSimpleCountTableSource(visitor, subQuery.getSelect());
     }
 
+    /** 本方法向 getValue 等本类调用点返回 boolean。 */
     public static boolean isSimpleCountTableSource(WallVisitor visitor, SQLSelect select) {
         SQLSelectQuery query = select.getQuery();
 
@@ -1651,6 +1711,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 本方法向 getValue 等本类调用点返回 boolean。 */
     public static boolean isSimpleCaseTableSource(WallVisitor visitor, SQLSelect select) {
         SQLSelectQuery query = select.getQuery();
 
@@ -1681,6 +1742,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 访问过程中复用 checkSchema、isTopStatementWithTableSource 处理本分支的数据。 */
     public static void checkFunctionInTableSource(WallVisitor visitor, SQLMethodInvokeExpr x) {
         final WallTopStatementContext topStatementContext = wallTopStatementContextLocal.get();
         if (topStatementContext != null && (topStatementContext.fromSysSchema || topStatementContext.fromSysTable)) {
@@ -1700,6 +1762,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 按 MySqlShowGrantsStatement 等对象类型分派，相关处理可继续读 checkSchema、isTopNoneFromSelect。 */
     public static void checkFunction(WallVisitor visitor, SQLMethodInvokeExpr x) {
         final WallTopStatementContext topStatementContext = wallTopStatementContextLocal.get();
         if (topStatementContext != null && (topStatementContext.fromSysSchema || topStatementContext.fromSysTable)) {
@@ -1753,6 +1816,7 @@ public class WallVisitorUtils {
 
     }
 
+    /** 根据运行时类型分别处理 SQLSelectQueryBlock、SQLExpr、SQLSelectItem，对应分支可在此方法中定位。 */
     public static SQLSelectQueryBlock getQueryBlock(SQLObject x) {
         if (x == null) {
             return null;
@@ -1779,6 +1843,7 @@ public class WallVisitorUtils {
         return null;
     }
 
+    /** 本方法向 checkFunction、check 等本类调用点返回 boolean。 */
     public static boolean isTopNoneFromSelect(WallVisitor visitor, SQLObject x) {
         for (; ; ) {
             if ((x.getParent() instanceof SQLExpr) || (x.getParent() instanceof Item)) {
@@ -1818,6 +1883,7 @@ public class WallVisitorUtils {
         return stmt.getParent() == null;
     }
 
+    /** 本方法向 checkFunction 等本类调用点返回 boolean。 */
     private static boolean isTopFromDenySchema(WallVisitor visitor, SQLMethodInvokeExpr x) {
         SQLObject parent = x.getParent();
         for (; ; ) {
@@ -1861,6 +1927,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 按 SQLName、SQLStatement 等对象类型分派，相关处理可继续读 isInTableSource、isTopStatementWithTableSource。 */
     private static boolean checkSchema(WallVisitor visitor, SQLExpr x) {
         final WallTopStatementContext topStatementContext = wallTopStatementContextLocal.get();
         if (topStatementContext != null && (topStatementContext.fromSysSchema || topStatementContext.fromSysTable)) {
@@ -1930,6 +1997,7 @@ public class WallVisitorUtils {
         return true;
     }
 
+    /** 本方法向 checkSchema 等本类调用点返回 boolean。 */
     private static boolean isInTableSource(SQLObject x) {
         for (; ; ) {
             if (x instanceof SQLExpr) {
@@ -1945,6 +2013,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 本方法向 checkSchema 等本类调用点返回 boolean。 */
     private static boolean isFirstInSubQuery(SQLObject x) {
         for (; ; ) {
             if (x instanceof SQLExpr) {
@@ -1998,6 +2067,7 @@ public class WallVisitorUtils {
         return stmt.getParent() == null;
     }
 
+    /** 本方法向 checkFunctionInTableSource、checkSchema 等本类调用点返回 boolean。 */
     private static boolean isFirstSelectTableSource(SQLObject x) {
         for (; ; ) {
             if (x instanceof SQLExpr) {
@@ -2060,6 +2130,7 @@ public class WallVisitorUtils {
         return true;
     }
 
+    /** 本方法向 isFirstSelectTableSource 等本类调用点返回 boolean。 */
     private static boolean hasTableSource(SQLSelectQuery x) {
         if (x instanceof SQLUnionQuery) {
             SQLUnionQuery union = (SQLUnionQuery) x;
@@ -2071,6 +2142,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 本方法向 isFirstSelectTableSource 等本类调用点返回 boolean。 */
     private static boolean hasTableSource(SQLTableSource x) {
         if (x == null) {
             return false;
@@ -2096,6 +2168,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 本方法向 checkFunctionInTableSource、checkSchema 等本类调用点返回 boolean。 */
     private static boolean isTopStatementWithTableSource(SQLObject x) {
         for (; ; ) {
             if (x instanceof SQLExpr) {
@@ -2118,6 +2191,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 本方法向 check 等本类调用点返回 boolean。 */
     private static boolean isTopSelectItem(SQLObject x) {
         for (; ; ) {
             if ((x.getParent() instanceof SQLExpr) || (x.getParent() instanceof Item)) {
@@ -2135,6 +2209,7 @@ public class WallVisitorUtils {
         return isTopSelectStatement(item.getParent());
     }
 
+    /** 本方法向 isTopSelectItem、isTopSelectOutFile 等本类调用点返回 boolean。 */
     private static boolean isTopSelectStatement(SQLObject x) {
         if (!(x instanceof SQLSelectQueryBlock)) {
             return false;
@@ -2162,6 +2237,7 @@ public class WallVisitorUtils {
         return isTopSelectStatement(tableSource.getParent());
     }
 
+    /** 按 SQLPropertyExpr、SQLName 等对象类型分派，相关处理可继续读 checkSchema、isTopStatementWithTableSource。 */
     public static boolean check(WallVisitor visitor, SQLExprTableSource x) {
         final WallTopStatementContext topStatementContext = wallTopStatementContextLocal.get();
 
@@ -2243,14 +2319,17 @@ public class WallVisitorUtils {
         return true;
     }
 
+    /** 由 visitor.addViolation 完成当前操作。 */
     private static void addViolation(WallVisitor visitor, int errorCode, String message, SQLObject x) {
         visitor.addViolation(new IllegalSQLObjectViolation(errorCode, message, visitor.toSQL(x)));
     }
 
+    /** 由 visitor.getViolations 完成当前操作。 */
     private static void clearViolation(WallVisitor visitor) {
         visitor.getViolations().clear();
     }
 
+    /** 按 SQLSelectQueryBlock、SQLUnionQueryTableSource 等对象类型分派，相关处理可继续读 queryBlockFromIsNull、addViolation。 */
     public static boolean checkUnion(WallVisitor visitor, SQLUnionQuery x) {
         if (x.getRelations().size() > 2) {
             for (int i = 0; i < x.getRelations().size(); i++) {
@@ -2374,10 +2453,12 @@ public class WallVisitorUtils {
         return true;
     }
 
+    /** 复用同名重载，实际传入 visitor, query, true。 */
     public static boolean queryBlockFromIsNull(WallVisitor visitor, SQLSelectQuery query) {
         return queryBlockFromIsNull(visitor, query, true);
     }
 
+    /** 按 SQLSelectQueryBlock、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 form。 */
     public static boolean queryBlockFromIsNull(WallVisitor visitor, SQLSelectQuery query, boolean checkSelectConst) {
         if (query instanceof SQLSelectQueryBlock) {
             SQLSelectQueryBlock queryBlock = (SQLSelectQueryBlock) query;
@@ -2453,6 +2534,7 @@ public class WallVisitorUtils {
         return false;
     }
 
+    /** 本方法向 checkSchema、hasTableSource 等本类调用点返回 String。 */
     public static String form(String name) {
         if (name.startsWith("\"") && name.endsWith("\"")) {
             name = name.substring(1, name.length() - 1);
@@ -2511,6 +2593,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 本类 loadResource 会调用此方法，处理其中的 readFromInputStream 步骤。 */
     private static void readFromInputStream(Set<String> names, InputStream in) throws IOException {
         BufferedReader reader = null;
         try {
@@ -2657,6 +2740,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 按 SQLSetStatement 等对象类型分派，相关处理可继续读 addViolation。 */
     public static void check(WallVisitor visitor, SQLCommentHint x) {
         if (!visitor.getConfig().isHintAllow()) {
             addViolation(visitor, ErrorCode.EVIL_HINTS, "hint not allow", x);
@@ -2728,6 +2812,7 @@ public class WallVisitorUtils {
         }
     }
 
+    /** 按 SQLName 等对象类型分派，相关处理可继续读 addViolation。 */
     public static void check(WallVisitor visitor, SQLJoinTableSource x) {
         SQLExpr condition = x.getCondition();
         if (condition instanceof SQLName) {

@@ -18,6 +18,8 @@ package com.alibaba.druid.proxy.jdbc;
 import java.util.Date;
 
 /**
+ * 暴露 DataSourceProxyImpl 的 JMX 管理契约。可从 getName、getUrl、getRawUrl 等查到具体可读属性或管理操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface DataSourceProxyImplMBean {

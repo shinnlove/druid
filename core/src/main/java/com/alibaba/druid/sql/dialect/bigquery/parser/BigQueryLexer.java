@@ -10,6 +10,7 @@ import java.util.Map;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.Token.LITERAL_CHARS;
 
+/** 为 bigquery 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class BigQueryLexer extends Lexer {
     static final Keywords BIGQUERY_KEYWORDS;
     static final DialectFeature BIGQUERY_FEATURE = new DialectFeature(
@@ -128,11 +129,13 @@ public class BigQueryLexer extends Lexer {
         BIGQUERY_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 BIGQUERY_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return BIGQUERY_KEYWORDS;
     }
 
+    /** 初始化 BigQueryLexer，保存 skipComment、keepComments。 */
     public BigQueryLexer(String input, SQLParserFeature... features) {
         super(input);
         dbType = DbType.bigquery;
@@ -148,6 +151,7 @@ public class BigQueryLexer extends Lexer {
         nextToken();
     }
 
+    /** 以 DELETE、FROM、INTO、JOIN 等标记区分语法分支。 */
     @Override
     public boolean nextIf(Token token) {
         if (this.token == token) {
@@ -171,6 +175,7 @@ public class BigQueryLexer extends Lexer {
         scanIdentifier0();
     }
 
+    /** 扫描当前输入时识别 LITERAL_TEXT_BLOCK、AS 词法标记。 */
     protected void scanAlias() {
         if (pos + 2 < text.length()
                 && text.charAt(pos + 1) == '"'
@@ -324,6 +329,7 @@ public class BigQueryLexer extends Lexer {
         scanComment();
     }
 
+    /** 从 scanComment 继续追踪语法处理时，可在 charAt、scanSingleLineComment 观察输入如何被消费。 */
     @Override
     public void scanComment() {
         if ((ch == '/' && charAt(pos + 1) == '/')
@@ -337,6 +343,7 @@ public class BigQueryLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 LITERAL_TEXT_BLOCK、AS 词法标记。 */
     @Override
     protected void scanString() {
         if (pos + 2 < text.length()

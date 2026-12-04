@@ -23,9 +23,11 @@ import com.alibaba.druid.util.HexBin;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 HEX 函数语义。从 eval 可查看实参处理。 */
 public class Hex implements Function {
     public static final Hex instance = new Hex();
 
+    /** 为 SQL 函数 HEX 处理实参并计算结果，分支可见 EVAL_VALUE、EVAL_ERROR 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         if (x.getArguments().size() != 1) {
             throw new ParserException("argument's != 1, " + x.getArguments().size());

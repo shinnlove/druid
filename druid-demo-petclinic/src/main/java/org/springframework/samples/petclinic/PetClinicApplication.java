@@ -28,6 +28,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class PetClinicApplication {
 
+	/** 由 SpringApplication.run 完成当前操作。 */
 	public static void main(String[] args) {
 		SpringApplication.run(PetClinicApplication.class, args);
 	}

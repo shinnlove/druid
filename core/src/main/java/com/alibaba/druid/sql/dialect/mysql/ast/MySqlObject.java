@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.dialect.mysql.ast;
 import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言语法树中的 MySqlObject 契约，调用方可通过 accept0 操作相应节点。 */
 public interface MySqlObject extends SQLObject {
     void accept0(MySqlASTVisitor v);
 }

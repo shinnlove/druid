@@ -15,5 +15,6 @@
  */
 package com.alibaba.druid.stat;
 
+/** 暴露 JdbcTraceManager 的 JMX 管理契约。 */
 public interface JdbcTraceManagerMBean {
 }

@@ -19,13 +19,16 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.ast.expr.SQLIntegerExpr;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE SUBPARTITION AVAILABLE PARTITION NUM 语法节点，保存数值。 */
 public class SQLAlterTableSubpartitionAvailablePartitionNum extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLIntegerExpr number;
 
+    /** 取得数值对应的 SQLIntegerExpr 子结构。 */
     public SQLIntegerExpr getNumber() {
         return number;
     }
 
+    /** 设置数值，并把传入子节点的父引用指向当前 SQLAlterTableSubpartitionAvailablePartitionNum，使其能回溯所属语法结构。 */
     public void setNumber(SQLIntegerExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -33,6 +36,7 @@ public class SQLAlterTableSubpartitionAvailablePartitionNum extends SQLObjectImp
         this.number = x;
     }
 
+    /** 将当前 SQLAlterTableSubpartitionAvailablePartitionNum 交给 SQLASTVisitor。访问器要求继续时，依次访问数值，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

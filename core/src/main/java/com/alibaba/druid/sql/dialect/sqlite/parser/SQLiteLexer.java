@@ -11,6 +11,7 @@ import java.util.Map;
 
 import static com.alibaba.druid.sql.parser.Token.IDENTIFIER;
 
+/** 为 sqlite 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class SQLiteLexer extends Lexer {
     static final Keywords SQLITE_KEYWORDS;
 
@@ -30,11 +31,13 @@ public class SQLiteLexer extends Lexer {
         SQLITE_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 SQLITE_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return SQLITE_KEYWORDS;
     }
 
+    /** 构造时将 sqlite 方言传给父类作为解析或输出上下文。 */
     public SQLiteLexer(String input) {
         super(input, null, DbType.sqlite);
     }
@@ -46,6 +49,7 @@ public class SQLiteLexer extends Lexer {
         }
     }
 
+    /** 从 scanLBracket 继续追踪语法处理时，可在 isEOF、lexError 观察输入如何被消费。 */
     @Override
     protected void scanLBracket() {
         mark = pos;

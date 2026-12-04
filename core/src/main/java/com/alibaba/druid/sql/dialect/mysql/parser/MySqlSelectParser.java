@@ -29,22 +29,27 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 从词法输入构建 mysql 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class MySqlSelectParser extends SQLSelectParser {
     protected boolean returningFlag;
     protected MySqlUpdateStatement updateStmt;
 
+    /** 通过父类构造入口传递 exprParser。 */
     public MySqlSelectParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public MySqlSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 以 new MySqlExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public MySqlSelectParser(String sql) {
         this(new MySqlExprParser(sql));
     }
 
+    /** 解析 FROM 时识别 EOF、SEMI、ORDER 等词法标记。 */
     public void parseFrom(SQLSelectQueryBlock queryBlock) {
         if (lexer.token() == Token.EOF
                 || lexer.token() == Token.SEMI
@@ -90,6 +95,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         queryBlock.setFrom(from);
     }
 
+    /** 按 MySQL 语法建立查询主体，对查询块及组合查询分派到相应的解析路径。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         List<SQLCommentHint> hints = null;
@@ -118,6 +124,7 @@ public class MySqlSelectParser extends SQLSelectParser {
             private MySqlSelectQueryBlock queryBlock;
             private Lexer lexer;
 
+            /** 初始化 QueryHintHandler，保存查询块、词法分析器。 */
             QueryHintHandler(MySqlSelectQueryBlock queryBlock, Lexer lexer) {
                 this.queryBlock = queryBlock;
                 this.lexer = lexer;
@@ -327,10 +334,12 @@ public class MySqlSelectParser extends SQLSelectParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 复用同名重载，实际传入 null。 */
     public SQLTableSource parseTableSource() {
         return parseTableSource(null);
     }
 
+    /** 解析 SQL 时识别 LPAREN、HINT、SELECT 等词法标记，本分支构造 SQLUnionQueryTableSource、SQLSubqueryTableSource 等。 */
     public SQLTableSource parseTableSource(SQLObject parent) {
         if (lexer.token() == Token.LPAREN) {
             lexer.nextToken();
@@ -483,6 +492,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         return tableSrc;
     }
 
+    /** 解析 UPDATE STATMENT 时识别 ALL、PARTITION、HINT 等词法标记，本分支构造 MySqlUpdateStatement。 */
     protected MySqlUpdateStatement parseUpdateStatment() {
         MySqlUpdateStatement update = new MySqlUpdateStatement();
 
@@ -570,6 +580,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         return update;
     }
 
+    /** 解析 INTO 时识别 INTO、BY、COMMA 词法标记，本分支构造 MySqlOutFileExpr、SQLListExpr。 */
     protected void parseInto(SQLSelectQueryBlock queryBlock) {
         if (lexer.token() != Token.INTO) {
             return;
@@ -643,6 +654,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 以 USE、IGNORE、FORCE、PARTITION 等标记区分语法分支，内部用 parseIndexHint、identifierEquals 继续解析。 */
     protected SQLTableSource primaryTableSourceRest(SQLTableSource tableSource) {
         if (lexer.token() == Token.USE) {
             lexer.nextToken();
@@ -680,6 +692,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         return tableSource;
     }
 
+    /** 解析 TABLE SOURCE REST 时识别 LPAREN、OUT、OF 等词法标记，本分支构造 SQLTableSampling、SQLSizeExpr。 */
     public SQLTableSource parseTableSourceRest(SQLTableSource tableSource) {
         if (lexer.identifierEquals(FnvHash.Constants.TABLESAMPLE) && tableSource instanceof SQLExprTableSource) {
             Lexer.SavePoint mark = lexer.mark();
@@ -784,6 +797,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         return super.parseTableSourceRest(tableSource);
     }
 
+    /** 解析 LATERAL VIEW 时识别 VIEW 词法标记，本分支构造 SQLJoinTableSource。 */
     @Override
     protected SQLTableSource parseLateralView(SQLTableSource tableSource) {
         if (tableSource != null && "LATERAL".equalsIgnoreCase(tableSource.getAlias())) {
@@ -804,6 +818,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         return parseTableSourceRest(join);
     }
 
+    /** 解析 INDEX HINT LIST 时识别 USE 词法标记，本分支构造 MySqlUseIndexHint、MySqlIgnoreIndexHint 等。 */
     private void parseIndexHintList(SQLTableSource tableSource) {
         if (lexer.token() == Token.USE) {
             lexer.nextToken();
@@ -830,6 +845,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 解析 INDEX HINT 时识别 INDEX、KEY、FOR 等词法标记，本分支构造 SQLIdentifierExpr。 */
     private void parseIndexHint(MySqlIndexHintImpl hint) {
         if (lexer.token() == Token.INDEX) {
             lexer.nextToken();
@@ -873,6 +889,7 @@ public class MySqlSelectParser extends SQLSelectParser {
         accept(Token.RPAREN);
     }
 
+    /** 处理 LIMIT 对应的词法标记，内部用 parseLimit 继续解析。 */
     public SQLUnionQuery unionRest(SQLUnionQuery union) {
         if (lexer.token() == Token.LIMIT) {
             union.setLimit(this.exprParser.parseLimit());

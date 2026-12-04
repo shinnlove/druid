@@ -25,15 +25,19 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 db2 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class DB2CreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new DB2ExprParser(sql)。 */
     public DB2CreateTableParser(String sql) {
         super(new DB2ExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public DB2CreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 解析 CREATE TABLE REST 时识别 IN、DATABASE、KEY 等词法标记，本分支构造 SQLPartitionByHash。 */
     @Override
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         DB2CreateTableStatement createTable = (DB2CreateTableStatement) stmt;
@@ -89,10 +93,12 @@ public class DB2CreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 构造 DB2CreateTableStatement 时会创建 DB2CreateTableStatement。 */
     protected DB2CreateTableStatement newCreateStatement() {
         return new DB2CreateTableStatement();
     }
 
+    /** 以 EOF、WITH 等标记区分语法分支。 */
     @Override
     public void createTableAfterQuery(SQLCreateTableStatement stmt) {
         Token token = lexer.token();

@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 
 import static com.alibaba.druid.util.JdbcSqlStatUtils.get;
 
+/** 一条统计键的运行态。多个请求可能命中同一个对象，执行数、并发峰值、时间直方图、读取行数和最近异常由不同事件更新。 */
 public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlStat> {
     private final String sql;
     private long sqlHash;
@@ -41,9 +42,12 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
     private volatile int executeBatchSizeMax;
 
     private volatile long executeSuccessCount;
+    /** 各次执行耗时的累计纳秒值，在返回展示字段时转换成毫秒。 */
     private volatile long executeSpanNanoTotal;
     private volatile long executeSpanNanoMax;
+    /** 这条统计 SQL 正在执行的调用数，结束或异常时扣减。 */
     private volatile int runningCount;
+    /** 当前统计周期中这条 SQL 同时执行的最高值。 */
     private volatile int concurrentMax;
     private volatile long resultSetHoldTimeNano;
     private volatile long executeAndResultSetHoldTime;
@@ -216,31 +220,38 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
     static final AtomicIntegerFieldUpdater<JdbcSqlStat> updateCount_10000_more_Updater = AtomicIntegerFieldUpdater.newUpdater(JdbcSqlStat.class,
             "updateCount_10000_more");
 
+    /** 初始化 JdbcSqlStat，保存 SQL 文本。 */
     public JdbcSqlStat(String sql) {
         this.sql = sql;
         this.id = DruidDriver.createSqlStatId();
     }
 
+    /** 返回 lastSlowParameters 字段，同一属性也由 reset 访问。 */
     public String getLastSlowParameters() {
         return lastSlowParameters;
     }
 
+    /** 更新 lastSlowParameters，同一字段也在 reset 中使用。 */
     public void setLastSlowParameters(String lastSlowParameters) {
         this.lastSlowParameters = lastSlowParameters;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public String getDbType() {
         return dbType;
     }
 
+    /** 更新数据库方言，后续读取使用当前字段 dbType。 */
     public void setDbType(String dbType) {
         this.dbType = dbType;
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public String getDataSource() {
         return dataSource;
     }
 
+    /** 更新数据源，后续读取使用当前字段 dataSource。 */
     public void setDataSource(String dataSource) {
         this.dataSource = dataSource;
     }
@@ -291,10 +302,12 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         context.setSql(val);
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 更新名称节点，后续读取使用当前字段 name。 */
     public void setName(String name) {
         this.name = name;
     }
@@ -303,10 +316,12 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return file;
     }
 
+    /** 将 file 文本写入当前 JdbcSqlStat 实例。 */
     public void setFile(String file) {
         this.file = file;
     }
 
+    /** 清除当前对象保存的 executeLastStartTime、executeNanoSpanMaxOccurTime、executeErrorLast、executeErrorLastTime 等，开始下一轮使用或计数。 */
     public void reset() {
         executeLastStartTime = 0;
 
@@ -377,6 +392,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return getValue(true);
     }
 
+    /** 把并发更新的运行字段转成展示或采集快照。带 reset 的路径可在取数时重置对应计数。 */
     public JdbcSqlStatValue getValue(boolean reset) {
         JdbcSqlStatValue val = new JdbcSqlStatValue();
 
@@ -474,10 +490,12 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return val;
     }
 
+    /** 读取最大并发数，结果来自当前对象的 concurrentMax 字段。 */
     public long getConcurrentMax() {
         return concurrentMax;
     }
 
+    /** 读取正在执行数，结果来自当前对象的 runningCount 字段。 */
     public long getRunningCount() {
         return runningCount;
     }
@@ -511,82 +529,102 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         }
     }
 
+    /** 读取更新行数，结果来自当前对象的 updateCount 字段。 */
     public long getUpdateCount() {
         return updateCount;
     }
 
+    /** 读取 JdbcSqlStat 保存的 updateCountMax 数值。 */
     public long getUpdateCountMax() {
         return updateCountMax;
     }
 
+    /** 读取实际读取行数，结果来自当前对象的 fetchRowCount 字段。 */
     public long getFetchRowCount() {
         return fetchRowCount;
     }
 
+    /** 读取 JdbcSqlStat 保存的 fetchRowCountMax 数值。 */
     public long getFetchRowCountMax() {
         return fetchRowCountMax;
     }
 
+    /** 读取 clobOpenCount 计数，结果来自当前对象的 clobOpenCount 字段。 */
     public long getClobOpenCount() {
         return clobOpenCount;
     }
 
+    /** 通过 clobOpenCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementClobOpenCount() {
         clobOpenCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 blobOpenCount 计数，结果来自当前对象的 blobOpenCount 字段。 */
     public long getBlobOpenCount() {
         return blobOpenCount;
     }
 
+    /** 通过 blobOpenCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementBlobOpenCount() {
         blobOpenCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取 JdbcSqlStat 保存的 readStringLength 数值。 */
     public long getReadStringLength() {
         return readStringLength;
     }
 
+    /** 通过 readStringLengthUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addStringReadLength(long length) {
         readStringLengthUpdater.addAndGet(this, length);
     }
 
+    /** 读取 JdbcSqlStat 保存的 readBytesLength 数值。 */
     public long getReadBytesLength() {
         return readBytesLength;
     }
 
+    /** 通过 readBytesLengthUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addReadBytesLength(long length) {
         readBytesLengthUpdater.addAndGet(this, length);
     }
 
+    /** 读取 readerOpenCount 计数，结果来自当前对象的 readerOpenCount 字段。 */
     public long getReaderOpenCount() {
         return readerOpenCount;
     }
 
+    /** 通过 readerOpenCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addReaderOpenCount(int count) {
         readerOpenCountUpdater.addAndGet(this, count);
     }
 
+    /** 读取 inputStreamOpenCount 计数，结果来自当前对象的 inputStreamOpenCount 字段。 */
     public long getInputStreamOpenCount() {
         return inputStreamOpenCount;
     }
 
+    /** 通过 inputStreamOpenCountUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addInputStreamOpenCount(int count) {
         inputStreamOpenCountUpdater.addAndGet(this, count);
     }
 
+    /** 返回 id 字段，同一属性也由 JdbcSqlStat、compareTo 访问。 */
     public long getId() {
         return id;
     }
 
+    /** 更新 id，同一字段也在 JdbcSqlStat、compareTo 中使用。 */
     public void setId(long id) {
         this.id = id;
     }
 
+    /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
     public String getSql() {
         return sql;
     }
 
+    /** 本方法向 getValue 等本类调用点返回 long。 */
     public long getSqlHash() {
         if (sqlHash == 0) {
             sqlHash = Utils.fnv_64(sql);
@@ -594,6 +632,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return sqlHash;
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getExecuteLastStartTime() {
         if (executeLastStartTime <= 0) {
             return null;
@@ -602,10 +641,12 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return new Date(executeLastStartTime);
     }
 
+    /** 将 executeLastStartTime 数值写入当前 JdbcSqlStat 实例。 */
     public void setExecuteLastStartTime(long executeLastStartTime) {
         this.executeLastStartTime = executeLastStartTime;
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getExecuteNanoSpanMaxOccurTime() {
         if (executeNanoSpanMaxOccurTime <= 0) {
             return null;
@@ -613,6 +654,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return new Date(executeNanoSpanMaxOccurTime);
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getExecuteErrorLastTime() {
         if (executeErrorLastTime <= 0) {
             return null;
@@ -648,6 +690,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
 
     }
 
+    /** 通过 executeBatchSizeTotalUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addExecuteBatchCount(long batchSize) {
         executeBatchSizeTotalUpdater.addAndGet(this, batchSize);
 
@@ -664,14 +707,17 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         }
     }
 
+    /** 读取 JdbcSqlStat 保存的 executeBatchSizeTotal 数值。 */
     public long getExecuteBatchSizeTotal() {
         return executeBatchSizeTotal;
     }
 
+    /** 通过 executeSuccessCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementExecuteSuccessCount() {
         executeSuccessCountUpdater.incrementAndGet(this);
     }
 
+    /** 先原子递增正在执行的数量，再用 CAS 推高并发峰值。结束时 running 会下降，峰值保留本统计周期见过的最大值。 */
     public void incrementRunningCount() {
         int val = runningCountUpdater.incrementAndGet(this);
 
@@ -687,6 +733,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         }
     }
 
+    /** 通过 runningCountUpdater 原子递减共享状态，供并发调用更新同一对象。 */
     public void decrementRunningCount() {
         runningCountUpdater.decrementAndGet(this);
     }
@@ -699,6 +746,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         decrementRunningCount();
     }
 
+    /** 读取执行成功数，结果来自当前对象的 executeSuccessCount 字段。 */
     public long getExecuteSuccessCount() {
         return executeSuccessCount;
     }
@@ -711,6 +759,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         }
     }
 
+    /** 本类 addExecuteTime、addResultSetHoldTimeNano 会调用此方法，处理其中的 executeAndResultHoldTimeHistogramRecord 步骤。 */
     private void executeAndResultHoldTimeHistogramRecord(long nanoSpan) {
         long millis = nanoSpan / 1000 / 1000;
 
@@ -733,6 +782,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         }
     }
 
+    /** 本类 addExecuteTime 会调用此方法，处理其中的 histogramRecord 步骤。 */
     private void histogramRecord(long nanoSpan) {
         long millis = nanoSpan / 1000 / 1000;
 
@@ -755,6 +805,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         }
     }
 
+    /** 以纳秒累计执行总时长，CAS 更新最长耗时，同时将本次观测计入直方图。 */
     public void addExecuteTime(long nanoSpan) {
         executeSpanNanoTotalUpdater.addAndGet(this, nanoSpan);
 
@@ -774,33 +825,40 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         histogramRecord(nanoSpan);
     }
 
+    /** 从内部计时值换算 getExecuteMillisTotal 所用单位，计算为 executeSpanNanoTotal / (1000 * 1000)。 */
     public long getExecuteMillisTotal() {
         return executeSpanNanoTotal / (1000 * 1000);
     }
 
+    /** 从内部计时值换算 getExecuteMillisMax 所用单位，计算为 executeSpanNanoMax / (1000 * 1000)。 */
     public long getExecuteMillisMax() {
         return executeSpanNanoMax / (1000 * 1000);
     }
 
+    /** 读取执行错误数，结果来自当前对象的 executeErrorCount 字段。 */
     public long getErrorCount() {
         return executeErrorCount;
     }
 
+    /** 读取 JdbcSqlStat 保存的 executeBatchSizeMax 数值。 */
     @Override
     public long getExecuteBatchSizeMax() {
         return executeBatchSizeMax;
     }
 
+    /** 读取 inTransactionCount 计数，结果来自当前对象的 inTransactionCount 字段。 */
     public long getInTransactionCount() {
         return inTransactionCount;
     }
 
+    /** 通过 inTransactionCountUpdater 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementInTransactionCount() {
         inTransactionCountUpdater.incrementAndGet(this);
     }
 
     private static CompositeType COMPOSITE_TYPE;
 
+    /** 本方法向 getCompositeData 等本类调用点返回 CompositeType。 */
     public static CompositeType getCompositeType() throws JMException {
         if (COMPOSITE_TYPE != null) {
             return COMPOSITE_TYPE;
@@ -939,14 +997,17 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return COMPOSITE_TYPE;
     }
 
+    /** 面板执行次数等于成功次数加错误次数。仍在执行的数量由 RunningCount 单独反映。 */
     public long getExecuteCount() {
         return getErrorCount() + getExecuteSuccessCount();
     }
 
+    /** 使用不重置计数的快照生成展示字段，供统计门面读取同一条 SQL 的当前累计值。 */
     public Map<String, Object> getData() throws JMException {
         return getValue(false).getData();
     }
 
+    /** 本方法向 getHistogramSum 等本类调用点返回 long[]。 */
     public long[] getHistogramValues() {
         return new long[]{
                 //
@@ -970,14 +1031,17 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return sum;
     }
 
+    /** 返回 CompositeDataSupport 实例，供调用方继续使用。 */
     public CompositeDataSupport getCompositeData() throws JMException {
         return new CompositeDataSupport(getCompositeType(), getData());
     }
 
+    /** 向调用方提供当前对象持有的 Throwable，底层引用保存在 executeErrorLast。 */
     public Throwable getExecuteErrorLast() {
         return executeErrorLast;
     }
 
+    /** 增加错误数，并记录最近的异常对象和发生时间，供 SQL 详情页定位失败。 */
     public void error(Throwable error) {
         executeErrorCountUpdater.incrementAndGet(this);
         executeErrorLastTime = System.currentTimeMillis();
@@ -985,10 +1049,12 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
 
     }
 
+    /** 从内部计时值换算 getResultSetHoldTimeMilis 所用单位，计算为 getResultSetHoldTimeNano() / (1000 * 1000)。 */
     public long getResultSetHoldTimeMilis() {
         return getResultSetHoldTimeNano() / (1000 * 1000);
     }
 
+    /** 从内部计时值换算 getExecuteAndResultSetHoldTimeMilis 所用单位，计算为 getExecuteAndResultSetHoldTimeNano() / (1000 * 1000)。 */
     public long getExecuteAndResultSetHoldTimeMilis() {
         return getExecuteAndResultSetHoldTimeNano() / (1000 * 1000);
     }
@@ -1017,6 +1083,7 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         };
     }
 
+    /** 本方法向 getExecuteAndResultHoldTimeHistogramSum 等本类调用点返回 long[]。 */
     public long[] getExecuteAndResultHoldTimeHistogramValues() {
         return new long[]{
                 //
@@ -1040,18 +1107,22 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         return sum;
     }
 
+    /** 读取 resultSetHoldTimeNano 纳秒值，结果来自当前对象的 resultSetHoldTimeNano 字段。 */
     public long getResultSetHoldTimeNano() {
         return resultSetHoldTimeNano;
     }
 
+    /** 读取 JdbcSqlStat 保存的 executeAndResultSetHoldTime 数值。 */
     public long getExecuteAndResultSetHoldTimeNano() {
         return executeAndResultSetHoldTime;
     }
 
+    /** 通过 resultSetHoldTimeNanoUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addResultSetHoldTimeNano(long nano) {
         resultSetHoldTimeNanoUpdater.addAndGet(this, nano);
     }
 
+    /** 通过 resultSetHoldTimeNanoUpdater 原子累加共享状态，供并发调用更新同一对象。 */
     public void addResultSetHoldTimeNano(long statementExecuteNano, long resultHoldTimeNano) {
         resultSetHoldTimeNanoUpdater.addAndGet(this, resultHoldTimeNano);
         executeAndResultSetHoldTimeUpdater.addAndGet(this, statementExecuteNano + resultHoldTimeNano);
@@ -1059,10 +1130,12 @@ public final class JdbcSqlStat implements JdbcSqlStatMBean, Comparable<JdbcSqlSt
         updateCount_0_1_Updater.incrementAndGet(this);
     }
 
+    /** 读取 JdbcSqlStat 上保存的 removed 标志。 */
     public boolean isRemoved() {
         return removed;
     }
 
+    /** 将 removed 标志写入当前 JdbcSqlStat 实例。 */
     public void setRemoved(boolean removed) {
         this.removed = removed;
     }

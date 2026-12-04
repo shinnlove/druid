@@ -41,6 +41,7 @@ import java.util.*;
 
 import static com.alibaba.druid.util.Utils.getBoolean;
 
+/** 在 JDBC 拦截链中接入 SQL 规则检查，将方言检查工作交给 WallProvider，再根据检查结果处理当前操作。 */
 public class WallFilter extends FilterAdapter implements WallFilterMBean {
     private static final Log LOG = LogFactory.getLog(WallFilter.class);
 
@@ -58,6 +59,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
     public static final String ATTR_SQL_STAT = "wall.sqlStat";
     public static final String ATTR_UPDATE_CHECK_ITEMS = "wall.updateCheckItems";
 
+    /** 以 System.getProperties() 委托给同类构造入口，复用其初始化逻辑。 */
     public WallFilter() {
         this(System.getProperties());
     }
@@ -68,6 +70,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 读取 druid.wall.logViolation、druid.wall.throwException 等配置项，更改当前实例相应的选项。 */
     @Override
     public void configFromProperties(Properties properties) {
         {
@@ -117,10 +120,12 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         this.inited = true;
     }
 
+    /** 本方法向 init 等本类调用点返回 WallProvider。 */
     protected WallProvider initWallProvider(DataSourceProxy dataSource, String dbTypeName, WallConfig config) {
         return initWallProviderInternal(dataSource, dbTypeName, config);
     }
 
+    /** 本方法向 initWallProvider 等本类调用点返回 WallProvider。 */
     static WallProvider initWallProviderInternal(DataSourceProxy dataSource, String dbTypeName, WallConfig config) {
         WallProvider provider = null;
         DbType dbType = DbType.of(dbTypeName);
@@ -208,6 +213,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return provider;
     }
 
+    /** 本方法向 initWallProviderInternal 等本类调用点返回 WallProvider。 */
     static WallProvider initWallProviderWithSPI(DataSourceProxy dataSource, WallConfig config, DbType dbType) {
         List<WallProviderCreator> wallProviderCreatorList = new ArrayList<>();
         ServiceLoader<WallProviderCreator> providerCreators = ServiceLoader.load(WallProviderCreator.class);
@@ -228,10 +234,12 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return null;
     }
 
+    /** 读取数据库类型名，结果来自当前对象的 dbTypeName 字段。 */
     public String getDbType() {
         return dbTypeName;
     }
 
+    /** 更新数据库类型名，后续读取使用当前字段 dbTypeName。 */
     public void setDbType(String dbType) {
         this.dbTypeName = dbType;
     }
@@ -244,18 +252,22 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 读取 WallFilter 上保存的 logViolation 标志。 */
     public boolean isLogViolation() {
         return logViolation;
     }
 
+    /** 更新 logViolation，同一字段也在 configFromProperties 中使用。 */
     public void setLogViolation(boolean logViolation) {
         this.logViolation = logViolation;
     }
 
+    /** 读取 WallFilter 上保存的 throwException 标志。 */
     public boolean isThrowException() {
         return throwException;
     }
 
+    /** 更新 throwException，同一字段也在 configFromProperties 中使用。 */
     public void setThrowException(boolean throwException) {
         this.throwException = throwException;
     }
@@ -274,14 +286,17 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return provider.getWhiteList();
     }
 
+    /** 读取提供方，结果来自当前对象的 provider 字段。 */
     public WallProvider getProvider() {
         return provider;
     }
 
+    /** 读取配置对象，结果来自当前对象的 config 字段。 */
     public WallConfig getConfig() {
         return config;
     }
 
+    /** 更新配置对象，后续读取使用当前字段 config。 */
     public void setConfig(WallConfig config) {
         this.config = config;
     }
@@ -300,6 +315,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return this.config.getTenantColumn();
     }
 
+    /** 读取 WallFilter 上保存的 inited 标志。 */
     public boolean isInited() {
         return inited;
     }
@@ -315,6 +331,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 将本次 preparedStatement_addBatch 委托给 chain.preparedStatement_addBatch，后续过滤器可以继续处理该操作。 */
     @Override
     public void preparedStatement_addBatch(FilterChain chain, PreparedStatementProxy statement) throws SQLException {
         chain.preparedStatement_addBatch(statement);
@@ -667,10 +684,12 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 通过内部 statement 转发 getConnectionProxy，保持底层 JDBC 对象的行为。 */
     public String getDbType(StatementProxy statement) {
         return statement.getConnectionProxy().getDirectDataSource().getDbType();
     }
 
+    /** 本方法向 statement_addBatch、statement_execute 等本类调用点返回 WallContext。 */
     private WallContext createWallContext(StatementProxy statement) {
         String dbType = getDbType(statement);
         return WallContext.create(dbType);
@@ -746,6 +765,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 本类 preparedStatement_execute、preparedStatement_executeUpdate 会调用此方法，处理其中的 wallUpdateCheck 步骤。 */
     private void wallUpdateCheck(PreparedStatementProxy statement) throws SQLException {
         Map<Integer, JdbcParameter> parameterMap = statement.getParameters();
         List<WallUpdateCheckItem> wallUpdateCheckItems = (List<WallUpdateCheckItem>) statement.getAttribute(ATTR_UPDATE_CHECK_ITEMS);
@@ -807,6 +827,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return resultSetProxy;
     }
 
+    /** 本类 connection_prepareStatement、connection_prepareCall 等会调用此方法，处理其中的 setSqlStatAttribute 步骤。 */
     public void setSqlStatAttribute(StatementProxy stmt) {
         WallContext context = WallContext.current();
         if (context == null) {
@@ -826,6 +847,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 本类 statement_execute、statement_executeUpdate 会调用此方法，处理其中的 statExecuteUpdate 步骤。 */
     public void statExecuteUpdate(int updateCount) {
         WallContext context = WallContext.current();
         if (context == null) {
@@ -842,6 +864,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 本类 preparedStatement_execute、preparedStatement_executeQuery 等会调用此方法，处理其中的 incrementExecuteErrorCount 步骤。 */
     public void incrementExecuteErrorCount(PreparedStatementProxy statement) {
         WallSqlStat sqlStat = (WallSqlStat) statement.getAttribute(ATTR_SQL_STAT);
         if (sqlStat != null) {
@@ -849,6 +872,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         }
     }
 
+    /** 本类 statement_execute、statement_executeBatch 等会调用此方法，处理其中的 incrementExecuteErrorCount 步骤。 */
     public void incrementExecuteErrorCount() {
         WallContext context = WallContext.current();
         if (context == null) {
@@ -863,11 +887,13 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         sqlStat.incrementAndGetExecuteErrorCount();
     }
 
+    /** 本方法向 statement_addBatch、statement_execute 等本类调用点返回 String。 */
     public String check(String sql) throws SQLException {
         return checkInternal(sql)
                 .getSql();
     }
 
+    /** 按 SyntaxErrorViolation 等对象类型分派，相关处理可继续读 isLogViolation。 */
     private WallCheckResult checkInternal(String sql) throws SQLException {
         WallCheckResult checkResult = provider.check(sql);
         List<Violation> violations = checkResult.getViolations();
@@ -908,6 +934,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return checkResult;
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(FilterChain chain, Wrapper wrapper, Class<?> iface) throws SQLException {
         if (config.isDoPrivilegedAllow() && WallProvider.ispPrivileged()) {
@@ -917,6 +944,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return this.provider.getConfig().isWrapAllow() && chain.isWrapperFor(wrapper, iface);
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @Override
     public <T> T unwrap(FilterChain chain, Wrapper wrapper, Class<T> iface) throws SQLException {
         if (config.isDoPrivilegedAllow() && WallProvider.ispPrivileged()) {
@@ -973,79 +1001,93 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return resultSet.getLogicColumn(physicalColumn);
     }
 
+    /** 将本次 resultSet_getArray 委托给 chain.resultSet_getArray，后续过滤器可以继续处理该操作。 */
     @Override
     public Array resultSet_getArray(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getArray(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getAsciiStream 委托给 chain.resultSet_getAsciiStream，后续过滤器可以继续处理该操作。 */
     @Override
     public InputStream resultSet_getAsciiStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getAsciiStream(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getBigDecimal 委托给 chain.resultSet_getBigDecimal，后续过滤器可以继续处理该操作。 */
     @Override
     public BigDecimal resultSet_getBigDecimal(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getBigDecimal(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getBigDecimal 委托给 chain.resultSet_getBigDecimal，后续过滤器可以继续处理该操作。 */
     @Override
     public BigDecimal resultSet_getBigDecimal(FilterChain chain, ResultSetProxy resultSet, int columnIndex, int scale)
             throws SQLException {
         return chain.resultSet_getBigDecimal(resultSet, resultSet.getPhysicalColumn(columnIndex), scale);
     }
 
+    /** 将本次 resultSet_getBinaryStream 委托给 chain.resultSet_getBinaryStream，后续过滤器可以继续处理该操作。 */
     @Override
     public java.io.InputStream resultSet_getBinaryStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getBinaryStream(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getBlob 委托给 chain.resultSet_getBlob，后续过滤器可以继续处理该操作。 */
     @Override
     public Blob resultSet_getBlob(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getBlob(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getBoolean 委托给 chain.resultSet_getBoolean，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSet_getBoolean(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getBoolean(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getByte 委托给 chain.resultSet_getByte，后续过滤器可以继续处理该操作。 */
     @Override
     public byte resultSet_getByte(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getByte(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getBytes 委托给 chain.resultSet_getBytes，后续过滤器可以继续处理该操作。 */
     @Override
     public byte[] resultSet_getBytes(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getBytes(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getCharacterStream 委托给 chain.resultSet_getCharacterStream，后续过滤器可以继续处理该操作。 */
     @Override
     public java.io.Reader resultSet_getCharacterStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getCharacterStream(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getClob 委托给 chain.resultSet_getClob，后续过滤器可以继续处理该操作。 */
     @Override
     public Clob resultSet_getClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getClob(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getDate 委托给 chain.resultSet_getDate，后续过滤器可以继续处理该操作。 */
     @Override
     public java.sql.Date resultSet_getDate(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getDate(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getDate 委托给 chain.resultSet_getDate，后续过滤器可以继续处理该操作。 */
     @Override
     public java.sql.Date resultSet_getDate(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Calendar cal)
             throws SQLException {
         return chain.resultSet_getDate(resultSet, resultSet.getPhysicalColumn(columnIndex), cal);
     }
 
+    /** 将本次 resultSet_getDouble 委托给 chain.resultSet_getDouble，后续过滤器可以继续处理该操作。 */
     @Override
     public double resultSet_getDouble(FilterChain chain,
                                       ResultSetProxy resultSet,
@@ -1053,38 +1095,45 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return chain.resultSet_getDouble(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getFloat 委托给 chain.resultSet_getFloat，后续过滤器可以继续处理该操作。 */
     @Override
     public float resultSet_getFloat(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getFloat(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getInt 委托给 chain.resultSet_getInt，后续过滤器可以继续处理该操作。 */
     @Override
     public int resultSet_getInt(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getInt(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getLong 委托给 chain.resultSet_getLong，后续过滤器可以继续处理该操作。 */
     @Override
     public long resultSet_getLong(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getLong(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getNCharacterStream 委托给 chain.resultSet_getNCharacterStream，后续过滤器可以继续处理该操作。 */
     @Override
     public java.io.Reader resultSet_getNCharacterStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getNCharacterStream(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getNClob 委托给 chain.resultSet_getNClob，后续过滤器可以继续处理该操作。 */
     @Override
     public NClob resultSet_getNClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getNClob(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getNString 委托给 chain.resultSet_getNString，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSet_getNString(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getNString(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getObject 委托给 chain.resultSet_getObject，后续过滤器可以继续处理该操作。 */
     @Override
     public Object resultSet_getObject(FilterChain chain,
                                       ResultSetProxy resultSet,
@@ -1092,6 +1141,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return chain.resultSet_getObject(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getObject 委托给 chain.resultSet_getObject，后续过滤器可以继续处理该操作。 */
     @Override
     public <T> T resultSet_getObject(FilterChain chain,
                                      ResultSetProxy resultSet,
@@ -1100,22 +1150,26 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return chain.resultSet_getObject(resultSet, resultSet.getPhysicalColumn(columnIndex), type);
     }
 
+    /** 将本次 resultSet_getObject 委托给 chain.resultSet_getObject，后续过滤器可以继续处理该操作。 */
     @Override
     public Object resultSet_getObject(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                       java.util.Map<String, Class<?>> map) throws SQLException {
         return chain.resultSet_getObject(resultSet, resultSet.getPhysicalColumn(columnIndex), map);
     }
 
+    /** 将本次 resultSet_getRef 委托给 chain.resultSet_getRef，后续过滤器可以继续处理该操作。 */
     @Override
     public Ref resultSet_getRef(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getRef(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getRowId 委托给 chain.resultSet_getRowId，后续过滤器可以继续处理该操作。 */
     @Override
     public RowId resultSet_getRowId(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getRowId(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getSQLXML 委托给 chain.resultSet_getSQLXML，后续过滤器可以继续处理该操作。 */
     @Override
     public SQLXML resultSet_getSQLXML(FilterChain chain,
                                       ResultSetProxy resultSet,
@@ -1123,11 +1177,13 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return chain.resultSet_getSQLXML(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getShort 委托给 chain.resultSet_getShort，后续过滤器可以继续处理该操作。 */
     @Override
     public short resultSet_getShort(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         return chain.resultSet_getShort(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getString 委托给 chain.resultSet_getString，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSet_getString(FilterChain chain,
                                       ResultSetProxy resultSet,
@@ -1135,281 +1191,328 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return chain.resultSet_getString(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getTime 委托给 chain.resultSet_getTime，后续过滤器可以继续处理该操作。 */
     @Override
     public java.sql.Time resultSet_getTime(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getTime(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getTime 委托给 chain.resultSet_getTime，后续过滤器可以继续处理该操作。 */
     @Override
     public java.sql.Time resultSet_getTime(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Calendar cal)
             throws SQLException {
         return chain.resultSet_getTime(resultSet, resultSet.getPhysicalColumn(columnIndex), cal);
     }
 
+    /** 将本次 resultSet_getTimestamp 委托给 chain.resultSet_getTimestamp，后续过滤器可以继续处理该操作。 */
     @Override
     public java.sql.Timestamp resultSet_getTimestamp(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getTimestamp(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getTimestamp 委托给 chain.resultSet_getTimestamp，后续过滤器可以继续处理该操作。 */
     @Override
     public java.sql.Timestamp resultSet_getTimestamp(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                                      Calendar cal) throws SQLException {
         return chain.resultSet_getTimestamp(resultSet, resultSet.getPhysicalColumn(columnIndex), cal);
     }
 
+    /** 将本次 resultSet_getURL 委托给 chain.resultSet_getURL，后续过滤器可以继续处理该操作。 */
     @Override
     public java.net.URL resultSet_getURL(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getURL(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_getUnicodeStream 委托给 chain.resultSet_getUnicodeStream，后续过滤器可以继续处理该操作。 */
     @Override
     public java.io.InputStream resultSet_getUnicodeStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex)
             throws SQLException {
         return chain.resultSet_getUnicodeStream(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_updateArray 委托给 chain.resultSet_updateArray，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateArray(FilterChain chain, ResultSetProxy resultSet, int columnIndex, java.sql.Array x)
             throws SQLException {
         chain.resultSet_updateArray(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateAsciiStream 委托给 chain.resultSet_updateAsciiStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateAsciiStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                             java.io.InputStream x) throws SQLException {
         chain.resultSet_updateAsciiStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateAsciiStream 委托给 chain.resultSet_updateAsciiStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateAsciiStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                             java.io.InputStream x, int length) throws SQLException {
         chain.resultSet_updateAsciiStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x, length);
     }
 
+    /** 将本次 resultSet_updateAsciiStream 委托给 chain.resultSet_updateAsciiStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateAsciiStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                             java.io.InputStream x, long length) throws SQLException {
         chain.resultSet_updateAsciiStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x, length);
     }
 
+    /** 将本次 resultSet_updateBigDecimal 委托给 chain.resultSet_updateBigDecimal，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBigDecimal(FilterChain chain, ResultSetProxy resultSet, int columnIndex, BigDecimal x)
             throws SQLException {
         chain.resultSet_updateBigDecimal(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateBinaryStream 委托给 chain.resultSet_updateBinaryStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBinaryStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                              java.io.InputStream x) throws SQLException {
         chain.resultSet_updateBinaryStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateBinaryStream 委托给 chain.resultSet_updateBinaryStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBinaryStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                              java.io.InputStream x, int length) throws SQLException {
         chain.resultSet_updateBinaryStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x, length);
     }
 
+    /** 将本次 resultSet_updateBinaryStream 委托给 chain.resultSet_updateBinaryStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBinaryStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                              java.io.InputStream x, long length) throws SQLException {
         chain.resultSet_updateBinaryStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x, length);
     }
 
+    /** 将本次 resultSet_updateBlob 委托给 chain.resultSet_updateBlob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBlob(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                      InputStream inputStream) throws SQLException {
         chain.resultSet_updateBlob(resultSet, resultSet.getPhysicalColumn(columnIndex), inputStream);
     }
 
+    /** 将本次 resultSet_updateBlob 委托给 chain.resultSet_updateBlob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBlob(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                      InputStream inputStream, long length) throws SQLException {
         chain.resultSet_updateBlob(resultSet, resultSet.getPhysicalColumn(columnIndex), inputStream, length);
     }
 
+    /** 将本次 resultSet_updateBlob 委托给 chain.resultSet_updateBlob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBlob(FilterChain chain, ResultSetProxy resultSet, int columnIndex, java.sql.Blob x)
             throws SQLException {
         chain.resultSet_updateBlob(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateBoolean 委托给 chain.resultSet_updateBoolean，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBoolean(FilterChain chain, ResultSetProxy resultSet, int columnIndex, boolean x)
             throws SQLException {
         chain.resultSet_updateBoolean(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateByte 委托给 chain.resultSet_updateByte，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateByte(FilterChain chain, ResultSetProxy resultSet, int columnIndex, byte x)
             throws SQLException {
         chain.resultSet_updateByte(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateBytes 委托给 chain.resultSet_updateBytes，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateBytes(FilterChain chain, ResultSetProxy resultSet, int columnIndex, byte[] x)
             throws SQLException {
         chain.resultSet_updateBytes(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateCharacterStream 委托给 chain.resultSet_updateCharacterStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateCharacterStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                                 java.io.Reader x) throws SQLException {
         chain.resultSet_updateCharacterStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateCharacterStream 委托给 chain.resultSet_updateCharacterStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateCharacterStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                                 java.io.Reader x, int length) throws SQLException {
         chain.resultSet_updateCharacterStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x, length);
     }
 
+    /** 将本次 resultSet_updateCharacterStream 委托给 chain.resultSet_updateCharacterStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateCharacterStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                                 java.io.Reader x, long length) throws SQLException {
         chain.resultSet_updateCharacterStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x, length);
     }
 
+    /** 将本次 resultSet_updateClob 委托给 chain.resultSet_updateClob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex, java.sql.Clob x)
             throws SQLException {
         chain.resultSet_updateClob(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateClob 委托给 chain.resultSet_updateClob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Reader reader)
             throws SQLException {
         chain.resultSet_updateClob(resultSet, resultSet.getPhysicalColumn(columnIndex), reader);
     }
 
+    /** 将本次 resultSet_updateClob 委托给 chain.resultSet_updateClob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Reader reader,
                                      long length) throws SQLException {
         chain.resultSet_updateClob(resultSet, resultSet.getPhysicalColumn(columnIndex), reader, length);
     }
 
+    /** 将本次 resultSet_updateDate 委托给 chain.resultSet_updateDate，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateDate(FilterChain chain, ResultSetProxy resultSet, int columnIndex, java.sql.Date x)
             throws SQLException {
         chain.resultSet_updateDate(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateDouble 委托给 chain.resultSet_updateDouble，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateDouble(FilterChain chain, ResultSetProxy resultSet, int columnIndex, double x)
             throws SQLException {
         chain.resultSet_updateDouble(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateFloat 委托给 chain.resultSet_updateFloat，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateFloat(FilterChain chain, ResultSetProxy resultSet, int columnIndex, float x)
             throws SQLException {
         chain.resultSet_updateFloat(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateInt 委托给 chain.resultSet_updateInt，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateInt(FilterChain chain, ResultSetProxy resultSet, int columnIndex, int x)
             throws SQLException {
         chain.resultSet_updateInt(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateLong 委托给 chain.resultSet_updateLong，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateLong(FilterChain chain, ResultSetProxy resultSet, int columnIndex, long x)
             throws SQLException {
         chain.resultSet_updateLong(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateNCharacterStream 委托给 chain.resultSet_updateNCharacterStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateNCharacterStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                                  java.io.Reader x) throws SQLException {
         chain.resultSet_updateNCharacterStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateNCharacterStream 委托给 chain.resultSet_updateNCharacterStream，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateNCharacterStream(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                                  java.io.Reader x, long length) throws SQLException {
         chain.resultSet_updateNCharacterStream(resultSet, resultSet.getPhysicalColumn(columnIndex), x, length);
     }
 
+    /** 将本次 resultSet_updateNClob 委托给 chain.resultSet_updateNClob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateNClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex, NClob nClob)
             throws SQLException {
         chain.resultSet_updateNClob(resultSet, resultSet.getPhysicalColumn(columnIndex), nClob);
     }
 
+    /** 将本次 resultSet_updateNClob 委托给 chain.resultSet_updateNClob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateNClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Reader reader)
             throws SQLException {
         chain.resultSet_updateNClob(resultSet, resultSet.getPhysicalColumn(columnIndex), reader);
     }
 
+    /** 将本次 resultSet_updateNClob 委托给 chain.resultSet_updateNClob，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateNClob(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Reader reader,
                                       long length) throws SQLException {
         chain.resultSet_updateNClob(resultSet, resultSet.getPhysicalColumn(columnIndex), reader, length);
     }
 
+    /** 将本次 resultSet_updateNString 委托给 chain.resultSet_updateNString，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateNString(FilterChain chain, ResultSetProxy resultSet, int columnIndex, String nString)
             throws SQLException {
         chain.resultSet_updateNString(resultSet, resultSet.getPhysicalColumn(columnIndex), nString);
     }
 
+    /** 将本次 resultSet_updateNull 委托给 chain.resultSet_updateNull，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateNull(FilterChain chain, ResultSetProxy resultSet, int columnIndex) throws SQLException {
         chain.resultSet_updateNull(resultSet, resultSet.getPhysicalColumn(columnIndex));
     }
 
+    /** 将本次 resultSet_updateObject 委托给 chain.resultSet_updateObject，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateObject(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Object x)
             throws SQLException {
         chain.resultSet_updateObject(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateObject 委托给 chain.resultSet_updateObject，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateObject(FilterChain chain, ResultSetProxy resultSet, int columnIndex, Object x,
                                        int scaleOrLength) throws SQLException {
         chain.resultSet_updateObject(resultSet, resultSet.getPhysicalColumn(columnIndex), x, scaleOrLength);
     }
 
+    /** 将本次 resultSet_updateRef 委托给 chain.resultSet_updateRef，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateRef(FilterChain chain, ResultSetProxy resultSet, int columnIndex, java.sql.Ref x)
             throws SQLException {
         chain.resultSet_updateRef(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateRowId 委托给 chain.resultSet_updateRowId，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateRowId(FilterChain chain, ResultSetProxy resultSet, int columnIndex, RowId x)
             throws SQLException {
         chain.resultSet_updateRowId(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateShort 委托给 chain.resultSet_updateShort，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateShort(FilterChain chain, ResultSetProxy resultSet, int columnIndex, short x)
             throws SQLException {
         chain.resultSet_updateShort(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateSQLXML 委托给 chain.resultSet_updateSQLXML，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateSQLXML(FilterChain chain, ResultSetProxy resultSet, int columnIndex, SQLXML xmlObject)
             throws SQLException {
         chain.resultSet_updateSQLXML(resultSet, resultSet.getPhysicalColumn(columnIndex), xmlObject);
     }
 
+    /** 将本次 resultSet_updateString 委托给 chain.resultSet_updateString，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateString(FilterChain chain, ResultSetProxy resultSet, int columnIndex, String x)
             throws SQLException {
         chain.resultSet_updateString(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateTime 委托给 chain.resultSet_updateTime，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateTime(FilterChain chain, ResultSetProxy resultSet, int columnIndex, java.sql.Time x)
             throws SQLException {
         chain.resultSet_updateTime(resultSet, resultSet.getPhysicalColumn(columnIndex), x);
     }
 
+    /** 将本次 resultSet_updateTimestamp 委托给 chain.resultSet_updateTimestamp，后续过滤器可以继续处理该操作。 */
     @Override
     public void resultSet_updateTimestamp(FilterChain chain, ResultSetProxy resultSet, int columnIndex,
                                           java.sql.Timestamp x) throws SQLException {
@@ -1439,42 +1542,49 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
         return count - metaData.getResultSetProxy().getHiddenColumnCount();
     }
 
+    /** 将本次 resultSetMetaData_isAutoIncrement 委托给 chain.resultSetMetaData_isAutoIncrement，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isAutoIncrement(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isAutoIncrement(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isCaseSensitive 委托给 chain.resultSetMetaData_isCaseSensitive，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isCaseSensitive(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isCaseSensitive(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isSearchable 委托给 chain.resultSetMetaData_isSearchable，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isSearchable(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isSearchable(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isCurrency 委托给 chain.resultSetMetaData_isCurrency，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isCurrency(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isCurrency(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isNullable 委托给 chain.resultSetMetaData_isNullable，后续过滤器可以继续处理该操作。 */
     @Override
     public int resultSetMetaData_isNullable(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isNullable(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isSigned 委托给 chain.resultSetMetaData_isSigned，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isSigned(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isSigned(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getColumnDisplaySize 委托给 chain.resultSetMetaData_getColumnDisplaySize，后续过滤器可以继续处理该操作。 */
     @Override
     public int resultSetMetaData_getColumnDisplaySize(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
@@ -1482,54 +1592,63 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
                 metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getColumnLabel 委托给 chain.resultSetMetaData_getColumnLabel，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSetMetaData_getColumnLabel(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getColumnLabel(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getColumnName 委托给 chain.resultSetMetaData_getColumnName，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSetMetaData_getColumnName(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getColumnName(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getSchemaName 委托给 chain.resultSetMetaData_getSchemaName，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSetMetaData_getSchemaName(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getSchemaName(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getPrecision 委托给 chain.resultSetMetaData_getPrecision，后续过滤器可以继续处理该操作。 */
     @Override
     public int resultSetMetaData_getPrecision(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getPrecision(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getScale 委托给 chain.resultSetMetaData_getScale，后续过滤器可以继续处理该操作。 */
     @Override
     public int resultSetMetaData_getScale(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getScale(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getTableName 委托给 chain.resultSetMetaData_getTableName，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSetMetaData_getTableName(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getTableName(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getCatalogName 委托给 chain.resultSetMetaData_getCatalogName，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSetMetaData_getCatalogName(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getCatalogName(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getColumnType 委托给 chain.resultSetMetaData_getColumnType，后续过滤器可以继续处理该操作。 */
     @Override
     public int resultSetMetaData_getColumnType(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_getColumnType(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getColumnTypeName 委托给 chain.resultSetMetaData_getColumnTypeName，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSetMetaData_getColumnTypeName(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
@@ -1537,18 +1656,21 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
                 metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isReadOnly 委托给 chain.resultSetMetaData_isReadOnly，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isReadOnly(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isReadOnly(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isWritable 委托给 chain.resultSetMetaData_isWritable，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isWritable(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
         return chain.resultSetMetaData_isWritable(metaData, metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_isDefinitelyWritable 委托给 chain.resultSetMetaData_isDefinitelyWritable，后续过滤器可以继续处理该操作。 */
     @Override
     public boolean resultSetMetaData_isDefinitelyWritable(FilterChain chain,
                                                           ResultSetMetaDataProxy metaData,
@@ -1558,6 +1680,7 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
                 metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 将本次 resultSetMetaData_getColumnClassName 委托给 chain.resultSetMetaData_getColumnClassName，后续过滤器可以继续处理该操作。 */
     @Override
     public String resultSetMetaData_getColumnClassName(FilterChain chain, ResultSetMetaDataProxy metaData, int column)
             throws SQLException {
@@ -1565,24 +1688,29 @@ public class WallFilter extends FilterAdapter implements WallFilterMBean {
                 metaData.getResultSetProxy().getPhysicalColumn(column));
     }
 
+    /** 由 this.provider.getViolationCount 完成返回值计算。 */
     public long getViolationCount() {
         return this.provider.getViolationCount();
     }
 
+    /** 由 this.provider.reset 完成当前操作。 */
     public void resetViolationCount() {
         this.provider.reset();
     }
 
+    /** 由 this.provider.clearCache 完成当前操作。 */
     public void clearWhiteList() {
         this.provider.clearCache();
     }
 
+    /** 由 provider.checkValid 完成返回值计算。 */
     public boolean checkValid(String sql) {
         return provider.checkValid(sql);
     }
 
     private static final String ATTR_TENANT_COLUMNS = "wall.tenantColumns";
 
+    /** 本类 statement_executeQuery、preparedStatement_executeQuery 等会调用此方法，处理其中的 preprocessResultSet 步骤。 */
     private void preprocessResultSet(ResultSetProxy resultSet) throws SQLException {
         if (resultSet == null) {
             return;

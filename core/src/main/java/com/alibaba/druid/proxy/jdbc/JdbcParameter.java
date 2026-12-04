@@ -18,6 +18,8 @@ package com.alibaba.druid.proxy.jdbc;
 import java.util.Calendar;
 
 /**
+ * 定义 JdbcParameter 的调用契约。从 getValue、getLength、getCalendar 等可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface JdbcParameter {
@@ -27,6 +29,7 @@ public interface JdbcParameter {
     public static final int NCharacterInputStream = 10004;
     public static final int URL = 10005;
 
+    /** 集中定义 TYPE 常量，例如 BinaryInputStream、AsciiInputStream、CharacterInputStream 等，供使用这一组标识的调用方共用。 */
     public static interface TYPE {
         public static final int BinaryInputStream = 10001;
         public static final int AsciiInputStream = 10002;

@@ -22,24 +22,29 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE CHANGE OWNER 语法节点，保存分区定义、限定名的所属对象。 */
 public class SQLAlterTableChangeOwner extends SQLObjectImpl implements SQLAlterTableItem {
     private final List<SQLAssignItem> partition = new ArrayList<SQLAssignItem>(4);
     private SQLName owner;
 
+    /** 返回对象持有的 partition 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartition() {
         return partition;
     }
 
+    /** 将当前 SQLAlterTableChangeOwner 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 取得限定名的所属对象对应的 SQLName 子结构。 */
     public SQLName getOwner() {
         return owner;
     }
 
+    /** 设置限定名的所属对象，并把传入子节点的父引用指向当前 SQLAlterTableChangeOwner，使其能回溯所属语法结构。 */
     public void setOwner(SQLName x) {
         if (x != null) {
             x.setParent(this);

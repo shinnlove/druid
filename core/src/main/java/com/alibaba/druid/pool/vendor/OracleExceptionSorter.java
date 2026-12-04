@@ -21,6 +21,8 @@ import java.sql.SQLRecoverableException;
 import java.util.Set;
 
 /**
+ * 实现 Oracle 的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。
+ *
  * Implementation of ExceptionSorter for Oracle.
  */
 public class OracleExceptionSorter extends AbstractOracleExceptionSorter implements Serializable {
@@ -30,14 +32,17 @@ public class OracleExceptionSorter extends AbstractOracleExceptionSorter impleme
         configFromProperties(System.getProperties());
     }
 
+    /** 返回对象持有的 fatalErrorCodes 集合，调用方取得的是同一个容器引用。 */
     public Set<Integer> getFatalErrorCodes() {
         return fatalErrorCodes;
     }
 
+    /** 将 fatalErrorCodes 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setFatalErrorCodes(Set<Integer> fatalErrorCodes) {
         this.fatalErrorCodes = fatalErrorCodes;
     }
 
+    /** 根据厂商错误码、驱动错误消息识别 Oracle 的致命连接异常，判断结果供池决定是否继续复用连接。 */
     public boolean isExceptionFatal(final SQLException e) {
         if (e instanceof SQLRecoverableException) {
             return true;

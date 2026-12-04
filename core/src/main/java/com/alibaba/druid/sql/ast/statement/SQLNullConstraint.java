@@ -17,16 +17,19 @@ package com.alibaba.druid.sql.ast.statement;
 
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 NULL CONSTRAINT 语法节点。 */
 public class SQLNullConstraint extends SQLConstraintImpl implements SQLColumnConstraint {
     public SQLNullConstraint() {
     }
 
+    /** 将当前 SQLNullConstraint 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 新建 SQLNullConstraint，交给 cloneTo 复制节点内容后返回。 */
     public SQLNullConstraint clone() {
         SQLNullConstraint x = new SQLNullConstraint();
         super.cloneTo(x);

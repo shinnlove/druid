@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.ast.expr;
 
 /**
+ * 列举通用 SQL 节点的 SQLBinaryOperator 取值，包括 Union、COLLATE、BitwiseXor 等。
+ *
  * 二元操作符
  *
  * @author wenshao 2011-5-20 下午12:32:02
@@ -114,16 +116,19 @@ public enum SQLBinaryOperator {
     public final String nameLCase;
     public final int priority;
 
+    /** 初始化 SQLBinaryOperator，保存名称节点、priority。 */
     SQLBinaryOperator(String name, int priority) {
         this.name = name;
         this.nameLCase = name.toLowerCase();
         this.priority = priority;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return this.name;
     }
 
+    /** 读取保存在 this.priority 的 int 值。 */
     public int getPriority() {
         return this.priority;
     }

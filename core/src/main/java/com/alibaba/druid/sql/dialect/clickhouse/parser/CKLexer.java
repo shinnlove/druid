@@ -13,6 +13,7 @@ import java.util.Map;
 
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 
+/** 为 clickhouse 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class CKLexer extends Lexer {
     static final Keywords CK_KEYWORDS;
     static final DialectFeature CK_FEATURE = new DialectFeature(
@@ -56,11 +57,13 @@ public class CKLexer extends Lexer {
         CK_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 CK_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return CK_KEYWORDS;
     }
 
+    /** 初始化 CKLexer，保存 skipComment、keepComments。 */
     public CKLexer(String input, SQLParserFeature... features) {
         super(input, DbType.clickhouse);
         this.skipComment = true;

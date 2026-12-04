@@ -18,6 +18,8 @@ package com.alibaba.druid.sql.parser;
 import com.alibaba.druid.FastsqlException;
 
 /**
+ * 用 SQLParseException 区分此类失败，调用方可按该类型处理异常。继承 FastsqlException。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 @SuppressWarnings("serial")

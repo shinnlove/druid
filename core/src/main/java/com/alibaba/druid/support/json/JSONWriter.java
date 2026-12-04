@@ -53,6 +53,7 @@ public class JSONWriter {
         write("null");
     }
 
+    /** 按 Date、LocalDate 等对象类型分派，相关处理可继续读 writeNull、writeString。 */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void writeObject(Object o) {
         if (o == null) {
@@ -355,22 +356,27 @@ public class JSONWriter {
         write('}');
     }
 
+    /** 由 out.append 完成当前操作。 */
     protected void write(String text) {
         out.append(text);
     }
 
+    /** 由 out.append 完成当前操作。 */
     protected void write(char c) {
         out.append(c);
     }
 
+    /** 由 out.append 完成当前操作。 */
     protected void write(int c) {
         out.append(c);
     }
 
+    /** 由 out.append 完成当前操作。 */
     protected void write(long c) {
         out.append(c);
     }
 
+    /** 由 out.toString 完成返回值计算。 */
     @Override
     public String toString() {
         return out.toString();

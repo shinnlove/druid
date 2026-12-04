@@ -18,15 +18,18 @@ package com.alibaba.druid.util;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLongArray;
 
+/** 将观测值计入区间桶，读取时得到各桶次数。连接持有时间等指标使用这种分布形式。 */
 public class Histogram {
     private final long[] ranges;
     private final AtomicLongArray rangeCounters;
 
+    /** 初始化 Histogram，保存 ranges。 */
     public Histogram(long... ranges) {
         this.ranges = ranges;
         this.rangeCounters = new AtomicLongArray(ranges.length + 1);
     }
 
+    /** 返回 Histogram 实例，供调用方继续使用。 */
     public static Histogram makeHistogram(int rangeCount) {
         long[] rangeValues = new long[rangeCount];
 
@@ -52,6 +55,7 @@ public class Histogram {
         }
     }
 
+    /** 通过 rangeCounters 原子递增共享状态，供并发调用更新同一对象。 */
     public void record(long millis) {
         int index = rangeCounters.length() - 1;
         for (int i = 0; i < ranges.length; ++i) {
@@ -64,6 +68,7 @@ public class Histogram {
         rangeCounters.incrementAndGet(index);
     }
 
+    /** 由 rangeCounters.get 完成返回值计算。 */
     public long get(int index) {
         return rangeCounters.get(index);
     }
@@ -85,10 +90,12 @@ public class Histogram {
         return array;
     }
 
+    /** 返回内部 ranges 数组的引用，读取时沿用当前数组的元素顺序。 */
     public long[] getRanges() {
         return ranges;
     }
 
+    /** 由 rangeCounters.get 完成返回值计算。 */
     public long getValue(int index) {
         return rangeCounters.get(index);
     }

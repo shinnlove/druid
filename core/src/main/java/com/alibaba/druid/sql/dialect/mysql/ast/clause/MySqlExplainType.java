@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.dialect.mysql.ast.clause;
 
+/** 列举 mysql 方言节点的 MySqlExplainType 取值，包括 EXTENDED、PARTITIONS、FORMAT。 */
 public enum MySqlExplainType {
     EXTENDED,
     PARTITIONS,

@@ -15,23 +15,29 @@ import com.alibaba.druid.sql.parser.Token;
 
 import java.util.List;
 
+/** 从词法输入构建 sqlite 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class SQLiteStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new SQLiteExprParser(sql)。 */
     public SQLiteStatementParser(String sql) {
         super(new SQLiteExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new SQLiteExprParser(sql, features)。 */
     public SQLiteStatementParser(String sql, SQLParserFeature... features) {
         super(new SQLiteExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new SQLiteExprParser(lexer)。 */
     public SQLiteStatementParser(Lexer lexer) {
         super(new SQLiteExprParser(lexer));
     }
 
+    /** 构造 SQLiteSelectParser 时会创建 SQLiteSelectParser。 */
     public SQLiteSelectParser createSQLSelectParser() {
         return new SQLiteSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE、UNIQUE、INDEX 等词法标记，本分支构造 SQLCreateIndexStatement。 */
     @Override
     public SQLCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
@@ -71,6 +77,7 @@ public class SQLiteStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 INSERT 时识别 INSERT、OR、INTO 等词法标记，本分支构造 SQLReplaceStatement、SQLQueryExpr 等。 */
     @Override
     public SQLStatement parseInsert() {
         if (lexer.token() == Token.INSERT) {
@@ -119,6 +126,7 @@ public class SQLiteStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 IDENTIFIER 词法标记。 */
     @Override
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         String identifier = null;
@@ -152,6 +160,7 @@ public class SQLiteStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 PRAGMA 时识别 EQ、LPAREN、RPAREN 词法标记，本分支构造 SQLitePragmaStatement。 */
     private SQLitePragmaStatement parsePragma() {
         lexer.nextToken(); // skip PRAGMA
 
@@ -170,6 +179,7 @@ public class SQLiteStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ATTACH 时识别 DATABASE、AS 词法标记，本分支构造 SQLiteAttachStatement。 */
     private SQLiteAttachStatement parseAttach() {
         lexer.nextToken(); // skip ATTACH
 
@@ -186,6 +196,7 @@ public class SQLiteStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DETACH 时识别 DATABASE 词法标记，本分支构造 SQLiteDetachStatement。 */
     private SQLiteDetachStatement parseDetach() {
         lexer.nextToken(); // skip DETACH
 
@@ -200,6 +211,7 @@ public class SQLiteStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 VACUUM 时识别 SEMI、EOF 词法标记，本分支构造 SQLiteVacuumStatement。 */
     private SQLiteVacuumStatement parseVacuum() {
         lexer.nextToken(); // skip VACUUM
 
@@ -212,6 +224,7 @@ public class SQLiteStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 REINDEX 时识别 SEMI、EOF 词法标记，本分支构造 SQLiteReindexStatement。 */
     private SQLiteReindexStatement parseReindex() {
         lexer.nextToken(); // skip REINDEX
 

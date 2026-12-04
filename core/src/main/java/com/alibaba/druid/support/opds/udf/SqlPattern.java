@@ -6,14 +6,17 @@ import com.alibaba.druid.sql.visitor.ParameterizedOutputVisitorUtils;
 import com.aliyun.odps.udf.UDF;
 
 public class SqlPattern extends UDF {
+    /** 复用同名重载，实际传入 sql, null, false。 */
     public String evaluate(String sql) {
         return evaluate(sql, null, false);
     }
 
+    /** 复用同名重载，实际传入 sql, dbTypeName, false。 */
     public String evaluate(String sql, String dbTypeName) {
         return evaluate(sql, dbTypeName, false);
     }
 
+    /** 处理 ParserException 等异常路径，方法中显式抛出的异常包括 IllegalArgumentException。 */
     public String evaluate(String sql, String dbTypeName, boolean throwError) {
         try {
             DbType dbType = dbTypeName == null ? null : DbType.valueOf(dbTypeName);

@@ -19,14 +19,17 @@ import com.aliyun.odps.udf.UDF;
 import java.util.List;
 
 public class SqlCodeStat extends UDF {
+    /** 复用同名重载，实际传入 sql, null, false。 */
     public String evaluate(String sql) {
         return evaluate(sql, null, false);
     }
 
+    /** 复用同名重载，实际传入 sql, dbTypeName, false。 */
     public String evaluate(String sql, String dbTypeName) {
         return evaluate(sql, dbTypeName, false);
     }
 
+    /** 处理 evaluate 时通过 accept 与关联对象交互。 */
     public String evaluate(String sql, String dbTypeName, boolean throwError) {
         DbType dbType = dbTypeName == null ? null : DbType.valueOf(dbTypeName);
 
@@ -53,6 +56,7 @@ public class SqlCodeStat extends UDF {
         }
     }
 
+    /** SqlStat 将 statementCount 计数、cte、集合查询、查询节点等保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
     public static class SqlStat {
         @JSONField(ordinal = 0)
         public int statementCount;
@@ -160,6 +164,7 @@ public class SqlCodeStat extends UDF {
         public int having;
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     static class CodeStatVisitor extends OdpsASTVisitorAdapter {
         SqlStat stat = new SqlStat();
 
@@ -230,6 +235,7 @@ public class SqlCodeStat extends UDF {
             return true;
         }
 
+        /** 复用同名重载，实际传入 (SQLSelectQueryBlock) x。 */
         public boolean visit(OdpsSelectQueryBlock x) {
             return visit((SQLSelectQueryBlock) x);
         }
@@ -273,6 +279,7 @@ public class SqlCodeStat extends UDF {
             return true;
         }
 
+        /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
         public boolean visit(SQLJoinTableSource x) {
             if (!(x.getParent() instanceof SQLJoinTableSource)) {
                 stat.from++;
@@ -306,6 +313,7 @@ public class SqlCodeStat extends UDF {
             return true;
         }
 
+        /** 根据运行时类型分别处理 SQLName、SQLLiteralExpr，对应分支可在此方法中定位。 */
         public boolean visit(SQLBinaryOpExpr x) {
             if (x.getOperator() != null && x.getOperator().isRelational()) {
                 stat.condition++;
@@ -344,6 +352,7 @@ public class SqlCodeStat extends UDF {
             return true;
         }
 
+        /** 由 JSON.toJSONString 完成返回值计算。 */
         public String toString() {
             return JSON.toJSONString(
                     stat,

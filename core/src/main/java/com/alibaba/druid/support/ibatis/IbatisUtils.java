@@ -49,6 +49,7 @@ public class IbatisUtils {
         }
     }
 
+    /** 读取 IbatisUtils 上保存的 VERSION_2_3_4 标志。 */
     public static boolean isVersion2_3_4() {
         return VERSION_2_3_4;
     }

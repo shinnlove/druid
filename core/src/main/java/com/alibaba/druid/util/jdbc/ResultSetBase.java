@@ -34,11 +34,13 @@ public abstract class ResultSetBase implements ResultSet {
     protected Statement statement;
     protected ResultSetMetaData metaData;
 
+    /** 初始化 ResultSetBase，保存语句对象。 */
     public ResultSetBase(Statement statement) {
         super();
         this.statement = statement;
     }
 
+    /** 读取 ResultSetBase 上保存的 closed 标志。 */
     @Override
     public boolean isClosed() throws SQLException {
         return closed;
@@ -254,14 +256,17 @@ public abstract class ResultSetBase implements ResultSet {
         updateObject(columnLabel, x);
     }
 
+    /** 此实现没有提供该操作，调用 getObject 会抛出 SQLFeatureNotSupportedException。 */
     public <T> T getObject(int columnIndex, Class<T> type) throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 此实现没有提供该操作，调用 getObject 会抛出 SQLFeatureNotSupportedException。 */
     public <T> T getObject(String columnLabel, Class<T> type) throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
@@ -276,6 +281,7 @@ public abstract class ResultSetBase implements ResultSet {
         return null;
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         if (iface == null) {
@@ -308,6 +314,7 @@ public abstract class ResultSetBase implements ResultSet {
         return null;
     }
 
+    /** 本方法向 getNClob、getSQLXML 等本类调用点返回 Object。 */
     @Override
     public Object getObject(int columnIndex) throws SQLException {
         Object obj = getObjectInternal(columnIndex);
@@ -317,11 +324,13 @@ public abstract class ResultSetBase implements ResultSet {
         return obj;
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public Object getObject(String columnLabel) throws SQLException {
         return getObject(findColumn(columnLabel));
     }
 
+    /** 由 Integer.parseInt 完成返回值计算。 */
     @Override
     public int findColumn(String columnLabel) throws SQLException {
         return Integer.parseInt(columnLabel);
@@ -342,6 +351,7 @@ public abstract class ResultSetBase implements ResultSet {
         return (BigDecimal) getObject(columnIndex);
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public BigDecimal getBigDecimal(String columnLabel) throws SQLException {
         return getBigDecimal(findColumn(columnLabel));
@@ -356,6 +366,7 @@ public abstract class ResultSetBase implements ResultSet {
         warning = null;
     }
 
+    /** 用传入的 SQLWarning 替换当前 Warning 属性引用。 */
     public void setWarning(SQLWarning warning) {
         this.warning = warning;
     }
@@ -369,6 +380,7 @@ public abstract class ResultSetBase implements ResultSet {
         return cursorName;
     }
 
+    /** 将 cursorName 文本写入当前 ResultSetBase 实例。 */
     public void setCursorName(String cursorName) {
         this.cursorName = cursorName;
     }
@@ -530,6 +542,7 @@ public abstract class ResultSetBase implements ResultSet {
         updateObject(columnIndex, x);
     }
 
+    /** 复用同名重载，实际传入 columnIndex, x。 */
     @Override
     public void updateObject(int columnIndex, Object x, int scaleOrLength) throws SQLException {
         updateObject(columnIndex, x);
@@ -620,11 +633,13 @@ public abstract class ResultSetBase implements ResultSet {
         updateObject(columnLabel, reader);
     }
 
+    /** 复用同名重载，实际传入 columnLabel, x。 */
     @Override
     public void updateObject(String columnLabel, Object x, int scaleOrLength) throws SQLException {
         updateObject(columnLabel, x);
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel), x。 */
     @Override
     public void updateObject(String columnLabel, Object x) throws SQLException {
         updateObject(findColumn(columnLabel), x);
@@ -687,6 +702,7 @@ public abstract class ResultSetBase implements ResultSet {
         return statement;
     }
 
+    /** 复用同名重载，实际传入 columnIndex。 */
     @Override
     public Object getObject(int columnIndex, Map<String, Class<?>> map) throws SQLException {
         return getObject(columnIndex);
@@ -712,6 +728,7 @@ public abstract class ResultSetBase implements ResultSet {
         return (Array) getObject(columnIndex);
     }
 
+    /** 复用同名重载，实际传入 columnLabel。 */
     @Override
     public Object getObject(String columnLabel, Map<String, Class<?>> map) throws SQLException {
         return getObject(columnLabel);
@@ -968,81 +985,97 @@ public abstract class ResultSetBase implements ResultSet {
         return (InputStream) getObject(columnIndex);
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public String getString(String columnLabel) throws SQLException {
         return getString(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public boolean getBoolean(String columnLabel) throws SQLException {
         return getBoolean(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public byte getByte(String columnLabel) throws SQLException {
         return getByte(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public short getShort(String columnLabel) throws SQLException {
         return getShort(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public int getInt(String columnLabel) throws SQLException {
         return getInt(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public long getLong(String columnLabel) throws SQLException {
         return getLong(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public float getFloat(String columnLabel) throws SQLException {
         return getFloat(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public double getDouble(String columnLabel) throws SQLException {
         return getDouble(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel), scale。 */
     @Override
     public BigDecimal getBigDecimal(String columnLabel, int scale) throws SQLException {
         return getBigDecimal(findColumn(columnLabel), scale);
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public byte[] getBytes(String columnLabel) throws SQLException {
         return getBytes(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public Date getDate(String columnLabel) throws SQLException {
         return getDate(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public Time getTime(String columnLabel) throws SQLException {
         return getTime(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public Timestamp getTimestamp(String columnLabel) throws SQLException {
         return getTimestamp(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public InputStream getAsciiStream(String columnLabel) throws SQLException {
         return getAsciiStream(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public InputStream getUnicodeStream(String columnLabel) throws SQLException {
         return getUnicodeStream(findColumn(columnLabel));
     }
 
+    /** 复用同名重载，实际传入 findColumn(columnLabel)。 */
     @Override
     public InputStream getBinaryStream(String columnLabel) throws SQLException {
         return getBinaryStream(findColumn(columnLabel));
@@ -1162,6 +1195,7 @@ public abstract class ResultSetBase implements ResultSet {
         return 0;
     }
 
+    /** 本方法向 getObjectInternal 等本类调用点返回 ResultSetMetaData。 */
     @Override
     public ResultSetMetaData getMetaData() throws SQLException {
         if (closed) {

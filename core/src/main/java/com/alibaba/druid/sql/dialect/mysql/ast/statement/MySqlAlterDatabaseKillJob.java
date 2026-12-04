@@ -20,10 +20,12 @@ import com.alibaba.druid.sql.ast.statement.SQLAlterDatabaseItem;
 import com.alibaba.druid.sql.dialect.mysql.ast.MySqlObjectImpl;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 ALTER DATABASE KILL JOB 语法节点，保存 jobType、jobId。 */
 public class MySqlAlterDatabaseKillJob extends MySqlObjectImpl implements SQLAlterDatabaseItem {
     private SQLName jobType;
     private SQLName jobId;
 
+    /** 将当前 MySqlAlterDatabaseKillJob 交给 MySqlASTVisitor。访问器要求继续时，依次访问 jobType、jobId，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -33,18 +35,22 @@ public class MySqlAlterDatabaseKillJob extends MySqlObjectImpl implements SQLAlt
         visitor.endVisit(this);
     }
 
+    /** 取得 jobType 对应的 SQLName 子结构。 */
     public SQLName getJobType() {
         return jobType;
     }
 
+    /** 把传入的 SQLName 直接保存为 jobType。 */
     public void setJobType(SQLName jobType) {
         this.jobType = jobType;
     }
 
+    /** 取得 jobId 对应的 SQLName 子结构。 */
     public SQLName getJobId() {
         return jobId;
     }
 
+    /** 把传入的 SQLName 直接保存为 jobId。 */
     public void setJobId(SQLName jobId) {
         this.jobId = jobId;
     }

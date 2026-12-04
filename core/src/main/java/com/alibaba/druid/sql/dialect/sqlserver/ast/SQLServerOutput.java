@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** sqlserver 方言的 SERVER OUTPUT 语法节点，保存 INTO 目标、列清单、投影列清单。 */
 public class SQLServerOutput extends SQLServerObjectImpl {
     protected SQLExprTableSource into;
 
@@ -31,6 +32,7 @@ public class SQLServerOutput extends SQLServerObjectImpl {
 
     protected final List<SQLSelectItem> selectList = new ArrayList<SQLSelectItem>();
 
+    /** 将通用访问器分派到 SQLServerASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     public void accept0(SQLASTVisitor v) {
         if (v instanceof SQLServerASTVisitor) {
@@ -38,6 +40,7 @@ public class SQLServerOutput extends SQLServerObjectImpl {
         }
     }
 
+    /** 将当前 SQLServerOutput 交给 SQLServerASTVisitor。访问器要求继续时，依次访问投影列清单、INTO 目标、列清单，最后回调 endVisit。 */
     @Override
     public void accept0(SQLServerASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -49,22 +52,27 @@ public class SQLServerOutput extends SQLServerObjectImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 INTO 目标对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getInto() {
         return into;
     }
 
+    /** 把传入的 SQLExprTableSource 直接保存为 INTO 目标。 */
     public void setInto(SQLExprTableSource into) {
         this.into = into;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getColumns() {
         return columns;
     }
 
+    /** 返回对象持有的 selectList 集合，调用方取得的是同一个容器引用。 */
     public List<SQLSelectItem> getSelectList() {
         return selectList;
     }
 
+    /** 构造 SQLServerOutput 的副本，INTO 目标、c 使用各自的 clone 复制。 */
     public SQLServerOutput clone() {
         SQLServerOutput x = new SQLServerOutput();
         if (into != null) {

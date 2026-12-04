@@ -15,6 +15,9 @@
  */
 package com.alibaba.druid.sql.parser;
 
+/**
+ * 列出 SQLParserFeature 的取值，包括 KeepInsertValueClauseOriginalString、KeepSelectListOriginalString、UseInsertColumnsCache、EnableSQLBinaryOpExprGroup、OptimizedForParameterized 等。
+ */
 public enum SQLParserFeature {
     KeepInsertValueClauseOriginalString,
     KeepSelectListOriginalString, // for improved sql parameterized performance

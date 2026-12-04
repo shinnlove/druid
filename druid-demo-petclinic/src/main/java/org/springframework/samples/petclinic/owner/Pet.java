@@ -57,22 +57,27 @@ public class Pet extends NamedEntity {
 	@OrderBy("visit_date ASC")
 	private Set<Visit> visits = new LinkedHashSet<>();
 
+	/** 用传入的 LocalDate 替换当前 BirthDate 属性引用。 */
 	public void setBirthDate(LocalDate birthDate) {
 		this.birthDate = birthDate;
 	}
 
+	/** 读取保存在 this.birthDate 的 LocalDate 值。 */
 	public LocalDate getBirthDate() {
 		return this.birthDate;
 	}
 
+	/** 读取类型标记，结果来自当前对象的 type 字段。 */
 	public PetType getType() {
 		return this.type;
 	}
 
+	/** 更新类型标记，后续读取使用当前字段 type。 */
 	public void setType(PetType type) {
 		this.type = type;
 	}
 
+	/** 返回对象持有的 visits 集合，调用方取得的是同一个容器引用。 */
 	public Collection<Visit> getVisits() {
 		return this.visits;
 	}

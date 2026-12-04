@@ -22,6 +22,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
+/** 为获取 Web 应用统计数据提供适配方法，汇总读取方可通过统一入口访问应用实例。 */
 public class WebAppStatUtils {
     private static final Log LOG = LogFactory.getLog(WebAppStatUtils.class);
 

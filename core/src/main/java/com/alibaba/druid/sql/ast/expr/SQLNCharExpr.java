@@ -20,16 +20,19 @@ import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.ast.statement.SQLCharacterDataType;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 N CHAR 表达式节点。 */
 public class SQLNCharExpr extends SQLTextLiteralExpr {
     private static SQLDataType defaultDataType = new SQLCharacterDataType("nvarchar");
 
     public SQLNCharExpr() {
     }
 
+    /** 初始化 SQLNCharExpr，保存文本。 */
     public SQLNCharExpr(String text) {
         this.text = text;
     }
 
+    /** 初始化 SQLNCharExpr，保存文本、父节点。 */
     public SQLNCharExpr(String text, SQLObject parent) {
         this.text = text;
         this.parent = parent;
@@ -46,15 +49,18 @@ public class SQLNCharExpr extends SQLTextLiteralExpr {
         buf.append("'");
     }
 
+    /** 将当前 SQLNCharExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 构造 SQLNCharExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLNCharExpr clone() {
         return new SQLNCharExpr(text);
     }
 
+    /** 取得 defaultDataType 对应的 SQLDataType 子结构。 */
     public SQLDataType computeDataType() {
         return defaultDataType;
     }

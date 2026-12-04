@@ -21,14 +21,18 @@ import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 /**
+ * postgresql 方言的 END TRANSACTION 语句节点。
+ *
  * @author lizongbo
  * @see  <a href="https://www.postgresql.org/docs/current/sql-end.html">end语法</a>
  */
 public class PGEndTransactionStatement extends SQLStatementImpl implements PGSQLStatement {
+    /** 构造时将 postgresql 方言传给父类作为解析或输出上下文。 */
     public PGEndTransactionStatement() {
         super(DbType.postgresql);
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
@@ -36,6 +40,7 @@ public class PGEndTransactionStatement extends SQLStatementImpl implements PGSQL
         }
     }
 
+    /** 将当前 PGEndTransactionStatement 交给 PGASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         visitor.visit(this);

@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid;
 
+/** 用 FastsqlException 区分此类失败，调用方可按该类型处理异常。继承 RuntimeException。 */
 public class FastsqlException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
@@ -22,14 +23,17 @@ public class FastsqlException extends RuntimeException {
         super();
     }
 
+    /** 通过父类构造入口传递 message, cause。 */
     public FastsqlException(String message, Throwable cause) {
         super(message, cause);
     }
 
+    /** 通过父类构造入口传递 message。 */
     public FastsqlException(String message) {
         super(message);
     }
 
+    /** 通过父类构造入口传递 cause。 */
     public FastsqlException(Throwable cause) {
         super(cause);
     }

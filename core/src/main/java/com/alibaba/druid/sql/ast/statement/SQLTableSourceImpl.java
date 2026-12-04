@@ -25,6 +25,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 TABLE SOURCE 表来源节点，保存 needAsTokenForAlias、别名、提示列表等。 */
 public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTableSource {
     protected boolean needAsTokenForAlias;
     protected String alias;
@@ -37,22 +38,27 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
     public SQLTableSourceImpl() {
     }
 
+    /** 初始化 SQLTableSourceImpl，保存别名。 */
     public SQLTableSourceImpl(String alias) {
         this.alias = alias;
     }
 
+    /** 读取 SQLTableSourceImpl 上保存的 needAsTokenForAlias 标志。 */
     public boolean isNeedAsTokenForAlias() {
         return needAsTokenForAlias;
     }
 
+    /** 将 needAsTokenForAlias 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setNeedAsTokenForAlias(boolean needAsTokenForAlias) {
         this.needAsTokenForAlias = needAsTokenForAlias;
     }
 
+    /** 读取别名，结果来自当前对象的 alias 字段。 */
     public String getAlias() {
         return this.alias;
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public String getAlias2() {
         if (this.alias == null || this.alias.length() == 0) {
             return alias;
@@ -96,22 +102,27 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return hints;
     }
 
+    /** 更新提示列表，后续读取使用当前字段 hints。 */
     public void setHints(List<SQLHint> hints) {
         this.hints = hints;
     }
 
+    /** 此实现没有提供该操作，调用 clone 会抛出 UnsupportedOperationException。 */
     public SQLTableSource clone() {
         throw new UnsupportedOperationException(this.getClass().getName());
     }
 
+    /** 读取别名，结果来自当前对象的 alias 字段。 */
     public String computeAlias() {
         return alias;
     }
 
+    /** 取得 flashback 对应的 SQLExpr 子结构。 */
     public SQLExpr getFlashback() {
         return flashback;
     }
 
+    /** 设置 flashback，并把传入子节点的父引用指向当前 SQLTableSourceImpl，使其能回溯所属语法结构。 */
     public void setFlashback(SQLExpr flashback) {
         if (flashback != null) {
             flashback.setParent(this);
@@ -127,6 +138,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return false;
     }
 
+    /** 本方法向 findTableSource、equals 等本类调用点返回 long。 */
     public long aliasHashCode64() {
         if (aliasHashCode64 == 0
                 && alias != null) {
@@ -135,6 +147,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return aliasHashCode64;
     }
 
+    /** 本方法向 resolveColumn 等本类调用点返回 SQLColumnDefinition。 */
     public SQLColumnDefinition findColumn(String columnName) {
         if (columnName == null) {
             return null;
@@ -144,6 +157,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return findColumn(hash);
     }
 
+    /** 本方法向 resolveColumn 等本类调用点返回 SQLColumnDefinition。 */
     public SQLColumnDefinition findColumn(long columnNameHash) {
         return null;
     }
@@ -161,6 +175,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return findTableSourceWithColumn(hash, columnName, 0);
     }
 
+    /** 按 SQLIdentifierExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 findTableSource。 */
     public SQLTableSource findTableSourceWithColumn(SQLName columnName) {
         if (columnName instanceof SQLIdentifierExpr) {
             return findTableSourceWithColumn(
@@ -177,6 +192,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return null;
     }
 
+    /** 复用同名重载，实际传入 columnNameHash, null, 0。 */
     public SQLTableSource findTableSourceWithColumn(long columnNameHash) {
         return findTableSourceWithColumn(columnNameHash, null, 0);
     }
@@ -185,11 +201,13 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return null;
     }
 
+    /** 本方法向 findTableSourceWithColumn 等本类调用点返回 SQLTableSource。 */
     public SQLTableSource findTableSource(String alias) {
         long hash = FnvHash.hashCode64(alias);
         return findTableSource(hash);
     }
 
+    /** 本方法向 findTableSourceWithColumn 等本类调用点返回 SQLTableSource。 */
     public SQLTableSource findTableSource(long alias_hash) {
         long hash = this.aliasHashCode64();
         if (hash != 0 && hash == alias_hash) {
@@ -198,6 +216,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return null;
     }
 
+    /** 比较节点时使用 aliasHashCode64、提示列表、flashback。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -218,6 +237,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return flashback != null ? flashback.equals(that.flashback) : that.flashback == null;
     }
 
+    /** 按提示列表、flashback 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = (hints != null ? hints.hashCode() : 0);
@@ -226,11 +246,13 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         return result;
     }
 
+    /** 取得 pivot 对应的 SQLPivot 子结构。 */
     @Override
     public SQLPivot getPivot() {
         return pivot;
     }
 
+    /** 设置 pivot，并把传入子节点的父引用指向当前 SQLTableSourceImpl，使其能回溯所属语法结构。 */
     @Override
     public void setPivot(SQLPivot x) {
         if (x != null) {
@@ -239,10 +261,12 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         this.pivot = x;
     }
 
+    /** 取得 unpivot 对应的 SQLUnpivot 子结构。 */
     public SQLUnpivot getUnpivot() {
         return unpivot;
     }
 
+    /** 设置 unpivot，并把传入子节点的父引用指向当前 SQLTableSourceImpl，使其能回溯所属语法结构。 */
     public void setUnpivot(SQLUnpivot x) {
         if (x != null) {
             x.setParent(this);
@@ -250,6 +274,7 @@ public abstract class SQLTableSourceImpl extends SQLObjectImpl implements SQLTab
         this.unpivot = x;
     }
 
+    /** 将当前 SQLTableSourceImpl 交给 SQLASTVisitor。访问器要求继续时，依次访问 flashback、pivot、unpivot，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

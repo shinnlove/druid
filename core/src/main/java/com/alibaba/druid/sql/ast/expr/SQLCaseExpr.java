@@ -24,6 +24,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 CASE 表达式节点，保存子项列表、valueExpr、ELSE 表达式。 */
 public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializable {
     private static final long serialVersionUID = 1L;
     private final List<Item> items = new ArrayList<Item>();
@@ -33,10 +34,12 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
     public SQLCaseExpr() {
     }
 
+    /** 取得 valueExpr 对应的 SQLExpr 子结构。 */
     public SQLExpr getValueExpr() {
         return this.valueExpr;
     }
 
+    /** 设置 valueExpr，并把传入子节点的父引用指向当前 SQLCaseExpr，使其能回溯所属语法结构。 */
     public void setValueExpr(SQLExpr valueExpr) {
         if (valueExpr != null) {
             valueExpr.setParent(this);
@@ -44,10 +47,12 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         this.valueExpr = valueExpr;
     }
 
+    /** 取得 ELSE 表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getElseExpr() {
         return this.elseExpr;
     }
 
+    /** 设置 ELSE 表达式，并把传入子节点的父引用指向当前 SQLCaseExpr，使其能回溯所属语法结构。 */
     public void setElseExpr(SQLExpr elseExpr) {
         if (elseExpr != null) {
             elseExpr.setParent(this);
@@ -55,10 +60,12 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         this.elseExpr = elseExpr;
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<Item> getItems() {
         return this.items;
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 SQLCaseExpr，使其能回溯所属语法结构。 */
     public void addItem(Item item) {
         if (item != null) {
             item.setParent(this);
@@ -66,10 +73,12 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         }
     }
 
+    /** 复用同名重载，实际传入 new Item(condition, value)。 */
     public void addItem(SQLExpr condition, SQLExpr value) {
         this.addItem(new Item(condition, value));
     }
 
+    /** 将当前 SQLCaseExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (valueExpr != null) {
@@ -89,6 +98,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 valueExpr、子项列表、ELSE 表达式，供外部统一遍历。 */
     @Override
     public List getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -102,6 +112,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         return children;
     }
 
+    /** 按原子节点引用定位可替换项，可更新 valueExpr、ELSE 表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (valueExpr == expr) {
@@ -117,6 +128,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         return false;
     }
 
+    /** 通用 SQL 的 ITEM 语法节点，保存 conditionExpr、valueExpr。 */
     public static class Item extends SQLObjectImpl implements SQLReplaceable, Serializable {
         private static final long serialVersionUID = 1L;
         private SQLExpr conditionExpr;
@@ -130,10 +142,12 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
             setValueExpr(valueExpr);
         }
 
+        /** 取得 conditionExpr 对应的 SQLExpr 子结构。 */
         public SQLExpr getConditionExpr() {
             return this.conditionExpr;
         }
 
+        /** 设置 conditionExpr，并把传入子节点的父引用指向当前 Item，使其能回溯所属语法结构。 */
         public void setConditionExpr(SQLExpr conditionExpr) {
             if (conditionExpr != null) {
                 conditionExpr.setParent(this);
@@ -141,10 +155,12 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
             this.conditionExpr = conditionExpr;
         }
 
+        /** 取得 valueExpr 对应的 SQLExpr 子结构。 */
         public SQLExpr getValueExpr() {
             return this.valueExpr;
         }
 
+        /** 设置 valueExpr，并把传入子节点的父引用指向当前 Item，使其能回溯所属语法结构。 */
         public void setValueExpr(SQLExpr valueExpr) {
             if (valueExpr != null) {
                 valueExpr.setParent(this);
@@ -152,6 +168,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
             this.valueExpr = valueExpr;
         }
 
+        /** 将当前 Item 交给 SQLASTVisitor，最后回调 endVisit。 */
         protected void accept0(SQLASTVisitor visitor) {
             if (visitor.visit(this)) {
                 if (this.conditionExpr != null) {
@@ -165,6 +182,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
             visitor.endVisit(this);
         }
 
+        /** 按 conditionExpr、valueExpr 组合哈希值，供基于哈希的集合使用。 */
         @Override
         public int hashCode() {
             final int prime = 31;
@@ -174,6 +192,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
             return result;
         }
 
+        /** 比较节点时使用 conditionExpr、valueExpr。 */
         @Override
         public boolean equals(Object obj) {
             if (this == obj) {
@@ -203,6 +222,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
             return true;
         }
 
+        /** 构造 Item 的副本，conditionExpr、valueExpr 使用各自的 clone 复制。 */
         public Item clone() {
             Item x = new Item();
             if (conditionExpr != null) {
@@ -214,6 +234,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
             return x;
         }
 
+        /** 按原子节点引用定位可替换项，可更新 valueExpr、conditionExpr。 */
         @Override
         public boolean replace(SQLExpr expr, SQLExpr target) {
             if (valueExpr == expr) {
@@ -230,6 +251,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         }
     }
 
+    /** 按 ELSE 表达式、子项列表、valueExpr 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -240,6 +262,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         return result;
     }
 
+    /** 比较节点时使用 ELSE 表达式、子项列表、valueExpr。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -272,6 +295,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         return true;
     }
 
+    /** 构造 SQLCaseExpr 的副本，valueExpr、ELSE 表达式使用各自的 clone 复制。 */
     public SQLCaseExpr clone() {
         SQLCaseExpr x = new SQLCaseExpr();
 
@@ -308,6 +332,7 @@ public class SQLCaseExpr extends SQLExprImpl implements SQLReplaceable, Serializ
         return null;
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this, (DbType) null);
     }

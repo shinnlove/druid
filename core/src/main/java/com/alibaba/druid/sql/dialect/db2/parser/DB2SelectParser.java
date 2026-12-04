@@ -28,6 +28,7 @@ import com.alibaba.druid.sql.dialect.db2.ast.stmt.DB2SelectQueryBlock.Isolation;
 import com.alibaba.druid.sql.parser.*;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 db2 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class DB2SelectParser extends SQLSelectParser {
     public DB2SelectParser(SQLExprParser exprParser) {
         super(exprParser);
@@ -39,14 +40,17 @@ public class DB2SelectParser extends SQLSelectParser {
         dbType = DbType.db2;
     }
 
+    /** 以 new DB2ExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public DB2SelectParser(String sql) {
         this(new DB2ExprParser(sql));
     }
 
+    /** 构造 SQLExprParser 时会创建 DB2ExprParser。 */
     protected SQLExprParser createExprParser() {
         return new DB2ExprParser(lexer);
     }
 
+    /** 以 LPAREN、RPAREN、SELECT、COMMENT 等标记区分语法分支，内部用 queryRest、parseSelectList 等继续解析。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == Token.LPAREN) {
@@ -165,6 +169,7 @@ public class DB2SelectParser extends SQLSelectParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 解析 LOCK REQUEST 时识别 USE、AND 词法标记。 */
     private void parseLockRequest(DB2SelectQueryBlock queryBlock) {
         lexer.nextToken();
         accept(Token.USE);
@@ -198,6 +203,7 @@ public class DB2SelectParser extends SQLSelectParser {
         }
     }
 
+    /** 以 CUBE、ROLLUP、RS、RR 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     @Override
     protected void parseOrderByWith(SQLSelectGroupByClause groupBy, SQLSelectQueryBlock queryBlock) {
         Lexer.SavePoint mark = lexer.mark();

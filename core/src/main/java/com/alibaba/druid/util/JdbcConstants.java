@@ -17,6 +17,7 @@ package com.alibaba.druid.util;
 
 import com.alibaba.druid.DbType;
 
+/** 按数据库类型集中保存 JDBC 驱动标识等常量，便于连接池和 SQL 工具共用。 */
 public interface JdbcConstants {
     DbType JTDS = DbType.jtds;
 

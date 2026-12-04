@@ -21,9 +21,11 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oracle 方言的 ALTER TABLE MODIFY 语法节点，保存列清单。 */
 public class OracleAlterTableModify extends OracleAlterTableItem {
     private List<SQLColumnDefinition> columns = new ArrayList<SQLColumnDefinition>();
 
+    /** 将当前 OracleAlterTableModify 交给 OracleASTVisitor。访问器要求继续时，依次访问列清单，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -32,10 +34,12 @@ public class OracleAlterTableModify extends OracleAlterTableItem {
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLColumnDefinition> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 OracleAlterTableModify，使其能回溯所属语法结构。 */
     public void addColumn(SQLColumnDefinition column) {
         if (column != null) {
             column.setParent(this);

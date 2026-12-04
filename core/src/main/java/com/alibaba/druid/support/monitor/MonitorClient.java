@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 import static com.alibaba.druid.util.Utils.getBoolean;
 import static com.alibaba.druid.util.Utils.getInteger;
 
+/** 可选的定时采集入口。采集 SQL 时枚举进程内数据源并读取可重置的统计快照，再交给 DAO 保存。 */
 public class MonitorClient {
     private static final Log LOG = LogFactory.getLog(MonitorClient.class);
 
@@ -199,10 +200,12 @@ public class MonitorClient {
         }, timeBetweenWebUriCollect, timeBetweenWebUriCollect, timeUnit);
     }
 
+    /** 向调用方提供当前对象持有的 ScheduledExecutorService，底层引用保存在 scheduler。 */
     public ScheduledExecutorService getScheduler() {
         return scheduler;
     }
 
+    /** 用传入的 ScheduledExecutorService 替换当前 Scheduler 属性引用。 */
     public void setScheduler(ScheduledExecutorService scheduler) {
         this.scheduler = scheduler;
     }
@@ -219,6 +222,7 @@ public class MonitorClient {
         }
     }
 
+    /** 按采集开关枚举当前进程的 Druid 数据源。SQL 统计使用 getStatValueAndReset 取得采样值。收集结果附上环境维度交给 DAO。 */
     @SuppressWarnings("resource")
     public void collectSql() {
         if ((!collectSqlEnable) && !collectSqlWallEnable) {
@@ -261,6 +265,7 @@ public class MonitorClient {
         }
     }
 
+    /** 构造 MonitorContext 时会创建 MonitorContext、Date。 */
     private MonitorContext createContext() {
         MonitorContext ctx = new MonitorContext();
 
@@ -275,6 +280,7 @@ public class MonitorClient {
         return ctx;
     }
 
+    /** 按 SpringStat 等对象类型分派，相关处理可继续读 createContext。 */
     private void collectSpringMethod() {
         if (!collectSpringMethodEnable) {
             return;
@@ -299,6 +305,7 @@ public class MonitorClient {
         }
     }
 
+    /** 按 WebAppStat 等对象类型分派，相关处理可继续读 createContext。 */
     private void collectWebURI() {
         if ((!collectWebAppEnable) && !collectWebURIEnable) {
             return;
@@ -337,94 +344,117 @@ public class MonitorClient {
         }
     }
 
+    /** 由 dao.loadSqlList 完成返回值计算。 */
     public List<JdbcSqlStatValue> loadSqlList(Map<String, Object> filters) {
         return dao.loadSqlList(filters);
     }
 
+    /** 向调用方提供当前对象持有的 MonitorDao，底层引用保存在 dao。 */
     public MonitorDao getDao() {
         return dao;
     }
 
+    /** 用传入的 MonitorDao 替换当前 Dao 属性引用。 */
     public void setDao(MonitorDao dao) {
         this.dao = dao;
     }
 
+    /** 读取 MonitorClient 保存的 timeBetweenSqlCollect 数值。 */
     public long getTimeBetweenSqlCollect() {
         return timeBetweenSqlCollect;
     }
 
+    /** 将 timeBetweenSqlCollect 数值写入当前 MonitorClient 实例。 */
     public void setTimeBetweenSqlCollect(long timeBetweenSqlCollect) {
         this.timeBetweenSqlCollect = timeBetweenSqlCollect;
     }
 
+    /** 读取 MonitorClient 保存的 timeBetweenSpringCollect 数值。 */
     public long getTimeBetweenSpringCollect() {
         return timeBetweenSpringCollect;
     }
 
+    /** 将 timeBetweenSpringCollect 数值写入当前 MonitorClient 实例。 */
     public void setTimeBetweenSpringCollect(long timeBetweenSpringCollect) {
         this.timeBetweenSpringCollect = timeBetweenSpringCollect;
     }
 
+    /** 读取 MonitorClient 保存的 timeBetweenWebUriCollect 数值。 */
     public long getTimeBetweenWebUriCollect() {
         return timeBetweenWebUriCollect;
     }
 
+    /** 将 timeBetweenWebUriCollect 数值写入当前 MonitorClient 实例。 */
     public void setTimeBetweenWebUriCollect(long timeBetweenWebUriCollect) {
         this.timeBetweenWebUriCollect = timeBetweenWebUriCollect;
     }
 
+    /** 向调用方提供当前对象持有的 TimeUnit，底层引用保存在 timeUnit。 */
     public TimeUnit getTimeUnit() {
         return timeUnit;
     }
 
+    /** 用传入的 TimeUnit 替换当前 TimeUnit 属性引用。 */
     public void setTimeUnit(TimeUnit timeUnit) {
         this.timeUnit = timeUnit;
     }
 
+    /** 读取 collectSqlEnable 开关，结果来自当前对象的 collectSqlEnable 字段。 */
     public boolean isCollectSqlEnable() {
         return collectSqlEnable;
     }
 
+    /** 更新 collectSqlEnable 开关，后续读取使用当前字段 collectSqlEnable。 */
     public void setCollectSqlEnable(boolean collectSqlEnable) {
         this.collectSqlEnable = collectSqlEnable;
     }
 
+    /** 读取 collectSqlWallEnable 开关，结果来自当前对象的 collectSqlWallEnable 字段。 */
     public boolean isCollectSqlWallEnable() {
         return collectSqlWallEnable;
     }
 
+    /** 更新 collectSqlWallEnable 开关，后续读取使用当前字段 collectSqlWallEnable。 */
     public void setCollectSqlWallEnable(boolean collectSqlWallEnable) {
         this.collectSqlWallEnable = collectSqlWallEnable;
     }
 
+    /** 读取 collectSpringMethodEnable 开关，结果来自当前对象的 collectSpringMethodEnable 字段。 */
     public boolean isCollectSpringMethodEnable() {
         return collectSpringMethodEnable;
     }
 
+    /** 更新 collectSpringMethodEnable 开关，后续读取使用当前字段 collectSpringMethodEnable。 */
     public void setCollectSpringMethodEnable(boolean collectSpringMethodEnable) {
         this.collectSpringMethodEnable = collectSpringMethodEnable;
     }
 
+    /** 读取 collectWebAppEnable 开关，结果来自当前对象的 collectWebAppEnable 字段。 */
     public boolean isCollectWebAppEnable() {
         return collectWebAppEnable;
     }
 
+    /** 更新 collectWebAppEnable 开关，后续读取使用当前字段 collectWebAppEnable。 */
     public void setCollectWebAppEnable(boolean collectWebAppEnable) {
         this.collectWebAppEnable = collectWebAppEnable;
     }
 
+    /** 读取 collectWebURIEnable 开关，结果来自当前对象的 collectWebURIEnable 字段。 */
     public boolean isCollectWebURIEnable() {
         return collectWebURIEnable;
     }
 
+    /** 更新 collectWebURIEnable 开关，后续读取使用当前字段 collectWebURIEnable。 */
     public void setCollectWebURIEnable(boolean collectWebURIEnable) {
         this.collectWebURIEnable = collectWebURIEnable;
     }
 
+    /** 读取 MonitorClient 保存的 schedulerThreadSize 数值。 */
     public int getSchedulerThreadSize() {
         return schedulerThreadSize;
     }
 
+    /** 将 schedulerThreadSize 数值写入当前 MonitorClient 实例。 */
     public void setSchedulerThreadSize(int schedulerThreadSize) {
         this.schedulerThreadSize = schedulerThreadSize;
     }
@@ -433,6 +463,7 @@ public class MonitorClient {
         return domain;
     }
 
+    /** 将 domain 文本写入当前 MonitorClient 实例。 */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -441,6 +472,7 @@ public class MonitorClient {
         return app;
     }
 
+    /** 将 app 文本写入当前 MonitorClient 实例。 */
     public void setApp(String app) {
         this.app = app;
     }
@@ -449,6 +481,7 @@ public class MonitorClient {
         return cluster;
     }
 
+    /** 将 cluster 文本写入当前 MonitorClient 实例。 */
     public void setCluster(String cluster) {
         this.cluster = cluster;
     }
@@ -457,6 +490,7 @@ public class MonitorClient {
         return host;
     }
 
+    /** 将 host 文本写入当前 MonitorClient 实例。 */
     public void setHost(String host) {
         this.host = host;
     }
@@ -465,10 +499,12 @@ public class MonitorClient {
         return pid;
     }
 
+    /** 将 pid 数值写入当前 MonitorClient 实例。 */
     public void setPid(int pid) {
         this.pid = pid;
     }
 
+    /** 本方法向 MonitorClient 等本类调用点返回 InetAddress。 */
     public static InetAddress getLocalIPAddress() {
         try {
             Enumeration<?> netInterfaces = NetworkInterface.getNetworkInterfaces();

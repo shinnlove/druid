@@ -18,5 +18,6 @@ package com.alibaba.druid.sql.dialect.oracle.ast.stmt;
 import com.alibaba.druid.sql.ast.SQLStatement;
 import com.alibaba.druid.sql.dialect.oracle.ast.OracleSQLObject;
 
+/** oracle 方言语法树中的 OracleStatement 契约，用作语法节点的类型标记。 */
 public interface OracleStatement extends SQLStatement, OracleSQLObject {
 }

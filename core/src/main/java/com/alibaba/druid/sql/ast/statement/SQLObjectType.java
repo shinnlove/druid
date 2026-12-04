@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.ast.statement;
 
+/** 列举通用 SQL 节点的 SQLObjectType 取值，包括 TABLE、FUNCTION、PROCEDURE 等。 */
 public enum SQLObjectType {
     TABLE("TABLE"),
     FUNCTION("FUNCTION"),
@@ -38,6 +39,7 @@ public enum SQLObjectType {
     public final String name;
     public final String nameLCase;
 
+    /** 初始化 SQLObjectType，保存名称节点。 */
     SQLObjectType(String name) {
         this.name = name;
         this.nameLCase = name.toLowerCase();

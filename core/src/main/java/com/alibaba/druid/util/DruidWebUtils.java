@@ -86,6 +86,7 @@ public class DruidWebUtils {
         return ip;
     }
 
+    /** 本方法向 getRemoteAddr 等本类调用点返回 boolean。 */
     private static boolean isValidAddress(String ip) {
         if (ip == null) {
             return false;
@@ -109,6 +110,7 @@ public class DruidWebUtils {
         return true;
     }
 
+    /** 本方法向 getContextPath 等本类调用点返回 String。 */
     private static String getContextPath_2_5(ServletContext context) {
         String contextPath = context.getContextPath();
 
@@ -119,6 +121,7 @@ public class DruidWebUtils {
         return contextPath;
     }
 
+    /** 本方法向 getContextPath 等本类调用点返回 String。 */
     private static String getContextPath_2_5(jakarta.servlet.ServletContext context) {
         String contextPath = context.getContextPath();
 

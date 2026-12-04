@@ -22,20 +22,24 @@ public class SyntaxErrorViolation implements Violation {
 
     private final String sql;
 
+    /** 初始化 SyntaxErrorViolation，保存 exception、SQL 文本。 */
     public SyntaxErrorViolation(Exception exception, String sql) {
         super();
         this.exception = exception;
         this.sql = sql;
     }
 
+    /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
     public String toString() {
         return this.sql;
     }
 
+    /** 向调用方提供当前对象持有的 Exception，底层引用保存在 exception。 */
     public Exception getException() {
         return exception;
     }
 
+    /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
     public String getSql() {
         return sql;
     }
@@ -48,6 +52,7 @@ public class SyntaxErrorViolation implements Violation {
         return "syntax error: " + exception.getMessage();
     }
 
+    /** 返回 ErrorCode.SYNTAX_ERROR 这一固定标识。 */
     @Override
     public int getErrorCode() {
         return ErrorCode.SYNTAX_ERROR;

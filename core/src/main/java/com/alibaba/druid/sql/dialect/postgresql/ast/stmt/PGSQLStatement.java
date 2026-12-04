@@ -18,5 +18,6 @@ package com.alibaba.druid.sql.dialect.postgresql.ast.stmt;
 import com.alibaba.druid.sql.ast.SQLStatement;
 import com.alibaba.druid.sql.dialect.postgresql.ast.PGSQLObject;
 
+/** postgresql 方言语法树中的 PGSQLStatement 契约，用作语法节点的类型标记。 */
 public interface PGSQLStatement extends SQLStatement, PGSQLObject {
 }

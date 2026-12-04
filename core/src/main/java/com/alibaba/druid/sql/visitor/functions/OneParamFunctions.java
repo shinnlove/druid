@@ -27,9 +27,11 @@ import java.math.BigInteger;
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE_NULL;
 
+/** 在表达式求值访问器中实现 ONE PARAM FUNCTIONS 函数语义。从 eval、soundex 等可查看实参处理。 */
 public class OneParamFunctions implements Function {
     public static final OneParamFunctions instance = new OneParamFunctions();
 
+    /** 为 SQL 函数 ONE PARAM FUNCTIONS 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         if (x.getArguments().isEmpty()) {
             return SQLEvalVisitor.EVAL_ERROR;
@@ -84,6 +86,7 @@ public class OneParamFunctions implements Function {
         throw new UnsupportedOperationException(method);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String soundex(String str) {
         if (str == null) {
             return null;
@@ -110,6 +113,7 @@ public class OneParamFunctions implements Function {
         return new String(out);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     static String clean(String str) {
         if (str == null || str.length() == 0) {
             return str;
@@ -128,6 +132,7 @@ public class OneParamFunctions implements Function {
         return new String(chars, 0, count).toUpperCase(java.util.Locale.ENGLISH);
     }
 
+    /** 本方法向 soundex 等本类调用点返回 char。 */
     private static char getMappingCode(String str, int index) {
         // map() throws IllegalArgumentException
         char mappedChar = map(str.charAt(index));
@@ -145,6 +150,7 @@ public class OneParamFunctions implements Function {
         return mappedChar;
     }
 
+    /** 本方法向 getMappingCode 等本类调用点返回 char。 */
     private static char map(char ch) {
         String soundexMapping = "01230120022455012623010202";
         int index = ch - 'A';

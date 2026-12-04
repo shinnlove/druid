@@ -25,6 +25,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 db2 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class DB2ExprParser extends SQLExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -53,6 +54,7 @@ public class DB2ExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 DB2ExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public DB2ExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -60,6 +62,7 @@ public class DB2ExprParser extends SQLExprParser {
         this.dbType = DbType.db2;
     }
 
+    /** 以 VALUE、NEXT、FOR、PREVIOUS 等标记区分语法分支，内部用 identifierEquals、primaryRest 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (lexer.identifierEquals(FnvHash.Constants.VALUE)) {
             if (expr instanceof SQLIdentifierExpr) {
@@ -155,6 +158,7 @@ public class DB2ExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 以 NEXTVAL、PREVVAL、CURRVAL 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLExpr dotRest(SQLExpr expr) {
         if (lexer.identifierEquals(FnvHash.Constants.NEXTVAL)) {
             if (expr instanceof SQLIdentifierExpr) {
@@ -182,6 +186,7 @@ public class DB2ExprParser extends SQLExprParser {
         return super.dotRest(expr);
     }
 
+    /** 解析 COLUMN REST 时识别 AS、IDENTITY 词法标记。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         column = super.parseColumnRest(column);
 
@@ -210,6 +215,7 @@ public class DB2ExprParser extends SQLExprParser {
         return column;
     }
 
+    /** 解析 IDENTITY 时识别 IDENTITY、LPAREN、WITH 等词法标记。 */
     protected SQLColumnDefinition.Identity parseIdentity() {
         SQLColumnDefinition.Identity identity = new SQLColumnDefinition.Identity();
 

@@ -34,28 +34,35 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.parser.Token.TABLE;
 
+/** 从词法输入构建 oracle 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class OracleStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new OracleExprParser(sql)。 */
     public OracleStatementParser(String sql) {
         super(new OracleExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new OracleExprParser(sql, features)。 */
     public OracleStatementParser(String sql, SQLParserFeature... features) {
         super(new OracleExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new OracleExprParser(lexer)。 */
     public OracleStatementParser(Lexer lexer) {
         super(new OracleExprParser(lexer));
     }
 
+    /** 本方法向 parseInsert0Hints、parseCreateIndex 等本类调用点返回 OracleExprParser。 */
     @Override
     public OracleExprParser getExprParser() {
         return (OracleExprParser) exprParser;
     }
 
+    /** 返回 OracleCreateTableParser 实例，供调用方继续使用。 */
     public OracleCreateTableParser getSQLCreateTableParser() {
         return new OracleCreateTableParser(lexer);
     }
 
+    /** 按 OracleInsertStatement 等对象类型分派，相关处理可继续读 getExprParser。 */
     protected void parseInsert0Hints(SQLInsertInto insertStatement, boolean isInsert) {
         if (insertStatement instanceof OracleInsertStatement) {
             OracleInsertStatement stmt = (OracleInsertStatement) insertStatement;
@@ -66,6 +73,7 @@ public class OracleStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 STATEMENT LIST 时识别 EOF、END、ELSE 等词法标记，本分支构造 SQLSelectStatement、OracleSelectParser 等。 */
     public void parseStatementList(List<SQLStatement> statementList, int max, SQLObject parent) {
         for (; ; ) {
             if (max != -1) {
@@ -756,6 +764,7 @@ public class OracleStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 GET DIAGNOSTICS 时识别 GET、DIAGNOSTICS 词法标记，本分支构造 SQLGetDiagnosticsStatement。 */
     private SQLStatement parseGetDiagnosticsStatement() {
         accept(Token.GET);
         accept(Token.DIAGNOSTICS);
@@ -767,6 +776,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE TABLE SPACE 时识别 CREATE、TABLESPACE 词法标记，本分支构造 OracleCreateTableSpaceStatement。 */
     @Override
     protected SQLStatement parseCreateTableSpace() {
         accept(Token.CREATE);
@@ -778,6 +788,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP TYPE 时识别 DROP 词法标记，本分支构造 SQLDropTypeStatement。 */
     public SQLStatement parseDropType() {
         if (lexer.token() == Token.DROP) {
             lexer.nextToken();
@@ -791,6 +802,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP PACKAGE 时识别 DROP 词法标记，本分支构造 OracleDropPackageStatement。 */
     public SQLStatement parseDropPackage() {
         if (lexer.token() == Token.DROP) {
             lexer.nextToken();
@@ -804,6 +816,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP MATERIALIZED VIEW 时识别 DROP、VIEW 词法标记，本分支构造 SQLDropMaterializedViewStatement。 */
     @Override
     public SQLStatement parseDropMaterializedView() {
         if (lexer.token() == Token.DROP) {
@@ -820,6 +833,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DROP SYNONYM 时识别 DROP 词法标记，本分支构造 SQLDropSynonymStatement。 */
     public SQLStatement parseDropSynonym() {
         if (lexer.token() == Token.DROP) {
             lexer.nextToken();
@@ -844,6 +858,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 PIPE ROW 时识别 ROW、LPAREN、RPAREN 词法标记，本分支构造 OraclePipeRowStatement。 */
     public SQLStatement parsePipeRow() {
         OraclePipeRowStatement stmt = new OraclePipeRowStatement();
         acceptIdentifier("PIPE");
@@ -854,6 +869,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 EXECUTE 时识别 IMMEDIATE、INTO、USING 等词法标记，本分支构造 OracleExecuteImmediateStatement、SQLArgument。 */
     @Override
     public SQLStatement parseExecute() {
         acceptIdentifier("EXECUTE");
@@ -915,6 +931,7 @@ public class OracleStatementParser extends SQLStatementParser {
         throw new ParserException("TODO : " + lexer.info());
     }
 
+    /** 解析 RENAME 时识别 TO 词法标记，本分支构造 SQLAlterTableStatement、SQLAlterTableRename。 */
     public SQLStatement parseRename() {
         lexer.nextToken();
         SQLName from = this.exprParser.name();
@@ -929,6 +946,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 EXIT 时识别 IDENTIFIER、WHEN、SEMI 词法标记，本分支构造 OracleExitStatement。 */
     private OracleExitStatement parseExit() {
         OracleExitStatement stmt = new OracleExitStatement();
 
@@ -947,6 +965,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RETURN 时识别 RETURN、SEMI 词法标记，本分支构造 SQLReturnStatement。 */
     public SQLStatement parseReturn() {
         accept(Token.RETURN);
         SQLReturnStatement stmt = new SQLReturnStatement();
@@ -961,6 +980,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 WHILE 时识别 WHILE、LOOP、END 等词法标记，本分支构造 SQLWhileStatement。 */
     public SQLWhileStatement parseWhile() {
         accept(Token.WHILE);
 
@@ -980,12 +1000,14 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 本方法向 parseBlock 等本类调用点返回 SQLCreateFunctionStatement。 */
     public SQLCreateFunctionStatement parseCreateFunction() {
         SQLCreateFunctionStatement stmt = (SQLCreateFunctionStatement) parseFunction();
         stmt.setCreate(true);
         return stmt;
     }
 
+    /** 解析 FUNCTION 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateFunctionStatement、SQLIdentifierExpr。 */
     public SQLStatement parseFunction() {
         SQLCreateFunctionStatement stmt = new SQLCreateFunctionStatement();
         stmt.setDbType(dbType);
@@ -1128,6 +1150,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RAISE 时识别 SEMI 词法标记，本分支构造 OracleRaiseStatement。 */
     public SQLStatement parseRaise() {
         lexer.nextToken();
         OracleRaiseStatement stmt = new OracleRaiseStatement();
@@ -1138,6 +1161,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CASE 时识别 WHEN、THEN、SEMI 等词法标记，本分支构造 SQLCaseStatement。 */
     public SQLStatement parseCase() {
         SQLCaseStatement caseStmt = new SQLCaseStatement();
         caseStmt.setDbType(dbType);
@@ -1179,6 +1203,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return caseStmt;
     }
 
+    /** 解析 IF ELSE 时识别 ELSIF、THEN、ELSE 词法标记。 */
     @Override
     protected void parseIfElse(SQLIfStatement stmt) {
         while (lexer.nextIf(Token.ELSIF)) {
@@ -1197,6 +1222,7 @@ public class OracleStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 FOR 时识别 FOR、IN、REVERSE 等词法标记，本分支构造 OracleForStatement。 */
     @Override
     public OracleForStatement parseFor() {
         OracleForStatement stmt = new OracleForStatement();
@@ -1238,6 +1264,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 LOOP 时识别 LOOP、END、IDENTIFIER 等词法标记，本分支构造 SQLLoopStatement。 */
     @Override
     public SQLLoopStatement parseLoop() {
         accept(Token.LOOP);
@@ -1259,6 +1286,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SET 时识别 SET 词法标记，本分支构造 OracleSetTransactionStatement、SQLSetStatement。 */
     public SQLStatement parseSet() {
         accept(Token.SET);
 
@@ -1296,6 +1324,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 R ALTER 时识别 ALTER、SESSION、SET 等词法标记，本分支构造 OracleAlterSessionStatement、SQLAlterProcedureStatement 等。 */
     public SQLStatement parserAlter() {
         Lexer.SavePoint savePoint = lexer.mark();
         accept(Token.ALTER);
@@ -1495,6 +1524,7 @@ public class OracleStatementParser extends SQLStatementParser {
         throw new ParserException("TODO : " + lexer.info());
     }
 
+    /** 解析 ALTER TYPE 时识别 ALTER 词法标记，本分支构造 SQLAlterTypeStatement。 */
     protected SQLStatement parseAlterType() {
         accept(Token.ALTER);
         acceptIdentifier("TYPE");
@@ -1529,6 +1559,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ALTER PACKAGE 时识别 ALTER 词法标记，本分支构造 OracleAlterPackageStatement。 */
     protected SQLStatement parseAlterPackage() {
         accept(Token.ALTER);
         acceptIdentifier("PACKAGE");
@@ -1557,6 +1588,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ALTER FUNCTION 时识别 ALTER、FUNCTION 词法标记，本分支构造 SQLAlterFunctionStatement。 */
     protected SQLStatement parseAlterFunction() {
         accept(Token.ALTER);
         accept(Token.FUNCTION);
@@ -1582,6 +1614,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ALTER TABLE 时识别 LPAREN、RPAREN、CONSTRAINT 等词法标记，本分支构造 SQLAlterTableStatement、SQLAlterTableAddConstraint 等。 */
     private SQLStatement parseAlterTable() {
         lexer.nextToken();
         SQLAlterTableStatement stmt = new SQLAlterTableStatement(getDbType());
@@ -1749,6 +1782,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 CASCADE、CHECK 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public void fillShrinkSpace(OracleAlterTableShrinkSpace item) {
         if (lexer.identifierEquals("COMPACT")) {
             item.setCompact(true);
@@ -1762,6 +1796,9 @@ public class OracleStatementParser extends SQLStatementParser {
         }
     }
 
+    /**
+     * 解析 ALTER DROP 时识别 CONSTRAINT、CASCADE、LPAREN 等词法标记，本分支构造 SQLAlterTableDropConstraint、SQLAlterTableDropColumnItem 等。
+     */
     public void parseAlterDrop(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token() == Token.CONSTRAINT) {
@@ -1811,6 +1848,7 @@ public class OracleStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 ALTER TABLE SPLIT 时识别 PARTITION、LPAREN、RPAREN 等词法标记，本分支构造 OracleAlterTableSplitPartition。 */
     private void parseAlterTableSplit(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token() == Token.PARTITION) {
@@ -1887,6 +1925,7 @@ public class OracleStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 LOCK 时识别 LOCK、TABLE、PARTITION 等词法标记，本分支构造 OracleLockTableStatement。 */
     public OracleLockTableStatement parseLock() {
         accept(Token.LOCK);
         accept(Token.TABLE);
@@ -1947,6 +1986,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 BLOCK 时识别 DECLARE、IDENTIFIER、CURSOR 等词法标记，本分支构造 SQLBlockStatement。 */
     public SQLStatement parseBlock() {
         SQLBlockStatement block = new SQLBlockStatement();
         block.setDbType(DbType.oracle);
@@ -2002,6 +2042,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return block;
     }
 
+    /** 解析 R PARAMETERS 时识别 ORDER、CURSOR、LPAREN 等词法标记，本分支构造 SQLParameter、SQLDataTypeImpl 等。 */
     protected void parserParameters(List<SQLParameter> parameters, SQLObject parent) {
         for (; ; ) {
             SQLParameter parameter = new SQLParameter();
@@ -2267,10 +2308,12 @@ public class OracleStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 构造 OracleSelectParser 时会创建 OracleSelectParser。 */
     public OracleSelectParser createSQLSelectParser() {
         return new OracleSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 INSERT 时识别 LPAREN、INSERT、INTO 词法标记，本分支构造 OracleInsertStatement。 */
     public OracleStatement parseInsert() {
         if (lexer.token() == Token.LPAREN) {
             OracleInsertStatement stmt = new OracleInsertStatement();
@@ -2305,6 +2348,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 MULTI INSERT 时识别 ALL、FIRST、INTO 等词法标记，本分支构造 OracleMultiInsertStatement。 */
     public OracleMultiInsertStatement parseMultiInsert() {
         OracleMultiInsertStatement stmt = new OracleMultiInsertStatement();
 
@@ -2361,6 +2405,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RETURNING 时识别 RETURNING、COMMA、INTO 词法标记，本分支构造 OracleReturningClause。 */
     public OracleReturningClause parseReturningClause() {
         OracleReturningClause clause = null;
 
@@ -2391,6 +2436,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return clause;
     }
 
+    /** 解析 EXPLAIN 时识别 EXPLAIN、SET、EQ 等词法标记，本分支构造 OracleExplainStatement。 */
     public OracleExplainStatement parseExplain() {
         accept(Token.EXPLAIN);
         acceptIdentifier("PLAN");
@@ -2414,6 +2460,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ANALYZE TABLE 时识别 TABLE、PARTITION、COMPUTE 词法标记，本分支构造 SQLAnalyzeTableStatement、SQLExprTableSource。 */
     public SQLAnalyzeTableStatement parseAnalyzeTable() {
         accept(Token.TABLE);
         SQLAnalyzeTableStatement stmt = new SQLAnalyzeTableStatement();
@@ -2440,6 +2487,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DELETE 时识别 DELETE、COMMENT、FROM 等词法标记，本分支构造 OracleDeleteStatement。 */
     public OracleDeleteStatement parseDeleteStatement() {
         OracleDeleteStatement deleteStatement = new OracleDeleteStatement();
 
@@ -2495,6 +2543,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 解析 CREATE DB LINK 时识别 CREATE、DATABASE、CONNECT 等词法标记，本分支构造 OracleCreateDatabaseDbLinkStatement。 */
     public SQLStatement parseCreateDbLink() {
         accept(Token.CREATE);
 
@@ -2553,6 +2602,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return dbLink;
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE、UNIQUE、INDEX 等词法标记，本分支构造 OracleCreateIndexStatement。 */
     public OracleCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
         OracleCreateIndexStatement stmt = new OracleCreateIndexStatement();
@@ -2722,6 +2772,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE SEQUENCE 时识别 CREATE、SEQUENCE、START 等词法标记，本分支构造 SQLCreateSequenceStatement。 */
     public SQLCreateSequenceStatement parseCreateSequence() {
         accept(Token.CREATE);
         accept(Token.SEQUENCE);
@@ -2793,6 +2844,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE PROCEDURE 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateProcedureStatement、SQLIdentifierExpr。 */
     public SQLCreateProcedureStatement parseCreateProcedure() {
         SQLCreateProcedureStatement stmt = new SQLCreateProcedureStatement();
         stmt.setDbType(dbType);
@@ -2884,10 +2936,12 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 UPDATE 时处理当前语法分支，本分支构造 OracleUpdateParser。 */
     public SQLUpdateStatement parseUpdateStatement() {
         return new OracleUpdateParser(this.lexer).parseUpdateStatement();
     }
 
+    /** 解析 CREATE PACKAGE 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 OracleCreatePackageStatement、SQLDeclareStatement 等。 */
     public SQLStatement parseCreatePackage() {
         accept(Token.CREATE);
 
@@ -3033,6 +3087,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE SYNONYM 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 OracleCreateSynonymStatement。 */
     public SQLStatement parseCreateSynonym() {
         OracleCreateSynonymStatement stmt = new OracleCreateSynonymStatement();
         accept(Token.CREATE);
@@ -3058,6 +3113,7 @@ public class OracleStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE TYPE 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 OracleCreateTypeStatement。 */
     public SQLStatement parseCreateType() {
         OracleCreateTypeStatement stmt = new OracleCreateTypeStatement();
         accept(Token.CREATE);

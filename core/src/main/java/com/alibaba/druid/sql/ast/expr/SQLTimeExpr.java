@@ -25,6 +25,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
 
+/** 通用 SQL 的 TIME 表达式节点，保存字面量。 */
 public class SQLTimeExpr extends SQLDateTypeExpr {
     public static final SQLDataType DATA_TYPE = new SQLDataTypeImpl(SQLDataType.Constants.TIME);
 
@@ -39,6 +40,7 @@ public class SQLTimeExpr extends SQLDateTypeExpr {
         setValue(now, timeZone);
     }
 
+    /** 本类 SQLTimeExpr 会调用此方法，处理其中的 setValue 步骤。 */
     public void setValue(Date x, TimeZone timeZone) {
         if (x == null) {
             this.value = null;
@@ -58,9 +60,11 @@ public class SQLTimeExpr extends SQLDateTypeExpr {
         this.setValue(literal);
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(String value) {
         this.value = value;
     }
+    /** 将当前 SQLTimeExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问 SQL 数据类型，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -69,6 +73,7 @@ public class SQLTimeExpr extends SQLDateTypeExpr {
         visitor.endVisit(this);
     }
 
+    /** 构造 SQLTimeExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLTimeExpr clone() {
         SQLTimeExpr x = new SQLTimeExpr();
         x.value = this.value;
@@ -81,6 +86,7 @@ public class SQLTimeExpr extends SQLDateTypeExpr {
         return (String) value;
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();

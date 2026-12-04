@@ -20,6 +20,8 @@ import com.alibaba.druid.support.logging.Log;
 import java.util.Properties;
 
 /**
+ * 定义 DruidDataSourceStatLogger 的调用契约。从 log、configFromProperties、setLogger 等可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  * @since 0.2.19
  */

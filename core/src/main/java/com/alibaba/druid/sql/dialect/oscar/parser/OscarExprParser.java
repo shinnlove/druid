@@ -28,6 +28,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 oscar 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class OscarExprParser extends SQLExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -57,6 +58,7 @@ public class OscarExprParser extends SQLExprParser {
         this.dbType = DbType.oscar;
     }
 
+    /** 初始化 OscarExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public OscarExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -64,6 +66,7 @@ public class OscarExprParser extends SQLExprParser {
         this.dbType = DbType.oscar;
     }
 
+    /** 解析 DATA TYPE 时识别 TYPE 词法标记。 */
     @Override
     public SQLDataType parseDataType() {
         if (lexer.token() == Token.TYPE) {
@@ -72,6 +75,7 @@ public class OscarExprParser extends SQLExprParser {
         return super.parseDataType();
     }
 
+    /** 解析 DATA TYPE REST 时识别 LBRACKET、RBRACKET 词法标记，本分支构造 SQLArrayDataType。 */
     protected SQLDataType parseDataTypeRest(SQLDataType dataType) {
         dataType = super.parseDataTypeRest(dataType);
 
@@ -84,10 +88,12 @@ public class OscarExprParser extends SQLExprParser {
         return dataType;
     }
 
+    /** 构造 OscarSelectParser 时会创建 OscarSelectParser。 */
     public OscarSelectParser createSelectParser() {
         return new OscarSelectParser(this);
     }
 
+    /** 以 ARRAY、LPAREN、LBRACKET、RBRACKET 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     public SQLExpr primary() {
         if (lexer.token() == Token.ARRAY) {
             String ident = lexer.stringVal();
@@ -149,6 +155,7 @@ public class OscarExprParser extends SQLExprParser {
         return super.primary();
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、LITERAL_CHARS、VARIANT 等词法标记，本分支构造 OracleIntervalExpr、SQLCharExpr 等。 */
     protected SQLExpr parseInterval() {
         accept(Token.INTERVAL);
 
@@ -231,6 +238,7 @@ public class OscarExprParser extends SQLExprParser {
         return interval;
     }
 
+    /** 以 COLONCOLON、LBRACKET、RBRACKET、COMMA 等标记区分语法分支，内部用 parseDataType、primaryRest 等继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (lexer.token() == Token.COLONCOLON) {
             lexer.nextToken();

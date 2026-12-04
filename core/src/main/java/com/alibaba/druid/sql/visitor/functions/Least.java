@@ -25,9 +25,11 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 LEAST 函数语义。从 eval 可查看实参处理。 */
 public class Least implements Function {
     public static final Least instance = new Least();
 
+    /** 为 SQL 函数 LEAST 处理实参并计算结果，分支可见 EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         Object result = null;
         for (SQLExpr item : x.getArguments()) {
@@ -46,6 +48,7 @@ public class Least implements Function {
         return result;
     }
 
+    /** 为 SQL 函数 LEAST 处理实参并计算结果，分支可见 EVAL_ERROR 求值标识。 */
     public Object eval(SQLMethodInvokeExpr x) {
         List<SQLExpr> arguments = x.getArguments();
 

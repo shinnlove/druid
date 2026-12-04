@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.*;
 
 import java.util.List;
 
+/** 通用 SQL 语法树中的 SQLTableSource 契约，调用方可通过 getAlias、aliasHashCode64、setAlias 等操作相应节点。 */
 public interface SQLTableSource extends SQLObject {
     String getAlias();
 

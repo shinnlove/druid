@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.proxy.jdbc;
 
+/** 列出 StatementExecuteType 的取值，包括 Execute、ExecuteBatch、ExecuteQuery、ExecuteUpdate。 */
 public enum StatementExecuteType {
     Execute,
     ExecuteBatch,

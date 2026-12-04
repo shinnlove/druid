@@ -17,7 +17,9 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW AUTHORS 语句节点。 */
 public class MySqlShowAuthorsStatement extends MySqlStatementImpl implements MySqlShowStatement {
+    /** 将当前 MySqlShowAuthorsStatement 交给 MySqlASTVisitor，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);

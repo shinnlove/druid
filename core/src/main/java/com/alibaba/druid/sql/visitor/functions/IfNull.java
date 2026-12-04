@@ -25,9 +25,11 @@ import java.util.List;
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_ERROR;
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 IF NULL 函数语义。从 eval 可查看实参处理。 */
 public class IfNull implements Function {
     public static final IfNull instance = new IfNull();
 
+    /** 为 SQL 函数 IF NULL 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         final List<SQLExpr> arguments = x.getArguments();
         if (arguments.size() != 2) {
@@ -47,6 +49,7 @@ public class IfNull implements Function {
         }
     }
 
+    /** 为 SQL 函数 IF NULL 处理实参并计算结果，分支可见 EVAL_ERROR 求值标识。 */
     public Object eval(SQLMethodInvokeExpr x) {
         List<SQLExpr> arguments = x.getArguments();
 

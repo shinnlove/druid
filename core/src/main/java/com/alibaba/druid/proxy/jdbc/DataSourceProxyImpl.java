@@ -57,6 +57,7 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
 
     private final JdbcDataSourceStat dataSourceStat;
 
+    /** 初始化 DataSourceProxyImpl，保存 rawDriver、配置对象。 */
     public DataSourceProxyImpl(Driver rawDriver, DataSourceProxyConfig config) {
         super();
         this.rawDriver = rawDriver;
@@ -65,18 +66,22 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
         this.dataSourceStat = new JdbcDataSourceStat(config.getName(), config.getUrl(), dbType);
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public String getDbType() {
         return dbType;
     }
 
+    /** 读取保存在 this.rawDriver 的 Driver 值。 */
     public Driver getRawDriver() {
         return this.rawDriver;
     }
 
+    /** 由 config.getRawUrl 完成返回值计算。 */
     public String getRawUrl() {
         return config.getRawUrl();
     }
 
+    /** 处理 connect 时通过 connection_connect 与关联对象交互。 */
     public ConnectionProxy connect(Properties info) throws SQLException {
         this.properties = info;
 
@@ -98,6 +103,7 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
         return chain.connection_connect(info);
     }
 
+    /** 读取配置对象，结果来自当前对象的 config 字段。 */
     public DataSourceProxyConfig getConfig() {
         return config;
     }
@@ -105,28 +111,34 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
     public long getDataSourceId() {
         return getId();
     }
+    /** 本方法向 getDataSourceId 等本类调用点返回 long。 */
     public long getId() {
         return id;
     }
 
+    /** 将 id 数值写入当前 DataSourceProxyImpl 实例。 */
     public void setId(long id) {
         this.id = id;
     }
 
+    /** 由 this.config.getName 完成返回值计算。 */
     @Override
     public String getName() {
         return this.config.getName();
     }
 
+    /** 由 config.getUrl 完成返回值计算。 */
     @Override
     public String getUrl() {
         return config.getUrl();
     }
 
+    /** 由 config.getFilters 完成返回值计算。 */
     public List<Filter> getProxyFilters() {
         return config.getFilters();
     }
 
+    /** 本方法向 getCompositeData 等本类调用点返回 String[]。 */
     @Override
     public String[] getFilterClasses() {
         List<Filter> filterConfigList = config.getFilters();
@@ -139,21 +151,25 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
         return classes.toArray(new String[classes.size()]);
     }
 
+    /** 由 config.getRawDriverClassName 完成返回值计算。 */
     @Override
     public String getRawDriverClassName() {
         return config.getRawDriverClassName();
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     @Override
     public Date getCreatedTime() {
         return new Date(createdTimeMillis);
     }
 
+    /** 由 rawDriver.getMajorVersion 完成返回值计算。 */
     @Override
     public int getRawDriverMajorVersion() {
         return rawDriver.getMajorVersion();
     }
 
+    /** 由 rawDriver.getMinorVersion 完成返回值计算。 */
     @Override
     public int getRawDriverMinorVersion() {
         return rawDriver.getMinorVersion();
@@ -168,6 +184,7 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
         return "java.sql.dataSource_" + System.identityHashCode(this);
     }
 
+    /** 本方法向 getCompositeData 等本类调用点返回 String。 */
     public String getProperties() {
         if (this.properties == null) {
             return null;
@@ -180,10 +197,12 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
         return properties.toString();
     }
 
+    /** 向调用方提供当前对象持有的 Properties，底层引用保存在 properties。 */
     public Properties getConnectProperties() {
         return properties;
     }
 
+    /** 返回 CompositeDataSupport 实例，供调用方继续使用。 */
     public CompositeDataSupport getCompositeData() throws JMException {
         JdbcDataSourceStat stat = this.getDataSourceStat();
 
@@ -345,32 +364,39 @@ public class DataSourceProxyImpl implements DataSourceProxy, DataSourceProxyImpl
         return new CompositeDataSupport(JdbcStatManager.getDataSourceCompositeType(), map);
     }
 
+    /** 由 config.getRawUrl 完成返回值计算。 */
     @Override
     public String getRawJdbcUrl() {
         return config.getRawUrl();
     }
 
+    /** 通过 connectionIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public long createConnectionId() {
         return connectionIdSeed.incrementAndGet();
     }
 
+    /** 通过 statementIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public long createStatementId() {
         return statementIdSeed.getAndIncrement();
     }
 
+    /** 通过 resultSetIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public long createResultSetId() {
         return resultSetIdSeed.getAndIncrement();
     }
 
+    /** 通过 metaDataIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     public long createMetaDataId() {
         return metaDataIdSeed.getAndIncrement();
     }
 
+    /** 通过 transactionIdSeed 原子递增共享状态，供并发调用更新同一对象。 */
     @Override
     public long createTransactionId() {
         return transactionIdSeed.getAndIncrement();
     }
 
+    /** 向调用方提供当前对象持有的 JdbcDataSourceStat，底层引用保存在 dataSourceStat。 */
     public JdbcDataSourceStat getDataSourceStat() {
         return dataSourceStat;
     }

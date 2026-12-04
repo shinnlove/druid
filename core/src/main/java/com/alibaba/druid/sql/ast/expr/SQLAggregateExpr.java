@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/** 通用 SQL 的 AGGREGATE 表达式节点，保存选项、keep、filter 等。 */
 public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializable, SQLReplaceable {
     private static final long serialVersionUID = 1L;
 
@@ -44,12 +45,14 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
     // For BigQuery scenario.
     protected boolean respectNulls;
 
+    /** 初始化 SQLAggregateExpr，保存函数或方法名、ignoreNulls、respectNulls。 */
     public SQLAggregateExpr(String methodName) {
         this.methodName = methodName;
         this.ignoreNulls = false;
         this.respectNulls = false;
     }
 
+    /** 初始化 SQLAggregateExpr，保存函数或方法名、选项、ignoreNulls 等。 */
     public SQLAggregateExpr(String methodName, SQLAggregateOption option) {
         this.methodName = methodName;
         this.option = option;
@@ -57,6 +60,7 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         this.respectNulls = false;
     }
 
+    /** 初始化 SQLAggregateExpr，保存函数或方法名、选项、ignoreNulls 等。 */
     public SQLAggregateExpr(String methodName, SQLAggregateOption option, SQLExpr... arguments) {
         this.methodName = methodName;
         this.option = option;
@@ -71,10 +75,12 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         }
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return orderBy;
     }
 
+    /** 设置 ORDER BY 排序子句，并把传入子节点的父引用指向当前 SQLAggregateExpr，使其能回溯所属语法结构。 */
     public void setOrderBy(SQLOrderBy x) {
         if (x != null) {
             x.setParent(this);
@@ -82,10 +88,12 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         this.orderBy = x;
     }
 
+    /** 取得 LIMIT 结果集范围对应的 SQLExpr 子结构。 */
     public SQLExpr getLimit() {
         return limit;
     }
 
+    /** 设置 LIMIT 结果集范围，并把传入子节点的父引用指向当前 SQLAggregateExpr，使其能回溯所属语法结构。 */
     public void setLimit(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -93,22 +101,27 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         this.limit = x;
     }
 
+    /** 取得选项对应的 SQLAggregateOption 子结构。 */
     public SQLAggregateOption getOption() {
         return this.option;
     }
 
+    /** 把传入的 SQLAggregateOption 直接保存为选项。 */
     public void setOption(SQLAggregateOption option) {
         this.option = option;
     }
 
+    /** 以 option 等于 SQLAggregateOption.DISTINCT 为成立条件。 */
     public boolean isDistinct() {
         return option == SQLAggregateOption.DISTINCT;
     }
 
+    /** 取得 over 对应的 SQLOver 子结构。 */
     public SQLOver getOver() {
         return over;
     }
 
+    /** 设置 over，并把传入子节点的父引用指向当前 SQLAggregateExpr，使其能回溯所属语法结构。 */
     public void setOver(SQLOver x) {
         if (x != null) {
             x.setParent(this);
@@ -116,10 +129,12 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         this.over = x;
     }
 
+    /** 取得 overRef 对应的 SQLName 子结构。 */
     public SQLName getOverRef() {
         return overRef;
     }
 
+    /** 设置 overRef，并把传入子节点的父引用指向当前 SQLAggregateExpr，使其能回溯所属语法结构。 */
     public void setOverRef(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -127,10 +142,12 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         this.overRef = x;
     }
 
+    /** 取得 keep 对应的 SQLKeep 子结构。 */
     public SQLKeep getKeep() {
         return keep;
     }
 
+    /** 设置 keep，并把传入子节点的父引用指向当前 SQLAggregateExpr，使其能回溯所属语法结构。 */
     public void setKeep(SQLKeep keep) {
         if (keep != null) {
             keep.setParent(this);
@@ -138,44 +155,54 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         this.keep = keep;
     }
 
+    /** 读取 SQLAggregateExpr 上保存的 withinGroup 标志。 */
     public boolean isWithinGroup() {
         return withinGroup;
     }
 
+    /** 将 withinGroup 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setWithinGroup(boolean withinGroup) {
         this.withinGroup = withinGroup;
     }
 
     //为了兼容之前的逻辑
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     @Deprecated
     public SQLOrderBy getWithinGroup() {
         return orderBy;
     }
 
+    /** 读取 SQLAggregateExpr 上保存的 ignoreNulls 标志。 */
     public boolean isIgnoreNulls() {
         return this.ignoreNulls;
     }
 
+    /** 读取 SQLAggregateExpr 上保存的 ignoreNulls 标志。 */
     public boolean getIgnoreNulls() {
         return this.ignoreNulls;
     }
 
+    /** 读取 SQLAggregateExpr 上保存的 respectNulls 标志。 */
     public boolean isRespectNulls() {
         return this.respectNulls;
     }
 
+    /** 更新 ignoreNulls，同一字段也在 SQLAggregateExpr 中使用。 */
     public void setIgnoreNulls(boolean ignoreNulls) {
         this.ignoreNulls = ignoreNulls;
     }
 
+    /** 更新 respectNulls，同一字段也在 SQLAggregateExpr 中使用。 */
     public void setRespectNulls(boolean respectNulls) {
         this.respectNulls = respectNulls;
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this);
     }
 
+    /** 将当前 SQLAggregateExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问 ORDER BY 排序子句、LIMIT 结果集范围，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor v) {
         if (v.visit(this)) {
@@ -211,6 +238,7 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         v.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露实参列表、keep、over、ORDER BY 排序子句，供外部统一遍历。 */
     @Override
     public List getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -227,10 +255,12 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         return children;
     }
 
+    /** 取得 filter 对应的 SQLExpr 子结构。 */
     public SQLExpr getFilter() {
         return filter;
     }
 
+    /** 设置 filter，并把传入子节点的父引用指向当前 SQLAggregateExpr，使其能回溯所属语法结构。 */
     public void setFilter(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -239,6 +269,7 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         this.filter = x;
     }
 
+    /** 比较节点时使用选项、keep、filter 等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -274,6 +305,7 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         return ignoreNulls == that.ignoreNulls && respectNulls == that.respectNulls;
     }
 
+    /** 按选项、keep、filter 等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = super.hashCode();
@@ -286,6 +318,7 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         return result;
     }
 
+    /** 构造 SQLAggregateExpr 的副本，arg、keep、over 等使用各自的 clone 复制。 */
     public SQLAggregateExpr clone() {
         SQLAggregateExpr x = new SQLAggregateExpr(methodName);
 
@@ -364,6 +397,7 @@ public class SQLAggregateExpr extends SQLMethodInvokeExpr implements Serializabl
         return null;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点、overRef。 */
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (target == null) {
             return false;

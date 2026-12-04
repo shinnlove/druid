@@ -35,6 +35,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+/** 一套数据源统计，持有连接、语句和结果集的计数器，并用 SQL 文本索引 JdbcSqlStat。SQL 条目表有容量上限，读取快照与新增条目走不同的锁路径。 */
 public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
     private static final Log LOG = LogFactory.getLog(JdbcDataSourceStat.class);
 
@@ -49,6 +50,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
     private int maxSqlSize = 1000;
 
     private ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+    /** 按插入顺序排列的 SQL 统计项，在读写锁保护下访问，条目数受 maxSqlSize 约束。 */
     private final LinkedHashMap<String, JdbcSqlStat> sqlStatMap;
 
     private final AtomicLong skipSqlCount = new AtomicLong();
@@ -84,10 +86,12 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         global = new JdbcDataSourceStat("Global", "Global", dbType);
     }
 
+    /** 读取全局标志，结果来自当前对象的 global 字段。 */
     public static JdbcDataSourceStat getGlobal() {
         return global;
     }
 
+    /** 更新全局标志，后续读取使用当前字段 global。 */
     public static void setGlobal(JdbcDataSourceStat value) {
         global = value;
     }
@@ -95,22 +99,27 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
     public void configFromProperties(Properties properties) {
     }
 
+    /** 读取 resetStatEnable 开关，结果来自当前对象的 resetStatEnable 字段。 */
     public boolean isResetStatEnable() {
         return resetStatEnable;
     }
 
+    /** 更新 resetStatEnable 开关，后续读取使用当前字段 resetStatEnable。 */
     public void setResetStatEnable(boolean resetStatEnable) {
         this.resetStatEnable = resetStatEnable;
     }
 
+    /** 以 name, url, null 委托给同类构造入口，复用其初始化逻辑。 */
     public JdbcDataSourceStat(String name, String url) {
         this(name, url, null);
     }
 
+    /** 以 name, url, dbType, null 委托给同类构造入口，复用其初始化逻辑。 */
     public JdbcDataSourceStat(String name, String url, String dbType) {
         this(name, url, dbType, null);
     }
 
+    /** 初始化 JdbcDataSourceStat，保存名称节点、连接地址、数据库方言。 */
     @SuppressWarnings("serial")
     public JdbcDataSourceStat(String name, String url, String dbType, Properties connectProperties) {
         this.name = name;
@@ -134,6 +143,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         }
 
         sqlStatMap = new LinkedHashMap<String, JdbcSqlStat>(16, 0.75f, false) {
+            /** 通过 skipSqlCount 原子递增共享状态，供并发调用更新同一对象。 */
             protected boolean removeEldestEntry(Map.Entry<String, JdbcSqlStat> eldest) {
                 boolean remove = (size() > maxSqlSize);
 
@@ -149,10 +159,12 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         };
     }
 
+    /** 读取保存在 this.maxSqlSize 的 int 值。 */
     public int getMaxSqlSize() {
         return this.maxSqlSize;
     }
 
+    /** 通过 lock.writeLock() 保护 setMaxSqlSize 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void setMaxSqlSize(int value) {
         if (value == this.maxSqlSize) {
             return;
@@ -179,22 +191,27 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         }
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public String getDbType() {
         return dbType;
     }
 
+    /** 更新数据库方言，后续读取使用当前字段 dbType。 */
     public void setDbType(String dbType) {
         this.dbType = dbType;
     }
 
+    /** 由 skipSqlCount.get 完成返回值计算。 */
     public long getSkipSqlCount() {
         return skipSqlCount.get();
     }
 
+    /** 由 skipSqlCount.getAndSet 完成返回值计算。 */
     public long getSkipSqlCountAndReset() {
         return skipSqlCount.getAndSet(0);
     }
 
+    /** 通过 lock.writeLock() 保护 reset 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void reset() {
         if (!isResetStatEnable()) {
             return;
@@ -231,22 +248,27 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         }
     }
 
+    /** 读取 connectionHoldHistogram 分布直方图，结果来自当前对象的 connectionHoldHistogram 字段。 */
     public Histogram getConnectionHoldHistogram() {
         return connectionHoldHistogram;
     }
 
+    /** 向调用方提供当前对象持有的 JdbcConnectionStat，底层引用保存在 connectionStat。 */
     public JdbcConnectionStat getConnectionStat() {
         return connectionStat;
     }
 
+    /** 向调用方提供当前对象持有的 JdbcResultSetStat，底层引用保存在 resultSetStat。 */
     public JdbcResultSetStat getResultSetStat() {
         return resultSetStat;
     }
 
+    /** 向调用方提供当前对象持有的 JdbcStatementStat，底层引用保存在 statementStat。 */
     public JdbcStatementStat getStatementStat() {
         return statementStat;
     }
 
+    /** 读取连接地址，结果来自当前对象的 url 字段。 */
     @Override
     public String getConnectionUrl() {
         return url;
@@ -268,6 +290,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return data;
     }
 
+    /** 根据运行时类型分别处理 StatFilter，对应分支可在此方法中定位。 */
     public static StatFilter getStatFilter(DataSourceProxy dataSource) {
         for (Filter filter : dataSource.getProxyFilters()) {
             if (filter instanceof StatFilter) {
@@ -278,10 +301,12 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return null;
     }
 
+    /** 按入参在数据源的 SQL 统计条目中查找，返回已经存在的记录。 */
     public JdbcSqlStat getSqlStat(int id) {
         return getSqlStat((long) id);
     }
 
+    /** 按入参在数据源的 SQL 统计条目中查找，返回已经存在的记录。 */
     public JdbcSqlStat getSqlStat(long id) {
         lock.readLock().lock();
         try {
@@ -297,6 +322,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         }
     }
 
+    /** 读取连接集合，结果来自当前对象的 connections 字段。 */
     public final ConcurrentMap<Long, JdbcConnectionStat.Entry> getConnections() {
         return connections;
     }
@@ -317,14 +343,17 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return data;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 读取连接地址，结果来自当前对象的 url 字段。 */
     public String getUrl() {
         return url;
     }
 
+    /** 在读锁保护下复制索引到另一张 Map，读取方可以遍历快照，条目仍指向对应的 JdbcSqlStat。 */
     public Map<String, JdbcSqlStat> getSqlStatMap() {
         Map<String, JdbcSqlStat> map = new LinkedHashMap<String, JdbcSqlStat>(sqlStatMap.size());
         lock.readLock().lock();
@@ -336,6 +365,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return map;
     }
 
+    /** 在锁保护下读取 getSqlStatMapAndReset 所需的状态，退出时释放锁。 */
     public List<JdbcSqlStatValue> getSqlStatMapAndReset() {
         List<JdbcSqlStat> stats = new ArrayList<JdbcSqlStat>(sqlStatMap.size());
         lock.writeLock().lock();
@@ -366,6 +396,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return values;
     }
 
+    /** 在锁保护下读取 getRuningSqlList 所需的状态，退出时释放锁。 */
     public List<JdbcSqlStatValue> getRuningSqlList() {
         List<JdbcSqlStat> stats = new ArrayList<JdbcSqlStat>(sqlStatMap.size());
         lock.readLock().lock();
@@ -390,6 +421,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return values;
     }
 
+    /** 按入参在数据源的 SQL 统计条目中查找，返回已经存在的记录。 */
     public JdbcSqlStat getSqlStat(String sql) {
         lock.readLock().lock();
         try {
@@ -399,7 +431,9 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         }
     }
 
+    /** 在写锁下按 SQL 文本查找，未命中时设置数据库类型与名称并登记条目，使并发访问相同 SQL 的线程共用统计对象。 */
     public JdbcSqlStat createSqlStat(String sql) {
+        // 查找和首次登记在同一把写锁内完成，避免相同统计键并发产生两个计数器。
         lock.writeLock().lock();
         try {
             JdbcSqlStat sqlStat = sqlStatMap.get(sql);
@@ -416,11 +450,13 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         }
     }
 
+    /** 由 this.connections.size 完成返回值计算。 */
     @Override
     public long getConnectionActiveCount() {
         return this.connections.size();
     }
 
+    /** 处理 getConnectionConnectAliveMillis 时通过 getEstablishNano 与关联对象交互。 */
     @Override
     public long getConnectionConnectAliveMillis() {
         long nowNano = System.nanoTime();
@@ -432,6 +468,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return aliveNanoSpan / (1000 * 1000);
     }
 
+    /** 处理 getConnectionConnectAliveMillisMax 时通过 getEstablishNano 与关联对象交互。 */
     public long getConnectionConnectAliveMillisMax() {
         long max = this.getConnectionStat().getAliveNanoMax();
 
@@ -445,6 +482,7 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return max / (1000 * 1000);
     }
 
+    /** 处理 getConnectionConnectAliveMillisMin 时通过 getEstablishNano 与关联对象交互。 */
     public long getConnectionConnectAliveMillisMin() {
         long min = this.getConnectionStat().getAliveNanoMin();
 
@@ -458,46 +496,57 @@ public class JdbcDataSourceStat implements JdbcDataSourceStatMBean {
         return min / (1000 * 1000);
     }
 
+    /** 由 connectionStat.getHistogramRanges 完成返回值计算。 */
     public long[] getConnectionHistogramRanges() {
         return connectionStat.getHistogramRanges();
     }
 
+    /** 由 connectionStat.getHistorgramValues 完成返回值计算。 */
     public long[] getConnectionHistogramValues() {
         return connectionStat.getHistorgramValues();
     }
 
+    /** 由 clobOpenCount.get 完成返回值计算。 */
     public long getClobOpenCount() {
         return clobOpenCount.get();
     }
 
+    /** 由 clobOpenCount.getAndSet 完成返回值计算。 */
     public long getClobOpenCountAndReset() {
         return clobOpenCount.getAndSet(0);
     }
 
+    /** 通过 clobOpenCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementClobOpenCount() {
         clobOpenCount.incrementAndGet();
     }
 
+    /** 由 blobOpenCount.get 完成返回值计算。 */
     public long getBlobOpenCount() {
         return blobOpenCount.get();
     }
 
+    /** 由 blobOpenCount.getAndSet 完成返回值计算。 */
     public long getBlobOpenCountAndReset() {
         return blobOpenCount.getAndSet(0);
     }
 
+    /** 通过 blobOpenCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementBlobOpenCount() {
         blobOpenCount.incrementAndGet();
     }
 
+    /** 由 keepAliveCheckCount.get 完成返回值计算。 */
     public long getKeepAliveCheckCount() {
         return keepAliveCheckCount.get();
     }
 
+    /** 由 keepAliveCheckCount.getAndSet 完成返回值计算。 */
     public long getKeepAliveCheckCountAndReset() {
         return keepAliveCheckCount.getAndSet(0);
     }
 
+    /** 通过 keepAliveCheckCount 原子累加共享状态，供并发调用更新同一对象。 */
     public void addKeepAliveCheckCount(long delta) {
         keepAliveCheckCount.addAndGet(delta);
     }

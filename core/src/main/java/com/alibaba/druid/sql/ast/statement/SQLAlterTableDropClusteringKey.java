@@ -19,17 +19,21 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE DROP CLUSTERING KEY 语法节点，保存 keyName。 */
 public class SQLAlterTableDropClusteringKey extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLName keyName;
 
+    /** 取得 keyName 对应的 SQLName 子结构。 */
     public SQLName getKeyName() {
         return keyName;
     }
 
+    /** 把传入的 SQLName 直接保存为 keyName。 */
     public void setKeyName(SQLName keyName) {
         this.keyName = keyName;
     }
 
+    /** 将当前 SQLAlterTableDropClusteringKey 交给 SQLASTVisitor。访问器要求继续时，依次访问 keyName，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

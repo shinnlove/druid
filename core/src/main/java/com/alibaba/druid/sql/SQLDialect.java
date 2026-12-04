@@ -21,6 +21,7 @@ public class SQLDialect {
     private final Keyword builtInTables;
     private final Keyword builtInDataTypes;
 
+    /** 初始化 SQLDialect，保存数据库方言、关键字表、aliasKeyword 等。 */
     private SQLDialect(
             DbType dbType,
             List<Quote> quotes,
@@ -43,34 +44,42 @@ public class SQLDialect {
     }
 
     public static final int DEFAULT_QUOTE_INT = 0;
+    /** 由 builtInDataTypes.dumpNames 完成当前操作。 */
     public void dumpBuiltInDataTypes(Collection<String> dataTypes) {
         builtInDataTypes.dumpNames(dataTypes);
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 返回 quoteChars 字段，同一属性也由 SQLDialect 访问。 */
     public int getQuoteChars() {
         return quoteChars;
     }
 
+    /** 由 keywords.contains 完成返回值计算。 */
     public boolean isKeyword(String name) {
         return keywords.contains(name);
     }
 
+    /** 由 aliasKeyword.contains 完成返回值计算。 */
     public boolean isAliasKeyword(String name) {
         return aliasKeyword.contains(name);
     }
 
+    /** 由 builtInDataTypes.contains 完成返回值计算。 */
     public boolean isBuiltInDataType(String name) {
         return builtInDataTypes.contains(name);
     }
 
+    /** 由 builtInFunctions.contains 完成返回值计算。 */
     public boolean isBuiltInFunction(String name) {
         return builtInFunctions.contains(name);
     }
 
+    /** 由 builtInTables.contains 完成返回值计算。 */
     public boolean isBuiltInTable(String name) {
         return builtInTables.contains(name);
     }
@@ -82,6 +91,7 @@ public class SQLDialect {
         return DIALECTS.computeIfAbsent(dbType, SQLDialect::create);
     }
 
+    /** 构造 SQLDialect 时会创建 SQLDialect、Keyword。 */
     private static SQLDialect create(DbType dbType) {
         String dir = "META-INF/druid/parser/".concat(dbType.name().toLowerCase());
         Properties props = Utils.loadProperties(dir.concat("/dialect.properties"));
@@ -122,6 +132,7 @@ public class SQLDialect {
         private final long[] hashes;
         private final String[] names;
 
+        /** 初始化 Keyword，保存 hashes、names。 */
         public Keyword(List<String> reservedKeywords) {
             Map<Long, String> map = new TreeMap<>();
             for (String keyword : reservedKeywords) {
@@ -146,11 +157,13 @@ public class SQLDialect {
             return Arrays.binarySearch(hashes, hash) >= 0;
         }
 
+        /** 通过 names.addAll 更新内部集合，本次使用 Arrays.asList(this.names)。 */
         public void dumpNames(Collection<String> names) {
             names.addAll(Arrays.asList(this.names));
         }
     }
 
+    /** 列出 Quote 的取值，包括 SINGLE_QUOTE、DOUBLE_QUOTE、BACK_QUOTE、BRACKETS_QUOTE。 */
     public enum Quote {
         SINGLE_QUOTE('\''),
         DOUBLE_QUOTE('"'),
@@ -158,6 +171,7 @@ public class SQLDialect {
         BRACKETS_QUOTE('[');
         public final int mask;
         public final char sign;
+        /** 初始化 Quote，保存 sign。 */
         private Quote(char sign) {
             this.mask = 1 << ordinal();
             this.sign = sign;

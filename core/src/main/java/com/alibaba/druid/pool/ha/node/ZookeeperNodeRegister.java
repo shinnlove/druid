@@ -30,6 +30,8 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 在多数据源选择流程中提供 ZookeeperNodeRegister。它维护 lock、zkConnectString、path 等。
+ *
  * A register which is used to register a node to an ephemeral node.
  *
  * @author DigitalSonic
@@ -60,6 +62,8 @@ public class ZookeeperNodeRegister {
     }
 
     /**
+     * 通过 lock 保护 register 中共享状态的访问，锁的释放与临界区成对出现。
+     *
      * Register a Node which has a Properties as the payload.
      * <pre>
      * CAUTION: only one node can be registered,
@@ -92,6 +96,8 @@ public class ZookeeperNodeRegister {
     }
 
     /**
+     * 本类 destroy 会调用此方法，处理其中的 deregister 步骤。
+     *
      * Close the current GroupMember.
      */
     public void deregister() {
@@ -122,6 +128,7 @@ public class ZookeeperNodeRegister {
         }
     }
 
+    /** 本方法向 register 等本类调用点返回 String。 */
     private String getPropertiesString(List<ZookeeperNodeInfo> payload) {
         Properties properties = new Properties();
         for (ZookeeperNodeInfo n : payload) {
@@ -157,22 +164,27 @@ public class ZookeeperNodeRegister {
         }
     }
 
+    /** 向调用方提供当前对象持有的 CuratorFramework，底层引用保存在 client。 */
     public CuratorFramework getClient() {
         return client;
     }
 
+    /** 读取 ZookeeperNodeRegister 保存的 zkConnectString 字符串。 */
     public String getZkConnectString() {
         return zkConnectString;
     }
 
+    /** 将 zkConnectString 文本写入当前 ZookeeperNodeRegister 实例。 */
     public void setZkConnectString(String zkConnectString) {
         this.zkConnectString = zkConnectString;
     }
 
+    /** 读取 ZookeeperNodeRegister 保存的 path 字符串。 */
     public String getPath() {
         return path;
     }
 
+    /** 将 path 文本写入当前 ZookeeperNodeRegister 实例。 */
     public void setPath(String path) {
         this.path = path;
     }

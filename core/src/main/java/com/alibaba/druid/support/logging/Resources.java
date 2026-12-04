@@ -25,6 +25,8 @@ public final class Resources extends Object {
     }
 
     /**
+     * 向调用方提供当前对象持有的 ClassLoader，底层引用保存在 defaultClassLoader。
+     *
      * Returns the default classloader (may be null).
      *
      * @return The default classloader
@@ -62,6 +64,7 @@ public final class Resources extends Object {
         return clazz;
     }
 
+    /** 本方法向 classForName 等本类调用点返回 ClassLoader。 */
     private static ClassLoader getClassLoader() {
         if (defaultClassLoader != null) {
             return defaultClassLoader;

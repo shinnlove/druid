@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 IN LIST 表达式节点，保存否定标志、表达式、targetList 列表等。 */
 public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, Serializable {
     private static final long serialVersionUID = 1L;
     private boolean not;
@@ -49,11 +50,13 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         }
     }
 
+    /** 初始化 SQLInListExpr，保存否定标志。 */
     public SQLInListExpr(SQLExpr expr, boolean not) {
         this.setExpr(expr);
         this.not = not;
     }
 
+    /** 构造 SQLInListExpr 的副本，表达式使用各自的 clone 复制。 */
     public SQLInListExpr clone() {
         SQLInListExpr x = new SQLInListExpr();
         x.not = not;
@@ -68,18 +71,22 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         return x;
     }
 
+    /** 读取否定标志，结果来自当前对象的 not 字段。 */
     public boolean isNot() {
         return this.not;
     }
 
+    /** 更新否定标志，后续读取使用当前字段 not。 */
     public void setNot(boolean not) {
         this.not = not;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLInListExpr，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -88,16 +95,19 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         this.expr = expr;
     }
 
+    /** 追加目标节点，并把传入子节点的父引用指向当前 SQLInListExpr，使其能回溯所属语法结构。 */
     public void addTarget(SQLExpr x) {
         x.setParent(this);
         targetList.add(x);
     }
 
+    /** 追加目标节点，并把传入子节点的父引用指向当前 SQLInListExpr，使其能回溯所属语法结构。 */
     public void addTarget(int index, SQLExpr x) {
         x.setParent(this);
         targetList.add(index, x);
     }
 
+    /** 返回对象持有的 targetList 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getTargetList() {
         return this.targetList;
     }
@@ -122,10 +132,12 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         return true;
     }
 
+    /** 更新 targetList 列表，后续读取使用当前字段 targetList。 */
     public void setTargetList(List<SQLExpr> targetList) {
         this.targetList = targetList;
     }
 
+    /** 将当前 SQLInListExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (expr != null) {
@@ -144,6 +156,7 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表达式、targetList 列表，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
         if (this.expr != null) {
@@ -153,6 +166,7 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         return children;
     }
 
+    /** 按表达式、targetList 列表组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -163,6 +177,7 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         return result;
     }
 
+    /** 比较节点时使用表达式、否定标志、targetList 列表。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -199,6 +214,7 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         return SQLBooleanExpr.DATA_TYPE;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式、父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {
@@ -221,10 +237,12 @@ public final class SQLInListExpr extends SQLExprImpl implements SQLReplaceable, 
         return false;
     }
 
+    /** 取得提示元素对应的 SQLCommentHint 子结构。 */
     public SQLCommentHint getHint() {
         return hint;
     }
 
+    /** 把传入的 SQLCommentHint 直接保存为提示元素。 */
     public void setHint(SQLCommentHint hint) {
         this.hint = hint;
     }

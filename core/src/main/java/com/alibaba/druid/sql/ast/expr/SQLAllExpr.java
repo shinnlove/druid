@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 ALL 表达式节点，保存子查询。 */
 public final class SQLAllExpr extends SQLExprImpl {
     public SQLSelect subQuery;
 
@@ -33,6 +34,7 @@ public final class SQLAllExpr extends SQLExprImpl {
         setSubQuery(select);
     }
 
+    /** 构造 SQLAllExpr 的副本，子查询使用各自的 clone 复制。 */
     public SQLAllExpr clone() {
         SQLAllExpr x = new SQLAllExpr();
         if (subQuery != null) {
@@ -41,10 +43,12 @@ public final class SQLAllExpr extends SQLExprImpl {
         return x;
     }
 
+    /** 取得子查询对应的 SQLSelect 子结构。 */
     public SQLSelect getSubQuery() {
         return this.subQuery;
     }
 
+    /** 设置子查询，并把传入子节点的父引用指向当前 SQLAllExpr，使其能回溯所属语法结构。 */
     public void setSubQuery(SQLSelect subQuery) {
         if (subQuery != null) {
             subQuery.setParent(this);
@@ -52,6 +56,7 @@ public final class SQLAllExpr extends SQLExprImpl {
         this.subQuery = subQuery;
     }
 
+    /** 将当前 SQLAllExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -63,10 +68,12 @@ public final class SQLAllExpr extends SQLExprImpl {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露子查询，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.subQuery);
     }
 
+    /** 按子查询组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -75,6 +82,7 @@ public final class SQLAllExpr extends SQLExprImpl {
         return result;
     }
 
+    /** 比较节点时使用子查询。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

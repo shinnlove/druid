@@ -18,6 +18,7 @@ package com.alibaba.druid.pool;
 import java.util.Date;
 import java.util.List;
 
+/** 暴露 DruidAbstractDataSource 的 JMX 管理契约。可从 getLoginTimeout、getDbType、getName 等查到具体可读属性或管理操作。 */
 public interface DruidAbstractDataSourceMBean {
     int getLoginTimeout();
 

@@ -16,6 +16,7 @@ import java.util.Properties;
 import java.util.StringTokenizer;
 import java.util.logging.Logger;
 
+/** 向原连接池 API 的调用方提供 ProxoolDataSource 兼容入口。配置或状态保存在 druid、delegateProperties。 */
 public class ProxoolDataSource implements DataSource, ObjectFactory {
     private DruidDataSource druid = new DruidDataSource();
 
@@ -28,34 +29,42 @@ public class ProxoolDataSource implements DataSource, ObjectFactory {
         druid.setName(alias);
     }
 
+    /** 由 druid.getLogWriter 完成返回值计算。 */
     public PrintWriter getLogWriter() throws SQLException {
         return druid.getLogWriter();
     }
 
+    /** 由 druid.setLogWriter 完成当前操作。 */
     public void setLogWriter(PrintWriter out) throws SQLException {
         druid.setLogWriter(out);
     }
 
+    /** 由 druid.getLoginTimeout 完成返回值计算。 */
     public int getLoginTimeout() throws SQLException {
         return druid.getLoginTimeout();
     }
 
+    /** 由 druid.setLoginTimeout 完成当前操作。 */
     public void setLoginTimeout(int seconds) throws SQLException {
         druid.setLoginTimeout(seconds);
     }
 
+    /** 由 druid.getParentLogger 完成返回值计算。 */
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
         return druid.getParentLogger();
     }
 
+    /** 由 druid.unwrap 完成返回值计算。 */
     public <T> T unwrap(Class<T> iface) throws SQLException {
         return druid.unwrap(iface);
     }
 
+    /** 由 druid.isWrapperFor 完成返回值计算。 */
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         return druid.isWrapperFor(iface);
     }
 
+    /** 按 Reference 等对象类型分派，相关处理可继续读 populatePropertiesFromReference。 */
     @SuppressWarnings("rawtypes")
     public Object getObjectInstance(Object refObject,
                                     Name name,
@@ -69,38 +78,47 @@ public class ProxoolDataSource implements DataSource, ObjectFactory {
         return this;
     }
 
+    /** 由 druid.getConnection 完成返回值计算。 */
     public Connection getConnection() throws SQLException {
         return druid.getConnection();
     }
 
+    /** 由 druid.getConnection 完成返回值计算。 */
     public Connection getConnection(String username, String password) throws SQLException {
         return druid.getConnection(username, password);
     }
 
+    /** 由 druid.getName 完成返回值计算。 */
     public String getAlias() {
         return druid.getName();
     }
 
+    /** 由 druid.setName 完成当前操作。 */
     public void setAlias(String alias) {
         druid.setName(alias);
     }
 
+    /** 由 druid.getUrl 完成返回值计算。 */
     public String getDriverUrl() {
         return druid.getUrl();
     }
 
+    /** 由 druid.setUrl 完成当前操作。 */
     public void setDriverUrl(String url) {
         druid.setUrl(url);
     }
 
+    /** 由 druid.getDriverClassName 完成返回值计算。 */
     public String getDriver() {
         return druid.getDriverClassName();
     }
 
+    /** 由 druid.setDriverClassName 完成当前操作。 */
     public void setDriver(String driver) {
         druid.setDriverClassName(driver);
     }
 
+    /** 返回 Long.MAX_VALUE 这一固定标识。 */
     public long getMaximumConnectionLifetime() {
         return Long.MAX_VALUE;
     }
@@ -118,26 +136,32 @@ public class ProxoolDataSource implements DataSource, ObjectFactory {
     public void setPrototypeCount(int prototypeCount) {
     }
 
+    /** 由 druid.getMinIdle 完成返回值计算。 */
     public int getMinimumConnectionCount() {
         return druid.getMinIdle();
     }
 
+    /** 由 druid.setMinIdle 完成当前操作。 */
     public void setMinimumConnectionCount(int minimumConnectionCount) {
         druid.setMinIdle(minimumConnectionCount);
     }
 
+    /** 由 druid.getMaxActive 完成返回值计算。 */
     public int getMaximumConnectionCount() {
         return druid.getMaxActive();
     }
 
+    /** 由 druid.setMaxActive 完成当前操作。 */
     public void setMaximumConnectionCount(int maximumConnectionCount) {
         druid.setMaxActive(maximumConnectionCount);
     }
 
+    /** 由 druid.getTimeBetweenEvictionRunsMillis 完成返回值计算。 */
     public long getHouseKeepingSleepTime() {
         return druid.getTimeBetweenEvictionRunsMillis();
     }
 
+    /** 由 druid.setTimeBetweenEvictionRunsMillis 完成当前操作。 */
     public void setHouseKeepingSleepTime(int houseKeepingSleepTime) {
         druid.setTimeBetweenEvictionRunsMillis(houseKeepingSleepTime);
     }
@@ -163,10 +187,12 @@ public class ProxoolDataSource implements DataSource, ObjectFactory {
     public void setOverloadWithoutRefusalLifetime(int overloadWithoutRefusalLifetime) {
     }
 
+    /** 由 druid.getRemoveAbandonedTimeoutMillis 完成返回值计算。 */
     public long getMaximumActiveTime() {
         return druid.getRemoveAbandonedTimeoutMillis();
     }
 
+    /** 由 druid.setRemoveAbandonedTimeoutMillis 完成当前操作。 */
     public void setMaximumActiveTime(long maximumActiveTime) {
         druid.setRemoveAbandonedTimeoutMillis(maximumActiveTime);
     }
@@ -216,26 +242,32 @@ public class ProxoolDataSource implements DataSource, ObjectFactory {
     public void setFatalSqlExceptionWrapperClass(String fatalSqlExceptionWrapperClass) {
     }
 
+    /** 由 druid.getValidationQuery 完成返回值计算。 */
     public String getHouseKeepingTestSql() {
         return druid.getValidationQuery();
     }
 
+    /** 由 druid.setValidationQuery 完成当前操作。 */
     public void setHouseKeepingTestSql(String houseKeepingTestSql) {
         druid.setValidationQuery(houseKeepingTestSql);
     }
 
+    /** 由 druid.getUsername 完成返回值计算。 */
     public String getUser() {
         return druid.getUsername();
     }
 
+    /** 由 druid.setUsername 完成当前操作。 */
     public void setUser(String user) {
         druid.setUsername(user);
     }
 
+    /** 由 druid.getPassword 完成返回值计算。 */
     public String getPassword() {
         return druid.getPassword();
     }
 
+    /** 由 druid.setPassword 完成当前操作。 */
     public void setPassword(String password) {
         druid.setPassword(password);
     }
@@ -256,22 +288,27 @@ public class ProxoolDataSource implements DataSource, ObjectFactory {
     public void setJmxAgentId(String jmxAgentId) {
     }
 
+    /** 由 druid.isTestOnBorrow 完成返回值计算。 */
     public boolean isTestBeforeUse() {
         return druid.isTestOnBorrow();
     }
 
+    /** 由 druid.setTestOnBorrow 完成当前操作。 */
     public void setTestBeforeUse(boolean testBeforeUse) {
         druid.setTestOnBorrow(testBeforeUse);
     }
 
+    /** 由 druid.isTestOnReturn 完成返回值计算。 */
     public boolean isTestAfterUse() {
         return druid.isTestOnReturn();
     }
 
+    /** 由 druid.setTestOnReturn 完成当前操作。 */
     public void setTestAfterUse(boolean testAfterUse) {
         druid.setTestOnReturn(testAfterUse);
     }
 
+    /** 本类 getObjectInstance 会调用此方法，处理其中的 populatePropertiesFromReference 步骤。 */
     private void populatePropertiesFromReference(Reference reference) {
         RefAddr property = reference.get(ProxoolConstants.ALIAS_PROPERTY);
         if (property != null) {

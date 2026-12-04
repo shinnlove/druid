@@ -27,6 +27,7 @@ public class Log4j2Filter extends LogFilter implements Log4j2FilterMBean {
     private Logger statementLogger = LogManager.getLogger(statementLoggerName);
     private Logger resultSetLogger = LogManager.getLogger(resultSetLoggerName);
 
+    /** 返回 dataSourceLoggerName 字段，同一属性也由 setDataSourceLogger 访问。 */
     @Override
     public String getDataSourceLoggerName() {
         return dataSourceLoggerName;
@@ -43,6 +44,7 @@ public class Log4j2Filter extends LogFilter implements Log4j2FilterMBean {
         this.dataSourceLoggerName = dataSourceLogger.getName();
     }
 
+    /** 返回 connectionLoggerName 字段，同一属性也由 setConnectionLogger 访问。 */
     @Override
     public String getConnectionLoggerName() {
         return connectionLoggerName;
@@ -59,6 +61,7 @@ public class Log4j2Filter extends LogFilter implements Log4j2FilterMBean {
         this.connectionLoggerName = connectionLogger.getName();
     }
 
+    /** 返回 statementLoggerName 字段，同一属性也由 setStatementLogger 访问。 */
     @Override
     public String getStatementLoggerName() {
         return statementLoggerName;
@@ -75,6 +78,7 @@ public class Log4j2Filter extends LogFilter implements Log4j2FilterMBean {
         this.statementLoggerName = statementLogger.getName();
     }
 
+    /** 返回 resultSetLoggerName 字段，同一属性也由 setResultSetLogger 访问。 */
     @Override
     public String getResultSetLoggerName() {
         return resultSetLoggerName;
@@ -91,61 +95,73 @@ public class Log4j2Filter extends LogFilter implements Log4j2FilterMBean {
         this.resultSetLoggerName = resultSetLogger.getName();
     }
 
+    /** 由 connectionLogger.isErrorEnabled 完成返回值计算。 */
     @Override
     public boolean isConnectionLogErrorEnabled() {
         return connectionLogger.isErrorEnabled() && super.isConnectionLogErrorEnabled();
     }
 
+    /** 由 dataSourceLogger.isDebugEnabled 完成返回值计算。 */
     @Override
     public boolean isDataSourceLogEnabled() {
         return dataSourceLogger.isDebugEnabled() && super.isDataSourceLogEnabled();
     }
 
+    /** 由 connectionLogger.isDebugEnabled 完成返回值计算。 */
     @Override
     public boolean isConnectionLogEnabled() {
         return connectionLogger.isDebugEnabled() && super.isConnectionLogEnabled();
     }
 
+    /** 由 statementLogger.isDebugEnabled 完成返回值计算。 */
     @Override
     public boolean isStatementLogEnabled() {
         return statementLogger.isDebugEnabled() && super.isStatementLogEnabled();
     }
 
+    /** 由 resultSetLogger.isDebugEnabled 完成返回值计算。 */
     @Override
     public boolean isResultSetLogEnabled() {
         return resultSetLogger.isDebugEnabled() && super.isResultSetLogEnabled();
     }
 
+    /** 由 resultSetLogger.isErrorEnabled 完成返回值计算。 */
     @Override
     public boolean isResultSetLogErrorEnabled() {
         return resultSetLogger.isErrorEnabled() && super.isResultSetLogErrorEnabled();
     }
 
+    /** 由 statementLogger.isErrorEnabled 完成返回值计算。 */
     @Override
     public boolean isStatementLogErrorEnabled() {
         return statementLogger.isErrorEnabled() && super.isStatementLogErrorEnabled();
     }
 
+    /** 由 connectionLogger.debug 完成当前操作。 */
     @Override
     protected void connectionLog(String message) {
         connectionLogger.debug(message);
     }
 
+    /** 由 statementLogger.debug 完成当前操作。 */
     @Override
     protected void statementLog(String message) {
         statementLogger.debug(message);
     }
 
+    /** 由 resultSetLogger.debug 完成当前操作。 */
     @Override
     protected void resultSetLog(String message) {
         resultSetLogger.debug(message);
     }
 
+    /** 由 resultSetLogger.error 完成当前操作。 */
     @Override
     protected void resultSetLogError(String message, Throwable error) {
         resultSetLogger.error(message, error);
     }
 
+    /** 由 statementLogger.error 完成当前操作。 */
     @Override
     protected void statementLogError(String message, Throwable error) {
         statementLogger.error(message, error);

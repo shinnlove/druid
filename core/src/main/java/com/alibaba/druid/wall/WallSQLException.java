@@ -17,13 +17,16 @@ package com.alibaba.druid.wall;
 
 import java.sql.SQLException;
 
+/** 用 WallSQLException 区分此类失败，调用方可按该类型处理异常。继承 SQLException。 */
 public class WallSQLException extends SQLException {
     private static final long serialVersionUID = 1L;
 
+    /** 通过父类构造入口传递 reason, cause。 */
     public WallSQLException(String reason, Throwable cause) {
         super(reason, cause);
     }
 
+    /** 通过父类构造入口传递 reason。 */
     public WallSQLException(String reason) {
         super(reason);
     }

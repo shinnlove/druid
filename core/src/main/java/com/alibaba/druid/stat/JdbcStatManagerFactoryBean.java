@@ -18,11 +18,13 @@ package com.alibaba.druid.stat;
 import org.springframework.beans.factory.FactoryBean;
 
 public class JdbcStatManagerFactoryBean implements FactoryBean {
+    /** 由 JdbcStatManager.getInstance 完成返回值计算。 */
     @Override
     public Object getObject() throws Exception {
         return JdbcStatManager.getInstance();
     }
 
+    /** 读取保存在 JdbcStatManager.class 的 Class&lt;?&gt; 值。 */
     @Override
     public Class<?> getObjectType() {
         return JdbcStatManager.class;

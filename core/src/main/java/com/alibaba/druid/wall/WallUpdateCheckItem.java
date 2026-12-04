@@ -28,6 +28,7 @@ public class WallUpdateCheckItem {
     public final SQLExpr value;
     public final List<SQLExpr> filterValues;
 
+    /** 初始化 WallUpdateCheckItem，保存表名、列名、值等。 */
     public WallUpdateCheckItem(String tableName, String columnName, SQLExpr value, List<SQLExpr> filterValues) {
         this.tableName = tableName;
         this.columnName = columnName;

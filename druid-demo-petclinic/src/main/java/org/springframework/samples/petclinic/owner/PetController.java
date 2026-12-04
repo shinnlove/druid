@@ -26,6 +26,8 @@ import javax.validation.Valid;
 import java.util.Collection;
 
 /**
+ * 示例应用的 Web 控制器，处理 /owners/{ownerId}、/pets/new、/pets/{petId}/edit 等请求。
+ *
  * @author Juergen Hoeller
  * @author Ken Krebs
  * @author Arjen Poutsma
@@ -38,15 +40,18 @@ class PetController {
 
 	private final OwnerRepository owners;
 
+	/** 初始化 PetController，保存 owners。 */
 	public PetController(OwnerRepository owners) {
 		this.owners = owners;
 	}
 
+	/** 由 this.owners.findPetTypes 完成返回值计算。 */
 	@ModelAttribute("types")
 	public Collection<PetType> populatePetTypes() {
 		return this.owners.findPetTypes();
 	}
 
+	/** 由 this.owners.findById 完成返回值计算。 */
 	@ModelAttribute("owner")
 	public Owner findOwner(@PathVariable("ownerId") int ownerId) {
 		return this.owners.findById(ownerId);
@@ -58,11 +63,13 @@ class PetController {
 		return petId == null ? new Pet() : this.owners.findById(ownerId).getPet(petId);
 	}
 
+	/** 由 dataBinder.setDisallowedFields 完成当前操作。 */
 	@InitBinder("owner")
 	public void initOwnerBinder(WebDataBinder dataBinder) {
 		dataBinder.setDisallowedFields("id");
 	}
 
+	/** 由 dataBinder.setValidator 完成当前操作。 */
 	@InitBinder("pet")
 	public void initPetBinder(WebDataBinder dataBinder) {
 		dataBinder.setValidator(new PetValidator());

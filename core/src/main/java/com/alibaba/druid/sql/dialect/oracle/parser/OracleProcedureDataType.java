@@ -28,18 +28,22 @@ public class OracleProcedureDataType extends SQLDataTypeImpl {
 
     private SQLStatement block;
 
+    /** 读取 OracleProcedureDataType 上保存的 isStatic 标志。 */
     public boolean isStatic() {
         return isStatic;
     }
 
+    /** 将 isStatic 标志写入当前 OracleProcedureDataType 实例。 */
     public void setStatic(boolean aStatic) {
         isStatic = aStatic;
     }
 
+    /** 返回对象持有的 parameters 集合，调用方取得的是同一个容器引用。 */
     public List<SQLParameter> getParameters() {
         return parameters;
     }
 
+    /** 构造 OracleProcedureDataType 的副本，参数使用各自的 clone 复制。 */
     public OracleProcedureDataType clone() {
         OracleProcedureDataType x = new OracleProcedureDataType();
         cloneTo(x);
@@ -54,10 +58,12 @@ public class OracleProcedureDataType extends SQLDataTypeImpl {
         return x;
     }
 
+    /** 向调用方提供当前对象持有的 SQLStatement，底层引用保存在 block。 */
     public SQLStatement getBlock() {
         return block;
     }
 
+    /** 设置 block，并把传入子节点的父引用指向当前 OracleProcedureDataType，使其能回溯所属语法结构。 */
     public void setBlock(SQLStatement block) {
         if (block != null) {
             block.setParent(this);

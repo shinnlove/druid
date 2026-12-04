@@ -28,6 +28,7 @@ import com.alibaba.druid.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 EXPR 表达式节点，保存表达式、分区清单、sampling 等。 */
 public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplaceable {
     protected SQLExpr expr;
     protected List<SQLName> partitions;
@@ -40,10 +41,12 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
     public SQLExprTableSource() {
     }
 
+    /** 以 SQLUtils.toSQLExpr(tableName), null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLExprTableSource(String tableName) {
         this(SQLUtils.toSQLExpr(tableName), null);
     }
 
+    /** 以 expr, null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLExprTableSource(SQLExpr expr) {
         this(expr, null);
     }
@@ -53,10 +56,12 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         this.setAlias(alias);
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLExprTableSource，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -64,22 +69,27 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         this.expr = x;
     }
 
+    /** 复用同名重载，实际传入 new SQLIdentifierExpr(name)。 */
     public void setExpr(String name) {
         this.setExpr(new SQLIdentifierExpr(name));
     }
 
+    /** 读取 SQLExprTableSource 上保存的 lateral 标志。 */
     public boolean isLateral() {
         return lateral;
     }
 
+    /** 将 lateral 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setLateral(boolean lateral) {
         this.lateral = lateral;
     }
 
+    /** 取得 sampling 对应的 SQLTableSampling 子结构。 */
     public SQLTableSampling getSampling() {
         return sampling;
     }
 
+    /** 设置 sampling，并把传入子节点的父引用指向当前 SQLExprTableSource，使其能回溯所属语法结构。 */
     public void setSampling(SQLTableSampling x) {
         if (x != null) {
             x.setParent(this);
@@ -87,6 +97,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         this.sampling = x;
     }
 
+    /** 根据 SQLName 等节点类型提取名称。 */
     public SQLName getName() {
         if (expr instanceof SQLName) {
             return (SQLName) expr;
@@ -102,6 +113,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return tableName;
     }
 
+    /** 根据 SQLIdentifierExpr、SQLPropertyExpr 等节点类型提取名称。 */
     public String getTableName() {
         if (expr == null) {
             return null;
@@ -118,6 +130,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr、SQLIdentifierExpr、SQLAllColumnExpr，对应分支可在此方法中定位。 */
     public String getSchema() {
         if (expr == null) {
             return null;
@@ -143,6 +156,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr、SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public String getCatalog() {
         if (expr instanceof SQLPropertyExpr) {
             SQLExpr owner = ((SQLPropertyExpr) expr).getOwner();
@@ -160,6 +174,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr、SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public boolean setCatalog(String catalog) {
         if (expr instanceof SQLPropertyExpr) {
             SQLPropertyExpr propertyExpr = (SQLPropertyExpr) expr;
@@ -207,6 +222,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         setCatalog(catalog);
     }
 
+    /** 按 SQLPropertyExpr 等对象类型分派，相关处理可继续读 setExpr。 */
     public void setSchema(String schema) {
         if (expr instanceof SQLPropertyExpr) {
             SQLPropertyExpr propertyExpr = (SQLPropertyExpr) expr;
@@ -225,6 +241,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         }
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr，对应分支可在此方法中定位。 */
     public void setSimpleName(String name) {
         if (StringUtils.isEmpty(name)) {
             throw new IllegalArgumentException("schema is empty.");
@@ -253,6 +270,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return this.partitions.size();
     }
 
+    /** 追加分区定义，并把传入子节点的父引用指向当前 SQLExprTableSource，使其能回溯所属语法结构。 */
     public void addPartition(SQLName partition) {
         if (partition != null) {
             partition.setParent(this);
@@ -264,6 +282,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         this.partitions.add(partition);
     }
 
+    /** 将当前 SQLExprTableSource 交给 SQLASTVisitor。访问器要求继续时，依次访问表达式、sampling、分区清单、列清单，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -276,6 +295,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         visitor.endVisit(this);
     }
 
+    /** 按 SQLName 等对象类型分派，相关处理可继续读 getAlias。 */
     public String computeAlias() {
         String alias = this.getAlias();
 
@@ -288,12 +308,14 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return SQLUtils.normalize(alias);
     }
 
+    /** 新建 SQLExprTableSource，交给 cloneTo 复制节点内容后返回。 */
     public SQLExprTableSource clone() {
         SQLExprTableSource x = new SQLExprTableSource();
         cloneTo(x);
         return x;
     }
 
+    /** 将当前节点内容复制到目标对象，表达式、p、列节点使用各自的 clone 复制。 */
     public void cloneTo(SQLExprTableSource x) {
         x.alias = alias;
         x.lateral = lateral;
@@ -337,14 +359,17 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return columns;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getColumnsDirect() {
         return columns;
     }
 
+    /** 取得 schemaObject 的 SchemaObject 表示，供解析后的节点读取使用。 */
     public SchemaObject getSchemaObject() {
         return schemaObject;
     }
 
+    /** 用传入的 SchemaObject 替换当前 SchemaObject 属性引用。 */
     public void setSchemaObject(SchemaObject schemaObject) {
         this.schemaObject = schemaObject;
     }
@@ -355,6 +380,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return containsAlias(hashCode64);
     }
 
+    /** 按 SQLPropertyExpr、SQLName 等对象类型分派，相关处理可继续读 aliasHashCode64。 */
     public boolean containsAlias(long aliasHash) {
         if (this.aliasHashCode64() == aliasHash) {
             return true;
@@ -384,6 +410,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return findColumn(hash);
     }
 
+    /** 按 SQLColumnDefinition 等对象类型分派，相关处理可继续读 resolveColum。 */
     public SQLColumnDefinition findColumn(long columnNameHash) {
         SQLObject object = resolveColum(columnNameHash);
         if (object instanceof SQLColumnDefinition) {
@@ -392,6 +419,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLCreateTableStatement、SQLIdentifierExpr、SQLWithSubqueryClause，对应分支可在此方法中定位。 */
     public SQLObject resolveColumn(long columnNameHash) {
         if (schemaObject != null) {
             SQLStatement stmt = schemaObject.getStatement();
@@ -439,6 +467,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return findTableSourceWithColumn(hash, columnName, 0);
     }
 
+    /** 根据运行时类型分别处理 SQLCreateTableStatement、SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public SQLTableSource findTableSourceWithColumn(long columnName_hash, String name, int option) {
         if (schemaObject != null) {
             SQLStatement stmt = schemaObject.getStatement();
@@ -460,6 +489,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return null;
     }
 
+    /** 按 SQLName、SQLPropertyExpr 等对象类型分派，相关处理可继续读 aliasHashCode64。 */
     public SQLTableSource findTableSource(long alias_hash) {
         if (alias_hash == 0) {
             return null;
@@ -486,6 +516,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return null;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式、父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (expr == this.expr) {
@@ -506,6 +537,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     public long aliasHashCode64() {
         if (alias != null) {
             if (aliasHashCode64 == 0) {
@@ -521,6 +553,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return 0;
     }
 
+    /** 比较节点时使用表达式、分区清单、sampling 等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -550,6 +583,7 @@ public class SQLExprTableSource extends SQLTableSourceImpl implements SQLReplace
         return columns != null ? columns.equals(that.columns) : that.columns == null;
     }
 
+    /** 按表达式、分区清单、sampling 等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = super.hashCode();

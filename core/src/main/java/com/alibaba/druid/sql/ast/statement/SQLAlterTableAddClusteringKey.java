@@ -22,6 +22,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE ADD CLUSTERING KEY 语法节点，保存名称节点、列清单。 */
 public class SQLAlterTableAddClusteringKey extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLName name;
     private final List<SQLName> columns = new ArrayList<SQLName>();
@@ -29,6 +30,7 @@ public class SQLAlterTableAddClusteringKey extends SQLObjectImpl implements SQLA
     public SQLAlterTableAddClusteringKey() {
     }
 
+    /** 将当前 SQLAlterTableAddClusteringKey 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -42,14 +44,17 @@ public class SQLAlterTableAddClusteringKey extends SQLObjectImpl implements SQLA
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 把传入的 SQLName 直接保存为名称节点。 */
     public void setName(SQLName name) {
         this.name = name;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getColumns() {
         return columns;
     }

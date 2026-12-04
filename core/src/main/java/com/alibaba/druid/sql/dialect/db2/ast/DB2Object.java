@@ -19,9 +19,11 @@ import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.dialect.db2.visitor.DB2ASTVisitor;
 import com.alibaba.druid.util.FnvHash;
 
+/** db2 方言语法树中的 DB2Object 契约，调用方可通过 accept0 操作相应节点。 */
 public interface DB2Object extends SQLObject {
     void accept0(DB2ASTVisitor visitor);
 
+    /** db2 方言语法树中的 Constants 契约，用作语法节点的类型标记。 */
     interface Constants {
         long CURRENT_DATE = FnvHash.fnv1a_64_lower("CURRENT DATE");
         long CURRENT_DATE2 = FnvHash.fnv1a_64_lower("CURRENT_DATE");

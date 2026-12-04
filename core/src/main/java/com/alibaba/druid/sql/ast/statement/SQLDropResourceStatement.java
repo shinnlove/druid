@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 DROP RESOURCE 语句节点，保存名称节点、IF EXISTS 标志。 */
 public class SQLDropResourceStatement extends SQLStatementImpl implements SQLDropStatement {
     private SQLName name;
     private boolean ifExists;
@@ -31,10 +32,12 @@ public class SQLDropResourceStatement extends SQLStatementImpl implements SQLDro
     public SQLDropResourceStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLDropResourceStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLDropResourceStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -43,10 +46,12 @@ public class SQLDropResourceStatement extends SQLStatementImpl implements SQLDro
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLDropResourceStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -54,14 +59,17 @@ public class SQLDropResourceStatement extends SQLStatementImpl implements SQLDro
         this.name = x;
     }
 
+    /** 读取 IF EXISTS 标志，结果来自当前对象的 ifExists 字段。 */
     public boolean isIfExists() {
         return ifExists;
     }
 
+    /** 更新 IF EXISTS 标志，后续读取使用当前字段 ifExists。 */
     public void setIfExists(boolean ifExists) {
         this.ifExists = ifExists;
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();

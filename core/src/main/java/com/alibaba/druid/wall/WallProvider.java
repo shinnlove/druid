@@ -40,6 +40,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static com.alibaba.druid.util.JdbcSqlStatUtils.get;
 
+/** 组织方言解析、规则访问和检查结果缓存，向 WallFilter 提供 SQL 检查结果以及表、函数等维度的统计。 */
 public abstract class WallProvider {
     private String name;
 
@@ -92,27 +93,33 @@ public abstract class WallProvider {
     protected final AtomicLong violationCount = new AtomicLong();
     protected final AtomicLong violationEffectRowCount = new AtomicLong();
 
+    /** 初始化 WallProvider，保存配置对象。 */
     public WallProvider(WallConfig config) {
         this.config = config;
     }
 
+    /** 以 config, DbType.of(dbType) 委托给同类构造入口，复用其初始化逻辑。 */
     public WallProvider(WallConfig config, String dbType) {
         this(config, DbType.of(dbType));
     }
 
+    /** 初始化 WallProvider，保存配置对象、数据库方言。 */
     public WallProvider(WallConfig config, DbType dbType) {
         this.config = config;
         this.dbType = dbType;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 更新名称节点，后续读取使用当前字段 name。 */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** 返回对象持有的 attributes 映射，调用方取得的是同一个容器引用。 */
     public Map<String, Object> getAttributes() {
         return attributes;
     }
@@ -129,10 +136,12 @@ public abstract class WallProvider {
         this.tableStats.clear();
     }
 
+    /** 读取保存在 this.tableStats 的 ConcurrentMap&lt;String, WallTableStat&gt; 值。 */
     public ConcurrentMap<String, WallTableStat> getTableStats() {
         return this.tableStats;
     }
 
+    /** 读取保存在 this.functionStats 的 ConcurrentMap&lt;String, WallFunctionStat&gt; 值。 */
     public ConcurrentMap<String, WallFunctionStat> getFunctionStats() {
         return this.functionStats;
     }
@@ -147,6 +156,7 @@ public abstract class WallProvider {
         return sqlStat;
     }
 
+    /** 本方法向 addUpdateCount、addFetchRowCount 等本类调用点返回 WallTableStat。 */
     public WallTableStat getTableStat(String tableName) {
         String lowerCaseName = tableName.toLowerCase();
         if (lowerCaseName.startsWith("`") && lowerCaseName.endsWith("`")) {
@@ -206,6 +216,7 @@ public abstract class WallProvider {
         }
     }
 
+    /** 本方法向 getTableStat 等本类调用点返回 WallTableStat。 */
     public WallTableStat getTableStatWithLowerName(String lowerCaseName) {
         WallTableStat stat = tableStats.get(lowerCaseName);
         if (stat == null) {
@@ -224,6 +235,7 @@ public abstract class WallProvider {
         return getFunctionStatWithLowerName(lowerCaseName);
     }
 
+    /** 本方法向 getFunctionStat、recordStats 等本类调用点返回 WallFunctionStat。 */
     public WallFunctionStat getFunctionStatWithLowerName(String lowerCaseName) {
         WallFunctionStat stat = functionStats.get(lowerCaseName);
         if (stat == null) {
@@ -237,10 +249,12 @@ public abstract class WallProvider {
         return stat;
     }
 
+    /** 读取配置对象，结果来自当前对象的 config 字段。 */
     public WallConfig getConfig() {
         return config;
     }
 
+    /** 本方法向 checkInternal 等本类调用点返回 WallSqlStat。 */
     public WallSqlStat addWhiteSql(String sql, Map<String, WallSqlTableStat> tableStats,
                                    Map<String, WallSqlFunctionStat> functionStats, boolean syntaxError) {
         if (!whiteListEnable) {
@@ -265,6 +279,7 @@ public abstract class WallProvider {
         return wallSqlStat;
     }
 
+    /** 返回 WallSqlStat 实例，供调用方继续使用。 */
     public WallSqlStat addBlackSql(String sql, Map<String, WallSqlTableStat> tableStats,
                                    Map<String, WallSqlFunctionStat> functionStats, List<Violation> violations,
                                    boolean syntaxError) {
@@ -284,6 +299,7 @@ public abstract class WallProvider {
         return wallSqlStat;
     }
 
+    /** 本方法向 addWhiteSql、addBlackSql 等本类调用点返回 String。 */
     private String getMergedSqlNullableIfParameterizeError(String sql) {
         MergedSqlResult mergedSqlResult = mergedSqlCache.get(sql);
         if (mergedSqlResult != null) {
@@ -341,19 +357,23 @@ public abstract class WallProvider {
         mergedSqlCache.clear();
     }
 
+    /** 通过 whiteList.clear 更新内部集合。 */
     public void clearWhiteList() {
         whiteList.clear();
     }
 
+    /** 通过 blackList.clear 更新内部集合。 */
     public void clearBlackList() {
         blackList.clear();
     }
 
+    /** 本方法向 getSqlStat、whiteContains 等本类调用点返回 WallSqlStat。 */
     public WallSqlStat getWhiteSql(String sql) {
         String cacheKey = Utils.getIfNull(getMergedSqlNullableIfParameterizeError(sql), sql);
         return whiteList.get(cacheKey);
     }
 
+    /** 本方法向 getSqlStat、checkWhiteAndBlackList 等本类调用点返回 WallSqlStat。 */
     public WallSqlStat getBlackSql(String sql) {
         String cacheKey = Utils.getIfNull(getMergedSqlNullableIfParameterizeError(sql), sql);
         return blackList.get(cacheKey);
@@ -385,6 +405,7 @@ public abstract class WallProvider {
         }
     }
 
+    /** 由 this.commentDeniedStat.incrementAndGetDenyCount 完成当前操作。 */
     public void incrementCommentDeniedCount() {
         this.commentDeniedStat.incrementAndGetDenyCount();
     }
@@ -434,6 +455,7 @@ public abstract class WallProvider {
 
     }
 
+    /** 读取保存在 this.commentDeniedStat 的 WallDenyStat 值。 */
     public WallDenyStat getCommentDenyStat() {
         return this.commentDeniedStat;
     }
@@ -451,6 +473,7 @@ public abstract class WallProvider {
         }
     }
 
+    /** 组织 SQL 规则检查及结果复用。沿缓存判定、方言解析与访问器检查三处可追踪一次决策的来源。 */
     private WallCheckResult checkInternal(String sql) {
         checkCount.incrementAndGet();
 
@@ -622,6 +645,7 @@ public abstract class WallProvider {
         return result;
     }
 
+    /** 返回 WallCheckResult 实例，供调用方继续使用。 */
     private WallCheckResult checkWhiteAndBlackList(String sql) {
         if (config.getUpdateCheckHandler() != null) {
             return null;
@@ -668,6 +692,7 @@ public abstract class WallProvider {
         return null;
     }
 
+    /** 本类 checkInternal、checkWhiteAndBlackList 会调用此方法，处理其中的 recordStats 步骤。 */
     void recordStats(Map<String, WallSqlTableStat> tableStats, Map<String, WallSqlFunctionStat> functionStats) {
         if (tableStats != null) {
             for (Map.Entry<String, WallSqlTableStat> entry : tableStats.entrySet()) {
@@ -691,6 +716,7 @@ public abstract class WallProvider {
         }
     }
 
+    /** 本方法向 checkInternal 等本类调用点返回 boolean。 */
     public static boolean ispPrivileged() {
         Boolean value = privileged.get();
         if (value == null) {
@@ -712,42 +738,52 @@ public abstract class WallProvider {
 
     private static final ThreadLocal<Object> tenantValueLocal = new ThreadLocal<Object>();
 
+    /** 由 tenantValueLocal.set 完成当前操作。 */
     public static void setTenantValue(Object value) {
         tenantValueLocal.set(value);
     }
 
+    /** 由 tenantValueLocal.get 完成返回值计算。 */
     public static Object getTenantValue() {
         return tenantValueLocal.get();
     }
 
+    /** 由 whiteListHitCount.get 完成返回值计算。 */
     public long getWhiteListHitCount() {
         return whiteListHitCount.get();
     }
 
+    /** 由 blackListHitCount.get 完成返回值计算。 */
     public long getBlackListHitCount() {
         return blackListHitCount.get();
     }
 
+    /** 由 syntaxErrorCount.get 完成返回值计算。 */
     public long getSyntaxErrorCount() {
         return syntaxErrorCount.get();
     }
 
+    /** 由 checkCount.get 完成返回值计算。 */
     public long getCheckCount() {
         return checkCount.get();
     }
 
+    /** 由 violationCount.get 完成返回值计算。 */
     public long getViolationCount() {
         return violationCount.get();
     }
 
+    /** 由 hardCheckCount.get 完成返回值计算。 */
     public long getHardCheckCount() {
         return hardCheckCount.get();
     }
 
+    /** 由 violationEffectRowCount.get 完成返回值计算。 */
     public long getViolationEffectRowCount() {
         return violationEffectRowCount.get();
     }
 
+    /** 通过 violationEffectRowCount 原子累加共享状态，供并发调用更新同一对象。 */
     public void addViolationEffectRowCount(long rowCount) {
         violationEffectRowCount.addAndGet(rowCount);
     }
@@ -787,6 +823,7 @@ public abstract class WallProvider {
         }
     }
 
+    /** 本方法向 getStatsMap 等本类调用点返回 WallProviderStatValue。 */
     public WallProviderStatValue getStatValue(boolean reset) {
         WallProviderStatValue statValue = new WallProviderStatValue();
 
@@ -865,31 +902,38 @@ public abstract class WallProvider {
         return getStatValue(false).toMap();
     }
 
+    /** 读取 whiteListEnable 开关，结果来自当前对象的 whiteListEnable 字段。 */
     public boolean isWhiteListEnable() {
         return whiteListEnable;
     }
 
+    /** 更新 whiteListEnable 开关，后续读取使用当前字段 whiteListEnable。 */
     public void setWhiteListEnable(boolean whiteListEnable) {
         this.whiteListEnable = whiteListEnable;
     }
 
+    /** 读取 blackListEnable 开关，结果来自当前对象的 blackListEnable 字段。 */
     public boolean isBlackListEnable() {
         return blackListEnable;
     }
 
+    /** 更新 blackListEnable 开关，后续读取使用当前字段 blackListEnable。 */
     public void setBlackListEnable(boolean blackListEnable) {
         this.blackListEnable = blackListEnable;
     }
 
+    /** MergedSqlResult 将 mergedSql 保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
     private static class MergedSqlResult {
         public static final MergedSqlResult FAILED = new MergedSqlResult(null);
 
         final String mergedSql;
 
+        /** 初始化 MergedSqlResult，保存 mergedSql。 */
         MergedSqlResult(String mergedSql) {
             this.mergedSql = mergedSql;
         }
 
+        /** 返回 MergedSqlResult 实例，供调用方继续使用。 */
         public static MergedSqlResult success(String mergedSql) {
             return new MergedSqlResult(mergedSql);
         }

@@ -18,6 +18,7 @@ package com.alibaba.druid.mock;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/** 为测试或演示提供 MockStatementBase，使上层可以在可控的 JDBC 调用环境中运行。 */
 public interface MockStatementBase extends Statement {
     MockConnection getConnection() throws SQLException;
 }

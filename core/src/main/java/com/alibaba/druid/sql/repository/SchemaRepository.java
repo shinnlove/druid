@@ -49,6 +49,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 在 SQL 元数据仓库中表示 SchemaRepository，保存 defaultSchema、数据库方言、schemaDbType 等。
+ *
  * Created by wenshao on 03/06/2017.
  */
 public class SchemaRepository {
@@ -65,10 +67,12 @@ public class SchemaRepository {
     public SchemaRepository() {
     }
 
+    /** 以 dbType, dbType 委托给同类构造入口，复用其初始化逻辑。 */
     public SchemaRepository(DbType dbType) {
         this(dbType, dbType);
     }
 
+    /** 初始化 SchemaRepository，保存数据库方言、schemaDbType。 */
     public SchemaRepository(DbType dbType, DbType schemaDbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -96,6 +100,7 @@ public class SchemaRepository {
         }
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
@@ -133,10 +138,12 @@ public class SchemaRepository {
         this.defaultSchema = defaultSchema;
     }
 
+    /** 复用同名重载，实际传入 schema, false。 */
     public Schema findSchema(String schema) {
         return findSchema(schema, false);
     }
 
+    /** 本方法向 findTable、findView 等本类调用点返回 Schema。 */
     protected Schema findSchema(String name, boolean create) {
         if (name == null || name.length() == 0) {
             return getDefaultSchema();
@@ -165,6 +172,7 @@ public class SchemaRepository {
         return schema;
     }
 
+    /** 本方法向 getDefaultSchemaName、findSchema 等本类调用点返回 Schema。 */
     public Schema getDefaultSchema() {
         if (defaultSchema == null) {
             defaultSchema = new Schema(this);
@@ -173,10 +181,12 @@ public class SchemaRepository {
         return defaultSchema;
     }
 
+    /** 用传入的 Schema 替换当前 DefaultSchema 属性引用。 */
     public void setDefaultSchema(Schema schema) {
         this.defaultSchema = schema;
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 getDefaultSchema、loadDDL。 */
     public SchemaObject findTable(String tableName) {
         if (tableName.indexOf('.') != -1) {
             SQLExpr expr = SQLUtils.toSQLExpr(tableName, dbType);
@@ -229,11 +239,13 @@ public class SchemaRepository {
                 .findView(viewName);
     }
 
+    /** 本方法向 console、acceptCreateTable 等本类调用点返回 SchemaObject。 */
     public SchemaObject findTable(long tableNameHash) {
         return getDefaultSchema()
                 .findTable(tableNameHash);
     }
 
+    /** 复用同名重载，实际传入 tableName, true。 */
     public SchemaObject findTableOrView(String tableName) {
         return findTableOrView(tableName, true);
     }
@@ -284,6 +296,7 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 由 schemas.values 完成返回值计算。 */
     public Collection<Schema> getSchemas() {
         return schemas.values();
     }
@@ -292,10 +305,12 @@ public class SchemaRepository {
         return getDefaultSchema().findFunction(functionName);
     }
 
+    /** 复用同名重载，实际传入 ddl, schemaDbType。 */
     public void acceptDDL(String ddl) {
         acceptDDL(ddl, schemaDbType);
     }
 
+    /** 按 SQLCreateTableStatement、SQLCreateViewStatement 等对象类型分派，相关处理可继续读 acceptCreateTable、acceptView。 */
     public SchemaObject acceptDDL(String ddl, DbType dbType) {
         List<SQLStatement> stmtList = SQLUtils.parseStatements(ddl, dbType);
         for (SQLStatement stmt : stmtList) {
@@ -317,6 +332,7 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 通过内部 stmt 转发 accept，保持底层 JDBC 对象的行为。 */
     public void accept(SQLStatement stmt) {
         stmt.accept(consoleVisitor);
     }
@@ -394,6 +410,7 @@ public class SchemaRepository {
         resolveVisitor.visit(queryBlock);
     }
 
+    /** 按 SQLSelectStatement 等对象类型分派，相关处理可继续读 createResolveVisitor。 */
     public void resolve(SQLStatement stmt, SchemaResolveVisitor.Option... options) {
         if (stmt == null) {
             return;
@@ -407,6 +424,7 @@ public class SchemaRepository {
         }
     }
 
+    /** 本方法向 resolve、acceptCreateTable 等本类调用点返回 SchemaResolveVisitor。 */
     private SchemaResolveVisitor createResolveVisitor(SchemaResolveVisitor.Option... options) {
         int optionsValue = SchemaResolveVisitor.Option.of(options);
 
@@ -447,6 +465,7 @@ public class SchemaRepository {
         return resolveVisitor;
     }
 
+    /** 本方法向 acceptCreateTable 等本类调用点返回 String。 */
     public String resolve(String input) {
         SchemaResolveVisitor visitor
                 = createResolveVisitor(
@@ -462,6 +481,7 @@ public class SchemaRepository {
         return SQLUtils.toSQLString(stmtList, dbType);
     }
 
+    /** 按 SQLShowColumnsStatement、SQLShowCreateTableStatement 等对象类型分派，相关处理可继续读 getDefaultSchema、findSchema。 */
     public String console(String input) {
         try {
             StringBuilder buf = new StringBuilder();
@@ -542,6 +562,7 @@ public class SchemaRepository {
         }
     }
 
+    /** 按 SQLIdentifierExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 findSchema、loadDDL。 */
     public SchemaObject findTable(SQLName name) {
         if (name instanceof SQLIdentifierExpr) {
             return findTable(
@@ -602,6 +623,7 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 按 SQLIdentifierExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 findSchema、loadDDL。 */
     public SchemaObject findView(SQLName name) {
         if (name instanceof SQLIdentifierExpr) {
             return findView(
@@ -662,6 +684,7 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 按 SQLPropertyExpr 等对象类型分派，相关处理可继续读 findSchema、getDefaultSchema。 */
     private boolean renameTable(SQLName name, SQLName to) {
         Schema schema;
         if (name instanceof SQLPropertyExpr) {
@@ -689,6 +712,7 @@ public class SchemaRepository {
         return true;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     public SchemaObject findTable(SQLExprTableSource x) {
         if (x == null) {
             return null;
@@ -702,251 +726,302 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     public class MySqlConsoleSchemaVisitor extends MySqlASTVisitorAdapter {
+        /** 处理 SQLDropSequenceStatement 节点时，将相应步骤交给 acceptDropSequence。 */
         public boolean visit(SQLDropSequenceStatement x) {
             acceptDropSequence(x);
             return false;
         }
 
+        /** 处理 SQLCreateSequenceStatement 节点时，将相应步骤交给 acceptCreateSequence。 */
         public boolean visit(SQLCreateSequenceStatement x) {
             acceptCreateSequence(x);
             return false;
         }
 
+        /** 处理 MySqlCreateTableStatement 节点时，将相应步骤交给 acceptCreateTable。 */
         public boolean visit(MySqlCreateTableStatement x) {
             acceptCreateTable(x);
             return false;
         }
 
+        /** 处理 SQLCreateTableStatement 节点时，将相应步骤交给 acceptCreateTable。 */
         public boolean visit(SQLCreateTableStatement x) {
             acceptCreateTable(x);
             return false;
         }
 
+        /** 处理 SQLDropTableStatement 节点时，将相应步骤交给 acceptDropTable。 */
         public boolean visit(SQLDropTableStatement x) {
             acceptDropTable(x);
             return false;
         }
 
+        /** 处理 SQLCreateViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLCreateViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLAlterViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLAlterViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLCreateIndexStatement 节点时，将相应步骤交给 acceptCreateIndex。 */
         public boolean visit(SQLCreateIndexStatement x) {
             acceptCreateIndex(x);
             return false;
         }
 
+        /** 处理 SQLCreateFunctionStatement 节点时，将相应步骤交给 acceptCreateFunction。 */
         public boolean visit(SQLCreateFunctionStatement x) {
             acceptCreateFunction(x);
             return false;
         }
 
+        /** 处理 SQLAlterTableStatement 节点时，将相应步骤交给 acceptAlterTable。 */
         public boolean visit(SQLAlterTableStatement x) {
             acceptAlterTable(x);
             return false;
         }
 
+        /** 访问 SQLUseStatement 时读取数据库名，由此处理该语法分支。 */
         public boolean visit(SQLUseStatement x) {
             String schema = x.getDatabase().getSimpleName();
             setDefaultSchema(schema);
             return false;
         }
 
+        /** 处理 SQLDropIndexStatement 节点时，将相应步骤交给 acceptDropIndex。 */
         public boolean visit(SQLDropIndexStatement x) {
             acceptDropIndex(x);
             return false;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     public class OracleConsoleSchemaVisitor extends OracleASTVisitorAdapter {
+        /** 处理 SQLDropSequenceStatement 节点时，将相应步骤交给 acceptDropSequence。 */
         public boolean visit(SQLDropSequenceStatement x) {
             acceptDropSequence(x);
             return false;
         }
 
+        /** 处理 SQLCreateSequenceStatement 节点时，将相应步骤交给 acceptCreateSequence。 */
         public boolean visit(SQLCreateSequenceStatement x) {
             acceptCreateSequence(x);
             return false;
         }
 
+        /** 处理 OracleCreateTableStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleCreateTableStatement x) {
             visit((SQLCreateTableStatement) x);
             return false;
         }
 
+        /** 处理 SQLCreateTableStatement 节点时，将相应步骤交给 acceptCreateTable。 */
         public boolean visit(SQLCreateTableStatement x) {
             acceptCreateTable(x);
             return false;
         }
 
+        /** 处理 SQLDropTableStatement 节点时，将相应步骤交给 acceptDropTable。 */
         public boolean visit(SQLDropTableStatement x) {
             acceptDropTable(x);
             return false;
         }
 
+        /** 处理 SQLCreateViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLCreateViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLAlterViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLAlterViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLCreateIndexStatement 节点时，将相应步骤交给 acceptCreateIndex。 */
         public boolean visit(SQLCreateIndexStatement x) {
             acceptCreateIndex(x);
             return false;
         }
 
+        /** 处理 SQLCreateFunctionStatement 节点时，将相应步骤交给 acceptCreateFunction。 */
         public boolean visit(SQLCreateFunctionStatement x) {
             acceptCreateFunction(x);
             return false;
         }
 
+        /** 处理 SQLAlterTableStatement 节点时，将相应步骤交给 acceptAlterTable。 */
         public boolean visit(SQLAlterTableStatement x) {
             acceptAlterTable(x);
             return false;
         }
 
+        /** 访问 SQLUseStatement 时读取数据库名，由此处理该语法分支。 */
         public boolean visit(SQLUseStatement x) {
             String schema = x.getDatabase().getSimpleName();
             setDefaultSchema(schema);
             return false;
         }
 
+        /** 处理 SQLDropIndexStatement 节点时，将相应步骤交给 acceptDropIndex。 */
         public boolean visit(SQLDropIndexStatement x) {
             acceptDropIndex(x);
             return false;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     public class SqlServerConsoleSchemaVisitor extends SQLServerASTVisitorAdapter {
         public SqlServerConsoleSchemaVisitor() {
             this.dbType = DbType.sqlserver;
         }
 
+        /** 处理 SQLDropSequenceStatement 节点时，将相应步骤交给 acceptDropSequence。 */
         public boolean visit(SQLDropSequenceStatement x) {
             acceptDropSequence(x);
             return false;
         }
 
+        /** 处理 SQLCreateSequenceStatement 节点时，将相应步骤交给 acceptCreateSequence。 */
         public boolean visit(SQLCreateSequenceStatement x) {
             acceptCreateSequence(x);
             return false;
         }
 
+        /** 处理 OracleCreateTableStatement 节点，返回 false 的分支会停止该节点的默认子树遍历。 */
         public boolean visit(OracleCreateTableStatement x) {
             visit((SQLCreateTableStatement) x);
             return false;
         }
 
+        /** 处理 SQLCreateTableStatement 节点时，将相应步骤交给 acceptCreateTable。 */
         public boolean visit(SQLCreateTableStatement x) {
             acceptCreateTable(x);
             return false;
         }
 
+        /** 处理 SQLDropTableStatement 节点时，将相应步骤交给 acceptDropTable。 */
         public boolean visit(SQLDropTableStatement x) {
             acceptDropTable(x);
             return false;
         }
 
+        /** 处理 SQLCreateViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLCreateViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLAlterViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLAlterViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLCreateIndexStatement 节点时，将相应步骤交给 acceptCreateIndex。 */
         public boolean visit(SQLCreateIndexStatement x) {
             acceptCreateIndex(x);
             return false;
         }
 
+        /** 处理 SQLCreateFunctionStatement 节点时，将相应步骤交给 acceptCreateFunction。 */
         public boolean visit(SQLCreateFunctionStatement x) {
             acceptCreateFunction(x);
             return false;
         }
 
+        /** 处理 SQLAlterTableStatement 节点时，将相应步骤交给 acceptAlterTable。 */
         public boolean visit(SQLAlterTableStatement x) {
             acceptAlterTable(x);
             return false;
         }
 
+        /** 访问 SQLUseStatement 时读取数据库名，由此处理该语法分支。 */
         public boolean visit(SQLUseStatement x) {
             String schema = x.getDatabase().getSimpleName();
             setDefaultSchema(schema);
             return false;
         }
 
+        /** 处理 SQLDropIndexStatement 节点时，将相应步骤交给 acceptDropIndex。 */
         public boolean visit(SQLDropIndexStatement x) {
             acceptDropIndex(x);
             return false;
         }
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     public class DefaultConsoleSchemaVisitor extends SQLASTVisitorAdapter {
+        /** 处理 SQLDropSequenceStatement 节点时，将相应步骤交给 acceptDropSequence。 */
         public boolean visit(SQLDropSequenceStatement x) {
             acceptDropSequence(x);
             return false;
         }
 
+        /** 处理 SQLCreateSequenceStatement 节点时，将相应步骤交给 acceptCreateSequence。 */
         public boolean visit(SQLCreateSequenceStatement x) {
             acceptCreateSequence(x);
             return false;
         }
 
+        /** 处理 SQLCreateTableStatement 节点时，将相应步骤交给 acceptCreateTable。 */
         public boolean visit(SQLCreateTableStatement x) {
             acceptCreateTable(x);
             return false;
         }
 
+        /** 处理 SQLDropTableStatement 节点时，将相应步骤交给 acceptDropTable。 */
         public boolean visit(SQLDropTableStatement x) {
             acceptDropTable(x);
             return false;
         }
 
+        /** 处理 SQLCreateViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLCreateViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLAlterViewStatement 节点时，将相应步骤交给 acceptView。 */
         public boolean visit(SQLAlterViewStatement x) {
             acceptView(x);
             return false;
         }
 
+        /** 处理 SQLCreateIndexStatement 节点时，将相应步骤交给 acceptCreateIndex。 */
         public boolean visit(SQLCreateIndexStatement x) {
             acceptCreateIndex(x);
             return false;
         }
 
+        /** 处理 SQLCreateFunctionStatement 节点时，将相应步骤交给 acceptCreateFunction。 */
         public boolean visit(SQLCreateFunctionStatement x) {
             acceptCreateFunction(x);
             return false;
         }
 
+        /** 处理 SQLAlterTableStatement 节点时，将相应步骤交给 acceptAlterTable。 */
         public boolean visit(SQLAlterTableStatement x) {
             acceptAlterTable(x);
             return false;
         }
 
+        /** 处理 SQLDropIndexStatement 节点时，将相应步骤交给 acceptDropIndex。 */
         public boolean visit(SQLDropIndexStatement x) {
             acceptDropIndex(x);
             return false;
         }
     }
 
+    /** 本方法向 acceptDDL、renameTable 等本类调用点返回 SchemaObject。 */
     SchemaObject acceptCreateTable(MySqlCreateTableStatement x) {
         SQLExprTableSource like = x.getLike();
         if (like != null) {
@@ -963,6 +1038,7 @@ public class SchemaRepository {
         return acceptCreateTable((SQLCreateTableStatement) x);
     }
 
+    /** 按 SQLAllColumnExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 findSchema、createResolveVisitor。 */
     SchemaObject acceptCreateTable(SQLCreateTableStatement x) {
         SQLCreateTableStatement x1 = x.clone();
         String schemaName = x1.getSchema();
@@ -1088,6 +1164,7 @@ public class SchemaRepository {
         return true;
     }
 
+    /** 本方法向 acceptDDL 等本类调用点返回 SchemaObject。 */
     SchemaObject acceptView(SQLCreateViewStatement x) {
         String schemaName = x.getSchema();
 
@@ -1105,6 +1182,7 @@ public class SchemaRepository {
         return object;
     }
 
+    /** 本方法向 acceptDDL 等本类调用点返回 boolean。 */
     boolean acceptView(SQLAlterViewStatement x) {
         String schemaName = x.getSchema();
 
@@ -1162,6 +1240,7 @@ public class SchemaRepository {
         return true;
     }
 
+    /** 按 SQLPropertyExpr 等对象类型分派，相关处理可继续读 findSchema。 */
     boolean acceptAlterTable(SQLAlterTableStatement x) {
         String schemaName = x.getSchema();
 
@@ -1217,6 +1296,7 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 本方法向 findTable、findView 等本类调用点返回 String。 */
     protected String loadDDL(String table) {
         if (table == null) {
             return null;
@@ -1246,6 +1326,7 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 本方法向 findTable、findView 等本类调用点返回 String。 */
     protected String loadDDL(String catalog, String schema, String table) {
         if (table == null) {
             return null;
@@ -1265,14 +1346,17 @@ public class SchemaRepository {
         return null;
     }
 
+    /** 向调用方提供当前对象持有的 SchemaLoader，底层引用保存在 schemaLoader。 */
     public SchemaLoader getSchemaLoader() {
         return schemaLoader;
     }
 
+    /** 用传入的 SchemaLoader 替换当前 SchemaLoader 属性引用。 */
     public void setSchemaLoader(SchemaLoader schemaLoader) {
         this.schemaLoader = schemaLoader;
     }
 
+    /** 在 SQL 元数据仓库中表示 SchemaLoader。 */
     public static interface SchemaLoader {
         String loadDDL(String catalog, String schema, String objectName);
     }

@@ -18,5 +18,6 @@ package com.alibaba.druid.sql.dialect.oracle.ast.stmt;
 import com.alibaba.druid.sql.ast.statement.SQLAlterTableItem;
 import com.alibaba.druid.sql.dialect.oracle.ast.OracleSQLObjectImpl;
 
+/** oracle 方言的 ALTER TABLE ITEM 语法节点。 */
 public abstract class OracleAlterTableItem extends OracleSQLObjectImpl implements SQLAlterTableItem {
 }

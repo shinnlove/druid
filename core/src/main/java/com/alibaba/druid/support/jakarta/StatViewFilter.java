@@ -124,6 +124,7 @@ public class StatViewFilter implements Filter {
         }
 
         handler.service(httpReq, httpResp, servletPath, new ProcessCallback() {
+            /** 由 statService.service 完成返回值计算。 */
             @Override
             public String process(String url) {
                 return statService.service(url);

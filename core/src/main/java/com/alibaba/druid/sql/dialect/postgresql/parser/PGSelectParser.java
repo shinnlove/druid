@@ -28,23 +28,29 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.Arrays;
 import java.util.List;
 
+/** 从词法输入构建 postgresql 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class PGSelectParser extends SQLSelectParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public PGSelectParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public PGSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 以 new PGExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public PGSelectParser(String sql) {
         this(new PGExprParser(sql));
     }
 
+    /** 构造 SQLExprParser 时会创建 PGExprParser。 */
     protected SQLExprParser createExprParser() {
         return new PGExprParser(lexer);
     }
 
+    /** 以 VALUES、LPAREN、RPAREN、SELECT 等标记区分语法分支，内部用 queryRest、parseSelectList 等继续解析。 */
     @Override
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == Token.VALUES) {
@@ -253,6 +259,7 @@ public class PGSelectParser extends SQLSelectParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 本方法向 query 等本类调用点返回 SQLLimit。 */
     private SQLLimit getOrInitLimit(SQLSelectQueryBlock queryBlock) {
         SQLLimit limit = queryBlock.getLimit();
         if (limit == null) {
@@ -262,6 +269,7 @@ public class PGSelectParser extends SQLSelectParser {
         return limit;
     }
 
+    /** 解析 SQL 时识别 LATERAL 词法标记。 */
     @Override
     public SQLTableSource parseTableSource(boolean forFrom) {
         if (lexer.token() == Token.LATERAL || lexer.identifierEquals(FnvHash.Constants.LATERAL)) {
@@ -272,6 +280,7 @@ public class PGSelectParser extends SQLSelectParser {
         return super.parseTableSource(forFrom);
     }
 
+    /** 解析 LATERAL VIEW 时识别 VIEW 词法标记，本分支构造 SQLJoinTableSource。 */
     @Override
     protected SQLTableSource parseLateralView(SQLTableSource tableSource) {
         if (tableSource != null && "LATERAL".equalsIgnoreCase(tableSource.getAlias())) {
@@ -291,6 +300,7 @@ public class PGSelectParser extends SQLSelectParser {
         return parseTableSourceRest(join);
     }
 
+    /** 解析 TABLE SOURCE REST 时识别 AS、IDENTIFIER、LPAREN 等词法标记，本分支构造 PGFunctionTableSource。 */
     public SQLTableSource parseTableSourceRest(SQLTableSource tableSource) {
         if (lexer.token() == Token.AS && tableSource instanceof SQLExprTableSource) {
             lexer.nextToken();
@@ -324,6 +334,7 @@ public class PGSelectParser extends SQLSelectParser {
         return this.parseTableSourceTableSample(tableSource);
     }
 
+    /** 解析 TABLE SOURCE TABLE SAMPLE 时识别 LPAREN、OUT、OF 等词法标记，本分支构造 SQLTableSampling、SQLSizeExpr。 */
     public SQLTableSource parseTableSourceTableSample(SQLTableSource tableSource) {
         if (lexer.identifierEquals(FnvHash.Constants.TABLESAMPLE) && tableSource instanceof SQLExprTableSource) {
             Lexer.SavePoint mark = lexer.mark();
@@ -416,6 +427,7 @@ public class PGSelectParser extends SQLSelectParser {
         return super.parseTableSourceRest(tableSource);
     }
 
+    /** 解析 R PARAMETERS 时识别 COMMA、SEMI、BEGIN 等词法标记，本分支构造 SQLParameter。 */
     private void parserParameters(List<SQLParameter> parameters) {
         for (; ; ) {
             SQLParameter parameter = new SQLParameter();
@@ -436,6 +448,7 @@ public class PGSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 由 Arrays.asList 完成返回值计算。 */
     @Override
     protected List<String> getReturningFunctions() {
         return Arrays.asList("GENERATE_SERIES", "GENERATE_SUBSCRIPTS");

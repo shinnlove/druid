@@ -18,4 +18,5 @@ package com.alibaba.druid.sql.dialect.presto.ast.stmt;
 import com.alibaba.druid.sql.ast.SQLStatement;
 import com.alibaba.druid.sql.dialect.presto.ast.PrestoObject;
 
+/** presto 方言语法树中的 PrestoSQLStatement 契约，用作语法节点的类型标记。 */
 public interface PrestoSQLStatement extends SQLStatement, PrestoObject {}

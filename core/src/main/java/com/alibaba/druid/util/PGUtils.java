@@ -27,6 +27,7 @@ import java.sql.Statement;
 import java.util.*;
 
 public class PGUtils {
+    /** 构造 XAConnection 时会创建 PGXAConnection。 */
     public static XAConnection createXAConnection(Connection physicalConn) throws SQLException {
         return new PGXAConnection((BaseConnection) physicalConn);
     }

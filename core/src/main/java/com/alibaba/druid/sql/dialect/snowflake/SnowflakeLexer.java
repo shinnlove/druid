@@ -9,6 +9,7 @@ import java.util.Map;
 
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 
+/** 为 snowflake 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class SnowflakeLexer extends Lexer {
     static final Keywords SNOWFLAKE_KEYWORDS;
     static final DialectFeature SNOWFLAKE_FEATURE = new DialectFeature(
@@ -159,11 +160,13 @@ public class SnowflakeLexer extends Lexer {
         SNOWFLAKE_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 SNOWFLAKE_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return SNOWFLAKE_KEYWORDS;
     }
 
+    /** 初始化 SnowflakeLexer，保存 skipComment、keepComments。 */
     public SnowflakeLexer(String input, SQLParserFeature... features) {
         super(input);
         dbType = DbType.snowflake;
@@ -180,6 +183,7 @@ public class SnowflakeLexer extends Lexer {
         this.dialectFeature = SNOWFLAKE_FEATURE;
     }
 
+    /** 扫描当前输入时识别 VARIANT 词法标记。 */
     @Override
     protected void scanVariable_at() {
         if (ch != '@') {
@@ -215,6 +219,7 @@ public class SnowflakeLexer extends Lexer {
         token = Token.VARIANT;
     }
 
+    /** 从 scanComment 继续追踪语法处理时，可在 charAt、scanSingleLineComment 观察输入如何被消费。 */
     @Override
     public void scanComment() {
         if ((ch == '/' && charAt(pos + 1) == '/')

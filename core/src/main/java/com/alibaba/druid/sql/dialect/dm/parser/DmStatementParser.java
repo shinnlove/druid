@@ -10,28 +10,35 @@ import com.alibaba.druid.sql.parser.*;
 
 import java.util.List;
 
+/** 从词法输入构建 dm 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class DmStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 parser。 */
     public DmStatementParser(DmExprParser parser) {
         super(parser);
     }
 
+    /** 通过父类构造入口传递 new DmExprParser(sql)。 */
     public DmStatementParser(String sql) {
         super(new DmExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new DmExprParser(sql, features)。 */
     public DmStatementParser(String sql, SQLParserFeature... features) {
         super(new DmExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new DmExprParser(lexer)。 */
     public DmStatementParser(Lexer lexer) {
         super(new DmExprParser(lexer));
     }
 
+    /** 构造 DmSelectParser 时会创建 DmSelectParser。 */
     @Override
     public DmSelectParser createSQLSelectParser() {
         return new DmSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 UPDATE 时识别 UPDATE、FROM、WHERE 等词法标记。 */
     @Override
     public SQLUpdateStatement parseUpdateStatement() {
         accept(Token.UPDATE);
@@ -71,6 +78,7 @@ public class DmStatementParser extends SQLStatementParser {
         return updateStatement;
     }
 
+    /** 解析 INSERT 时识别 INSERT、INTO、AS 等词法标记。 */
     @Override
     public DmInsertStatement parseInsert() {
         DmInsertStatement stmt = new DmInsertStatement();
@@ -122,6 +130,7 @@ public class DmStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DELETE 时识别 FROM、AS、IDENTIFIER 等词法标记，本分支构造 SQLCurrentOfCursorExpr。 */
     @Override
     public DmDeleteStatement parseDeleteStatement() {
         lexer.nextToken();
@@ -160,6 +169,7 @@ public class DmStatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 从 parseStatementListDialect 继续追踪语法处理时，可在 parseBlock、parseWith 观察输入如何被消费。 */
     @Override
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         switch (lexer.token()) {
@@ -178,6 +188,7 @@ public class DmStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 本方法向 parseWith 等本类调用点返回 DmSelectStatement。 */
     @Override
     public DmSelectStatement parseSelect() {
         DmSelectParser selectParser = createSQLSelectParser();
@@ -185,6 +196,7 @@ public class DmStatementParser extends SQLStatementParser {
         return new DmSelectStatement(select);
     }
 
+    /** 解析 WITH 时识别 INSERT、SELECT、DELETE 等词法标记。 */
     @Override
     public SQLStatement parseWith() {
         SQLWithSubqueryClause with = this.parseWithQuery();
@@ -216,6 +228,7 @@ public class DmStatementParser extends SQLStatementParser {
         throw new ParserException("TODO. " + lexer.info());
     }
 
+    /** 解析 ALTER COLUMN 时识别 COLUMN、SET、NOT 等词法标记，本分支构造 SQLAlterTableAlterColumn。 */
     @Override
     protected SQLAlterTableAlterColumn parseAlterColumn() {
         if (lexer.token() == Token.COLUMN) {
@@ -254,6 +267,7 @@ public class DmStatementParser extends SQLStatementParser {
         return alterColumn;
     }
 
+    /** 解析 SHOW 时识别 SHOW 词法标记，本分支构造 SQLShowTablesStatement。 */
     @Override
     public SQLStatement parseShow() {
         accept(Token.SHOW);
@@ -262,6 +276,7 @@ public class DmStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 COMMIT 时处理当前语法分支，本分支构造 SQLCommitStatement。 */
     @Override
     public SQLStatement parseCommit() {
         SQLCommitStatement stmt = new SQLCommitStatement();
@@ -270,6 +285,7 @@ public class DmStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE、UNIQUE、INDEX 等词法标记，本分支构造 SQLCreateIndexStatement。 */
     @Override
     public SQLCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
@@ -334,6 +350,7 @@ public class DmStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 返回 DmCreateTableParser 实例，供调用方继续使用。 */
     @Override
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new DmCreateTableParser(this.exprParser);

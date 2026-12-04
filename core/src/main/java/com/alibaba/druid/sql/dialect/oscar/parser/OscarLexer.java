@@ -24,6 +24,7 @@ import java.util.Map;
 import static com.alibaba.druid.sql.parser.CharTypes.isIdentifierChar;
 import static com.alibaba.druid.sql.parser.Token.LITERAL_CHARS;
 
+/** 为 oscar 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class OscarLexer extends Lexer {
     static final Keywords OSCAR_KEYWORDS;
     static {
@@ -82,11 +83,13 @@ public class OscarLexer extends Lexer {
         OSCAR_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 OSCAR_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return OSCAR_KEYWORDS;
     }
 
+    /** 初始化 OscarLexer，保存 keepComments。 */
     public OscarLexer(String input, SQLParserFeature... features) {
         super(input, true);
         this.keepComments = true;
@@ -96,6 +99,7 @@ public class OscarLexer extends Lexer {
         }
     }
 
+    /** 从 scanString 继续追踪语法处理时，可在 isEOF、lexError 观察输入如何被消费。 */
     protected void scanString() {
         mark = pos;
         boolean hasSpecial = false;
@@ -187,6 +191,7 @@ public class OscarLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 POUNDGTGT、POUNDGT、POUND 词法标记。 */
     public void scanSharp() {
         scanChar();
         if (ch == '>') {
@@ -202,6 +207,7 @@ public class OscarLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 MONKEYS_AT_AT、MONKEYS_AT_GT、VARIANT 词法标记。 */
     protected void scanVariable_at() {
         if (ch != '@') {
             throw new ParserException("illegal variable. " + info());

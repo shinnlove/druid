@@ -26,6 +26,7 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 DATA TYPE 语法节点，保存名称节点、nameHashCode64、实参列表等。 */
 public class SQLDataTypeImpl extends SQLObjectImpl
         implements SQLDataType, SQLDbTypedObject, SQLReplaceable {
     private String name;
@@ -47,6 +48,7 @@ public class SQLDataTypeImpl extends SQLObjectImpl
     public SQLDataTypeImpl() {
     }
 
+    /** 初始化 SQLDataTypeImpl，保存名称节点。 */
     public SQLDataTypeImpl(String name) {
         this.name = name;
     }
@@ -72,6 +74,7 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         addArgument(new SQLIntegerExpr(scale));
     }
 
+    /** 将当前 SQLDataTypeImpl 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -89,10 +92,12 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         visitor.endVisit(this);
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return this.name;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public long nameHashCode64() {
         if (nameHashCode64 == 0) {
             nameHashCode64 = FnvHash.hashCode64(name);
@@ -105,18 +110,22 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         nameHashCode64 = 0L;
     }
 
+    /** 取得 enumList 列表对应的 SQLListExpr 子结构。 */
     public SQLListExpr getEnumList() {
         return enumList;
     }
 
+    /** 把传入的 SQLListExpr 直接保存为 enumList 列表。 */
     public void setEnumList(SQLListExpr enumList) {
         this.enumList = enumList;
     }
 
+    /** 返回对象持有的 arguments 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getArguments() {
         return this.arguments;
     }
 
+    /** 追加 argument，并把传入子节点的父引用指向当前 SQLDataTypeImpl，使其能回溯所属语法结构。 */
     public void addArgument(SQLExpr argument) {
         if (argument != null) {
             argument.setParent(this);
@@ -124,6 +133,7 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         this.arguments.add(argument);
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -153,23 +163,28 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         return (int) (value ^ (value >>> 32));
     }
 
+    /** 读取 SQLDataTypeImpl 上保存的 withTimeZone 标志。 */
     @Override
     public Boolean getWithTimeZone() {
         return withTimeZone;
     }
 
+    /** 将 withTimeZone 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setWithTimeZone(Boolean withTimeZone) {
         this.withTimeZone = withTimeZone;
     }
 
+    /** 读取 SQLDataTypeImpl 上保存的 withLocalTimeZone 标志。 */
     public boolean isWithLocalTimeZone() {
         return withLocalTimeZone;
     }
 
+    /** 将 withLocalTimeZone 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setWithLocalTimeZone(boolean withLocalTimeZone) {
         this.withLocalTimeZone = withLocalTimeZone;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
@@ -394,10 +409,12 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         return 0;
     }
 
+    /** 更新数据库方言，后续读取使用当前字段 dbType。 */
     public void setDbType(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 新建 SQLDataTypeImpl，交给 cloneTo 复制节点内容后返回。 */
     public SQLDataTypeImpl clone() {
         SQLDataTypeImpl x = new SQLDataTypeImpl();
 
@@ -406,6 +423,7 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         return x;
     }
 
+    /** 将当前节点内容复制到目标对象，arg、indexBy 使用各自的 clone 复制。 */
     public void cloneTo(SQLDataTypeImpl x) {
         x.dbType = dbType;
         x.name = name;
@@ -425,30 +443,37 @@ public class SQLDataTypeImpl extends SQLObjectImpl
         }
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this, dbType);
     }
 
+    /** 读取 SQLDataTypeImpl 上保存的 unsigned 标志。 */
     public boolean isUnsigned() {
         return unsigned;
     }
 
+    /** 将 unsigned 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setUnsigned(boolean unsigned) {
         this.unsigned = unsigned;
     }
 
+    /** 读取 SQLDataTypeImpl 上保存的 zerofill 标志。 */
     public boolean isZerofill() {
         return zerofill;
     }
 
+    /** 将 zerofill 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setZerofill(boolean zerofill) {
         this.zerofill = zerofill;
     }
 
+    /** 取得 indexBy 对应的 SQLExpr 子结构。 */
     public SQLExpr getIndexBy() {
         return indexBy;
     }
 
+    /** 设置 indexBy，并把传入子节点的父引用指向当前 SQLDataTypeImpl，使其能回溯所属语法结构。 */
     public void setIndexBy(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -524,6 +549,7 @@ public class SQLDataTypeImpl extends SQLObjectImpl
                 || hashCode64 == FnvHash.Constants.VARBINARY;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         for (int i = 0; i < arguments.size(); i++) {

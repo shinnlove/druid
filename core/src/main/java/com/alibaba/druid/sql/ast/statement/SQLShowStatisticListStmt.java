@@ -23,22 +23,27 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 SHOW STATISTIC LIST STMT 语法节点，保存表来源、full。 */
 public class SQLShowStatisticListStmt extends SQLStatementImpl implements SQLShowStatement {
     private SQLExprTableSource tableSource;
     private boolean full;
 
+    /** 构造时将 odps 方言传给父类作为解析或输出上下文。 */
     public SQLShowStatisticListStmt() {
         super(DbType.odps);
     }
 
+    /** 取得表来源对应的 SQLExprTableSource 子结构。 */
     public SQLExprTableSource getTableSource() {
         return tableSource;
     }
 
+    /** 把传入的 SQLExprTableSource 直接保存为表来源。 */
     public void setTableSource(SQLExprTableSource tableSource) {
         this.tableSource = tableSource;
     }
 
+    /** 将当前 SQLShowStatisticListStmt 交给 SQLASTVisitor。访问器要求继续时，依次访问表来源，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -47,15 +52,18 @@ public class SQLShowStatisticListStmt extends SQLStatementImpl implements SQLSho
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表来源，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.tableSource);
     }
 
+    /** 读取 SQLShowStatisticListStmt 上保存的 full 标志。 */
     public boolean isFull() {
         return full;
     }
 
+    /** 将 full 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setFull(boolean full) {
         this.full = full;
     }

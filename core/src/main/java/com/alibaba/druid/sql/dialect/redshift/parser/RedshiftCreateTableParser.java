@@ -10,6 +10,7 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 
 import java.util.List;
+/** 从词法输入构建 redshift 方言的建表节点。实现继承 PGCreateTableParser，重点读方言覆盖的解析入口。 */
 public class RedshiftCreateTableParser
         extends PGCreateTableParser {
     public RedshiftCreateTableParser(SQLExprParser exprParser) {
@@ -17,6 +18,7 @@ public class RedshiftCreateTableParser
         dbType = DbType.redshift;
     }
 
+    /** 解析 CREATE TABLE 时识别 CREATE、TABLE 词法标记。 */
     public SQLCreateTableStatement parseCreateTable() {
         List<String> comments = null;
         if (lexer.isKeepComments() && lexer.hasComment()) {
@@ -48,6 +50,7 @@ public class RedshiftCreateTableParser
         return createTable;
     }
 
+    /** 解析 CREATE TABLE REST 时识别 BACKUP、DISTSTYLE、EVEN 等词法标记，本分支构造 SQLIdentifierExpr。 */
     @Override
     public void parseCreateTableRest(SQLCreateTableStatement createTable) {
         if (createTable instanceof RedshiftCreateTableStatement) {
@@ -110,6 +113,7 @@ public class RedshiftCreateTableParser
         }
     }
 
+    /** 本类 parseCreateTable 会调用此方法，处理其中的 createTableBefore 步骤。 */
     @Override
     protected void createTableBefore(SQLCreateTableStatement createTable) {
         if (lexer.nextIfIdentifier("TEMPORARY") || lexer.nextIfIdentifier("TEMP")) {

@@ -27,20 +27,24 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/** 通用 SQL 的 BINARY OP EXPR GROUP 表达式节点，保存运算符、子项列表、数据库方言。 */
 public class SQLBinaryOpExprGroup extends SQLExprImpl implements SQLReplaceable {
     private final SQLBinaryOperator operator;
     private final List<SQLExpr> items = new ArrayList<SQLExpr>();
     private DbType dbType;
 
+    /** 初始化 SQLBinaryOpExprGroup，保存运算符。 */
     public SQLBinaryOpExprGroup(SQLBinaryOperator operator) {
         this.operator = operator;
     }
 
+    /** 初始化 SQLBinaryOpExprGroup，保存运算符、数据库方言。 */
     public SQLBinaryOpExprGroup(SQLBinaryOperator operator, DbType dbType) {
         this.operator = operator;
         this.dbType = dbType;
     }
 
+    /** 比较节点时使用运算符、子项列表。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -58,6 +62,7 @@ public class SQLBinaryOpExprGroup extends SQLExprImpl implements SQLReplaceable 
         return items.equals(that.items);
     }
 
+    /** 按运算符、子项列表组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = operator != null ? operator.hashCode() : 0;
@@ -65,6 +70,7 @@ public class SQLBinaryOpExprGroup extends SQLExprImpl implements SQLReplaceable 
         return result;
     }
 
+    /** 将当前 SQLBinaryOpExprGroup 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -77,6 +83,7 @@ public class SQLBinaryOpExprGroup extends SQLExprImpl implements SQLReplaceable 
         visitor.endVisit(this);
     }
 
+    /** 构造 SQLBinaryOpExprGroup 的副本，将当前实现选择保留的内容带入返回节点。 */
     @Override
     public SQLExpr clone() {
         SQLBinaryOpExprGroup x = new SQLBinaryOpExprGroup(operator);
@@ -90,15 +97,18 @@ public class SQLBinaryOpExprGroup extends SQLExprImpl implements SQLReplaceable 
         return x;
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     @Override
     public List getChildren() {
         return items;
     }
 
+    /** 复用同名重载，实际传入 items.size(), item。 */
     public void add(SQLExpr item) {
         add(items.size(), item);
     }
 
+    /** 追加，并把传入子节点的父引用指向当前 SQLBinaryOpExprGroup，使其能回溯所属语法结构。 */
     public void add(int index, SQLExpr item) {
         if (item instanceof SQLBinaryOpExpr) {
             SQLBinaryOpExpr binaryOpExpr = (SQLBinaryOpExpr) item;
@@ -123,18 +133,22 @@ public class SQLBinaryOpExprGroup extends SQLExprImpl implements SQLReplaceable 
         this.items.add(index, item);
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getItems() {
         return this.items;
     }
 
+    /** 取得运算符对应的 SQLBinaryOperator 子结构。 */
     public SQLBinaryOperator getOperator() {
         return operator;
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(this, dbType);
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         boolean replaced = false;

@@ -22,6 +22,8 @@ import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlInsertStatement;
 import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlUpdateStatement;
 
 /**
+ * 列举 mysql 方言节点的 MySqlStatementType 取值，包括 SELECT、UPDATE、INSERT 等。
+ *
  * @author zz [455910092@qq.com]
  */
 public enum MySqlStatementType {
@@ -52,10 +54,12 @@ public enum MySqlStatementType {
 
     public final String name;
 
+    /** 以 null 委托给同类构造入口，复用其初始化逻辑。 */
     MySqlStatementType() {
         this(null);
     }
 
+    /** 初始化 MySqlStatementType，保存名称节点。 */
     MySqlStatementType(String name) {
         this.name = name;
     }

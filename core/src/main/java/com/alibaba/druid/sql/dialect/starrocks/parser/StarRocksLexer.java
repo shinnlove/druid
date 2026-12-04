@@ -9,6 +9,7 @@ import com.alibaba.druid.sql.parser.Token;
 import java.util.HashMap;
 import java.util.Map;
 
+/** 为 starrocks 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class StarRocksLexer extends Lexer {
     static final Keywords STARROCKS_KEYWORDS;
     static {
@@ -40,11 +41,13 @@ public class StarRocksLexer extends Lexer {
         STARROCKS_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 STARROCKS_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return STARROCKS_KEYWORDS;
     }
 
+    /** 以 input, true, true 委托给同类构造入口，复用其初始化逻辑。 */
     public StarRocksLexer(String input) {
         this(input, true, true);
     }
@@ -54,6 +57,7 @@ public class StarRocksLexer extends Lexer {
         dbType = DbType.starrocks;
     }
 
+    /** 初始化 StarRocksLexer，保存 keepComments。 */
     public StarRocksLexer(String input, SQLParserFeature... features) {
         super(input, true);
         this.keepComments = true;
@@ -64,6 +68,7 @@ public class StarRocksLexer extends Lexer {
         }
     }
 
+    /** 初始化 StarRocksLexer，保存 skipComment、keepComments。 */
     public StarRocksLexer(String input, boolean skipComment, boolean keepComments) {
         super(input, skipComment);
         this.skipComment = skipComment;

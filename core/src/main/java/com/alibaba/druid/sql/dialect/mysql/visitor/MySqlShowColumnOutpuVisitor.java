@@ -26,13 +26,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 接收 mysql 方言语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。
+ *
  * Created by wenshao on 27/07/2017.
  */
 public class MySqlShowColumnOutpuVisitor extends MySqlOutputVisitor {
+    /** 通过父类构造入口传递 appender。 */
     public MySqlShowColumnOutpuVisitor(StringBuilder appender) {
         super(appender);
     }
 
+    /** 输出 MySqlCreateTableStatement 的 SQL 片段，涉及列与约束的定义列表、primaryColumn、uNI 等，此分支使用 NO、YES 等关键字。 */
     public boolean visit(MySqlCreateTableStatement x) {
         List<SQLColumnDefinition> columns = new ArrayList<SQLColumnDefinition>();
         List<String> dataTypes = new ArrayList<String>();
@@ -186,6 +190,7 @@ public class MySqlShowColumnOutpuVisitor extends MySqlOutputVisitor {
         }
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 print 步骤。 */
     void print(String text, int columnSize, char ch) {
         print(text);
         print(' ', columnSize - text.length());

@@ -19,10 +19,12 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** postgresql 方言的 SQL OBJECT 语法节点。 */
 public abstract class PGSQLObjectImpl extends SQLObjectImpl implements PGSQLObject {
     public PGSQLObjectImpl() {
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {

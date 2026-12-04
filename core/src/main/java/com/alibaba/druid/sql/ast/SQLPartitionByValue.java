@@ -17,7 +17,9 @@ package com.alibaba.druid.sql.ast;
 
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 PARTITION BY VALUE 语法节点。 */
 public class SQLPartitionByValue extends SQLPartitionBy {
+    /** 将当前 SQLPartitionByValue 交给 SQLASTVisitor。访问器要求继续时，依次访问列清单、storeIn、分区清单、subPartitionBy，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -29,6 +31,7 @@ public class SQLPartitionByValue extends SQLPartitionBy {
         visitor.endVisit(this);
     }
 
+    /** 构造 SQLPartitionByValue 的副本，列节点使用各自的 clone 复制。 */
     public SQLPartitionByValue clone() {
         SQLPartitionByValue x = new SQLPartitionByValue();
 
@@ -43,6 +46,7 @@ public class SQLPartitionByValue extends SQLPartitionBy {
         return x;
     }
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     public void cloneTo(SQLPartitionByValue x) {
         super.cloneTo(x);
     }

@@ -32,19 +32,24 @@ import com.alibaba.druid.sql.parser.SQLCreateTableParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 oracle 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class OracleCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new OracleExprParser(lexer)。 */
     public OracleCreateTableParser(Lexer lexer) {
         super(new OracleExprParser(lexer));
     }
 
+    /** 通过父类构造入口传递 new OracleExprParser(sql)。 */
     public OracleCreateTableParser(String sql) {
         super(new OracleExprParser(sql));
     }
 
+    /** 构造 OracleCreateTableStatement 时会创建 OracleCreateTableStatement。 */
     protected OracleCreateTableStatement newCreateStatement() {
         return new OracleCreateTableStatement();
     }
 
+    /** 解析 CREATE TABLE 时识别 OF、LPAREN、RPAREN 等词法标记，本分支构造 OracleXmlColumnProperties、OracleLobParameters 等。 */
     public OracleCreateTableStatement parseCreateTable() {
         OracleCreateTableStatement stmt = (OracleCreateTableStatement) super.parseCreateTable();
 
@@ -391,6 +396,7 @@ public class OracleCreateTableParser extends SQLCreateTableParser {
         return stmt;
     }
 
+    /** 解析 ORGANIZATION 时识别 INDEX、LITERAL_INT、LPAREN 等词法标记，本分支构造 SQLExternalRecordFormat、SQLIdentifierExpr。 */
     private void parseOrganization(OracleCreateTableStatement stmt) {
         OracleCreateTableStatement.Organization organization = new OracleCreateTableStatement.Organization();
         acceptIdentifier("ORGANIZATION");
@@ -529,6 +535,7 @@ public class OracleCreateTableParser extends SQLCreateTableParser {
         stmt.setOrganization(organization);
     }
 
+    /** 以 LPAREN、RPAREN 等标记区分语法分支，内部用 parsePartitionByRest 继续解析。 */
     protected SQLPartitionByList partitionByList() {
         acceptIdentifier("LIST");
         SQLPartitionByList partitionByList = new SQLPartitionByList();
@@ -542,6 +549,9 @@ public class OracleCreateTableParser extends SQLCreateTableParser {
         return partitionByList;
     }
 
+    /**
+     * 解析 CREATE TABLE SUPPLEMENTAL LOGGING PROPS 时识别 GROUP、LPAREN、COMMA 等词法标记，本分支构造 OracleSupplementalLogGrp、OracleSupplementalIdKey。
+     */
     protected SQLTableElement parseCreateTableSupplementalLoggingProps() {
         acceptIdentifier("SUPPLEMENTAL");
         acceptIdentifier("LOG");
@@ -631,11 +641,13 @@ public class OracleCreateTableParser extends SQLCreateTableParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 本方法向 parseCreateTable、parseOrganization 等本类调用点返回 OracleExprParser。 */
     @Override
     public OracleExprParser getExprParser() {
         return (OracleExprParser) exprParser;
     }
 
+    /** 构造 SQLSelect 时会创建 OracleSelectParser。 */
     @Override
     protected SQLSelect createTableQueryRest() {
         return new OracleSelectParser(this.exprParser).select();

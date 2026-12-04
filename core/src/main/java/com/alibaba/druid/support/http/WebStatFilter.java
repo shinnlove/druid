@@ -38,6 +38,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * 围绕一次 Servlet 调用建立 WebRequestStat，记录 URI、耗时和同线程 JDBC 活动，再在 finally 汇总到 URI 与可用的会话统计。统计页的 Servlet 有独立的注册入口。
+ *
  * 用于配置Web和Druid数据源之间的管理关联监控统计
  *
  * @author wenshao [szujobs@htomail.com]
@@ -61,6 +63,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
 
     private Set<String> excludesPattern;
 
+    /** 对纳入统计的请求创建并绑定 WebRequestStat，再放行下游业务。finally 中合并本次耗时、异常与 JDBC 计数并清空请求绑定，以便容器复用工作线程。 */
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException,
             ServletException {
@@ -79,6 +82,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
         long startMillis = System.currentTimeMillis();
 
         WebRequestStat requestStat = new WebRequestStat(startNano, startMillis);
+        // 把当前请求挂到容器工作线程，让后续 JDBC 监听器能够找到归属。
         WebRequestStat.set(requestStat);
 
         WebSessionStat sessionStat = getSessionStat(httpRequest);
@@ -111,6 +115,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
 
         Throwable error = null;
         try {
+            // 实际业务在这里运行，SQL 回调发生在进入与离开这行之间。
             chain.doFilter(request, responseWrapper);
         } catch (IOException e) {
             error = e;
@@ -161,6 +166,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
                 uriStat.afterInvoke(error, nanos);
             }
 
+            // 汇总后解除线程绑定，防止线程复用时把下一次请求记到这次请求上。
             WebRequestStat.set(null);
 
             if (isProfileEnable()) {
@@ -175,6 +181,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
         }
     }
 
+    /** 本方法向 doFilter 等本类调用点返回 boolean。 */
     public boolean isExclusion(String requestURI) {
         if (excludesPattern == null || requestURI == null) {
             return false;
@@ -196,6 +203,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
         return false;
     }
 
+    /** 读取 Servlet Filter 配置，建立应用级统计并注册 JDBC 上下文监听器。后续 SQL 事件可据当前线程归到请求。 */
     @Override
     public void init(FilterConfig config) throws ServletException {
         {
@@ -293,14 +301,17 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
         }
     }
 
+    /** 用传入的 WebAppStat 替换当前 WebAppStat 属性引用。 */
     public void setWebAppStat(WebAppStat webAppStat) {
         this.webAppStat = webAppStat;
     }
 
+    /** 向调用方提供当前对象持有的 WebAppStat，底层引用保存在 webAppStat。 */
     public WebAppStat getWebAppStat() {
         return webAppStat;
     }
 
+    /** 向调用方提供当前对象持有的 WebStatFilterContextListener，底层引用保存在 statFilterContextListener。 */
     public WebStatFilterContextListener getStatFilterContextListener() {
         return statFilterContextListener;
     }
@@ -309,6 +320,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
         //初始值应该设置为：HttpServletResponse.SC_OK，而不是 0。
         private int status = HttpServletResponse.SC_OK;
 
+        /** 通过父类构造入口传递 response。 */
         public StatHttpServletResponseWrapper(HttpServletResponse response) {
             super(response);
         }
@@ -334,6 +346,7 @@ public class WebStatFilter extends AbstractWebStatImpl implements Filter {
             this.status = statusCode;
         }
 
+        /** 返回 status 字段，同一属性也由 sendError 访问。 */
         public int getStatus() {
             return status;
         }

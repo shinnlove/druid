@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 抽象语法树的公共实现，管理父节点、扩展属性和访问器分派。具体方言节点沿用这里的遍历约定。 */
 public abstract class SQLObjectImpl implements SQLObject {
     protected SQLObject parent;
     protected Map<String, Object> attributes;
@@ -48,6 +49,7 @@ public abstract class SQLObjectImpl implements SQLObject {
         x.sourceColumn = this.sourceColumn;
     }
 
+    /** 本类 output 会调用此方法，处理其中的 accept 步骤。 */
     public final void accept(SQLASTVisitor visitor) {
         if (visitor == null) {
             throw new IllegalArgumentException();
@@ -80,6 +82,7 @@ public abstract class SQLObjectImpl implements SQLObject {
         child.accept(visitor);
     }
 
+    /** 按 OracleSQLObject、MySqlObject 等对象类型分派，相关处理可继续读 accept。 */
     public void output(StringBuilder buf) {
         DbType dbType = null;
         if (this instanceof OracleSQLObject) {
@@ -105,6 +108,7 @@ public abstract class SQLObjectImpl implements SQLObject {
         return buf.toString();
     }
 
+    /** 取得父节点对应的 SQLObject 子结构。 */
     public SQLObject getParent() {
         return parent;
     }
@@ -122,6 +126,7 @@ public abstract class SQLObjectImpl implements SQLObject {
         return parent;
     }
 
+    /** 把传入的 SQLObject 直接保存为父节点。 */
     public void setParent(SQLObject parent) {
         this.parent = parent;
     }
@@ -158,6 +163,7 @@ public abstract class SQLObjectImpl implements SQLObject {
         attributes.put(name, value);
     }
 
+    /** 返回对象持有的 attributes 映射，调用方取得的是同一个容器引用。 */
     public Map<String, Object> getAttributesDirect() {
         return attributes;
     }
@@ -279,6 +285,7 @@ public abstract class SQLObjectImpl implements SQLObject {
         return !comments.isEmpty();
     }
 
+    /** 此实现没有提供该操作，调用 clone 会抛出 UnsupportedOperationException。 */
     public SQLObject clone() {
         throw new UnsupportedOperationException(this.getClass().getName());
     }
@@ -287,14 +294,17 @@ public abstract class SQLObjectImpl implements SQLObject {
         return null;
     }
 
+    /** 返回 sourceLine 字段，同一属性也由 cloneTo、setSource 访问。 */
     public int getSourceLine() {
         return sourceLine;
     }
 
+    /** 更新 sourceLine，同一字段也在 cloneTo、setSource 中使用。 */
     public void setSourceLine(int sourceLine) {
         this.sourceLine = sourceLine;
     }
 
+    /** 返回 sourceColumn 字段，同一属性也由 cloneTo、setSource 访问。 */
     public int getSourceColumn() {
         return sourceColumn;
     }
@@ -304,10 +314,12 @@ public abstract class SQLObjectImpl implements SQLObject {
         this.sourceColumn = column;
     }
 
+    /** 取得提示元素对应的 SQLCommentHint 子结构。 */
     public SQLCommentHint getHint() {
         return hint;
     }
 
+    /** 把传入的 SQLCommentHint 直接保存为提示元素。 */
     public void setHint(SQLCommentHint hint) {
         this.hint = hint;
     }

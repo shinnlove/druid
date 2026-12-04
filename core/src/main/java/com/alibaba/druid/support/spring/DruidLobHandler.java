@@ -76,6 +76,7 @@ public class DruidLobHandler extends AbstractLobHandler {
         return clob.getCharacterStream();
     }
 
+    /** 返回 DruidLobCreator 实例，供调用方继续使用。 */
     @Override
     public LobCreator getLobCreator() {
         return new DruidLobCreator();

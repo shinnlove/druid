@@ -22,31 +22,38 @@ import com.alibaba.druid.sql.ast.statement.SQLShowStatement;
 import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** postgresql 方言的 SHOW 语句节点，保存表达式。 */
 public class PGShowStatement extends SQLStatementImpl implements PGSQLStatement, SQLShowStatement {
     private SQLExpr expr;
 
+    /** 构造时将 postgresql 方言传给父类作为解析或输出上下文。 */
     public PGShowStatement() {
         super(DbType.postgresql);
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public PGShowStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return expr;
     }
 
+    /** 把传入的 SQLExpr 直接保存为表达式。 */
     public void setExpr(SQLExpr expr) {
         this.expr = expr;
     }
 
+    /** 将通用访问器分派到 PGASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PGASTVisitor) {
             accept0((PGASTVisitor) visitor);
         }
     }
 
+    /** 将当前 PGShowStatement 交给 PGASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {

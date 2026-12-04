@@ -32,6 +32,7 @@ public class JSONParser {
     private long longValue;
     private double doubleValue;
 
+    /** 初始化 JSONParser，保存文本。 */
     public JSONParser(String text) {
         this.text = text;
         ch = text.charAt(0);
@@ -145,6 +146,7 @@ public class JSONParser {
         return map;
     }
 
+    /** 本类 parseArray、parseMap 会调用此方法，处理其中的 accept 步骤。 */
     void accept(Token token) {
         if (this.token == token) {
             nextToken();
@@ -154,6 +156,7 @@ public class JSONParser {
         throw new IllegalArgumentException("illegal token : " + this.token + ", expect " + token);
     }
 
+    /** 本类 JSONParser、parse 等会调用此方法，处理其中的 nextToken 步骤。 */
     final void nextToken() {
         if (index == Integer.MIN_VALUE) {
             token = Token.EOF;
@@ -274,6 +277,7 @@ public class JSONParser {
         }
     }
 
+    /** 本类 nextToken 会调用此方法，处理其中的 scanString 步骤。 */
     private void scanString() {
         nextChar();
         StringBuilder strBuf = new StringBuilder();
@@ -323,10 +327,12 @@ public class JSONParser {
         token = Token.STRING;
     }
 
+    /** 本方法向 nextToken、scanDigit 等本类调用点返回 boolean。 */
     static boolean isDigit(char ch) {
         return ch >= '0' && ch <= '9';
     }
 
+    /** 本类 nextToken、scanDigit 等会调用此方法，处理其中的 nextChar 步骤。 */
     void nextChar() {
         ++index;
         if (index >= text.length()) {
@@ -337,6 +343,7 @@ public class JSONParser {
         ch = text.charAt(index);
     }
 
+    /** 列出 Token 的取值，包括 INT、DOUBLE、STRING、BOOLEAN、TRUE 等。 */
     enum Token {
         INT, //
         DOUBLE, //
@@ -356,10 +363,12 @@ public class JSONParser {
 
         public final String name;
 
+        /** 以 null 委托给同类构造入口，复用其初始化逻辑。 */
         Token() {
             this(null);
         }
 
+        /** 初始化 Token，保存名称节点。 */
         Token(String name) {
             this.name = name;
         }

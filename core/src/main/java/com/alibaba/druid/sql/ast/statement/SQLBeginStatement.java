@@ -27,6 +27,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 通用 SQL 的 BEGIN 语句节点，保存 tidbTxnMode。
+ *
  * @author lizongbo
  * @see <a href="https://docs.pingcap.com/tidb/stable/sql-statement-begin">BEGIN | TiDB SQL Statement Reference</a>
  */
@@ -37,14 +39,17 @@ public class SQLBeginStatement extends SQLStatementImpl implements SQLReplaceabl
     public SQLBeginStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLBeginStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 取得 tidbTxnMode 对应的 SQLName 子结构。 */
     public SQLName getTidbTxnMode() {
         return tidbTxnMode;
     }
 
+    /** 设置 tidbTxnMode，并把传入子节点的父引用指向当前 SQLBeginStatement，使其能回溯所属语法结构。 */
     public void setTidbTxnMode(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -52,6 +57,7 @@ public class SQLBeginStatement extends SQLStatementImpl implements SQLReplaceabl
         this.tidbTxnMode = x;
     }
 
+    /** 将当前 SQLBeginStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问 tidbTxnMode，最后回调 endVisit。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -60,6 +66,7 @@ public class SQLBeginStatement extends SQLStatementImpl implements SQLReplaceabl
         visitor.endVisit(this);
     }
 
+    /** 按原子节点引用定位可替换项，可更新 tidbTxnMode。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.tidbTxnMode == expr) {
@@ -70,6 +77,7 @@ public class SQLBeginStatement extends SQLStatementImpl implements SQLReplaceabl
         return false;
     }
 
+    /** 以子节点列表形式暴露 tidbTxnMode，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.singletonList(tidbTxnMode);

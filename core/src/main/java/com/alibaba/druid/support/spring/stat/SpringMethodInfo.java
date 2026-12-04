@@ -23,19 +23,23 @@ public class SpringMethodInfo {
     private Class<?> instanceClass;
     private Method method;
 
+    /** 初始化 SpringMethodInfo，保存 instanceClass、方法标识。 */
     public SpringMethodInfo(Class<?> instanceClass, Method method) {
         this.instanceClass = instanceClass;
         this.method = method;
     }
 
+    /** 由 instanceClass.getName 完成返回值计算。 */
     public String getClassName() {
         return instanceClass.getName();
     }
 
+    /** 由 method.getName 完成返回值计算。 */
     public String getMethodName() {
         return method.getName();
     }
 
+    /** 按本方法选取的相等性字段组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -45,6 +49,7 @@ public class SpringMethodInfo {
         return result;
     }
 
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -78,6 +83,7 @@ public class SpringMethodInfo {
         return true;
     }
 
+    /** 本方法向 getSignature 等本类调用点返回 String。 */
     public static String getMethodSignature(Method method) {
         StringBuilder sb = new StringBuilder();
 

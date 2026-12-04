@@ -33,6 +33,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 监控控制台的入口。页面及静态资源走父类的处理器，JSON 请求由 process 分派到本地统计服务或配置的远端 JMX 服务。
+ *
  * 注意：避免直接调用Druid相关对象例如DruidDataSource等，相关调用要到DruidStatManagerFacade里用反射实现
  *
  * @author sandzhang[sandzhangtoo@gmail.com]
@@ -99,6 +101,8 @@ public class StatViewServlet extends ResourceServlet {
     }
 
     /**
+     * 本方法向 init 等本类调用点返回 String。
+     *
      * 读取servlet中的配置参数.
      *
      * @param key 配置参数名
@@ -141,6 +145,8 @@ public class StatViewServlet extends ResourceServlet {
     }
 
     /**
+     * 本方法向 process 等本类调用点返回 String。
+     *
      * 根据指定的url来获取jmx服务返回的内容.
      *
      * @param connetion jmx连接
@@ -157,6 +163,8 @@ public class StatViewServlet extends ResourceServlet {
     }
 
     /**
+     * 本地模式调用 DruidStatService.service。配置远端 JMX 时，通过 MBean 取得对应 JSON 文本。
+     *
      * 程序首先判断是否存在jmx连接地址，如果不存在，则直接调用本地的druid服务； 如果存在，则调用远程jmx服务。在进行jmx通信，首先判断一下jmx连接是否已经建立成功，如果已经
      * 建立成功，则直接进行通信，如果之前没有成功建立，则会尝试重新建立一遍。.
      *
@@ -202,6 +210,7 @@ public class StatViewServlet extends ResourceServlet {
         return resp;
     }
 
+    /** 处理 service 时通过 getContextPath、getServletPath 等与关联对象交互。 */
     public void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String contextPath = request.getContextPath();
         String servletPath = request.getServletPath();

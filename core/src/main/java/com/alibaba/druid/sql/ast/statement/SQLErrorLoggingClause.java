@@ -20,11 +20,13 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ERROR LOGGING 语法节点，保存 INTO 目标、simpleExpression、LIMIT 结果集范围。 */
 public class SQLErrorLoggingClause extends SQLObjectImpl {
     private SQLName into;
     private SQLExpr simpleExpression;
     private SQLExpr limit;
 
+    /** 将当前 SQLErrorLoggingClause 交给 SQLASTVisitor。访问器要求继续时，依次访问 INTO 目标、simpleExpression、LIMIT 结果集范围，最后回调 endVisit。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -35,30 +37,37 @@ public class SQLErrorLoggingClause extends SQLObjectImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 INTO 目标对应的 SQLName 子结构。 */
     public SQLName getInto() {
         return into;
     }
 
+    /** 把传入的 SQLName 直接保存为 INTO 目标。 */
     public void setInto(SQLName into) {
         this.into = into;
     }
 
+    /** 取得 simpleExpression 对应的 SQLExpr 子结构。 */
     public SQLExpr getSimpleExpression() {
         return simpleExpression;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 simpleExpression。 */
     public void setSimpleExpression(SQLExpr simpleExpression) {
         this.simpleExpression = simpleExpression;
     }
 
+    /** 取得 LIMIT 结果集范围对应的 SQLExpr 子结构。 */
     public SQLExpr getLimit() {
         return limit;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 LIMIT 结果集范围。 */
     public void setLimit(SQLExpr limit) {
         this.limit = limit;
     }
 
+    /** 构造 SQLErrorLoggingClause 的副本，INTO 目标、simpleExpression、LIMIT 结果集范围使用各自的 clone 复制。 */
     public SQLErrorLoggingClause clone() {
         SQLErrorLoggingClause x = new SQLErrorLoggingClause();
         if (into != null) {

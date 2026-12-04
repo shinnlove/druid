@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.h2.visitor;
 
 import com.alibaba.druid.sql.visitor.SQLASTVisitorAdapter;
 
+/** 组合 h2 方言的访问器能力。由 SQLASTVisitorAdapter 提供基础实现。 */
 public class H2ASTVisitorAdapter extends SQLASTVisitorAdapter implements H2ASTVisitor {
 }

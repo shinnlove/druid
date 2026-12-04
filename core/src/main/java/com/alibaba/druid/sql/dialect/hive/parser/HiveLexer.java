@@ -35,6 +35,7 @@ import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.LayoutCharacters.EOI;
 import static com.alibaba.druid.sql.parser.Token.LITERAL_CHARS;
 
+/** 为 hive 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class HiveLexer extends Lexer {
     public static final Keywords HIVE_KEYWORDS;
     public static final DialectFeature HIVE_FEATURE = new DialectFeature(
@@ -86,11 +87,13 @@ public class HiveLexer extends Lexer {
         HIVE_KEYWORDS = new Keywords(map);
     }
 
+    /** 返回固定的 HIVE_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return HIVE_KEYWORDS;
     }
 
+    /** 初始化 HiveLexer，保存 skipComment、keepComments。 */
     public HiveLexer(String input, DbType dbType) {
         super(input, dbType);
         this.skipComment = true;
@@ -98,14 +101,17 @@ public class HiveLexer extends Lexer {
         this.features |= SQLParserFeature.SupportUnicodeCodePoint.mask;
     }
 
+    /** 以 input, DbType.hive 委托给同类构造入口，复用其初始化逻辑。 */
     public HiveLexer(String input) {
         this(input, DbType.hive);
     }
 
+    /** 以 input, DbType.hive, features 委托给同类构造入口，复用其初始化逻辑。 */
     public HiveLexer(String input, SQLParserFeature... features) {
         this(input, DbType.hive, features);
     }
 
+    /** 初始化 HiveLexer，保存 skipComment、keepComments。 */
     public HiveLexer(String input, DbType dbType, SQLParserFeature... features) {
         super(input, dbType);
         this.skipComment = true;
@@ -116,6 +122,7 @@ public class HiveLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 AS 词法标记。 */
     @Override
     protected void scanString() {
         {
@@ -275,6 +282,7 @@ public class HiveLexer extends Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 HINT、MULTI_LINE_COMMENT、LINE_COMMENT 词法标记。 */
     public void scanComment() {
         if (ch != '/' && ch != '-') {
             throw new IllegalStateException();

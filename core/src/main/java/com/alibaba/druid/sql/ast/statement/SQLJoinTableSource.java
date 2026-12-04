@@ -28,6 +28,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 JOIN 表来源节点，保存左操作数、连接方式、右操作数等。 */
 public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplaceable {
     protected SQLTableSource left;
     protected JoinType joinType;
@@ -39,6 +40,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
     protected boolean asof; // for clickhouse
     protected boolean global; // for clickhouse
 
+    /** 通过父类构造入口传递 alias。 */
     public SQLJoinTableSource(String alias) {
         super(alias);
     }
@@ -53,6 +55,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         this.setCondition(condition);
     }
 
+    /** 将当前 SQLJoinTableSource 交给 SQLASTVisitor。访问器要求继续时，依次访问左操作数、右操作数、条件表达式、USING 子句等，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, left);
@@ -66,10 +69,12 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         visitor.endVisit(this);
     }
 
+    /** 取得 udj 的 UDJ 表示，供解析后的节点读取使用。 */
     public UDJ getUdj() {
         return udj;
     }
 
+    /** 设置 udj，并把传入子节点的父引用指向当前 SQLJoinTableSource，使其能回溯所属语法结构。 */
     public void setUdj(UDJ x) {
         if (x != null) {
             x.setParent(this);
@@ -77,22 +82,27 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         this.udj = x;
     }
 
+    /** 读取 SQLJoinTableSource 上保存的 asof 标志。 */
     public boolean isAsof() {
         return asof;
     }
 
+    /** 将 asof 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAsof(boolean asof) {
         this.asof = asof;
     }
 
+    /** 读取连接方式，结果来自当前对象的 joinType 字段。 */
     public JoinType getJoinType() {
         return this.joinType;
     }
 
+    /** 更新连接方式，后续读取使用当前字段 joinType。 */
     public void setJoinType(JoinType joinType) {
         this.joinType = joinType;
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     public void setImplicitJoinToCross() {
         if (joinType == JoinType.COMMA) {
             joinType = JoinType.CROSS_JOIN;
@@ -106,10 +116,12 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         }
     }
 
+    /** 取得左操作数对应的 SQLTableSource 子结构。 */
     public SQLTableSource getLeft() {
         return this.left;
     }
 
+    /** 设置左操作数，并把传入子节点的父引用指向当前 SQLJoinTableSource，使其能回溯所属语法结构。 */
     public void setLeft(SQLTableSource left) {
         if (left != null) {
             left.setParent(this);
@@ -137,10 +149,12 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         this.setRight(tableSource);
     }
 
+    /** 取得右操作数对应的 SQLTableSource 子结构。 */
     public SQLTableSource getRight() {
         return this.right;
     }
 
+    /** 设置右操作数，并把传入子节点的父引用指向当前 SQLJoinTableSource，使其能回溯所属语法结构。 */
     public void setRight(SQLTableSource right) {
         if (right != null) {
             right.setParent(this);
@@ -148,10 +162,12 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         this.right = right;
     }
 
+    /** 取得条件表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getCondition() {
         return this.condition;
     }
 
+    /** 设置条件表达式，并把传入子节点的父引用指向当前 SQLJoinTableSource，使其能回溯所属语法结构。 */
     public void setCondition(SQLExpr condition) {
         if (condition != null) {
             condition.setParent(this);
@@ -176,6 +192,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         this.condition = SQLBinaryOpExpr.and(this.condition, condition);
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public boolean containsCondition(SQLExpr condition) {
         if (this.condition == null) {
             return false;
@@ -192,14 +209,17 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return false;
     }
 
+    /** 返回对象持有的 using 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getUsing() {
         return this.using;
     }
 
+    /** 读取 SQLJoinTableSource 上保存的 natural 标志。 */
     public boolean isNatural() {
         return natural;
     }
 
+    /** 将 natural 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setNatural(boolean natural) {
         this.natural = natural;
     }
@@ -217,6 +237,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         }
     }
 
+    /** 按原子节点引用定位可替换项，可更新条件表达式、父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (condition == expr) {
@@ -235,6 +256,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return false;
     }
 
+    /** 按原子节点引用定位可替换项，可更新左操作数、右操作数。 */
     public boolean replace(SQLTableSource cmp, SQLTableSource target) {
         if (left == cmp) {
             if (target == null) {
@@ -255,6 +277,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return false;
     }
 
+    /** 列举通用 SQL 节点的 JoinType 取值，包括 COMMA、JOIN、INNER_JOIN 等。 */
     public static enum JoinType {
         COMMA(","),
         JOIN("JOIN"),
@@ -279,6 +302,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         public final String name;
         public final String nameLCase;
 
+        /** 初始化 JoinType，保存名称节点。 */
         JoinType(String name) {
             this.name = name;
             this.nameLCase = name.toLowerCase();
@@ -289,6 +313,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         }
     }
 
+    /** 将当前节点内容复制到目标对象，左操作数、右操作数、条件表达式等使用各自的 clone 复制。 */
     public void cloneTo(SQLJoinTableSource x) {
         x.alias = alias;
 
@@ -320,12 +345,14 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         }
     }
 
+    /** 新建 SQLJoinTableSource，交给 cloneTo 复制节点内容后返回。 */
     public SQLJoinTableSource clone() {
         SQLJoinTableSource x = new SQLJoinTableSource();
         cloneTo(x);
         return x;
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     public void reverse() {
         SQLTableSource temp = left;
         left = right;
@@ -342,6 +369,8 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
     }
 
     /**
+     * 按 SQLJoinTableSource、SQLBinaryOpExpr 等对象类型分派，相关处理可继续读 setLeft、setRight。
+     *
      * a inner_join (b inner_join c) -&lt; a inner_join b innre_join c
      */
     public void rearrangement() {
@@ -391,6 +420,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         }
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     public boolean contains(SQLTableSource tableSource, SQLExpr condition) {
         if (right.equals(tableSource)) {
             if (this.condition == condition) {
@@ -417,6 +447,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     public boolean contains(SQLTableSource tableSource, SQLExpr condition, JoinType joinType) {
         if (right.equals(tableSource)) {
             if (this.condition == condition) {
@@ -448,6 +479,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     public SQLJoinTableSource findJoin(SQLTableSource tableSource, JoinType joinType) {
         if (right.equals(tableSource)) {
             if (this.joinType == joinType) {
@@ -484,6 +516,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return findColumn(hash);
     }
 
+    /** 按 SQLColumnDefinition 等对象类型分派，相关处理可继续读 resolveColum。 */
     public SQLColumnDefinition findColumn(long columnNameHash) {
         SQLObject column = resolveColum(columnNameHash);
         if (column instanceof SQLColumnDefinition) {
@@ -514,6 +547,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return findTableSourceWithColumn(hash, columnName, 0);
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     public SQLJoinTableSource findTableSourceWithColumn(SQLName a, SQLName b) {
         if (left.findTableSourceWithColumn(a) != null
                 && right.findTableSourceWithColumn(b) != null) {
@@ -581,6 +615,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
                 && left.containsAlias(alias_b);
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public boolean conditionContainsTable(String alias) {
         if (condition == null) {
             return false;
@@ -627,14 +662,17 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return null;
     }
 
+    /** 读取全局标志，结果来自当前对象的 global 字段。 */
     public boolean isGlobal() {
         return global;
     }
 
+    /** 更新全局标志，后续读取使用当前字段 global。 */
     public void setGlobal(boolean global) {
         this.global = global;
     }
 
+    /** 按左操作数、连接方式、右操作数等组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = left != null ? left.hashCode() : 0;
@@ -647,6 +685,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return result;
     }
 
+    /** 比较节点时使用 natural、asof、全局标志等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -688,6 +727,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         return udj != null ? udj.equals(that.udj) : that.udj == null;
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     public void splitTo(List<SQLTableSource> outTableSources, JoinType joinType) {
         if (joinType == this.joinType) {
             if (left instanceof SQLJoinTableSource) {
@@ -706,6 +746,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         }
     }
 
+    /** 通用 SQL 的 UDJ 语法节点，保存函数节点、实参列表、别名等。 */
     public static class UDJ extends SQLObjectImpl {
         protected SQLExpr function;
         protected final List<SQLExpr> arguments = new ArrayList<SQLExpr>();
@@ -717,6 +758,7 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
         public UDJ() {
         }
 
+        /** 将当前 UDJ 交给 SQLASTVisitor。访问器要求继续时，依次访问实参列表、列清单，最后回调 endVisit。 */
         @Override
         protected void accept0(SQLASTVisitor v) {
             if (v.visit(this)) {
@@ -726,14 +768,17 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
             v.endVisit(this);
         }
 
+        /** 返回对象持有的 sortBy 集合，调用方取得的是同一个容器引用。 */
         public List<SQLSelectOrderByItem> getSortBy() {
             return sortBy;
         }
 
+        /** 初始化 UDJ，保存函数节点。 */
         public UDJ(SQLExpr function) {
             this.function = function;
         }
 
+        /** 构造 UDJ 的副本，函数节点、arg、列节点等使用各自的 clone 复制。 */
         public UDJ clone() {
             UDJ x = new UDJ();
             x.function = function.clone();
@@ -757,30 +802,37 @@ public class SQLJoinTableSource extends SQLTableSourceImpl implements SQLReplace
             return x;
         }
 
+        /** 取得函数节点对应的 SQLExpr 子结构。 */
         public SQLExpr getFunction() {
             return function;
         }
 
+        /** 把传入的 SQLExpr 直接保存为函数节点。 */
         public void setFunction(SQLExpr function) {
             this.function = function;
         }
 
+        /** 返回对象持有的 arguments 集合，调用方取得的是同一个容器引用。 */
         public List<SQLExpr> getArguments() {
             return arguments;
         }
 
+        /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
         public List<SQLName> getColumns() {
             return columns;
         }
 
+        /** 读取别名，结果来自当前对象的 alias 字段。 */
         public String getAlias() {
             return alias;
         }
 
+        /** 更新别名，后续读取使用当前字段 alias。 */
         public void setAlias(String alias) {
             this.alias = alias;
         }
 
+        /** 返回对象持有的 properties 集合，调用方取得的是同一个容器引用。 */
         public List<SQLAssignItem> getProperties() {
             return properties;
         }

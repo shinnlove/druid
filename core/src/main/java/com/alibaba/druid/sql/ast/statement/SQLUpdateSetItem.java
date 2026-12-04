@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.ast.expr.SQLIdentifierExpr;
 import com.alibaba.druid.sql.ast.expr.SQLPropertyExpr;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 UPDATE SET ITEM 语法节点，保存列节点、值。 */
 public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
     private SQLExpr column;
     private SQLExpr value;
@@ -35,10 +36,12 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         this.setValue(value);
     }
 
+    /** 取得列节点对应的 SQLExpr 子结构。 */
     public SQLExpr getColumn() {
         return column;
     }
 
+    /** 将当前节点内容复制到目标对象，列节点、值使用各自的 clone 复制。 */
     public void cloneTo(SQLUpdateSetItem x) {
         if (column != null) {
             x.column = column.clone();
@@ -50,6 +53,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         }
     }
 
+    /** 新建 SQLUpdateSetItem，交给 cloneTo 复制节点内容后返回。 */
     @Override
     public SQLUpdateSetItem clone() {
         SQLUpdateSetItem x = new SQLUpdateSetItem();
@@ -57,6 +61,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 设置列节点，并把传入子节点的父引用指向当前 SQLUpdateSetItem，使其能回溯所属语法结构。 */
     public void setColumn(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -64,10 +69,12 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         this.column = x;
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() {
         return value;
     }
 
+    /** 设置值，并把传入子节点的父引用指向当前 SQLUpdateSetItem，使其能回溯所属语法结构。 */
     public void setValue(SQLExpr value) {
         if (value != null) {
             value.setParent(this);
@@ -81,6 +88,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         value.output(buf);
     }
 
+    /** 将当前 SQLUpdateSetItem 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -96,6 +104,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     public boolean columnMatch(String column) {
         if (this.column instanceof SQLIdentifierExpr) {
             return ((SQLIdentifierExpr) this.column).nameEquals(column);
@@ -105,6 +114,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     public boolean columnMatch(long columnHash) {
         if (this.column instanceof SQLName) {
             return ((SQLName) this.column).nameHashCode64() == columnHash;
@@ -113,6 +123,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 按原子节点引用定位可替换项，可更新列节点、值。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (expr == this.column) {
@@ -127,6 +138,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 比较节点时使用列节点、值。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -144,6 +156,7 @@ public class SQLUpdateSetItem extends SQLObjectImpl implements SQLReplaceable {
         return value != null ? value.equals(that.value) : that.value == null;
     }
 
+    /** 按列节点、值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = column != null ? column.hashCode() : 0;

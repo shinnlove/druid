@@ -29,6 +29,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** odps 方言的 UNLOAD 语句节点，保存 serdeProperties、properties、分区清单等。 */
 public class OdpsUnloadStatement extends SQLStatementImpl {
     protected final List<SQLAssignItem> serdeProperties = new ArrayList<SQLAssignItem>();
     protected final List<SQLAssignItem> properties = new ArrayList<SQLAssignItem>();
@@ -38,15 +39,18 @@ public class OdpsUnloadStatement extends SQLStatementImpl {
     protected SQLExpr storedAs;
     private SQLTableSource from;
 
+    /** 构造时将 odps 方言传给父类作为解析或输出上下文。 */
     public OdpsUnloadStatement() {
         super(DbType.odps);
     }
 
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         accept0((OdpsASTVisitor) visitor);
     }
 
+    /** 将当前 OdpsUnloadStatement 交给 OdpsASTVisitor。访问器要求继续时，依次访问 FROM 子句中的数据来源、分区清单、location、rowFormat 等，最后回调 endVisit。 */
     protected void accept0(OdpsASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, from);
@@ -59,15 +63,18 @@ public class OdpsUnloadStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 FROM 子句中的数据来源对应的 SQLTableSource 子结构。 */
     public SQLTableSource getFrom() {
         return from;
     }
 
+    /** 复用同名重载，实际传入  new SQLExprTableSource(x)。 */
     public void setFrom(SQLName x) {
         setFrom(
                 new SQLExprTableSource(x));
     }
 
+    /** 设置 FROM 子句中的数据来源，并把传入子节点的父引用指向当前 OdpsUnloadStatement，使其能回溯所属语法结构。 */
     public void setFrom(SQLTableSource x) {
         if (x != null) {
             x.setParent(this);
@@ -75,22 +82,27 @@ public class OdpsUnloadStatement extends SQLStatementImpl {
         this.from = x;
     }
 
+    /** 返回对象持有的 partitions 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartitions() {
         return partitions;
     }
 
+    /** 取得 location 对应的 SQLExpr 子结构。 */
     public SQLExpr getLocation() {
         return location;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 location。 */
     public void setLocation(SQLExpr location) {
         this.location = location;
     }
 
+    /** 取得 rowFormat 对应的 SQLExternalRecordFormat 子结构。 */
     public SQLExternalRecordFormat getRowFormat() {
         return rowFormat;
     }
 
+    /** 设置 rowFormat，并把传入子节点的父引用指向当前 OdpsUnloadStatement，使其能回溯所属语法结构。 */
     public void setRowFormat(SQLExternalRecordFormat x) {
         if (x != null) {
             x.setParent(this);
@@ -98,10 +110,12 @@ public class OdpsUnloadStatement extends SQLStatementImpl {
         this.rowFormat = x;
     }
 
+    /** 取得 storedAs 对应的 SQLExpr 子结构。 */
     public SQLExpr getStoredAs() {
         return storedAs;
     }
 
+    /** 设置 storedAs，并把传入子节点的父引用指向当前 OdpsUnloadStatement，使其能回溯所属语法结构。 */
     public void setStoredAs(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -109,10 +123,12 @@ public class OdpsUnloadStatement extends SQLStatementImpl {
         this.storedAs = x;
     }
 
+    /** 返回对象持有的 serdeProperties 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getSerdeProperties() {
         return serdeProperties;
     }
 
+    /** 返回对象持有的 properties 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getProperties() {
         return properties;
     }

@@ -19,12 +19,16 @@ import com.alibaba.druid.sql.ast.expr.SQLCharExpr;
 import com.alibaba.druid.sql.ast.expr.SQLIntegerExpr;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 RAFT LEADER TRANSFER 语句节点，保存 shard、FROM 子句中的数据来源、to 等。 */
 public class MySqlRaftLeaderTransferStatement extends MySqlStatementImpl {
     private SQLCharExpr shard;
     private SQLCharExpr from;
     private SQLCharExpr to;
     private SQLIntegerExpr timeout;
 
+    /**
+     * 将当前 MySqlRaftLeaderTransferStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问 shard、FROM 子句中的数据来源、to、timeout，最后回调 endVisit。
+     */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -36,34 +40,42 @@ public class MySqlRaftLeaderTransferStatement extends MySqlStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 shard 对应的 SQLCharExpr 子结构。 */
     public SQLCharExpr getShard() {
         return shard;
     }
 
+    /** 把传入的 SQLCharExpr 直接保存为 shard。 */
     public void setShard(SQLCharExpr shard) {
         this.shard = shard;
     }
 
+    /** 取得 FROM 子句中的数据来源对应的 SQLCharExpr 子结构。 */
     public SQLCharExpr getFrom() {
         return from;
     }
 
+    /** 把传入的 SQLCharExpr 直接保存为 FROM 子句中的数据来源。 */
     public void setFrom(SQLCharExpr from) {
         this.from = from;
     }
 
+    /** 取得 to 对应的 SQLCharExpr 子结构。 */
     public SQLCharExpr getTo() {
         return to;
     }
 
+    /** 把传入的 SQLCharExpr 直接保存为 to。 */
     public void setTo(SQLCharExpr to) {
         this.to = to;
     }
 
+    /** 取得 timeout 对应的 SQLIntegerExpr 子结构。 */
     public SQLIntegerExpr getTimeout() {
         return timeout;
     }
 
+    /** 把传入的 SQLIntegerExpr 直接保存为 timeout。 */
     public void setTimeout(SQLIntegerExpr timeout) {
         this.timeout = timeout;
     }

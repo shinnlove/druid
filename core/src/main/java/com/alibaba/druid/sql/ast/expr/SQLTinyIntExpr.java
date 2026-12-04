@@ -23,11 +23,13 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 TINY INT 表达式节点。 */
 public class SQLTinyIntExpr extends SQLNumericLiteralExpr implements SQLValuableExpr {
     public SQLTinyIntExpr() {
         super(new SQLDataTypeImpl(SQLDataType.Constants.TINYINT));
     }
 
+    /** 初始化 SQLTinyIntExpr，保存值。 */
     public SQLTinyIntExpr(Byte value) {
         this();
         this.value = value;
@@ -41,10 +43,12 @@ public class SQLTinyIntExpr extends SQLNumericLiteralExpr implements SQLValuable
         this.value = Byte.valueOf(value);
     }
 
+    /** 构造 SQLTinyIntExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLTinyIntExpr clone() {
         return new SQLTinyIntExpr(getValue());
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
@@ -55,21 +59,25 @@ public class SQLTinyIntExpr extends SQLNumericLiteralExpr implements SQLValuable
         return getValue();
     }
 
+    /** 本方法向 clone、getNumber 等本类调用点返回 Byte。 */
     @Override
     public Byte getValue() {
         return (Byte) value;
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(Byte value) {
         this.value = value;
     }
 
+    /** 将当前 SQLTinyIntExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
 
         visitor.endVisit(this);
     }
 
+    /** 按值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -78,6 +86,7 @@ public class SQLTinyIntExpr extends SQLNumericLiteralExpr implements SQLValuable
         return result;
     }
 
+    /** 比较节点时使用值。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

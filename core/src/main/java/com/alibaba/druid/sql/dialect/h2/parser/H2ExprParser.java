@@ -24,6 +24,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 h2 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class H2ExprParser extends SQLExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -50,6 +51,7 @@ public class H2ExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 H2ExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public H2ExprParser(Lexer lexer) {
         super(lexer);
         dbType = lexer.getDbType();
@@ -57,6 +59,7 @@ public class H2ExprParser extends SQLExprParser {
         this.aggregateFunctionHashCodes = AGGREGATE_FUNCTIONS_CODES;
     }
 
+    /** 解析 COLUMN REST 时识别 BY、DEFAULT、AS 等词法标记，本分支构造 SQLDefaultExpr、SQLIdentifierExpr。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         column = super.parseColumnRest(column);
 
@@ -91,6 +94,7 @@ public class H2ExprParser extends SQLExprParser {
         return column;
     }
 
+    /** 解析 IDENTITY 0 时识别 IDENTITY、LPAREN、WITH 等词法标记。 */
     protected SQLColumnDefinition.Identity parseIdentity0() {
         SQLColumnDefinition.Identity identity = new SQLColumnDefinition.Identity();
 

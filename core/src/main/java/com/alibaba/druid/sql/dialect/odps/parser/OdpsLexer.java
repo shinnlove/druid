@@ -28,6 +28,7 @@ import static com.alibaba.druid.sql.parser.DialectFeature.LexerFeature.*;
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 import static com.alibaba.druid.sql.parser.LayoutCharacters.EOI;
 
+/** 为 odps 方言识别词法标记。语句解析器依赖当前 token 及扫描位置决定下一项语法构造。 */
 public class OdpsLexer extends HiveLexer {
     static final Keywords ODPS_KEYWORDS;
     static final DialectFeature ODPS_FEATURE = new DialectFeature(
@@ -107,6 +108,7 @@ public class OdpsLexer extends HiveLexer {
 
         ODPS_KEYWORDS = new Keywords(map);
     }
+    /** 初始化 OdpsLexer，保存 skipComment、keepComments。 */
     public OdpsLexer(String input, SQLParserFeature... features) {
         super(input);
 
@@ -121,11 +123,13 @@ public class OdpsLexer extends HiveLexer {
         }
     }
 
+    /** 返回固定的 ODPS_KEYWORDS 标识，供调用方区分当前实现。 */
     @Override
     protected Keywords loadKeywords() {
         return ODPS_KEYWORDS;
     }
 
+    /** 从 init 继续追踪语法处理时，可在 charAt、isWhitespace 观察输入如何被消费。 */
     private void init() {
         if (ch == '】' || ch == ' ' || ch == '，' || ch == '：' || ch == '、' || ch == '\u200C' || ch == '；') {
             ch = charAt(++pos);
@@ -141,6 +145,7 @@ public class OdpsLexer extends HiveLexer {
         }
     }
 
+    /** 扫描当前输入时识别 IDENTIFIER 词法标记。 */
     public void scanIdentifier() {
         hashLCase = 0;
         hash = 0;
@@ -260,6 +265,7 @@ public class OdpsLexer extends HiveLexer {
         }
     }
 
+    /** 扫描当前输入时识别 COLON、CODE 词法标记。 */
     public void scanVariable() {
         if (ch == ':') {
             token = Token.COLON;

@@ -21,13 +21,17 @@ import com.alibaba.druid.sql.dialect.phoenix.visitor.PhoenixASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 /**
+ * phoenix 方言的 STATEMENT 语句节点。
+ *
  * Created by wenshao on 16/9/14.
  */
 public abstract class PhoenixStatementImpl extends SQLStatementImpl implements PhoenixObject {
+    /** 构造时将 phoenix 方言传给父类作为解析或输出上下文。 */
     public PhoenixStatementImpl() {
         super(DbType.phoenix);
     }
 
+    /** 将通用访问器分派到 PhoenixASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PhoenixASTVisitor) {

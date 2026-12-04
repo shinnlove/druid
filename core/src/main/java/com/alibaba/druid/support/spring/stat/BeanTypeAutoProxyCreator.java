@@ -44,12 +44,15 @@ public class BeanTypeAutoProxyCreator extends AbstractAutoProxyCreator implement
     private List<String> beanNames = new ArrayList<String>();
 
     /**
+     * 用传入的 Class&lt;?&gt; 替换当前 TargetBeanType 属性引用。
+     *
      * @param targetClass the targetClass to set
      */
     public void setTargetBeanType(Class<?> targetClass) {
         this.targetBeanType = targetClass;
     }
 
+    /** 用传入的 ApplicationContext 替换当前 ApplicationContext 属性引用。 */
     public void setApplicationContext(ApplicationContext context) {
         this.context = context;
     }
@@ -74,6 +77,8 @@ public class BeanTypeAutoProxyCreator extends AbstractAutoProxyCreator implement
     }
 
     /**
+     * 由 PatternMatchUtils.simpleMatch 完成返回值计算。
+     *
      * Return if the given bean name matches the mapped name.
      * <p>
      * The default implementation checks for "xxx*", "*xxx" and "*xxx*" matches, as well as direct equality. Can be

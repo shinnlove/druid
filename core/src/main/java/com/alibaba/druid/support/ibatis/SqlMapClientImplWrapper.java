@@ -40,11 +40,13 @@ public class SqlMapClientImplWrapper extends SqlMapClientImpl {
 
     private ConcurrentMap<String, IbatisStatementInfo> statementInfoMap = new ConcurrentHashMap<String, IbatisStatementInfo>(16, 0.75f, 1);
 
+    /** 初始化 SqlMapClientImplWrapper，保存 raw。 */
     public SqlMapClientImplWrapper(SqlMapClientImpl raw) {
         super(raw.getDelegate());
         this.raw = raw;
     }
 
+    /** 根据运行时类型分别处理 SqlMapSessionImpl、SqlMapClientImpl，对应分支可在此方法中定位。 */
     public void setLocal(String id, SqlMapExecutor executor) {
         IbatisStatementInfo stmtInfo = statementInfoMap.get(id);
 
@@ -76,6 +78,7 @@ public class SqlMapClientImplWrapper extends SqlMapClientImpl {
         JdbcSqlStat.setContextSqlFile(stmtResource);
     }
 
+    /** 返回 SqlMapSessionWrapper 实例，供调用方继续使用。 */
     protected SqlMapSessionWrapper getLocalSqlMapSessionWrapper() {
         try {
             if (getLocalSqlMapSessionMethod == null) {
@@ -92,12 +95,14 @@ public class SqlMapClientImplWrapper extends SqlMapClientImpl {
         }
     }
 
+    /** 返回 SqlMapSessionWrapper 实例，供调用方继续使用。 */
     public SqlMapSession openSession(Connection conn) {
         SqlMapSession session = raw.openSession(conn);
         IbatisUtils.setClientImpl(session, this);
         return new SqlMapSessionWrapper(raw, session);
     }
 
+    /** 返回 SqlMapSessionWrapper 实例，供调用方继续使用。 */
     public SqlMapSession getSession() {
         SqlMapSession session = raw.getSession();
         IbatisUtils.setClientImpl(session, this);
@@ -256,15 +261,18 @@ public class SqlMapClientImplWrapper extends SqlMapClientImpl {
         private final String id;
         private final String resource;
 
+        /** 初始化 IbatisStatementInfo，保存 id、resource。 */
         public IbatisStatementInfo(String id, String resource) {
             this.id = id;
             this.resource = resource;
         }
 
+        /** 返回 id 字段，同一属性也由 IbatisStatementInfo 访问。 */
         public String getId() {
             return id;
         }
 
+        /** 返回 resource 字段，同一属性也由 IbatisStatementInfo 访问。 */
         public String getResource() {
             return resource;
         }

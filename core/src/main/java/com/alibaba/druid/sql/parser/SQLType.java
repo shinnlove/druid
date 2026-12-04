@@ -1,5 +1,6 @@
 package com.alibaba.druid.sql.parser;
 
+/** 列出 SQLType 的取值，包括 SELECT、UPDATE、INSERT_SELECT、INSERT_INTO_SELECT、INSERT_OVERWRITE_SELECT 等。 */
 public enum SQLType {
     SELECT,
     UPDATE,

@@ -12,8 +12,11 @@ import com.alibaba.druid.sql.parser.SQLSelectListCache;
 import com.alibaba.druid.sql.parser.SQLSelectParser;
 import com.alibaba.druid.sql.parser.Token;
 
+/** 从词法输入构建 teradata 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class TDSelectParser extends SQLSelectParser {
     /**
+     * 通过父类构造入口传递 lexer。
+     *
      * <p>
      * [ request_modifier ] { SELECT | SEL }
      * [ WITH DELETED ROWS ]
@@ -66,14 +69,17 @@ public class TDSelectParser extends SQLSelectParser {
         dbType = DbType.teradata;
     }
 
+    /** 构造 TDExprParser 时会创建 TDExprParser。 */
     protected TDExprParser createExprParser() {
         return new TDExprParser(lexer);
     }
 
+    /** 构造 SQLSelectQueryBlock 时会创建 TDSelectQueryBlock。 */
     protected SQLSelectQueryBlock createSelectQueryBlock() {
         return new TDSelectQueryBlock(dbType);
     }
 
+    /** 以 WITH、AS 等标记区分语法分支。 */
     @Override
     protected void querySelectListBefore(SQLSelectQueryBlock x) {
         if (x instanceof TDSelectQueryBlock) {
@@ -88,6 +94,7 @@ public class TDSelectParser extends SQLSelectParser {
             }
         }
     }
+    /** 解析 BEFORE SELECT LIST 时识别 DISTINCT、UNIQUE、ON 等词法标记。 */
     @Override
     protected void parseBeforeSelectList(SQLSelectQueryBlock queryBlock) {
         if (lexer.token() == Token.DISTINCT) {
@@ -124,6 +131,7 @@ public class TDSelectParser extends SQLSelectParser {
         }
     }
 
+    /** 根据运行时类型分别处理 TDSelectQueryBlock，对应分支可在此方法中定位。 */
     @Override
     protected void parseTop(SQLSelectQueryBlock x) {
         if (x instanceof TDSelectQueryBlock) {

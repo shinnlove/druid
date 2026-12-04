@@ -23,10 +23,12 @@ import com.alibaba.druid.sql.dialect.postgresql.visitor.PGASTVisitor;
 import java.util.Collections;
 import java.util.List;
 
+/** postgresql 方言的 EXTRACT 表达式节点，保存字段、来源节点。 */
 public class PGExtractExpr extends PGExprImpl implements SQLReplaceable {
     private PGDateField field;
     private SQLExpr source;
 
+    /** 构造 PGExtractExpr 的副本，来源节点使用各自的 clone 复制。 */
     public PGExtractExpr clone() {
         PGExtractExpr x = new PGExtractExpr();
         x.field = field;
@@ -36,18 +38,22 @@ public class PGExtractExpr extends PGExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 取得字段对应的 PGDateField 子结构。 */
     public PGDateField getField() {
         return field;
     }
 
+    /** 把传入的 PGDateField 直接保存为字段。 */
     public void setField(PGDateField field) {
         this.field = field;
     }
 
+    /** 取得来源节点对应的 SQLExpr 子结构。 */
     public SQLExpr getSource() {
         return source;
     }
 
+    /** 设置来源节点，并把传入子节点的父引用指向当前 PGExtractExpr，使其能回溯所属语法结构。 */
     public void setSource(SQLExpr source) {
         if (source != null) {
             source.setParent(this);
@@ -55,6 +61,7 @@ public class PGExtractExpr extends PGExprImpl implements SQLReplaceable {
         this.source = source;
     }
 
+    /** 按原子节点引用定位可替换项，可更新来源节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.source == expr) {
@@ -65,6 +72,7 @@ public class PGExtractExpr extends PGExprImpl implements SQLReplaceable {
         return false;
     }
 
+    /** 将当前 PGExtractExpr 交给 PGASTVisitor。访问器要求继续时，依次访问来源节点，最后回调 endVisit。 */
     @Override
     public void accept0(PGASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -73,10 +81,12 @@ public class PGExtractExpr extends PGExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露来源节点，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(source);
     }
 
+    /** 按字段、来源节点组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -86,6 +96,7 @@ public class PGExtractExpr extends PGExprImpl implements SQLReplaceable {
         return result;
     }
 
+    /** 比较节点时使用字段、来源节点。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.visitor;
 
 import java.util.List;
 
+/** 将通用 SQL 语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public interface ExportParameterVisitor extends SQLASTVisitor {
     boolean isParameterizedMergeInList();
 

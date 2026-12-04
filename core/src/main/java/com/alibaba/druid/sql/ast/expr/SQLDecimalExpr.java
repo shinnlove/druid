@@ -24,11 +24,13 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 DECIMAL 表达式节点。 */
 public class SQLDecimalExpr extends SQLNumericLiteralExpr implements SQLValuableExpr, Comparable<SQLDecimalExpr> {
     public SQLDecimalExpr() {
         super(new SQLDataTypeImpl(SQLDataType.Constants.DECIMAL));
     }
 
+    /** 初始化 SQLDecimalExpr，保存值。 */
     public SQLDecimalExpr(BigDecimal value) {
         this();
         this.value = value;
@@ -39,10 +41,12 @@ public class SQLDecimalExpr extends SQLNumericLiteralExpr implements SQLValuable
         this.value = new BigDecimal(value);
     }
 
+    /** 构造 SQLDecimalExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLDecimalExpr clone() {
         return new SQLDecimalExpr(getValue());
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
@@ -53,20 +57,24 @@ public class SQLDecimalExpr extends SQLNumericLiteralExpr implements SQLValuable
         return getValue();
     }
 
+    /** 本方法向 clone、getNumber 等本类调用点返回 BigDecimal。 */
     public BigDecimal getValue() {
         return (BigDecimal) value;
     }
 
+    /** 更新值，后续读取使用当前字段 value。 */
     public void setValue(BigDecimal value) {
         this.value = value;
     }
 
+    /** 将当前 SQLDecimalExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         visitor.visit(this);
 
         visitor.endVisit(this);
     }
 
+    /** 按值组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -75,6 +83,7 @@ public class SQLDecimalExpr extends SQLNumericLiteralExpr implements SQLValuable
         return result;
     }
 
+    /** 比较节点时使用值。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -112,6 +121,7 @@ public class SQLDecimalExpr extends SQLNumericLiteralExpr implements SQLValuable
         return getValue().compareTo(o.getValue());
     }
 
+    /** 返回 SQLDecimalExpr 实例，供调用方继续使用。 */
     public SQLDecimalExpr negative() {
         return new SQLDecimalExpr(getValue().negate());
     }

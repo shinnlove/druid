@@ -26,6 +26,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.List;
 
+/** 通用 SQL 的 UNIQUE 语法节点，保存索引定义、disableNovalidate。 */
 public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint, SQLTableElement {
     protected final SQLIndexDefinition indexDefinition = new SQLIndexDefinition();
 
@@ -35,25 +36,30 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
     }
 
     // Override name and comment in constraint impl.
+    /** 由 indexDefinition.getName 完成返回值计算。 */
     @Override
     public SQLName getName() {
         return indexDefinition.getName();
     }
 
+    /** 由 indexDefinition.setName 完成当前操作。 */
     @Override
     public void setName(SQLName name) {
         indexDefinition.setName(name);
     }
 
+    /** 复用同名重载，实际传入 new SQLIdentifierExpr(name)。 */
     @Override
     public void setName(String name) {
         this.setName(new SQLIdentifierExpr(name));
     }
 
+    /** 读取 SQLUnique 上保存的 disableNovalidate 标志。 */
     public boolean isDisableNovalidate() {
         return disableNovalidate;
     }
 
+    /** 将 disableNovalidate 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setDisableNovalidate(boolean disableNovalidate) {
         this.disableNovalidate = disableNovalidate;
     }
@@ -66,15 +72,18 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         return null;
     }
 
+    /** 由 indexDefinition.getOptions 完成当前操作。 */
     @Override
     public void setComment(SQLExpr x) {
         indexDefinition.getOptions().setComment(x);
     }
 
+    /** 取得索引定义对应的 SQLIndexDefinition 子结构。 */
     public SQLIndexDefinition getIndexDefinition() {
         return indexDefinition;
     }
 
+    /** 由 indexDefinition.getColumns 完成返回值计算。 */
     public List<SQLSelectOrderByItem> getColumns() {
         return indexDefinition.getColumns();
     }
@@ -87,6 +96,7 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         addColumn(new SQLSelectOrderByItem(column));
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 SQLUnique，使其能回溯所属语法结构。 */
     public void addColumn(SQLSelectOrderByItem column) {
         if (column != null) {
             column.setParent(this);
@@ -94,6 +104,7 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         indexDefinition.getColumns().add(column);
     }
 
+    /** 将当前 SQLUnique 交给 SQLASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -104,6 +115,7 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         visitor.endVisit(this);
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 getColumns。 */
     public boolean containsColumn(String column) {
         for (SQLSelectOrderByItem item : getColumns()) {
             SQLExpr expr = item.getExpr();
@@ -116,6 +128,7 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         return false;
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 getColumns。 */
     public boolean containsColumn(long columnNameHash) {
         for (SQLSelectOrderByItem item : getColumns()) {
             SQLExpr expr = item.getExpr();
@@ -128,18 +141,21 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         return false;
     }
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     public void cloneTo(SQLUnique x) {
         super.cloneTo(x);
 
         indexDefinition.cloneTo(x.indexDefinition);
     }
 
+    /** 新建 SQLUnique，交给 cloneTo 复制节点内容后返回。 */
     public SQLUnique clone() {
         SQLUnique x = new SQLUnique();
         cloneTo(x);
         return x;
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 getColumns。 */
     public void simplify() {
         super.simplify();
 
@@ -156,6 +172,7 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         }
     }
 
+    /** 按 SQLName、SQLMethodInvokeExpr 等对象类型分派，相关处理可继续读 getColumns。 */
     public boolean applyColumnRename(SQLName columnName, SQLColumnDefinition to) {
         for (SQLSelectOrderByItem orderByItem : getColumns()) {
             SQLExpr expr = orderByItem.getExpr();
@@ -190,6 +207,7 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         return false;
     }
 
+    /** 按 SQLName、SQLMethodInvokeExpr 等对象类型分派，相关处理可继续读 getColumns。 */
     public boolean applyDropColumn(SQLName columnName) {
         for (int i = getColumns().size() - 1; i >= 0; i--) {
             SQLExpr expr = getColumns().get(i).getExpr();
@@ -208,6 +226,7 @@ public class SQLUnique extends SQLConstraintImpl implements SQLUniqueConstraint,
         return false;
     }
 
+    /** 由 indexDefinition.getCovering 完成返回值计算。 */
     public List<SQLName> getCovering() {
         return indexDefinition.getCovering();
     }

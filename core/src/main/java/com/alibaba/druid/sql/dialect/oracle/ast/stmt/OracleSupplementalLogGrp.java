@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * oracle 方言的 SUPPLEMENTAL LOG GRP 语法节点，保存分组子句、列清单、always。
+ *
  * Created by wenshao on 20/05/2017.
  */
 public class OracleSupplementalLogGrp extends OracleSQLObjectImpl implements SQLTableElement {
@@ -31,6 +33,7 @@ public class OracleSupplementalLogGrp extends OracleSQLObjectImpl implements SQL
     private List<SQLName> columns = new ArrayList<SQLName>();
     private boolean always;
 
+    /** 将当前 OracleSupplementalLogGrp 交给 OracleASTVisitor。访问器要求继续时，依次访问分组子句、列清单，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -40,10 +43,12 @@ public class OracleSupplementalLogGrp extends OracleSQLObjectImpl implements SQL
         visitor.endVisit(this);
     }
 
+    /** 取得分组子句对应的 SQLName 子结构。 */
     public SQLName getGroup() {
         return group;
     }
 
+    /** 设置分组子句，并把传入子节点的父引用指向当前 OracleSupplementalLogGrp，使其能回溯所属语法结构。 */
     public void setGroup(SQLName group) {
         if (group != null) {
             group.setParent(this);
@@ -51,10 +56,12 @@ public class OracleSupplementalLogGrp extends OracleSQLObjectImpl implements SQL
         this.group = group;
     }
 
+    /** 返回对象持有的 columns 集合，调用方取得的是同一个容器引用。 */
     public List<SQLName> getColumns() {
         return columns;
     }
 
+    /** 追加列节点，并把传入子节点的父引用指向当前 OracleSupplementalLogGrp，使其能回溯所属语法结构。 */
     public void addColumn(SQLName column) {
         if (column != null) {
             column.setParent(this);
@@ -62,14 +69,17 @@ public class OracleSupplementalLogGrp extends OracleSQLObjectImpl implements SQL
         this.columns.add(column);
     }
 
+    /** 读取 OracleSupplementalLogGrp 上保存的 always 标志。 */
     public boolean isAlways() {
         return always;
     }
 
+    /** 将 always 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setAlways(boolean always) {
         this.always = always;
     }
 
+    /** 构造 OracleSupplementalLogGrp 的副本，分组子句、列节点使用各自的 clone 复制。 */
     public OracleSupplementalLogGrp clone() {
         OracleSupplementalLogGrp x = new OracleSupplementalLogGrp();
         if (group != null) {

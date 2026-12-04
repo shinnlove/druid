@@ -37,6 +37,8 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
+ * 将 /datasource.json、/sql.json 等监控路径分派到统计门面，再封装 ResultCode 和 Content 供控制台消费。
+ *
  * 注意：避免直接调用Druid相关对象例如DruidDataSource等，相关调用要到DruidStatManagerFacade里用反射实现
  *
  * @author sandzhang[sandzhangtoo@gmail.com]
@@ -63,18 +65,22 @@ public final class DruidStatService implements DruidStatServiceMBean {
     private DruidStatService() {
     }
 
+    /** 向调用方提供当前对象持有的 DruidStatService，底层引用保存在 instance。 */
     public static DruidStatService getInstance() {
         return instance;
     }
 
+    /** 由 statManagerFacade.isResetEnable 完成返回值计算。 */
     public boolean isResetEnable() {
         return statManagerFacade.isResetEnable();
     }
 
+    /** 由 statManagerFacade.setResetEnable 完成当前操作。 */
     public void setResetEnable(boolean value) {
         statManagerFacade.setResetEnable(value);
     }
 
+    /** 把监控请求路径映射到数据源、SQL、URI 或其他统计查询，按对应聚合维度生成 JSON 响应。 */
     public String service(String url) {
         Map<String, String> parameters = getParameters(url);
 
@@ -174,38 +180,46 @@ public final class DruidStatService implements DruidStatServiceMBean {
         return returnJSONResult(RESULT_CODE_ERROR, "Do not support this request, please contact with administrator.");
     }
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getSpringStatDataList(Map<String, String> parameters) {
         List<Map<String, Object>> array = SpringStatManager.getInstance().getMethodStatData();
         return comparatorOrderBy(array, parameters);
     }
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getWebURIStatDataList(Map<String, String> parameters) {
         List<Map<String, Object>> array = WebAppStatManager.getInstance().getURIStatData();
         return comparatorOrderBy(array, parameters);
     }
 
+    /** 由 WebAppStatManager.getInstance 完成返回值计算。 */
     private Map<String, Object> getWebURIStatData(String uri) {
         return WebAppStatManager.getInstance().getURIStatData(uri);
     }
 
+    /** 由 WebAppStatManager.getInstance 完成返回值计算。 */
     private Map<String, Object> getWebSessionStatData(String sessionId) {
         return WebAppStatManager.getInstance().getSessionStat(sessionId);
     }
 
+    /** 由 SpringStatManager.getInstance 完成返回值计算。 */
     private Map<String, Object> getSpringMethodStatData(String clazz, String method) {
         return SpringStatManager.getInstance().getMethodStatData(clazz, method);
     }
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getWebSessionStatDataList(Map<String, String> parameters) {
         List<Map<String, Object>> array = WebAppStatManager.getInstance().getSessionStatData();
         return comparatorOrderBy(array, parameters);
     }
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getWebAppStatDataList(Map<String, String> parameters) {
         List<Map<String, Object>> array = WebAppStatManager.getInstance().getWebAppStatData();
         return comparatorOrderBy(array, parameters);
     }
 
+    /** 本方法向 getSpringStatDataList、getWebURIStatDataList 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> comparatorOrderBy(List<Map<String, Object>> array,
                                                         Map<String, String> parameters) {
         // when open the stat page before executing some sql
@@ -258,6 +272,7 @@ public final class DruidStatService implements DruidStatServiceMBean {
         return array.subList(fromIndex, toIndex);
     }
 
+    /** 本方法向 service 等本类调用点返回 List&lt;Map&lt;String, Object&gt;&gt;。 */
     private List<Map<String, Object>> getSqlStatDataList(Map<String, String> parameters) {
         Integer dataSourceId = null;
 
@@ -271,6 +286,7 @@ public final class DruidStatService implements DruidStatServiceMBean {
         return sortedArray;
     }
 
+    /** 本方法向 service 等本类调用点返回 Map&lt;String, Object&gt;。 */
     @SuppressWarnings("unchecked")
     public Map<String, Object> getWallStatMap(Map<String, String> parameters) {
         Integer dataSourceId = null;
@@ -301,6 +317,7 @@ public final class DruidStatService implements DruidStatServiceMBean {
         return result;
     }
 
+    /** 本方法向 service 等本类调用点返回 String。 */
     private String getSqlStat(Integer id) {
         Map<String, Object> map = statManagerFacade.getSqlStatData(id);
 
@@ -334,6 +351,7 @@ public final class DruidStatService implements DruidStatServiceMBean {
         return returnJSONResult(map == null ? RESULT_CODE_ERROR : RESULT_CODE_SUCCESS, map);
     }
 
+    /** 本方法向 service 等本类调用点返回 String。 */
     private String returnJSONActiveConnectionStackTrace(Integer id) {
         List<String> result = statManagerFacade.getActiveConnectionStackTraceByDataSourceId(id);
 
@@ -343,6 +361,7 @@ public final class DruidStatService implements DruidStatServiceMBean {
         return returnJSONResult(RESULT_CODE_SUCCESS, result);
     }
 
+    /** 把状态码和内容封装为 ResultCode、Content 两个字段，再序列化返回给浏览器。 */
     public static String returnJSONResult(int resultCode, Object content) {
         Map<String, Object> dataMap = new LinkedHashMap<String, Object>();
         dataMap.put("ResultCode", resultCode);
@@ -372,6 +391,7 @@ public final class DruidStatService implements DruidStatServiceMBean {
         }
     }
 
+    /** 本方法向 service 等本类调用点返回 Map&lt;String, String&gt;。 */
     public static Map<String, String> getParameters(String url) {
         if (url == null || (url = url.trim()).length() == 0) {
             return Collections.<String, String>emptyMap();

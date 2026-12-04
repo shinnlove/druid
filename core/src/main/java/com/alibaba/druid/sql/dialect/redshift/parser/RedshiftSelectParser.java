@@ -13,6 +13,7 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.SQLSelectListCache;
 import com.alibaba.druid.sql.parser.Token;
 
+/** 从词法输入构建 redshift 方言的查询节点。实现继承 PGSelectParser，重点读方言覆盖的解析入口。 */
 public class RedshiftSelectParser
         extends PGSelectParser {
     public RedshiftSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
@@ -20,10 +21,12 @@ public class RedshiftSelectParser
         dbType = DbType.redshift;
     }
 
+    /** 构造 RedshiftExprParser 时会创建 RedshiftExprParser。 */
     protected RedshiftExprParser createExprParser() {
         return new RedshiftExprParser(lexer);
     }
 
+    /** 以 LPAREN、RPAREN、SELECT、TOP 等标记区分语法分支，内部用 queryRest、parseTop 等继续解析。 */
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token() == Token.LPAREN) {
             lexer.nextToken();
@@ -75,6 +78,7 @@ public class RedshiftSelectParser
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 解析 INTO 时识别 INTO、TABLE 词法标记。 */
     protected void parseInto(RedshiftSelectQueryBlock queryBlock) {
         if (lexer.token() == Token.INTO) {
             lexer.nextToken();

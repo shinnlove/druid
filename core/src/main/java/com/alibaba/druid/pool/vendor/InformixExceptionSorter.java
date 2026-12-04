@@ -22,9 +22,11 @@ import java.sql.SQLException;
 import java.sql.SQLRecoverableException;
 import java.util.Properties;
 
+/** 实现 Informix 的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。 */
 public class InformixExceptionSorter implements ExceptionSorter, Serializable {
     private static final long serialVersionUID = -5175884111768095263L;
 
+    /** 根据厂商错误码识别 Informix 的致命连接异常，判断结果供池决定是否继续复用连接。 */
     public boolean isExceptionFatal(SQLException e) {
         if (e instanceof SQLRecoverableException) {
             return true;

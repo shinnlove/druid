@@ -29,6 +29,7 @@ import java.util.Map;
  * @author wenshao [szujobs@hotmail.com]
  */
 public final class JMXUtils {
+    /** 处理 InstanceAlreadyExistsException、JMException 等异常路径，方法中显式抛出的异常包括 IllegalArgumentException。 */
     public static ObjectName register(String name, Object mbean) {
         try {
             ObjectName objectName = new ObjectName(name);
@@ -48,6 +49,7 @@ public final class JMXUtils {
         }
     }
 
+    /** 处理 JMException 等异常路径，方法中显式抛出的异常包括 IllegalArgumentException。 */
     public static void unregister(String name) {
         try {
             MBeanServer mbeanServer = ManagementFactory.getPlatformMBeanServer();
@@ -66,6 +68,7 @@ public final class JMXUtils {
 
     private static CompositeType THROWABLE_COMPOSITE_TYPE;
 
+    /** 本方法向 getErrorCompositeData 等本类调用点返回 CompositeType。 */
     public static CompositeType getThrowableCompositeType() throws JMException {
         if (THROWABLE_COMPOSITE_TYPE == null) {
             THROWABLE_COMPOSITE_TYPE = new CompositeType("Throwable", "Throwable", THROWABLE_COMPOSITE_INDEX_NAMES,
@@ -76,6 +79,7 @@ public final class JMXUtils {
         return THROWABLE_COMPOSITE_TYPE;
     }
 
+    /** 返回 CompositeDataSupport 实例，供调用方继续使用。 */
     public static CompositeData getErrorCompositeData(Throwable error) throws JMException {
         if (error == null) {
             return null;

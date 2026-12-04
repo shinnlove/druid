@@ -22,7 +22,9 @@ import java.sql.SQLException;
 import java.sql.SQLRecoverableException;
 import java.util.Properties;
 
+/** 实现 MySql 的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。 */
 public class MySqlExceptionSorter implements ExceptionSorter {
+    /** 根据 SQLState、厂商错误码、驱动错误消息等识别 MySql 的致命连接异常，判断结果供池决定是否继续复用连接。 */
     @Override
     public boolean isExceptionFatal(SQLException e) {
         if (e instanceof SQLRecoverableException) {

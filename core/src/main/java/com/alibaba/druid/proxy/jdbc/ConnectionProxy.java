@@ -20,6 +20,8 @@ import java.util.Date;
 import java.util.Properties;
 
 /**
+ * 定义 ConnectionProxy 的调用契约。从 getRawObject、getProperties、getDirectDataSource 等可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface ConnectionProxy extends Connection, WrapperProxy {

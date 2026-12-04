@@ -25,6 +25,7 @@ public class MonitorCluster {
         return id;
     }
 
+    /** 将 id 数值写入当前 MonitorCluster 实例。 */
     public void setId(long id) {
         this.id = id;
     }
@@ -33,6 +34,7 @@ public class MonitorCluster {
         return domain;
     }
 
+    /** 将 domain 文本写入当前 MonitorCluster 实例。 */
     public void setDomain(String domain) {
         this.domain = domain;
     }
@@ -41,6 +43,7 @@ public class MonitorCluster {
         return app;
     }
 
+    /** 将 app 文本写入当前 MonitorCluster 实例。 */
     public void setApp(String app) {
         this.app = app;
     }
@@ -49,6 +52,7 @@ public class MonitorCluster {
         return cluster;
     }
 
+    /** 将 cluster 文本写入当前 MonitorCluster 实例。 */
     public void setCluster(String cluster) {
         this.cluster = cluster;
     }

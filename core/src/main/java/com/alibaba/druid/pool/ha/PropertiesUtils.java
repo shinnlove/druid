@@ -24,6 +24,8 @@ import java.io.InputStream;
 import java.util.*;
 
 /**
+ * 在多数据源选择流程中提供 PropertiesUtils。入口包括 loadProperties、loadNameList、filterPrefix。
+ *
  * Utilities for Properties.
  *
  * @author DigitalSonic

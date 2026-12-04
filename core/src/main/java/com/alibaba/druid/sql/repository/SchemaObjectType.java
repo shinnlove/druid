@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.repository;
 
 /**
+ * 在 SQL 元数据仓库中表示 SchemaObjectType。
+ *
  * Created by wenshao on 08/06/2017.
  */
 public enum SchemaObjectType {

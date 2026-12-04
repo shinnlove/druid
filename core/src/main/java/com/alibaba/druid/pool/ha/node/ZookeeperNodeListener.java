@@ -37,6 +37,8 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 在多数据源选择流程中提供 ZookeeperNodeListener。它维护 lock、zkConnectString、path 等。
+ *
  * A NodeListener that watches a Zookeeper Path.
  * e.g.
  * Path to watch:
@@ -79,6 +81,8 @@ public class ZookeeperNodeListener extends NodeListener {
     private String urlTemplate;
 
     /**
+     * 通过 lock 保护 init 中共享状态的访问，锁的释放与临界区成对出现。
+     *
      * Init a PathChildrenCache to watch the given path.
      */
     @Override
@@ -98,6 +102,7 @@ public class ZookeeperNodeListener extends NodeListener {
         }
         cache = new PathChildrenCache(client, path, true);
         cache.getListenable().addListener(new PathChildrenCacheListener() {
+            /** 通过 lock 保护 childEvent 中共享状态的访问，锁的释放与临界区成对出现。 */
             @Override
             public void childEvent(CuratorFramework client, PathChildrenCacheEvent event) throws Exception {
                 try {
@@ -154,6 +159,8 @@ public class ZookeeperNodeListener extends NodeListener {
     }
 
     /**
+     * 通过 lock 保护 refresh 中共享状态的访问，锁的释放与临界区成对出现。
+     *
      * Build Properties from PathChildrenCache.
      * Should be called after init().
      *
@@ -174,6 +181,7 @@ public class ZookeeperNodeListener extends NodeListener {
         }
     }
 
+    /** 本类 init 会调用此方法，处理其中的 checkParameters 步骤。 */
     private void checkParameters() {
         if (client == null && StringUtils.isEmpty(zkConnectString)) {
             throw new DruidRuntimeException("ZK Client is NULL, Please set the zkConnectString.");
@@ -225,6 +233,7 @@ public class ZookeeperNodeListener extends NodeListener {
         }
     }
 
+    /** 本方法向 refresh、refreshAllNodes 等本类调用点返回 Properties。 */
     private Properties getPropertiesFromCache() {
         List<ChildData> data = cache.getCurrentData();
         Properties properties = new Properties();
@@ -260,6 +269,7 @@ public class ZookeeperNodeListener extends NodeListener {
         return properties;
     }
 
+    /** 本方法向 getPropertiesFromChildData 等本类调用点返回 String。 */
     private String formatUrl(Properties properties) {
         String url = urlTemplate;
         String dataPrefix = getPrefix();
@@ -281,6 +291,7 @@ public class ZookeeperNodeListener extends NodeListener {
         return url;
     }
 
+    /** 本方法向 updateSingleNode、getPropertiesFromChildData 等本类调用点返回 String。 */
     private String getNodeName(ChildData data) {
         String eventZkPath = data.getPath();
         if (eventZkPath.startsWith(path + "/")) {
@@ -297,22 +308,27 @@ public class ZookeeperNodeListener extends NodeListener {
         }
     }
 
+    /** 向调用方提供当前对象持有的 CuratorFramework，底层引用保存在 client。 */
     public CuratorFramework getClient() {
         return client;
     }
 
+    /** 读取 ZookeeperNodeListener 保存的 zkConnectString 字符串。 */
     public String getZkConnectString() {
         return zkConnectString;
     }
 
+    /** 将 zkConnectString 文本写入当前 ZookeeperNodeListener 实例。 */
     public void setZkConnectString(String zkConnectString) {
         this.zkConnectString = zkConnectString;
     }
 
+    /** 读取 ZookeeperNodeListener 保存的 path 字符串。 */
     public String getPath() {
         return path;
     }
 
+    /** 将 path 文本写入当前 ZookeeperNodeListener 实例。 */
     public void setPath(String path) {
         this.path = path;
     }
@@ -321,6 +337,7 @@ public class ZookeeperNodeListener extends NodeListener {
         return urlTemplate;
     }
 
+    /** 将 urlTemplate 文本写入当前 ZookeeperNodeListener 实例。 */
     public void setUrlTemplate(String urlTemplate) {
         this.urlTemplate = urlTemplate;
     }

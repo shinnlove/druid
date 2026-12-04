@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.ast.SQLReplaceable;
 import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 EXPR 语句节点，保存表达式。 */
 public class SQLExprStatement extends SQLStatementImpl implements SQLReplaceable {
     private SQLExpr expr;
 
@@ -30,6 +31,7 @@ public class SQLExprStatement extends SQLStatementImpl implements SQLReplaceable
         this.setExpr(expr);
     }
 
+    /** 将当前 SQLExprStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -38,10 +40,12 @@ public class SQLExprStatement extends SQLStatementImpl implements SQLReplaceable
         visitor.endVisit(this);
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLExprStatement，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -49,6 +53,7 @@ public class SQLExprStatement extends SQLStatementImpl implements SQLReplaceable
         this.expr = x;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {
@@ -58,12 +63,14 @@ public class SQLExprStatement extends SQLStatementImpl implements SQLReplaceable
         return false;
     }
 
+    /** 新建 SQLExprStatement，交给 cloneTo 复制节点内容后返回。 */
     public SQLExprStatement clone() {
         SQLExprStatement x = new SQLExprStatement();
         cloneTo(x);
         return x;
     }
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     protected void cloneTo(SQLExprStatement x) {
         super.cloneTo(x);
         if (x.getExpr() != null) {

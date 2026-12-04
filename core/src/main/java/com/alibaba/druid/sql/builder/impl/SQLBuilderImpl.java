@@ -20,7 +20,9 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.expr.*;
 import com.alibaba.druid.sql.builder.SQLBuilder;
 
+/** 提供 SQLBuilderImpl 的 SQL 构建能力。与 toSQLExpr 对照，可以看到支持的构建操作。 */
 public class SQLBuilderImpl implements SQLBuilder {
+    /** 返回 SQLNullExpr、SQLIntegerExpr、SQLNumberExpr 等实例，具体类型取决于当前分支。 */
     public static SQLExpr toSQLExpr(Object obj, DbType dbType) {
         if (obj == null) {
             return new SQLNullExpr();

@@ -20,13 +20,17 @@ import com.alibaba.druid.sql.dialect.phoenix.Phoenix;
 import com.alibaba.druid.sql.visitor.SQLASTOutputVisitor;
 
 /**
+ * 将 phoenix 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。
+ *
  * Created by wenshao on 16/9/13.
  */
 public class PhoenixOutputVisitor extends SQLASTOutputVisitor implements PhoenixASTVisitor {
+    /** 构造时将 phoenix 方言传给父类作为解析或输出上下文。 */
     public PhoenixOutputVisitor(StringBuilder appender) {
     super(appender, DbType.phoenix, Phoenix.DIALECT);
     }
 
+    /** 构造时将 phoenix 方言传给父类作为解析或输出上下文。 */
     public PhoenixOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.phoenix, Phoenix.DIALECT, parameterized);
     }

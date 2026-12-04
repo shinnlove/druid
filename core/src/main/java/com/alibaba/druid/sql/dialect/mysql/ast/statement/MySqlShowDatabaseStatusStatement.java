@@ -21,6 +21,7 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLOrderBy;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW DATABASE STATUS 语句节点，保存名称节点、ORDER BY 排序子句、WHERE 筛选条件等。 */
 public class MySqlShowDatabaseStatusStatement extends MySqlStatementImpl implements MySqlShowStatement {
     private SQLName name;
     private SQLOrderBy orderBy;
@@ -28,10 +29,12 @@ public class MySqlShowDatabaseStatusStatement extends MySqlStatementImpl impleme
     private SQLLimit limit;
     private boolean full;
 
+    /** 取得 LIMIT 结果集范围对应的 SQLLimit 子结构。 */
     public SQLLimit getLimit() {
         return limit;
     }
 
+    /** 设置 LIMIT 结果集范围，并把传入子节点的父引用指向当前 MySqlShowDatabaseStatusStatement，使其能回溯所属语法结构。 */
     public void setLimit(SQLLimit x) {
         if (x != null) {
             x.setParent(this);
@@ -39,10 +42,12 @@ public class MySqlShowDatabaseStatusStatement extends MySqlStatementImpl impleme
         this.limit = x;
     }
 
+    /** 取得 ORDER BY 排序子句对应的 SQLOrderBy 子结构。 */
     public SQLOrderBy getOrderBy() {
         return orderBy;
     }
 
+    /** 设置 ORDER BY 排序子句，并把传入子节点的父引用指向当前 MySqlShowDatabaseStatusStatement，使其能回溯所属语法结构。 */
     public void setOrderBy(SQLOrderBy x) {
         if (x != null) {
             x.setParent(this);
@@ -50,10 +55,12 @@ public class MySqlShowDatabaseStatusStatement extends MySqlStatementImpl impleme
         this.orderBy = x;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 设置 WHERE 筛选条件，并把传入子节点的父引用指向当前 MySqlShowDatabaseStatusStatement，使其能回溯所属语法结构。 */
     public void setWhere(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -61,10 +68,12 @@ public class MySqlShowDatabaseStatusStatement extends MySqlStatementImpl impleme
         this.where = x;
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 MySqlShowDatabaseStatusStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -72,6 +81,9 @@ public class MySqlShowDatabaseStatusStatement extends MySqlStatementImpl impleme
         this.name = x;
     }
 
+    /**
+     * 将当前 MySqlShowDatabaseStatusStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问名称节点、WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，最后回调 endVisit。
+     */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, name);
@@ -82,10 +94,12 @@ public class MySqlShowDatabaseStatusStatement extends MySqlStatementImpl impleme
         visitor.endVisit(this);
     }
 
+    /** 读取 MySqlShowDatabaseStatusStatement 上保存的 full 标志。 */
     public boolean isFull() {
         return full;
     }
 
+    /** 将 full 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setFull(boolean full) {
         this.full = full;
     }

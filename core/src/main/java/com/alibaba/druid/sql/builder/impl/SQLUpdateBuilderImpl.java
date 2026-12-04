@@ -33,14 +33,17 @@ import com.alibaba.druid.sql.dialect.sqlserver.ast.stmt.SQLServerUpdateStatement
 import java.util.List;
 import java.util.Map;
 
+/** 提供 SQLUpdateBuilderImpl 的 SQL 构建能力。与 SQLUpdateBuilderImpl、limit、from 等对照，可以看到支持的构建操作。 */
 public class SQLUpdateBuilderImpl extends SQLBuilderImpl implements SQLUpdateBuilder {
     private SQLUpdateStatement stmt;
     private DbType dbType;
 
+    /** 初始化 SQLUpdateBuilderImpl，保存数据库方言。 */
     public SQLUpdateBuilderImpl(DbType dbType) {
         this.dbType = dbType;
     }
 
+    /** 初始化 SQLUpdateBuilderImpl，保存 stmt、数据库方言。 */
     public SQLUpdateBuilderImpl(String sql, DbType dbType) {
         List<SQLStatement> stmtList = SQLUtils.parseStatements(sql, dbType);
 
@@ -57,21 +60,25 @@ public class SQLUpdateBuilderImpl extends SQLBuilderImpl implements SQLUpdateBui
         this.dbType = dbType;
     }
 
+    /** 初始化 SQLUpdateBuilderImpl，保存 stmt、数据库方言。 */
     public SQLUpdateBuilderImpl(SQLUpdateStatement stmt, DbType dbType) {
         this.stmt = stmt;
         this.dbType = dbType;
     }
 
+    /** 此实现没有提供该操作，调用 limit 会抛出 UnsupportedOperationException。 */
     @Override
     public SQLUpdateBuilderImpl limit(int rowCount) {
         throw new UnsupportedOperationException();
     }
 
+    /** 此实现没有提供该操作，调用 limit 会抛出 UnsupportedOperationException。 */
     @Override
     public SQLUpdateBuilderImpl limit(int rowCount, int offset) {
         throw new UnsupportedOperationException();
     }
 
+    /** 复用同名重载，实际传入 table, null。 */
     @Override
     public SQLUpdateBuilderImpl from(String table) {
         return from(table, null);
@@ -149,6 +156,7 @@ public class SQLUpdateBuilderImpl extends SQLBuilderImpl implements SQLUpdateBui
         return this;
     }
 
+    /** 本方法向 from、where 等本类调用点返回 SQLUpdateStatement。 */
     public SQLUpdateStatement getSQLUpdateStatement() {
         if (stmt == null) {
             stmt = createSQLUpdateStatement();
@@ -156,6 +164,7 @@ public class SQLUpdateBuilderImpl extends SQLBuilderImpl implements SQLUpdateBui
         return stmt;
     }
 
+    /** 构造 SQLUpdateStatement 时会创建 MySqlUpdateStatement、OracleUpdateStatement 等。 */
     public SQLUpdateStatement createSQLUpdateStatement() {
         switch (dbType) {
             case mysql:
@@ -176,6 +185,7 @@ public class SQLUpdateBuilderImpl extends SQLBuilderImpl implements SQLUpdateBui
         }
     }
 
+    /** 由 SQLUtils.toSQLString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toSQLString(stmt, dbType);
     }

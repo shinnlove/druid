@@ -19,17 +19,21 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE DROP INDEX 语法节点，保存索引名。 */
 public class SQLAlterTableDropIndex extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLName indexName;
 
+    /** 取得索引名对应的 SQLName 子结构。 */
     public SQLName getIndexName() {
         return indexName;
     }
 
+    /** 把传入的 SQLName 直接保存为索引名。 */
     public void setIndexName(SQLName indexName) {
         this.indexName = indexName;
     }
 
+    /** 将当前 SQLAlterTableDropIndex 交给 SQLASTVisitor。访问器要求继续时，依次访问索引名，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

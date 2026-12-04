@@ -35,6 +35,7 @@ import java.util.List;
 public class OrderByResolve extends OracleASTVisitorAdapter {
     static final long DBMS_RANDOM_VALUE = FnvHash.hashCode64("DBMS_RANDOM.value");
 
+    /** 访问 SQLSelect 时读取查询块、ORDER BY 排序子句，由此处理该语法分支。 */
     public boolean visit(SQLSelect x) {
         SQLSelectQueryBlock queryBlock = x.getQueryBlock();
         if (queryBlock == null) {

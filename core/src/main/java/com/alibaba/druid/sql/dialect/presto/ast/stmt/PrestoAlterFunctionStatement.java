@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.statement.SQLAlterFunctionStatement;
 import com.alibaba.druid.sql.dialect.presto.visitor.PrestoASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** presto 方言的 ALTER FUNCTION 语句节点，保存 returnsNullOnNullInput、calledOnNullInput。 */
 public class PrestoAlterFunctionStatement extends SQLAlterFunctionStatement implements PrestoSQLStatement {
     public PrestoAlterFunctionStatement() {
     }
@@ -26,22 +27,27 @@ public class PrestoAlterFunctionStatement extends SQLAlterFunctionStatement impl
     private boolean returnsNullOnNullInput;
     private boolean calledOnNullInput;
 
+    /** 读取 PrestoAlterFunctionStatement 上保存的 returnsNullOnNullInput 标志。 */
     public boolean isReturnsNullOnNullInput() {
         return returnsNullOnNullInput;
     }
 
+    /** 将 returnsNullOnNullInput 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setReturnsNullOnNullInput(boolean returnsNullOnNullInput) {
         this.returnsNullOnNullInput = returnsNullOnNullInput;
     }
 
+    /** 读取 PrestoAlterFunctionStatement 上保存的 calledOnNullInput 标志。 */
     public boolean isCalledOnNullInput() {
         return calledOnNullInput;
     }
 
+    /** 将 calledOnNullInput 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setCalledOnNullInput(boolean calledOnNullInput) {
         this.calledOnNullInput = calledOnNullInput;
     }
 
+    /** 将通用访问器分派到 PrestoASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     public void accept0(SQLASTVisitor v) {
         if (v instanceof PrestoASTVisitor) {
@@ -51,6 +57,7 @@ public class PrestoAlterFunctionStatement extends SQLAlterFunctionStatement impl
         }
     }
 
+    /** 将当前 PrestoAlterFunctionStatement 交给 PrestoASTVisitor。 */
     @Override
     public void accept0(PrestoASTVisitor visitor) {
         visitor.visit(this);

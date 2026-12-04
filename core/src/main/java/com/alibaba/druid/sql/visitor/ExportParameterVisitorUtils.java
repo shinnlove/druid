@@ -28,12 +28,14 @@ import com.alibaba.druid.sql.dialect.sqlserver.visitor.MSSQLServerExportParamete
 import java.util.ArrayList;
 import java.util.List;
 
+/** 组合通用 SQL 的访问器能力。由调用方根据访问目的选择相应实现。 */
 public final class ExportParameterVisitorUtils {
     //private for util class not need new instance
     private ExportParameterVisitorUtils() {
         super();
     }
 
+    /** 构造 ExportParameterVisitor 时会创建 MySqlExportParameterVisitor、OracleExportParameterVisitor 等。 */
     public static ExportParameterVisitor createExportParameterVisitor(StringBuilder out, DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -77,6 +79,7 @@ public final class ExportParameterVisitorUtils {
         return false;
     }
 
+    /** 返回 SQLVariantRefExpr 实例，供调用方继续使用。 */
     public static SQLExpr exportParameter(final List<Object> parameters, final SQLExpr param) {
         Object value = null;
         boolean replace = false;
@@ -173,6 +176,7 @@ public final class ExportParameterVisitorUtils {
         return param;
     }
 
+    /** 根据运行时类型分别处理 SQLLiteralExpr，对应分支可在此方法中定位。 */
     public static void exportParameter(final List<Object> parameters, SQLBinaryOpExpr x) {
         if (x.getLeft() instanceof SQLLiteralExpr
                 && x.getRight() instanceof SQLLiteralExpr
@@ -195,6 +199,7 @@ public final class ExportParameterVisitorUtils {
         }
     }
 
+    /** 本类 exportParamterAndAccept 会调用此方法，处理其中的 exportParameter 步骤。 */
     public static void exportParameter(final List<Object> parameters, SQLBetweenExpr x) {
         {
             SQLExpr result = exportParameter(parameters, x.getBeginExpr());

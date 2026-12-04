@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObject;
 
+/** 通用 SQL 语法树中的 SQLConstraint 契约，调用方可通过 getName、setName、getComment 等操作相应节点。 */
 public interface SQLConstraint extends SQLObject {
     SQLName getName();
 

@@ -18,12 +18,14 @@ package com.alibaba.druid.sql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE ADD SUPPLEMENTAL 语法节点，保存 element。 */
 public class SQLAlterTableAddSupplemental extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLTableElement element;
 
     public SQLAlterTableAddSupplemental() {
     }
 
+    /** 将当前 SQLAlterTableAddSupplemental 交给 SQLASTVisitor。访问器要求继续时，依次访问 element，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -32,10 +34,12 @@ public class SQLAlterTableAddSupplemental extends SQLObjectImpl implements SQLAl
         visitor.endVisit(this);
     }
 
+    /** 取得 element 对应的 SQLTableElement 子结构。 */
     public SQLTableElement getElement() {
         return element;
     }
 
+    /** 设置 element，并把传入子节点的父引用指向当前 SQLAlterTableAddSupplemental，使其能回溯所属语法结构。 */
     public void setElement(SQLTableElement x) {
         if (x != null) {
             x.setParent(this);

@@ -19,8 +19,10 @@ import com.alibaba.druid.sql.ast.SQLStatementImpl;
 import com.alibaba.druid.sql.ast.statement.SQLCreateStatement;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** mysql 方言的 LIST RESOURCE GROUP 语句节点。 */
 public class SQLListResourceGroupStatement
         extends SQLStatementImpl implements SQLCreateStatement {
+    /** 将当前 SQLListResourceGroupStatement 交给 SQLASTVisitor，最后回调 endVisit。 */
     public void accept0(SQLASTVisitor v) {
         v.visit(this);
         v.endVisit(this);

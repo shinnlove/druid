@@ -18,10 +18,12 @@ package com.alibaba.druid.sql.dialect.mysql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 FLASHBACK 语句节点，保存名称节点、renameTo。 */
 public class MySqlFlashbackStatement extends MySqlStatementImpl {
     private SQLName name;
     private SQLName renameTo;
 
+    /** 将当前 MySqlFlashbackStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问名称节点、renameTo，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, name);
@@ -30,10 +32,12 @@ public class MySqlFlashbackStatement extends MySqlStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 MySqlFlashbackStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName x) {
         if (x != null) {
             x.setParent(this);
@@ -41,10 +45,12 @@ public class MySqlFlashbackStatement extends MySqlStatementImpl {
         this.name = x;
     }
 
+    /** 取得 renameTo 对应的 SQLName 子结构。 */
     public SQLName getRenameTo() {
         return renameTo;
     }
 
+    /** 设置 renameTo，并把传入子节点的父引用指向当前 MySqlFlashbackStatement，使其能回溯所属语法结构。 */
     public void setRenameTo(SQLName x) {
         if (x != null) {
             x.setParent(this);

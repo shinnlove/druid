@@ -24,6 +24,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 为测试或演示提供 MockStatement，使上层可以在可控的 JDBC 调用环境中运行。对象持有 mockConnection。 */
 public class MockStatement extends StatementBase implements MockStatementBase, Statement {
     public static final String ERROR_SQL = "THROW ERROR";
 
@@ -37,6 +38,7 @@ public class MockStatement extends StatementBase implements MockStatementBase, S
         }
     }
 
+    /** 本类 executeQuery、executeUpdate 等会调用此方法，处理其中的 checkOpen 步骤。 */
     protected void checkOpen() throws SQLException {
         if (closed) {
             throw new SQLException();
@@ -47,6 +49,7 @@ public class MockStatement extends StatementBase implements MockStatementBase, S
         }
     }
 
+    /** 向调用方提供当前对象持有的 MockConnection，底层引用保存在 mockConnection。 */
     public MockConnection getConnection() {
         return mockConnection;
     }
@@ -56,6 +59,7 @@ public class MockStatement extends StatementBase implements MockStatementBase, S
         this.setConnection(fakeConnection);
     }
 
+    /** 返回 MockResultSet 实例，供调用方继续使用。 */
     @Override
     public ResultSet executeQuery(String sql) throws SQLException {
         checkOpen();

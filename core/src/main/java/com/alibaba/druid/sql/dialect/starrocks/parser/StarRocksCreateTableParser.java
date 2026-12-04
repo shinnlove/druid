@@ -9,24 +9,30 @@ import com.alibaba.druid.sql.dialect.starrocks.ast.statement.StarRocksCreateTabl
 import com.alibaba.druid.sql.parser.*;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 starrocks 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class StarRocksCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 new StarRocksExprParser(lexer)。 */
     public StarRocksCreateTableParser(Lexer lexer) {
         super(new StarRocksExprParser(lexer));
     }
 
+    /** 通过父类构造入口传递 new StarRocksExprParser(sql)。 */
     public StarRocksCreateTableParser(String sql) {
         super(new StarRocksExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 exprParser。 */
     public StarRocksCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 本方法向 parsePartitionBy 等本类调用点返回 StarRocksExprParser。 */
     @Override
     public StarRocksExprParser getExprParser() {
         return (StarRocksExprParser) exprParser;
     }
 
+    /** 以 EXTERNAL、TEMPORARY 等标记区分语法分支。 */
     protected void createTableBefore(SQLCreateTableStatement createTable) {
         if (lexer.nextIfIdentifier(FnvHash.Constants.EXTERNAL)) {
             createTable.setExternal(true);
@@ -36,6 +42,7 @@ public class StarRocksCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 UNIQUE KEY 时识别 PRIMARY、UNIQUE、KEY 等词法标记，本分支构造 SQLPrimaryKeyImpl、SQLUnique。 */
     public void parseUniqueKey(SQLCreateTableStatement stmt) {
         SQLUnique sqlUnique;
         if (lexer.nextIfIdentifier(FnvHash.Constants.DUPLICATE)) {
@@ -56,6 +63,7 @@ public class StarRocksCreateTableParser extends SQLCreateTableParser {
         stmt.setUnique(sqlUnique);
     }
 
+    /** 解析 INDEX 时识别 INDEX、LPAREN、COMMA 等词法标记。 */
     protected void parseIndex(SQLCreateTableStatement createTable) {
         if (lexer.token() == Token.INDEX) {
             StarRocksIndexDefinition index = new StarRocksIndexDefinition();
@@ -98,6 +106,7 @@ public class StarRocksCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 解析 CREATE TABLE REST 时识别 EQ、COMMENT、BY 等词法标记。 */
     public void parseCreateTableRest(SQLCreateTableStatement stmt) {
         StarRocksCreateTableStatement srStmt = (StarRocksCreateTableStatement) stmt;
 
@@ -168,6 +177,8 @@ public class StarRocksCreateTableParser extends SQLCreateTableParser {
     }
 
     /**
+     * 解析 PARTITION BY 时识别 PARTITION、BY、LPAREN 等词法标记，本分支构造 SQLPartitionByRange、SQLPartitionByList 等。
+     *
      * PARTITION BY RANGE (col1[,col2])
      * PARTITION BY LIST (col1[,col2])
      * PARTITION BY (col1[,col2])
@@ -223,6 +234,7 @@ public class StarRocksCreateTableParser extends SQLCreateTableParser {
         return null;
     }
 
+    /** 构造 StarRocksCreateTableStatement 时会创建 StarRocksCreateTableStatement。 */
     protected StarRocksCreateTableStatement newCreateStatement() {
         return new StarRocksCreateTableStatement();
     }

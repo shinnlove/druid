@@ -27,6 +27,7 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 QUERY 表达式节点，保存子查询。 */
 public class SQLQueryExpr extends SQLExprImpl implements Serializable {
     private static final long serialVersionUID = 1L;
     public SQLSelect subQuery;
@@ -38,10 +39,12 @@ public class SQLQueryExpr extends SQLExprImpl implements Serializable {
         setSubQuery(select);
     }
 
+    /** 取得子查询对应的 SQLSelect 子结构。 */
     public SQLSelect getSubQuery() {
         return this.subQuery;
     }
 
+    /** 设置子查询，并把传入子节点的父引用指向当前 SQLQueryExpr，使其能回溯所属语法结构。 */
     public void setSubQuery(SQLSelect subQuery) {
         if (subQuery != null) {
             subQuery.setParent(this);
@@ -49,6 +52,7 @@ public class SQLQueryExpr extends SQLExprImpl implements Serializable {
         this.subQuery = subQuery;
     }
 
+    /** 将当前 SQLQueryExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -60,10 +64,12 @@ public class SQLQueryExpr extends SQLExprImpl implements Serializable {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露子查询，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(subQuery);
     }
 
+    /** 按子查询组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -72,6 +78,7 @@ public class SQLQueryExpr extends SQLExprImpl implements Serializable {
         return result;
     }
 
+    /** 比较节点时使用子查询。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -94,6 +101,7 @@ public class SQLQueryExpr extends SQLExprImpl implements Serializable {
         return true;
     }
 
+    /** 构造 SQLQueryExpr 的副本，子查询使用各自的 clone 复制。 */
     public SQLQueryExpr clone() {
         SQLQueryExpr x = new SQLQueryExpr();
 

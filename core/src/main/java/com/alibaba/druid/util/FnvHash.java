@@ -17,10 +17,12 @@ package com.alibaba.druid.util;
 
 import java.util.Arrays;
 
+/** 计算 SQL 标识符等内容的 64 位 FNV 哈希。解析器可据此比较关键字，监控也用哈希关联字符串与统计值。 */
 public final class FnvHash {
     public static final long BASIC = 0xcbf29ce484222325L;
     public static final long PRIME = 0x100000001b3L;
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long fnv1a_64(String input) {
         if (input == null) {
             return 0;
@@ -36,6 +38,7 @@ public final class FnvHash {
         return hash;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long fnv1a_64(StringBuilder input) {
         if (input == null) {
             return 0;
@@ -51,6 +54,7 @@ public final class FnvHash {
         return hash;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long fnv1a_64(String input, int offset, int end) {
         if (input == null) {
             return 0;
@@ -70,6 +74,7 @@ public final class FnvHash {
         return hash;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long fnv1a_64(byte[] input, int offset, int end) {
         if (input == null) {
             return 0;
@@ -89,6 +94,7 @@ public final class FnvHash {
         return hash;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long fnv1a_64(char[] chars) {
         if (chars == null) {
             return 0;
@@ -104,6 +110,8 @@ public final class FnvHash {
     }
 
     /**
+     * 根据输入计算 64 位哈希，可供后续标识比较使用。
+     *
      * lower and normalized and fnv_1a_64
      *
      * @param name the string to calculate the hash code for
@@ -134,6 +142,7 @@ public final class FnvHash {
         }
     }
 
+    /** 根据输入计算 64 位哈希，先统一字母大小写以便按名称匹配。 */
     public static long fnv1a_64_lower(String key) {
         long hashCode = BASIC;
         for (int i = 0; i < key.length(); ++i) {
@@ -150,6 +159,7 @@ public final class FnvHash {
         return hashCode;
     }
 
+    /** 根据输入计算 64 位哈希，先统一字母大小写以便按名称匹配。 */
     public static long fnv1a_64_lower(StringBuilder key) {
         long hashCode = BASIC;
         for (int i = 0; i < key.length(); ++i) {
@@ -166,6 +176,7 @@ public final class FnvHash {
         return hashCode;
     }
 
+    /** 根据输入计算 64 位哈希，先统一字母大小写以便按名称匹配。 */
     public static long fnv1a_64_lower(long basic, StringBuilder key) {
         long hashCode = basic;
         for (int i = 0; i < key.length(); ++i) {
@@ -182,6 +193,7 @@ public final class FnvHash {
         return hashCode;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long hashCode64(String key, int offset, int end) {
         long hashCode = BASIC;
         for (int i = offset; i < end; ++i) {
@@ -198,6 +210,7 @@ public final class FnvHash {
         return hashCode;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long hashCode64(long basic, String name) {
         if (name == null) {
             return basic;
@@ -233,6 +246,7 @@ public final class FnvHash {
         }
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public static long hashCode64(long basic, String key, int offset, int end) {
         long hashCode = basic;
         for (int i = offset; i < end; ++i) {
@@ -280,6 +294,8 @@ public final class FnvHash {
     }
 
     /**
+     * 根据输入计算 64 位哈希，可供后续标识比较使用。
+     *
      * normalized and lower and fnv1a_64_hash
      *
      * @param owner the owner string to include in the hash code calculation (can be null)

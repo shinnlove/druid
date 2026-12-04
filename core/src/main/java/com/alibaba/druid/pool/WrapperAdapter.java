@@ -18,15 +18,18 @@ package com.alibaba.druid.pool;
 import java.sql.Wrapper;
 
 public class WrapperAdapter implements Wrapper {
+    /** 默认适配器为 WrapperAdapter 保留空实现，扩展只需覆盖关心的回调。 */
     public WrapperAdapter() {
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) {
         return iface != null && iface.isInstance(this);
 
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) {

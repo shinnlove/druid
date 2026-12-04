@@ -19,12 +19,14 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.ast.expr.SQLIntegerExpr;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE PARTITION COUNT 语法节点，保存 count。 */
 public class SQLAlterTablePartitionCount extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLIntegerExpr count;
 
     public SQLAlterTablePartitionCount() {
     }
 
+    /** 将当前 SQLAlterTablePartitionCount 交给 SQLASTVisitor。访问器要求继续时，依次访问 count，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -33,10 +35,12 @@ public class SQLAlterTablePartitionCount extends SQLObjectImpl implements SQLAlt
         visitor.endVisit(this);
     }
 
+    /** 取得 count 对应的 SQLIntegerExpr 子结构。 */
     public SQLIntegerExpr getCount() {
         return count;
     }
 
+    /** 设置 count，并把传入子节点的父引用指向当前 SQLAlterTablePartitionCount，使其能回溯所属语法结构。 */
     public void setCount(SQLIntegerExpr count) {
         if (count != null) {
             count.setParent(this);

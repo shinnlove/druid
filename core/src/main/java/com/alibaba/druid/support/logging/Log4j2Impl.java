@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Logger;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/** 接入 Log4j2Impl 所对应的日志实现，让 Druid 通过公共日志接口报告连接池与监控事件。 */
 public class Log4j2Impl implements Log {
     private Logger log;
 
@@ -28,6 +29,8 @@ public class Log4j2Impl implements Log {
     private int debugCount;
 
     /**
+     * 初始化 Log4j2Impl，保存 log。
+     *
      * @param log the Log instance to be used for logging
      * @since 0.2.21
      */
@@ -39,10 +42,12 @@ public class Log4j2Impl implements Log {
         log = LogManager.getLogger(loggerName);
     }
 
+    /** 向调用方提供当前对象持有的 Logger，底层引用保存在 log。 */
     public Logger getLog() {
         return log;
     }
 
+    /** 由 log.isDebugEnabled 完成返回值计算。 */
     public boolean isDebugEnabled() {
         return log.isDebugEnabled();
     }
@@ -77,10 +82,12 @@ public class Log4j2Impl implements Log {
         warnCount++;
     }
 
+    /** 读取 warnCount 计数，结果来自当前对象的 warnCount 字段。 */
     public int getWarnCount() {
         return warnCount;
     }
 
+    /** 读取 errorCount 计数，结果来自当前对象的 errorCount 字段。 */
     public int getErrorCount() {
         return errorCount;
     }
@@ -92,10 +99,12 @@ public class Log4j2Impl implements Log {
         debugCount = 0;
     }
 
+    /** 读取 debugCount 计数，结果来自当前对象的 debugCount 字段。 */
     public int getDebugCount() {
         return debugCount;
     }
 
+    /** 由 log.isInfoEnabled 完成返回值计算。 */
     public boolean isInfoEnabled() {
         return log.isInfoEnabled();
     }
@@ -105,18 +114,22 @@ public class Log4j2Impl implements Log {
         log.info(msg);
     }
 
+    /** 由 log.isEnabled 完成返回值计算。 */
     public boolean isWarnEnabled() {
         return log.isEnabled(Level.WARN);
     }
 
+    /** 由 log.isErrorEnabled 完成返回值计算。 */
     public boolean isErrorEnabled() {
         return log.isErrorEnabled();
     }
 
+    /** 读取 infoCount 计数，结果来自当前对象的 infoCount 字段。 */
     public int getInfoCount() {
         return infoCount;
     }
 
+    /** 由 log.toString 完成返回值计算。 */
     public String toString() {
         return log.toString();
     }

@@ -35,6 +35,7 @@ public class JtdsXAResource implements XAResource {
 
     private static Method method;
 
+    /** 初始化 JtdsXAResource，保存 xaConnection、连接对象。 */
     public JtdsXAResource(JtdsXAConnection xaConnection, Connection connection) {
         this.xaConnection = xaConnection;
         this.connection = connection;
@@ -56,24 +57,29 @@ public class JtdsXAResource implements XAResource {
         }
     }
 
+    /** 向调用方提供当前对象持有的 JtdsXAConnection，底层引用保存在 xaConnection。 */
     protected JtdsXAConnection getResourceManager() {
         return xaConnection;
     }
 
+    /** 读取保存在 this.rmHost 的 String 值。 */
     protected String getRmHost() {
         return this.rmHost;
     }
 
+    /** 由 XASupport.xa_commit 完成当前操作。 */
     @Override
     public void commit(Xid xid, boolean commit) throws XAException {
         XASupport.xa_commit(connection, xaConnection.getXAConnectionID(), xid, commit);
     }
 
+    /** 由 XASupport.xa_end 完成当前操作。 */
     @Override
     public void end(Xid xid, int flags) throws XAException {
         XASupport.xa_end(connection, xaConnection.getXAConnectionID(), xid, flags);
     }
 
+    /** 由 XASupport.xa_forget 完成当前操作。 */
     @Override
     public void forget(Xid xid) throws XAException {
         XASupport.xa_forget(connection, xaConnection.getXAConnectionID(), xid);
@@ -94,16 +100,19 @@ public class JtdsXAResource implements XAResource {
         return false;
     }
 
+    /** 由 XASupport.xa_prepare 完成返回值计算。 */
     @Override
     public int prepare(Xid xid) throws XAException {
         return XASupport.xa_prepare(connection, xaConnection.getXAConnectionID(), xid);
     }
 
+    /** 由 XASupport.xa_recover 完成返回值计算。 */
     @Override
     public Xid[] recover(int flags) throws XAException {
         return XASupport.xa_recover(connection, xaConnection.getXAConnectionID(), flags);
     }
 
+    /** 由 XASupport.xa_rollback 完成当前操作。 */
     @Override
     public void rollback(Xid xid) throws XAException {
         XASupport.xa_rollback(connection, xaConnection.getXAConnectionID(), xid);
@@ -114,6 +123,7 @@ public class JtdsXAResource implements XAResource {
         return false;
     }
 
+    /** 由 XASupport.xa_start 完成当前操作。 */
     @Override
     public void start(Xid xid, int flags) throws XAException {
         XASupport.xa_start(connection, xaConnection.getXAConnectionID(), xid, flags);

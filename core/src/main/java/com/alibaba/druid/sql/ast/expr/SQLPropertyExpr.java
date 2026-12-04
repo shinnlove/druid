@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/** 通用 SQL 的 PROPERTY 表达式节点，保存限定名的所属对象、splitString、名称节点等。 */
 public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplaceable, Comparable<SQLPropertyExpr> {
     protected SQLExpr owner;
     private String splitString;
@@ -36,19 +37,23 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
     protected SQLObject resolvedColumn;
     protected SQLObject resolvedOwnerObject;
 
+    /** 以 new SQLPropertyExpr(owner2, owner), name 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLPropertyExpr(String owner2, String owner, String name) {
         this(new SQLPropertyExpr(owner2, owner), name);
     }
 
+    /** 以 new SQLIdentifierExpr(owner), name 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLPropertyExpr(String owner, String name) {
         this(new SQLIdentifierExpr(owner), name);
     }
 
+    /** 初始化 SQLPropertyExpr，保存名称节点。 */
     public SQLPropertyExpr(SQLExpr owner, String name) {
         setOwner(owner);
         this.name = name;
     }
 
+    /** 初始化 SQLPropertyExpr，保存名称节点、nameHashCod64。 */
     public SQLPropertyExpr(SQLExpr owner, String name, long nameHashCod64) {
         setOwner(owner);
         this.name = name;
@@ -58,22 +63,27 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
     public SQLPropertyExpr() {
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getSimpleName() {
         return name;
     }
 
+    /** 取得限定名的所属对象对应的 SQLExpr 子结构。 */
     public SQLExpr getOwner() {
         return this.owner;
     }
 
+    /** 返回 splitString 字段，同一属性也由 equals 访问。 */
     public String getSplitString() {
         return splitString;
     }
 
+    /** 更新 splitString，同一字段也在 equals 中使用。 */
     public void setSplitString(String splitString) {
         this.splitString = splitString;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     @Deprecated
     public String getOwnernName() {
         if (owner instanceof SQLName) {
@@ -83,6 +93,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     public String getOwnerName() {
         if (owner instanceof SQLName) {
             return ((SQLName) owner).toString();
@@ -91,6 +102,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return null;
     }
 
+    /** 设置限定名的所属对象，并把传入子节点的父引用指向当前 SQLPropertyExpr，使其能回溯所属语法结构。 */
     public void setOwner(SQLExpr owner) {
         if (owner != null) {
             owner.setParent(this);
@@ -105,6 +117,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         this.hashCode64 = 0;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     protected void computeHashCode64() {
         long hash;
         if (owner instanceof SQLName) {
@@ -127,6 +140,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         hashCode64 = hash;
     }
 
+    /** 本类 SQLPropertyExpr、replace 会调用此方法，处理其中的 setOwner 步骤。 */
     public void setOwner(String owner) {
         if (owner == null) {
             this.owner = null;
@@ -141,10 +155,12 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         }
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return this.name;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr，对应分支可在此方法中定位。 */
     public void setName(String name) {
         this.name = name;
         this.hashCode64 = 0;
@@ -162,6 +178,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         buf.append(this.name);
     }
 
+    /** 将当前 SQLPropertyExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.owner != null) {
@@ -172,6 +189,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露限定名的所属对象，供外部统一遍历。 */
     @Override
     public List getChildren() {
         return Collections.singletonList(this.owner);
@@ -183,6 +201,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return (int) (hash ^ (hash >>> 32));
     }
 
+    /** 本方法向 hashCode 等本类调用点返回 long。 */
     public long hashCode64() {
         if (hashCode64 == 0) {
             computeHashCode64();
@@ -191,6 +210,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return hashCode64;
     }
 
+    /** 比较节点时使用 nameHashCode64、getResolvedOwnerObject、getResolvedColumn。 */
     public boolean equals(SQLIdentifierExpr other) {
         if (other == null) {
             return false;
@@ -206,6 +226,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
                 && resolvedColumn == other.getResolvedColumn();
     }
 
+    /** 比较节点时使用 nameHashCode64、splitString、限定名的所属对象。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -237,6 +258,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return true;
     }
 
+    /** 构造 SQLPropertyExpr 的副本，限定名的所属对象使用各自的 clone 复制。 */
     public SQLPropertyExpr clone() {
         SQLExpr owner_x = null;
         if (owner != null) {
@@ -252,6 +274,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return x;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public boolean matchOwner(String alias) {
         if (owner instanceof SQLIdentifierExpr) {
             return ((SQLIdentifierExpr) owner).getName().equalsIgnoreCase(alias);
@@ -260,6 +283,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return false;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public long nameHashCode64() {
         if (nameHashCod64 == 0
                 && name != null) {
@@ -268,6 +292,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return nameHashCod64;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr、SQLPropertyExpr，对应分支可在此方法中定位。 */
     public String normalizedName() {
         String ownerName;
         if (owner instanceof SQLIdentifierExpr) {
@@ -281,6 +306,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return ownerName + '.' + SQLUtils.normalize(name);
     }
 
+    /** 根据运行时类型分别处理 SQLColumnDefinition、SQLSelectItem、SQLIdentifierExpr 等，对应分支可在此方法中定位。 */
     public SQLColumnDefinition getResolvedColumn() {
         if (resolvedColumn instanceof SQLColumnDefinition) {
             return (SQLColumnDefinition) resolvedColumn;
@@ -299,14 +325,17 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return null;
     }
 
+    /** 把传入的 SQLColumnDefinition 直接保存为 resolvedColumn。 */
     public void setResolvedColumn(SQLColumnDefinition resolvedColumn) {
         this.resolvedColumn = resolvedColumn;
     }
 
+    /** 把传入的 SQLSelectItem 直接保存为 resolvedColumn。 */
     public void setResolvedColumn(SQLSelectItem resolvedColumn) {
         this.resolvedColumn = resolvedColumn;
     }
 
+    /** 根据运行时类型分别处理 SQLTableSource，对应分支可在此方法中定位。 */
     public SQLTableSource getResolvedTableSource() {
         if (resolvedOwnerObject instanceof SQLTableSource) {
             return (SQLTableSource) resolvedOwnerObject;
@@ -315,18 +344,22 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return null;
     }
 
+    /** 把传入的 SQLTableSource 直接保存为 resolvedOwnerObject。 */
     public void setResolvedTableSource(SQLTableSource resolvedTableSource) {
         this.resolvedOwnerObject = resolvedTableSource;
     }
 
+    /** 把传入的 SQLCreateProcedureStatement 直接保存为 resolvedOwnerObject。 */
     public void setResolvedProcedure(SQLCreateProcedureStatement stmt) {
         this.resolvedOwnerObject = stmt;
     }
 
+    /** 把传入的 SQLObject 直接保存为 resolvedOwnerObject。 */
     public void setResolvedOwnerObject(SQLObject resolvedOwnerObject) {
         this.resolvedOwnerObject = resolvedOwnerObject;
     }
 
+    /** 根据运行时类型分别处理 SQLCreateProcedureStatement，对应分支可在此方法中定位。 */
     public SQLCreateProcedureStatement getResolvedProcudure() {
         if (this.resolvedOwnerObject instanceof SQLCreateProcedureStatement) {
             return (SQLCreateProcedureStatement) this.resolvedOwnerObject;
@@ -335,10 +368,12 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return null;
     }
 
+    /** 取得 resolvedOwnerObject 对应的 SQLObject 子结构。 */
     public SQLObject getResolvedOwnerObject() {
         return resolvedOwnerObject;
     }
 
+    /** 按 SQLColumnDefinition、SQLSelectItem 等对象类型分派，相关处理可继续读 nameHashCode64。 */
     public SQLDataType computeDataType() {
         if (resolvedColumn instanceof SQLColumnDefinition) {
             return ((SQLColumnDefinition) resolvedColumn).getDataType();
@@ -413,10 +448,12 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         return null;
     }
 
+    /** 由 SQLUtils.nameEquals 完成返回值计算。 */
     public boolean nameEquals(String name) {
         return SQLUtils.nameEquals(this.name, name);
     }
 
+    /** 返回 SQLPropertyExpr 实例，供调用方继续使用。 */
     public SQLPropertyExpr simplify() {
         String normalizedName = SQLUtils.normalize(name);
         SQLExpr normalizedOwner = this.owner;
@@ -443,6 +480,7 @@ public class SQLPropertyExpr extends SQLExprImpl implements SQLName, SQLReplacea
         }
     }
 
+    /** 按原子节点引用定位可替换项，可更新限定名的所属对象。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (expr == owner) {

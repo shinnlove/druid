@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.stat;
 
+/** 暴露 DruidStatService 的 JMX 管理契约。可从 service 查到具体可读属性或管理操作。 */
 public interface DruidStatServiceMBean {
     String service(String url);
 }

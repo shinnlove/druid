@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.visitor.functions;
 import com.alibaba.druid.sql.ast.expr.SQLMethodInvokeExpr;
 import com.alibaba.druid.sql.visitor.SQLEvalVisitor;
 
+/** 在表达式求值访问器中实现 FUNCTION 函数语义。从 eval 可查看实参处理。 */
 public interface Function {
     Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x);
 }

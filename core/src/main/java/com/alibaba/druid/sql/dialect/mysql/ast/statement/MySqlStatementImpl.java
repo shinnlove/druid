@@ -23,11 +23,14 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.List;
 
+/** mysql 方言的 STATEMENT 语句节点。 */
 public abstract class MySqlStatementImpl extends SQLStatementImpl implements MySqlStatement {
+    /** 构造时将 mysql 方言传给父类作为解析或输出上下文。 */
     public MySqlStatementImpl() {
         super(DbType.mysql);
     }
 
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof MySqlASTVisitor) {
@@ -37,10 +40,12 @@ public abstract class MySqlStatementImpl extends SQLStatementImpl implements MyS
         }
     }
 
+    /** 此实现没有提供该操作，调用 accept0 会抛出 UnsupportedOperationException。 */
     public void accept0(MySqlASTVisitor v) {
         throw new UnsupportedOperationException(this.getClass().getName());
     }
 
+    /** 此实现没有提供该操作，调用 getChildren 会抛出 UnsupportedOperationException。 */
     public List<SQLObject> getChildren() {
         throw new UnsupportedOperationException(this.getClass().getName());
     }

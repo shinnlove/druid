@@ -18,6 +18,7 @@ package com.alibaba.druid.stat;
 import javax.management.JMException;
 import javax.management.openmbean.TabularData;
 
+/** 暴露 JdbcDataSourceStat 的 JMX 管理契约。可从 reset、getSqlList、getConnectionList 等查到具体可读属性或管理操作。 */
 public interface JdbcDataSourceStatMBean {
     void reset();
 

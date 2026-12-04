@@ -15,6 +15,7 @@ import java.util.Arrays;
 
 import static com.alibaba.druid.util.FnvHash.fnv1a_64_lower;
 
+/** 从词法输入构建 bigquery 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class BigQueryExprParser extends SQLExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -68,6 +69,7 @@ public class BigQueryExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 BigQueryExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public BigQueryExprParser(Lexer lexer) {
         super(lexer);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -76,6 +78,7 @@ public class BigQueryExprParser extends SQLExprParser {
 
     static final long SAFE_CAST = fnv1a_64_lower("SAFE_CAST");
 
+    /** 以 STRUCT、AS、RPAREN 等标记区分语法分支，内部用 parseDataType、parseCastFormat 继续解析。 */
     protected SQLExpr methodRest(SQLExpr expr, boolean acceptLPAREN) {
         if (expr instanceof SQLIdentifierExpr) {
             SQLIdentifierExpr identifierExpr = (SQLIdentifierExpr) expr;
@@ -111,6 +114,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return super.methodRest(expr, acceptLPAREN);
     }
 
+    /** 解析 SELECT ITEM REST 时识别 LT 词法标记。 */
     protected SQLExpr parseSelectItemRest(String ident, long hash_lower) {
         if (ident.length() > 3
                 && ident.charAt(0) == '`'
@@ -125,6 +129,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return null;
     }
 
+    /** 处理 OPTIONS 对应的词法标记，内部用 parseAssignItem、parseColumnRest 继续解析。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.nextIfIdentifier(FnvHash.Constants.OPTIONS)) {
             parseAssignItem(column.getColProperties(), column);
@@ -138,6 +143,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return parseDataTypeStruct0();
     }
 
+    /** 解析 DATA TYPE STRUCT 0 时识别 LT、IDENTIFIER、COMMA 等词法标记，本分支构造 SQLStructDataType、SQLIdentifierExpr。 */
     protected SQLStructDataType parseDataTypeStruct0() {
         SQLStructDataType struct = new SQLStructDataType(dbType);
         accept(Token.LT);
@@ -185,6 +191,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return struct;
     }
 
+    /** 解析 FIELD CONSTRAINTS 时识别 NULL、KEY、NOT 词法标记，本分支构造 SQLNotNullConstraint、SQLColumnPrimaryKey。 */
     private void parseFieldConstraints(SQLStructDataType.Field field) {
         switch (lexer.token()) {
             case DEFAULT:
@@ -218,6 +225,7 @@ public class BigQueryExprParser extends SQLExprParser {
         }
     }
 
+    /** 解析 COLUMN DEFAULT 时识别 DEFAULT、LPAREN、RPAREN 词法标记，本分支构造 SQLColumnDefault。 */
     private SQLColumnDefault parseColumnDefault() {
         SQLColumnDefault columnDefault = new SQLColumnDefault();
         accept(Token.DEFAULT);
@@ -237,6 +245,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return columnDefault;
     }
 
+    /** 解析 PRIMARY KEY REST 时识别 NOT 词法标记。 */
     public void parsePrimaryKeyRest(SQLPrimaryKeyImpl primaryKey) {
         accept(Token.NOT);
         acceptIdentifier("ENFORCED");
@@ -244,6 +253,7 @@ public class BigQueryExprParser extends SQLExprParser {
         super.parsePrimaryKeyRest(primaryKey);
     }
 
+    /** 解析 FOREIGN KEY REST 时识别 NOT 词法标记。 */
     @Override
     protected void parseForeignKeyRest(SQLForeignKeyImpl foreignKey) {
         accept(Token.NOT);
@@ -252,6 +262,7 @@ public class BigQueryExprParser extends SQLExprParser {
         super.parseForeignKeyRest(foreignKey);
     }
 
+    /** 以 DOT、WITH、MODEL、IDENTIFIER 等标记区分语法分支，内部用 primaryRest、parseQueryExpr 等继续解析。 */
     public SQLExpr primary() {
         if (lexer.nextIf(Token.DOT)) {
             String name = lexer.stringVal();
@@ -298,6 +309,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return super.primary();
     }
 
+    /** 以 LITERAL_CHARS、LITERAL_ALIAS、AT、TIME 等标记区分语法分支，内部用 identifierEquals、primaryRest 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         if (expr instanceof SQLIdentifierExpr) {
             SQLIdentifierExpr identifierExpr = (SQLIdentifierExpr) expr;
@@ -333,6 +345,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 解析 DATA TYPE 时识别 ANY 词法标记，本分支构造 SQLDataTypeImpl。 */
     public SQLDataType parseDataType(boolean restrict) {
         if (lexer.nextIf(Token.ANY)) {
             acceptIdentifier("TYPE");
@@ -341,14 +354,17 @@ public class BigQueryExprParser extends SQLExprParser {
         return super.parseDataType(restrict);
     }
 
+    /** 沿用父类 dotRest 的实现。 */
     protected SQLExpr dotRest(SQLExpr expr) {
         return super.dotRest(expr);
     }
 
+    /** 构造 SQLSelectParser 时会创建 BigQuerySelectParser。 */
     public SQLSelectParser createSelectParser() {
         return new BigQuerySelectParser(this, null);
     }
 
+    /** 以 LT、LPAREN、RPAREN 等标记区分语法分支，内部用 parseDataTypeStruct0 继续解析。 */
     public SQLExpr exprRest(SQLExpr expr) {
         if (lexer.token() == Token.LT && expr instanceof SQLIdentifierExpr && ((SQLIdentifierExpr) expr).nameEquals("STRUCT")) {
             SQLStructExpr structExpr = new SQLStructExpr();
@@ -369,6 +385,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return identName;
     }
 
+    /** 本方法向 methodRest 等本类调用点返回 SQLCastExpr。 */
     @Override
     protected SQLCastExpr parseCastFormat(SQLCastExpr cast) {
         if (lexer.nextIfIdentifier("FORMAT")) {
@@ -386,6 +403,7 @@ public class BigQueryExprParser extends SQLExprParser {
         return super.primaryIdentifierRest(hash_lower, ident);
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 topPropertyExpr。 */
     public SQLName nameRest(SQLName name) {
         if (name instanceof SQLIdentifierExpr) {
             String ident = ((SQLIdentifierExpr) name).getName();

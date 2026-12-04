@@ -15,5 +15,6 @@
  */
 package com.alibaba.druid.sql.dialect.postgresql.ast.stmt;
 
+/** postgresql 方言的 ALTER TABLE ALTER COLUMN SET NOT NULL 语法节点。 */
 public class PGAlterTableAlterColumnSetNotNull {
 }

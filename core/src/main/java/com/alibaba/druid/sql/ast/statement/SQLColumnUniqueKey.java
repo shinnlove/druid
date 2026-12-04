@@ -18,10 +18,12 @@ package com.alibaba.druid.sql.ast.statement;
 import com.alibaba.druid.sql.ast.SQLReplaceable;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 COLUMN UNIQUE KEY 语法节点。 */
 public class SQLColumnUniqueKey extends SQLConstraintImpl implements SQLColumnConstraint, SQLReplaceable {
     public SQLColumnUniqueKey() {
     }
 
+    /** 将当前 SQLColumnUniqueKey 交给 SQLASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -30,6 +32,7 @@ public class SQLColumnUniqueKey extends SQLConstraintImpl implements SQLColumnCo
         visitor.endVisit(this);
     }
 
+    /** 新建 SQLColumnUniqueKey，交给 cloneTo 复制节点内容后返回。 */
     public SQLColumnUniqueKey clone() {
         SQLColumnUniqueKey x = new SQLColumnUniqueKey();
         super.cloneTo(x);

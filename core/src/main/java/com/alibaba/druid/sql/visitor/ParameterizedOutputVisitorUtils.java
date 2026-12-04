@@ -51,6 +51,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
+/** SQL 统计合并所用的参数化入口。先按 DbType 解析语句，再让对应输出访问器处理常量与格式，所得文本可作为统计键。 */
 public class ParameterizedOutputVisitorUtils {
     private static final SQLParserFeature[] defaultFeatures = {
             SQLParserFeature.EnableSQLBinaryOpExprGroup,
@@ -80,14 +81,17 @@ public class ParameterizedOutputVisitorUtils {
             SQLParserFeature.TDDLHint,
     };
 
+    /** 复用同名重载，实际传入 sql, dbType, null, null。 */
     public static String parameterize(String sql, DbType dbType) {
         return parameterize(sql, dbType, null, null);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null, features。 */
     public static String parameterize(String sql, DbType dbType, VisitorFeature... features) {
         return parameterize(sql, dbType, null, features);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, selectListCache, null。 */
     public static String parameterize(
             String sql,
             DbType dbType,
@@ -95,6 +99,7 @@ public class ParameterizedOutputVisitorUtils {
         return parameterize(sql, dbType, selectListCache, null);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null, outParameters。 */
     public static String parameterize(
             String sql,
             DbType dbType,
@@ -102,6 +107,7 @@ public class ParameterizedOutputVisitorUtils {
         return parameterize(sql, dbType, null, outParameters);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null, outParameters, features。 */
     public static String parameterize(
             String sql,
             DbType dbType,
@@ -110,6 +116,7 @@ public class ParameterizedOutputVisitorUtils {
         return parameterize(sql, dbType, null, outParameters, features);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null, outParameters, features。 */
     public static String parameterizeForTDDL(
             String sql,
             DbType dbType,
@@ -152,6 +159,7 @@ public class ParameterizedOutputVisitorUtils {
         return parameterize(sql, dbType, selectListCache, outParameters, features, visitorFeatures);
     }
 
+    /** 按 SQLDDLStatement 等对象类型分派，相关处理可继续读 createParameterizedOutputVisitor、configVisitorFeatures。 */
     public static String parameterize(
             String sql,
             DbType dbType,
@@ -246,6 +254,7 @@ public class ParameterizedOutputVisitorUtils {
         return out.toString();
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null, outParameters, null。 */
     public static long parameterizeHash(
             String sql,
             DbType dbType,
@@ -253,6 +262,7 @@ public class ParameterizedOutputVisitorUtils {
         return parameterizeHash(sql, dbType, null, outParameters, null);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, selectListCache, outParameters, null。 */
     public static long parameterizeHash(
             String sql,
             DbType dbType,
@@ -261,6 +271,7 @@ public class ParameterizedOutputVisitorUtils {
         return parameterizeHash(sql, dbType, selectListCache, outParameters, null);
     }
 
+    /** 访问过程中复用 createParameterizedOutputVisitor、configVisitorFeatures 处理本分支的数据。 */
     public static long parameterizeHash(
             String sql,
             DbType dbType,
@@ -381,10 +392,12 @@ public class ParameterizedOutputVisitorUtils {
         return out.toString();
     }
 
+    /** 复用同名重载，实际传入 sql, null, dbType。 */
     public static SQLStatement parameterizeOf(String sql, DbType dbType) {
         return parameterizeOf(sql, null, dbType);
     }
 
+    /** 此实现没有提供该操作，调用 parameterizeOf 会抛出 UnsupportedOperationException。 */
     public static SQLStatement parameterizeOf(String sql, List<Object> outParameters, DbType dbType) {
         if (dbType == DbType.mysql) {
             SQLStatement stmt = SQLUtils.parseSingleMysqlStatement(sql);
@@ -401,6 +414,7 @@ public class ParameterizedOutputVisitorUtils {
         }
     }
 
+    /** 构造 ParameterizedVisitor 时会创建 OracleParameterizedOutputVisitor、MySqlOutputVisitor 等。 */
     public static ParameterizedVisitor createParameterizedOutputVisitor(StringBuilder out, DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -489,14 +503,17 @@ public class ParameterizedOutputVisitorUtils {
         return out.toString();
     }
 
+    /** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
     private static class RestoreVisitor extends SQLASTVisitorAdapter {
         Map<String, Object> parameters;
         TimeZone timeZone;
 
+        /** 初始化 RestoreVisitor，保存参数列表。 */
         public RestoreVisitor(Map<String, Object> parameters) {
             this.parameters = parameters;
         }
 
+        /** 访问 SQLVariantRefExpr 时读取名称节点，由此处理该语法分支。 */
         public boolean visit(SQLVariantRefExpr x) {
             String name = x.getName();
             if (name.length() > 3) {

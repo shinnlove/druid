@@ -21,6 +21,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 通过注解成员 value 描述 AutoLoad 元数据。
+ *
  * @author sandzhang [sandzhagntoo@gmail.com]
  */
 

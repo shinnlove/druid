@@ -18,6 +18,7 @@ package com.alibaba.druid.sql.dialect.odps.ast;
 import com.alibaba.druid.sql.ast.SQLObject;
 import com.alibaba.druid.sql.dialect.odps.visitor.OdpsASTVisitor;
 
+/** odps 方言语法树中的 OdpsObject 契约，调用方可通过 accept0 操作相应节点。 */
 public interface OdpsObject extends SQLObject {
     void accept0(OdpsASTVisitor visitor);
 }

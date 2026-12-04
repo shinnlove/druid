@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.ast.expr;
 
 import com.alibaba.druid.sql.ast.SQLExpr;
 
+/** 通用 SQL 语法树中的 SQLValuableExpr 契约，调用方可通过 getValue 操作相应节点。 */
 public interface SQLValuableExpr extends SQLExpr {
     Object getValue();
 

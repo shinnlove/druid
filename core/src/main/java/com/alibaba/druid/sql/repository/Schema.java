@@ -30,6 +30,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 在 SQL 元数据仓库中表示 Schema，保存目录名、名称节点、objects 等。
+ *
  * Created by wenshao on 21/07/2017.
  */
 public class Schema {
@@ -39,29 +41,35 @@ public class Schema {
     protected final Map<Long, SchemaObject> functions = new ConcurrentHashMap<Long, SchemaObject>(16, 0.75f, 1);
     private SchemaRepository repository;
 
+    /** 以 repository, null 委托给同类构造入口，复用其初始化逻辑。 */
     protected Schema(SchemaRepository repository) {
         this(repository, null);
     }
 
+    /** 初始化 Schema，保存 repository。 */
     protected Schema(SchemaRepository repository, String name) {
         this.repository = repository;
         this.setName(name);
     }
 
+    /** 初始化 Schema，保存 repository、目录名、名称节点。 */
     protected Schema(SchemaRepository repository, String catalog, String name) {
         this.repository = repository;
         this.catalog = catalog;
         this.name = name;
     }
 
+    /** 向调用方提供当前对象持有的 SchemaRepository，底层引用保存在 repository。 */
     public SchemaRepository getRepository() {
         return repository;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 根据 SQLPropertyExpr 等节点类型提取名称。 */
     public String getSimpleName() {
         if (name != null) {
             int p = name.indexOf('.');
@@ -79,6 +87,7 @@ public class Schema {
         return null;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr，对应分支可在此方法中定位。 */
     public void setName(String name) {
         this.name = name;
 
@@ -90,11 +99,13 @@ public class Schema {
         }
     }
 
+    /** 本方法向 computeTables 等本类调用点返回 SchemaObject。 */
     public SchemaObject findTable(String tableName) {
         long hashCode64 = FnvHash.hashCode64(tableName);
         return findTable(hashCode64);
     }
 
+    /** 本方法向 computeTables 等本类调用点返回 SchemaObject。 */
     public SchemaObject findTable(long nameHashCode64) {
         SchemaObject object = objects.get(nameHashCode64);
 
@@ -153,6 +164,7 @@ public class Schema {
                 && object.getType() == SchemaObjectType.Sequence;
     }
 
+    /** 根据运行时类型分别处理 SQLExprTableSource、SQLIdentifierExpr、SQLPropertyExpr 等，对应分支可在此方法中定位。 */
     public SchemaObject findTable(SQLTableSource tableSource, String alias) {
         if (tableSource instanceof SQLExprTableSource) {
             if (StringUtils.equalsIgnoreCase(alias, tableSource.computeAlias())) {
@@ -212,6 +224,7 @@ public class Schema {
         return findColumn(tableSource, selectItem.getExpr());
     }
 
+    /** 按 SQLAggregateExpr、SQLName 等对象类型分派，相关处理可继续读 findTable。 */
     public SQLColumnDefinition findColumn(SQLTableSource tableSource, SQLExpr expr) {
         SchemaObject object = findTable(tableSource, expr);
         if (object != null) {
@@ -233,6 +246,7 @@ public class Schema {
         return null;
     }
 
+    /** 本方法向 findColumn 等本类调用点返回 SchemaObject。 */
     public SchemaObject findTable(SQLTableSource tableSource, SQLSelectItem selectItem) {
         if (selectItem == null) {
             return null;
@@ -241,6 +255,7 @@ public class Schema {
         return findTable(tableSource, selectItem.getExpr());
     }
 
+    /** 根据运行时类型分别处理 SQLAggregateExpr、SQLPropertyExpr、SQLAllColumnExpr 等，对应分支可在此方法中定位。 */
     public SchemaObject findTable(SQLTableSource tableSource, SQLExpr expr) {
         if (expr instanceof SQLAggregateExpr) {
             SQLAggregateExpr aggregateExpr = (SQLAggregateExpr) expr;
@@ -283,6 +298,7 @@ public class Schema {
         return tables;
     }
 
+    /** 按 SQLExprTableSource、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 findTable。 */
     protected void computeTables(SQLTableSource x, Map<String, SchemaObject> tables) {
         if (x == null) {
             return;
@@ -335,6 +351,7 @@ public class Schema {
         return count;
     }
 
+    /** 由 this.objects.values 完成返回值计算。 */
     public Collection<SchemaObject> getObjects() {
         return this.objects.values();
     }
@@ -364,6 +381,7 @@ public class Schema {
         return tables;
     }
 
+    /** 读取目录名，结果来自当前对象的 catalog 字段。 */
     public String getCatalog() {
         return catalog;
     }

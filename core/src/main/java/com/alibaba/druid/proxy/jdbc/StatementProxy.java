@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 定义 StatementProxy 的调用契约。从 getConnectionProxy、getRawObject、getBatchSqlList 等可定位实现端需要提供的操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface StatementProxy extends Statement, WrapperProxy {

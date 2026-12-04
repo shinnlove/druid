@@ -21,13 +21,16 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER TABLE DISABLE LIFECYCLE 语法节点，保存分区定义。 */
 public class SQLAlterTableDisableLifecycle extends SQLObjectImpl implements SQLAlterTableItem {
     private final List<SQLAssignItem> partition = new ArrayList<SQLAssignItem>(4);
 
+    /** 返回对象持有的 partition 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getPartition() {
         return partition;
     }
 
+    /** 将当前 SQLAlterTableDisableLifecycle 交给 SQLASTVisitor。访问器要求继续时，依次访问分区定义，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

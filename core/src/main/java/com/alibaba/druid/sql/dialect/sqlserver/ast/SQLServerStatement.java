@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.sqlserver.ast;
 
 import com.alibaba.druid.sql.ast.SQLStatement;
 
+/** sqlserver 方言语法树中的 SQLServerStatement 契约，用作语法节点的类型标记。 */
 public interface SQLServerStatement extends SQLStatement, SQLServerObject {
 }

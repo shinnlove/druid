@@ -30,6 +30,7 @@ public class DaemonThreadFactory implements ThreadFactory {
         nameStart = "[" + poolName + "-";
     }
 
+    /** 通过 threadNo 原子递增共享状态，供并发调用更新同一对象。 */
     public Thread newThread(Runnable r) {
         String threadName = nameStart + threadNo.getAndIncrement() + nameEnd;
         Thread newThread = new Thread(r, threadName);

@@ -13,15 +13,19 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 clickhouse 方言的建表节点。实现继承 SQLCreateTableParser，重点读方言覆盖的解析入口。 */
 public class CKCreateTableParser extends SQLCreateTableParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public CKCreateTableParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 构造 SQLCreateTableStatement 时会创建 CKCreateTableStatement。 */
     protected SQLCreateTableStatement newCreateStatement() {
         return new CKCreateTableStatement();
     }
 
+    /** 解析 PARTITION BY 时识别 BY、LPAREN、COMMA 等词法标记，本分支构造 SQLPartitionByList。 */
     @Override
     public SQLPartitionBy parsePartitionBy() {
         lexer.nextToken();
@@ -48,6 +52,7 @@ public class CKCreateTableParser extends SQLCreateTableParser {
     }
 
     // ClickHouse PRIMARY KEY accepts a bare column list (PRIMARY KEY a, b) as well as PRIMARY KEY (a, b)
+    /** 解析 CK PRIMARY KEY 时识别 PRIMARY、KEY、LPAREN 等词法标记，本分支构造 SQLPrimaryKeyImpl。 */
     private SQLPrimaryKey parseCKPrimaryKey() {
         accept(Token.PRIMARY);
         accept(Token.KEY);
@@ -60,6 +65,7 @@ public class CKCreateTableParser extends SQLCreateTableParser {
         return pk;
     }
 
+    /** 解析 CREATE TABLE REST 时识别 EQ、PARTITION、ORDER 等词法标记。 */
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         CKCreateTableStatement ckStmt = (CKCreateTableStatement) stmt;
         if (lexer.identifierEquals(FnvHash.Constants.ENGINE)) {
@@ -133,6 +139,7 @@ public class CKCreateTableParser extends SQLCreateTableParser {
         }
     }
 
+    /** 以 ON、IDENTIFIER、DEFAULT 等标记区分语法分支。 */
     @Override
     protected void createTableAfterName(SQLCreateTableStatement createTable) {
         if (lexer.token() == Token.ON) {

@@ -33,6 +33,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import static com.alibaba.druid.util.JdbcSqlStatUtils.get;
 
+/** 当前 Web 应用的统计对象，同时管理按 URI 与会话划分的统计。一次请求可分别影响应用、URI 和可用会话三层。 */
 public class WebAppStat {
     private static final Log LOG = LogFactory.getLog(WebAppStat.class);
 
@@ -131,10 +132,12 @@ public class WebAppStat {
 
     private String contextPath;
 
+    /** 由 currentLocal.get 完成返回值计算。 */
     public static WebAppStat current() {
         return currentLocal.get();
     }
 
+    /** 通过 sessionStatLock.readLock() 保护 reset 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void reset() {
         concurrentMax.set(0);
         requestCount.set(0);
@@ -216,14 +219,17 @@ public class WebAppStat {
         deviceWindowsPhoneCount.set(0);
     }
 
+    /** 以 null 委托给同类构造入口，复用其初始化逻辑。 */
     public WebAppStat() {
         this(null);
     }
 
+    /** 以 contextPath, DEFAULT_MAX_STAT_SESSION_COUNT 委托给同类构造入口，复用其初始化逻辑。 */
     public WebAppStat(String contextPath) {
         this(contextPath, DEFAULT_MAX_STAT_SESSION_COUNT);
     }
 
+    /** 初始化 WebAppStat，保存 contextPath、maxStatSessionCount 计数。 */
     public WebAppStat(String contextPath, int maxStatSessionCount) {
         this.contextPath = contextPath;
         this.maxStatSessionCount = maxStatSessionCount;
@@ -231,10 +237,12 @@ public class WebAppStat {
         sessionStatMap = new LRUCache<String, WebSessionStat>(maxStatSessionCount);
     }
 
+    /** 返回 contextPath 字段，同一属性也由 WebAppStat 访问。 */
     public String getContextPath() {
         return contextPath;
     }
 
+    /** 通过 runningCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void beforeInvoke() {
         currentLocal.set(this);
 
@@ -254,10 +262,12 @@ public class WebAppStat {
         requestCount.incrementAndGet();
     }
 
+    /** 复用同名重载，实际传入 uri, false。 */
     public WebURIStat getURIStat(String uri) {
         return getURIStat(uri, false);
     }
 
+    /** 通过 uriStatMapFullCount 原子递增共享状态，供并发调用更新同一对象。 */
     public WebURIStat getURIStat(String uri, boolean create) {
         WebURIStat uriStat = uriStatMap.get(uri);
 
@@ -285,6 +295,7 @@ public class WebAppStat {
         return uriStat;
     }
 
+    /** 复用同名重载，实际传入 sessionId, false。 */
     public WebSessionStat getSessionStat(String sessionId) {
         return getSessionStat(sessionId, false);
     }
@@ -309,6 +320,7 @@ public class WebAppStat {
         return uriStat.getStatData();
     }
 
+    /** 在锁保护下读取 getSessionStat 所需的状态，退出时释放锁。 */
     public WebSessionStat getSessionStat(String sessionId, boolean create) {
         sessionStatLock.readLock().lock();
         try {
@@ -351,6 +363,7 @@ public class WebAppStat {
         }
     }
 
+    /** 通过 runningCount 原子递减共享状态，供并发调用更新同一对象。 */
     public void afterInvoke(Throwable error, long nanoSpan) {
         runningCount.decrementAndGet();
         currentLocal.set(null);
@@ -366,98 +379,122 @@ public class WebAppStat {
         }
     }
 
+    /** 通过 sessionCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementSessionCount() {
         sessionCount.incrementAndGet();
     }
 
+    /** 由 sessionCount.get 完成返回值计算。 */
     public long getSessionCount() {
         return sessionCount.get();
     }
 
+    /** 通过 jdbcFetchRowCount 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcFetchRowCount(long delta) {
         this.jdbcFetchRowCount.addAndGet(delta);
     }
 
+    /** 由 jdbcFetchRowCount.get 完成返回值计算。 */
     public long getJdbcFetchRowCount() {
         return jdbcFetchRowCount.get();
     }
 
+    /** 通过 jdbcUpdateCount 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcUpdateCount(long updateCount) {
         this.jdbcUpdateCount.addAndGet(updateCount);
     }
 
+    /** 由 jdbcUpdateCount.get 完成返回值计算。 */
     public long getJdbcUpdateCount() {
         return jdbcUpdateCount.get();
     }
 
+    /** 通过 jdbcExecuteCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcExecuteCount() {
         jdbcExecuteCount.incrementAndGet();
     }
 
+    /** 通过 jdbcExecuteCount 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcExecuteCount(long executeCount) {
         jdbcExecuteCount.addAndGet(executeCount);
     }
 
+    /** 由 jdbcExecuteCount.get 完成返回值计算。 */
     public long getJdbcExecuteCount() {
         return jdbcExecuteCount.get();
     }
 
+    /** 由 jdbcExecuteTimeNano.get 完成返回值计算。 */
     public long getJdbcExecuteTimeNano() {
         return jdbcExecuteTimeNano.get();
     }
 
+    /** 通过 jdbcExecuteTimeNano 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcExecuteTimeNano(long nano) {
         jdbcExecuteTimeNano.addAndGet(nano);
     }
 
+    /** 通过 jdbcCommitCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcCommitCount() {
         jdbcCommitCount.incrementAndGet();
     }
 
+    /** 由 jdbcCommitCount.get 完成返回值计算。 */
     public long getJdbcCommitCount() {
         return jdbcCommitCount.get();
     }
 
+    /** 通过 jdbcCommitCount 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcCommitCount(long commitCount) {
         this.jdbcCommitCount.addAndGet(commitCount);
     }
 
+    /** 通过 jdbcRollbackCount 原子递增共享状态，供并发调用更新同一对象。 */
     public void incrementJdbcRollbackCount() {
         jdbcRollbackCount.incrementAndGet();
     }
 
+    /** 由 jdbcRollbackCount.get 完成返回值计算。 */
     public long getJdbcRollbackCount() {
         return jdbcRollbackCount.get();
     }
 
+    /** 通过 jdbcRollbackCount 原子累加共享状态，供并发调用更新同一对象。 */
     public void addJdbcRollbackCount(long rollbackCount) {
         this.jdbcRollbackCount.addAndGet(rollbackCount);
     }
 
+    /** 读取 maxStatUriCount 计数，结果来自当前对象的 maxStatUriCount 字段。 */
     public int getMaxStatUriCount() {
         return maxStatUriCount;
     }
 
+    /** 更新 maxStatUriCount 计数，后续读取使用当前字段 maxStatUriCount。 */
     public void setMaxStatUriCount(int maxStatUriCount) {
         this.maxStatUriCount = maxStatUriCount;
     }
 
+    /** 读取 maxStatSessionCount 计数，结果来自当前对象的 maxStatSessionCount 字段。 */
     public int getMaxStatSessionCount() {
         return maxStatSessionCount;
     }
 
+    /** 更新 maxStatSessionCount 计数，后续读取使用当前字段 maxStatSessionCount。 */
     public void setMaxStatSessionCount(int maxStatSessionCount) {
         this.maxStatSessionCount = maxStatSessionCount;
     }
 
+    /** 由 this.runningCount.get 完成返回值计算。 */
     public int getRunningCount() {
         return this.runningCount.get();
     }
 
+    /** 由 concurrentMax.get 完成返回值计算。 */
     public long getConcurrentMax() {
         return concurrentMax.get();
     }
 
+    /** 由 requestCount.get 完成返回值计算。 */
     public long getRequestCount() {
         return requestCount.get();
     }
@@ -498,6 +535,7 @@ public class WebAppStat {
         return uriStatDataList;
     }
 
+    /** 在锁保护下读取 getSessionStatDataList 所需的状态，退出时释放锁。 */
     public List<Map<String, Object>> getSessionStatDataList() {
         Lock lock = sessionStatLock.readLock();
         lock.lock();
@@ -847,6 +885,7 @@ public class WebAppStat {
         }
     }
 
+    /** 本方法向 computeUserAgent 等本类调用点返回 boolean。 */
     private boolean computeUserAgentAndroid(String userAgent) {
         boolean isAndroid = userAgent.startsWith("Android", 23);
         int toffset = 31;
@@ -895,214 +934,267 @@ public class WebAppStat {
         return false;
     }
 
+    /** 由 osMacOSXCount.get 完成返回值计算。 */
     public long getOSMacOSXCount() {
         return osMacOSXCount.get();
     }
 
+    /** 由 osWindowsCount.get 完成返回值计算。 */
     public long getOSWindowsCount() {
         return osWindowsCount.get();
     }
 
+    /** 由 osLinuxCount.get 完成返回值计算。 */
     public long getOSLinuxCount() {
         return osLinuxCount.get();
     }
 
+    /** 由 osSymbianCount.get 完成返回值计算。 */
     public long getOSSymbianCount() {
         return osSymbianCount.get();
     }
 
+    /** 由 osFreeBSDCount.get 完成返回值计算。 */
     public long getOSFreeBSDCount() {
         return osFreeBSDCount.get();
     }
 
+    /** 由 osOpenBSDCount.get 完成返回值计算。 */
     public long getOSOpenBSDCount() {
         return osOpenBSDCount.get();
     }
 
+    /** 由 osAndroidCount.get 完成返回值计算。 */
     public long getOSAndroidCount() {
         return osAndroidCount.get();
     }
 
+    /** 由 osWindows98Count.get 完成返回值计算。 */
     public long getOSWindows98Count() {
         return osWindows98Count.get();
     }
 
+    /** 由 osWindowsXPCount.get 完成返回值计算。 */
     public long getOSWindowsXPCount() {
         return osWindowsXPCount.get();
     }
 
+    /** 由 osWindows2000Count.get 完成返回值计算。 */
     public long getOSWindows2000Count() {
         return osWindows2000Count.get();
     }
 
+    /** 由 osWindowsVistaCount.get 完成返回值计算。 */
     public long getOSWindowsVistaCount() {
         return osWindowsVistaCount.get();
     }
 
+    /** 由 osWindows7Count.get 完成返回值计算。 */
     public long getOSWindows7Count() {
         return osWindows7Count.get();
     }
 
+    /** 由 osWindows8Count.get 完成返回值计算。 */
     public long getOSWindows8Count() {
         return osWindows8Count.get();
     }
 
+    /** 由 osAndroid15Count.get 完成返回值计算。 */
     public long getOSAndroid15Count() {
         return osAndroid15Count.get();
     }
 
+    /** 由 osAndroid16Count.get 完成返回值计算。 */
     public long getOSAndroid16Count() {
         return osAndroid16Count.get();
     }
 
+    /** 由 osAndroid20Count.get 完成返回值计算。 */
     public long getOSAndroid20Count() {
         return osAndroid20Count.get();
     }
 
+    /** 由 osAndroid21Count.get 完成返回值计算。 */
     public long getOSAndroid21Count() {
         return osAndroid21Count.get();
     }
 
+    /** 由 osAndroid22Count.get 完成返回值计算。 */
     public long getOSAndroid22Count() {
         return osAndroid22Count.get();
     }
 
+    /** 由 osAndroid23Count.get 完成返回值计算。 */
     public long getOSAndroid23Count() {
         return osAndroid23Count.get();
     }
 
+    /** 由 osAndroid30Count.get 完成返回值计算。 */
     public long getOSAndroid30Count() {
         return osAndroid30Count.get();
     }
 
+    /** 由 osAndroid31Count.get 完成返回值计算。 */
     public long getOSAndroid31Count() {
         return osAndroid31Count.get();
     }
 
+    /** 由 osAndroid32Count.get 完成返回值计算。 */
     public long getOSAndroid32Count() {
         return osAndroid32Count.get();
     }
 
+    /** 由 osAndroid40Count.get 完成返回值计算。 */
     public long getOSAndroid40Count() {
         return osAndroid40Count.get();
     }
 
+    /** 由 osAndroid41Count.get 完成返回值计算。 */
     public long getOSAndroid41Count() {
         return osAndroid41Count.get();
     }
 
+    /** 由 osAndroid42Count.get 完成返回值计算。 */
     public long getOSAndroid42Count() {
         return osAndroid42Count.get();
     }
 
+    /** 由 osAndroid43Count.get 完成返回值计算。 */
     public long getOSAndroid43Count() {
         return osAndroid43Count.get();
     }
 
+    /** 由 osLinuxUbuntuCount.get 完成返回值计算。 */
     public long getOSLinuxUbuntuCount() {
         return osLinuxUbuntuCount.get();
     }
 
+    /** 由 browserIECount.get 完成返回值计算。 */
     public long getBrowserIECount() {
         return browserIECount.get();
     }
 
+    /** 由 browserFirefoxCount.get 完成返回值计算。 */
     public long getBrowserFirefoxCount() {
         return browserFirefoxCount.get();
     }
 
+    /** 由 browserChromeCount.get 完成返回值计算。 */
     public long getBrowserChromeCount() {
         return browserChromeCount.get();
     }
 
+    /** 由 browserSafariCount.get 完成返回值计算。 */
     public long getBrowserSafariCount() {
         return browserSafariCount.get();
     }
 
+    /** 由 browserOperaCount.get 完成返回值计算。 */
     public long getBrowserOperaCount() {
         return browserOperaCount.get();
     }
 
+    /** 由 browserIE5Count.get 完成返回值计算。 */
     public long getBrowserIE5Count() {
         return browserIE5Count.get();
     }
 
+    /** 由 browserIE6Count.get 完成返回值计算。 */
     public long getBrowserIE6Count() {
         return browserIE6Count.get();
     }
 
+    /** 由 browserIE7Count.get 完成返回值计算。 */
     public long getBrowserIE7Count() {
         return browserIE7Count.get();
     }
 
+    /** 由 browserIE8Count.get 完成返回值计算。 */
     public long getBrowserIE8Count() {
         return browserIE8Count.get();
     }
 
+    /** 由 browserIE9Count.get 完成返回值计算。 */
     public long getBrowserIE9Count() {
         return browserIE9Count.get();
     }
 
+    /** 由 browserIE10Count.get 完成返回值计算。 */
     public long getBrowserIE10Count() {
         return browserIE10Count.get();
     }
 
+    /** 由 browser360SECount.get 完成返回值计算。 */
     public long getBrowser360SECount() {
         return browser360SECount.get();
     }
 
+    /** 由 deviceAndroidCount.get 完成返回值计算。 */
     public long getDeviceAndroidCount() {
         return deviceAndroidCount.get();
     }
 
+    /** 由 deviceIpadCount.get 完成返回值计算。 */
     public long getDeviceIpadCount() {
         return deviceIpadCount.get();
     }
 
+    /** 由 deviceIphoneCount.get 完成返回值计算。 */
     public long getDeviceIphoneCount() {
         return deviceIphoneCount.get();
     }
 
+    /** 由 deviceWindowsPhoneCount.get 完成返回值计算。 */
     public long getDeviceWindowsPhoneCount() {
         return deviceWindowsPhoneCount.get();
     }
 
+    /** 由 botCount.get 完成返回值计算。 */
     public long getBotCount() {
         return botCount.get();
     }
 
+    /** 由 botBaiduCount.get 完成返回值计算。 */
     public long getBotBaiduCount() {
         return botBaiduCount.get();
     }
 
+    /** 由 botYoudaoCount.get 完成返回值计算。 */
     public long getBotYoudaoCount() {
         return botYoudaoCount.get();
     }
 
+    /** 由 botGoogleCount.get 完成返回值计算。 */
     public long getBotGoogleCount() {
         return botGoogleCount.get();
     }
 
+    /** 由 botMsnCount.get 完成返回值计算。 */
     public long getBotMsnCount() {
         return botMsnCount.get();
     }
 
+    /** 由 botBingCount.get 完成返回值计算。 */
     public long getBotBingCount() {
         return botBingCount.get();
     }
 
+    /** 由 botSosoCount.get 完成返回值计算。 */
     public long getBotSosoCount() {
         return botSosoCount.get();
     }
 
+    /** 由 botSogouCount.get 完成返回值计算。 */
     public long getBotSogouCount() {
         return botSogouCount.get();
     }
 
+    /** 由 botYahooCount.get 完成返回值计算。 */
     public long getBotYahooCount() {
         return botYahooCount.get();
     }
 
+    /** 本方法向 getStatData 等本类调用点返回 WebAppStatValue。 */
     public WebAppStatValue getStatValue(boolean reset) {
         WebAppStatValue val = new WebAppStatValue();
         val.setContextPath(contextPath);

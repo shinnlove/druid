@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 LIST 表达式节点，保存子项列表。 */
 public class SQLListExpr extends SQLExprImpl implements SQLReplaceable {
     private final List<SQLExpr> items;
 
@@ -46,10 +47,12 @@ public class SQLListExpr extends SQLExprImpl implements SQLReplaceable {
         }
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getItems() {
         return items;
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 SQLListExpr，使其能回溯所属语法结构。 */
     public void addItem(SQLExpr item) {
         if (item != null) {
             item.setParent(this);
@@ -57,6 +60,7 @@ public class SQLListExpr extends SQLExprImpl implements SQLReplaceable {
         this.items.add(item);
     }
 
+    /** 将当前 SQLListExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -70,6 +74,7 @@ public class SQLListExpr extends SQLExprImpl implements SQLReplaceable {
         visitor.endVisit(this);
     }
 
+    /** 按子项列表组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -78,6 +83,7 @@ public class SQLListExpr extends SQLExprImpl implements SQLReplaceable {
         return result;
     }
 
+    /** 比较节点时使用子项列表。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -96,6 +102,7 @@ public class SQLListExpr extends SQLExprImpl implements SQLReplaceable {
         return true;
     }
 
+    /** 构造 SQLListExpr 的副本，将当前实现选择保留的内容带入返回节点。 */
     public SQLListExpr clone() {
         SQLListExpr x = new SQLListExpr();
         for (SQLExpr item : items) {
@@ -106,10 +113,12 @@ public class SQLListExpr extends SQLExprImpl implements SQLReplaceable {
         return x;
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List getChildren() {
         return this.items;
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         for (int i = 0; i < items.size(); i++) {

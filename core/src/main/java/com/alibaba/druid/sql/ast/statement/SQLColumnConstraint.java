@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.ast.statement;
 
+/** 通用 SQL 语法树中的 SQLColumnConstraint 契约，调用方可通过 clone 操作相应节点。 */
 public interface SQLColumnConstraint extends SQLConstraint, SQLTableElement {
     SQLColumnConstraint clone();
 }

@@ -32,21 +32,26 @@ import com.alibaba.druid.support.logging.LogFactory;
 
 import java.util.List;
 
+/** 将 h2 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor {
     private static final Log LOG = LogFactory.getLog(H2OutputVisitor.class);
 
+    /** 构造时将 h2 方言传给父类作为解析或输出上下文。 */
     public H2OutputVisitor(StringBuilder appender) {
     super(appender, DbType.h2, H2.DIALECT);
     }
 
+    /** 通过父类构造入口传递 appender, dbType。 */
     public H2OutputVisitor(StringBuilder appender, DbType dbType) {
         super(appender, dbType);
     }
 
+    /** 构造时将 h2 方言传给父类作为解析或输出上下文。 */
     public H2OutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.h2, parameterized);
     }
 
+    /** 输出 SQLReplaceStatement 的 SQL 片段，涉及表名、列清单、valuesList 列表等，此分支使用 MERGE INTO、VALUES 关键字。 */
     public boolean visit(SQLReplaceStatement x) {
         print0(ucase ? "MERGE INTO " : "merge into ");
 
@@ -91,6 +96,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 输出 SQLCreateDatabaseStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点，此分支使用 CREATE SCHEMA、IF NOT EXISTS 关键字。 */
     @Override
     public boolean visit(SQLCreateDatabaseStatement x) {
         /*
@@ -110,6 +116,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 输出 SQLCreateTableStatement 的 SQL 片段。 */
     @Override
     public boolean visit(SQLCreateTableStatement x) {
         /*
@@ -127,6 +134,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 将 CONSTRAINT、PRIMARY KEY、UNIQUE 等 SQL 片段写入访问器的输出。 */
     protected void printTableElements(List<SQLTableElement> tableElementList) {
         int size = tableElementList.size();
         if (size == 0) {
@@ -178,6 +186,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         print(')');
     }
 
+    /** 本方法向 printTableElements、visit 等本类调用点返回 String。 */
     private String addIndexNameSuffixForH2(SQLName name) {
         String simpleName = name.getSimpleName();
         if (simpleName.endsWith("`")) {
@@ -187,6 +196,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         }
     }
 
+    /** 输出 MySqlTableIndex 的 SQL 片段，涉及名称节点、列清单，此分支使用 INDEX 关键字。 */
     public boolean visit(MySqlTableIndex x) {
         print0(ucase ? "INDEX" : "index");
         if (x.getName() != null) {
@@ -206,6 +216,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 按 SQLMethodInvokeExpr 等对象类型分派，相关处理可继续读 print、print0。 */
     private void acceptChildName(List<SQLSelectOrderByItem> children) {
         if (children == null) {
             return;
@@ -229,6 +240,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         print(')');
     }
 
+    /** 输出 SQLCreateIndexStatement 的 SQL 片段，涉及类型标记、IF NOT EXISTS 标志、名称节点等，此分支使用 CREATE、UNIQUE 等关键字。 */
     @Override
     public boolean visit(SQLCreateIndexStatement x) {
         /* h2 CREATE INDEX BNF: https://h2database.com/html/commands.html#create_index
@@ -262,11 +274,13 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 访问 SQLSetStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(SQLSetStatement x) {
         return false;
     }
 
+    /** 输出 SQLHexExpr 的 SQL 片段，涉及 hex。 */
     @Override
     public boolean visit(SQLHexExpr x) {
         print0("X'");
@@ -275,6 +289,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 输出 SQLBinaryExpr 的 SQL 片段，涉及文本。 */
     @Override
     public boolean visit(SQLBinaryExpr x) {
         print0(x.getText());
@@ -291,6 +306,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         super.printChars(text);
     }
 
+    /** 输出 SQLAlterTableStatement 的 SQL 片段，涉及子项列表。 */
     @Override
     public boolean visit(SQLAlterTableStatement x) {
         /*
@@ -335,6 +351,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 访问过程中复用 printUcase、printTableSourceExpr 处理本分支的数据。 */
     private void printAlterTable(SQLAlterTableStatement x) {
         printUcase("ALTER TABLE ");
         if (x.isIfExists()) {
@@ -343,6 +360,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         printTableSourceExpr(x.getName());
     }
 
+    /** 按 MySqlAlterTableModifyColumn 等对象类型分派，相关处理可继续读 printUcase。 */
     private void accept(SQLAlterTableItem item) {
         if (item instanceof MySqlAlterTableModifyColumn) {
             MySqlAlterTableModifyColumn x = (MySqlAlterTableModifyColumn) item;
@@ -353,6 +371,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         }
     }
 
+    /** 输出 SQLAlterTableAddConstraint 的 SQL 片段，涉及 withNoCheck、约束，此分支使用 WITH NOCHECK、ADD 关键字。 */
     public boolean visit(SQLAlterTableAddConstraint x) {
         if (x.isWithNoCheck()) {
             this.print0(this.ucase ? "WITH NOCHECK " : "with nocheck ");
@@ -371,6 +390,7 @@ public class H2OutputVisitor extends SQLASTOutputVisitor implements H2ASTVisitor
         return false;
     }
 
+    /** 输出 SQLUnique 的 SQL 片段，涉及名称节点、列清单，此分支使用 CONSTRAINT 关键字。 */
     @Override
     public boolean visit(SQLUnique x) {
         SQLName name = x.getName();

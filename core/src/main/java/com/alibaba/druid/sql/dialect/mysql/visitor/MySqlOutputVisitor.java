@@ -38,12 +38,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/** 将 mysql 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTVisitor {
     {
         this.dbType = DbType.mysql;
         this.shardingSupport = true;
     }
 
+    /** 构造时将 mysql 方言传给父类作为解析或输出上下文。 */
     public MySqlOutputVisitor(StringBuilder appender) {
         super(appender, DbType.mysql, MySQL.DIALECT);
     }
@@ -78,10 +80,12 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
                 && shardingSupport;
     }
 
+    /** 将 shardingSupport 标志写入当前 MySqlOutputVisitor 实例。 */
     public void setShardingSupport(boolean shardingSupport) {
         this.shardingSupport = shardingSupport;
     }
 
+    /** 输出 SQLSelectQueryBlock 的 SQL 片段。 */
     @Override
     public boolean visit(SQLSelectQueryBlock select) {
         if (select instanceof MySqlSelectQueryBlock) {
@@ -91,6 +95,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return super.visit(select);
     }
 
+    /**
+     * 输出 MySqlSelectQueryBlock 的 SQL 片段，涉及 parenthesized、beforeCommentsDirect、cachedSelectList 列表等，此分支使用 SELECT、ALL 等关键字。
+     */
     public boolean visit(MySqlSelectQueryBlock x) {
         final boolean bracket = x.isParenthesized();
         if (bracket) {
@@ -241,6 +248,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 将 FROM 等 SQL 片段写入访问器的输出。 */
     @Override
     protected void printFrom(SQLSelectQueryBlock x) {
         SQLTableSource from = x.getFrom();
@@ -256,6 +264,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         printTableSource(from);
     }
 
+    /** 输出 SQLColumnDefinition 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点、SQL 数据类型等，此分支使用 IF NOT EXISTS 关键字。 */
     public boolean visit(SQLColumnDefinition x) {
         boolean parameterized = this.parameterized;
         this.parameterized = false;
@@ -443,6 +452,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLDataType 的 SQL 片段。 */
     public boolean visit(SQLDataType x) {
         printDataType(x);
 
@@ -486,6 +496,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLCharacterDataType 的 SQL 片段，涉及 hasBinary、charSetName、排序规则。 */
     @Override
     public boolean visit(SQLCharacterDataType x) {
         printDataType(x);
@@ -517,6 +528,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlTableIndex 的 SQL 片段，涉及索引类型、索引定义、名称节点等，此分支使用 FULLTEXT、SPATIAL 等关键字。 */
     @Override
     public boolean visit(MySqlTableIndex x) {
         String indexType = x.getIndexType();
@@ -657,6 +669,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlKey 的 SQL 片段，涉及 hasConstraint、名称节点、索引类型等，此分支使用 CONSTRAINT、FULLTEXT 等关键字。 */
     @Override
     public boolean visit(MySqlKey x) {
         if (x.isHasConstraint()) {
@@ -722,6 +735,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLCharExpr 的 SQL 片段，涉及 beforeCommentsDirect、文本、afterCommentsDirect。 */
     public boolean visit(SQLCharExpr x, boolean parameterized) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -795,6 +809,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLVariantRefExpr 的 SQL 片段，涉及索引、全局标志、会话标志等，此分支使用 COLLATE 关键字。 */
     public boolean visit(SQLVariantRefExpr x) {
         {
             int index = x.getIndex();
@@ -837,6 +852,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlPrepareStatement 的 SQL 片段，涉及名称节点、FROM 子句中的数据来源，此分支使用 PREPARE 关键字。 */
     @Override
     public boolean visit(MySqlPrepareStatement x) {
         print0(ucase ? "PREPARE " : "prepare ");
@@ -846,6 +862,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlExecuteStatement 的 SQL 片段，涉及 statementName、参数列表，此分支使用 EXECUTE 关键字。 */
     @Override
     public boolean visit(MySqlExecuteStatement x) {
         print0(ucase ? "EXECUTE " : "execute ");
@@ -857,6 +874,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlExecuteForAdsStatement 的 SQL 片段，涉及 action、role、targetId 等，此分支使用 EXECUTE 关键字。 */
     @Override
     public boolean visit(MySqlExecuteForAdsStatement x) {
         print0(ucase ? "EXECUTE " : "execute ");
@@ -872,6 +890,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlManageInstanceGroupStatement 的 SQL 片段，涉及 operation、groupNames、replication。 */
     @Override
     public boolean visit(MySqlManageInstanceGroupStatement x) {
         x.getOperation().accept(this);
@@ -886,6 +905,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlRaftMemberChangeStatement 的 SQL 片段，涉及 noLeader、shard、host 等，此分支使用 SYNC RAFT_MEMBER_CHANGE、NOLEADER 关键字。 */
     @Override
     public boolean visit(MySqlRaftMemberChangeStatement x) {
         print0(ucase ? "SYNC RAFT_MEMBER_CHANGE " : "sync raft_member_change ");
@@ -910,6 +930,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlRaftLeaderTransferStatement 的 SQL 片段，涉及 shard、FROM 子句中的数据来源、to 等。 */
     @Override
     public boolean visit(MySqlRaftLeaderTransferStatement x) {
         print0(ucase ? "SYNC RAFT_LEADER_TRANSFER SHARD=" : "sync raft_leader_transfer shard=");
@@ -927,11 +948,13 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 访问 MySqlMigrateStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(MySqlMigrateStatement x) {
         return false;
     }
 
+    /** 离开 MySqlMigrateStatement 时处理模式名、shardNames、migrateType 等。 */
     @Override
     public void endVisit(MySqlMigrateStatement x) {
         print0(ucase ? "MIGRATE DATABASE " : "migrate database ");
@@ -972,12 +995,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
 
     }
 
+    /** 输出 MySqlShowClusterNameStatement 的 SQL 片段，此分支使用 SHOW CLUSTER NAME 关键字。 */
     @Override
     public boolean visit(MySqlShowClusterNameStatement x) {
         print0(ucase ? "SHOW CLUSTER NAME" : "show cluster name");
         return false;
     }
 
+    /** 输出 MySqlShowJobStatusStatement 的 SQL 片段，涉及 sync、WHERE 筛选条件，此分支使用 SHOW、SYNC_JOB 等关键字。 */
     @Override
     public boolean visit(MySqlShowJobStatusStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -995,6 +1020,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowMigrateTaskStatusStatement 的 SQL 片段，涉及 WHERE 筛选条件，此分支使用 SHOW MIGRATE TASK STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowMigrateTaskStatusStatement x) {
         print0(ucase ? "SHOW MIGRATE TASK STATUS" : "show migrate task status");
@@ -1005,12 +1031,16 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlDeallocatePrepareStatement 的 SQL 片段，涉及 statementName，此分支使用 DEALLOCATE PREPARE 关键字。 */
     public boolean visit(MysqlDeallocatePrepareStatement x) {
         print0(ucase ? "DEALLOCATE PREPARE " : "deallocate prepare ");
         x.getStatementName().accept(this);
         return false;
     }
 
+    /**
+     * 输出 MySqlDeleteStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、hintsSize 等，此分支使用 DELETE、LOW_PRIORITY 等关键字。
+     */
     @Override
     public boolean visit(MySqlDeleteStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -1099,6 +1129,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlInsertStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、with 等，此分支使用 INSERT、LOW_PRIORITY 等关键字。 */
     @Override
     public boolean visit(MySqlInsertStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -1264,6 +1295,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 将 VALUES 等 SQL 片段写入访问器的输出。 */
     protected void printValuesList(List<SQLInsertStatement.ValuesClause> valuesList) {
         if (this.parameterized
                 && valuesList.size() > 1
@@ -1363,6 +1395,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         }
     }
 
+    /** 输出 MySqlLoadDataInFileStatement 的 SQL 片段，涉及 lowPriority、concurrent、local 等，此分支使用 LOAD DATA、LOW_PRIORITY 等关键字。 */
     @Override
     public boolean visit(MySqlLoadDataInFileStatement x) {
         print0(ucase ? "LOAD DATA " : "load data ");
@@ -1448,6 +1481,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLReplaceStatement 的 SQL 片段，涉及 headHintsDirect、lowPriority、delayed 等，此分支使用 REPLACE、LOW_PRIORITY 等关键字。 */
     public boolean visit(SQLReplaceStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
         if (headHints != null) {
@@ -1537,6 +1571,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLStartTransactionStatement 的 SQL 片段，涉及 consistentSnapshot、提示列表、begin 等，此分支使用 START TRANSACTION 关键字。 */
     @Override
     public boolean visit(SQLStartTransactionStatement x) {
         print0(ucase ? "START TRANSACTION" : "start transaction");
@@ -1570,6 +1605,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLRollbackStatement 的 SQL 片段，涉及 chain、release、to，此分支使用 ROLLBACK 关键字。 */
     public boolean visit(SQLRollbackStatement x) {
         print0(ucase ? "ROLLBACK" : "rollback");
 
@@ -1597,6 +1633,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLShowTablesStatement 的 SQL 片段，涉及 headHintsDirect、full、数据库名等，此分支使用 SHOW FULL TABLES、SHOW TABLES 关键字。 */
     @Override
     public boolean visit(SQLShowTablesStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -1632,6 +1669,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowHMSMetaStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW HMSMETA 关键字。 */
     @Override
     public boolean visit(MySqlShowHMSMetaStatement x) {
         print0(ucase ? "SHOW HMSMETA " : "show hmsmeta ");
@@ -1639,6 +1677,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 MySqlShowDatabaseStatusStatement 的 SQL 片段，涉及 full、名称节点、WHERE 筛选条件等，此分支使用 SHOW FULL DATABASE STATUS、SHOW DATABASE STATUS 关键字。
+     */
     @Override
     public boolean visit(MySqlShowDatabaseStatusStatement x) {
         if (x.isFull()) {
@@ -1670,6 +1711,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowWarningsStatement 的 SQL 片段，涉及 count、LIMIT 结果集范围，此分支使用 SHOW WARNINGS 关键字。 */
     @Override
     public boolean visit(MySqlShowWarningsStatement x) {
         if (x.isCount()) {
@@ -1685,6 +1727,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowStatusStatement 的 SQL 片段，涉及全局标志、会话标志、LIKE 匹配条件等，此分支使用 SHOW、GLOBAL 等关键字。 */
     @Override
     public boolean visit(MySqlShowStatusStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -1712,6 +1755,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlLoadXmlStatement 的 SQL 片段，涉及 lowPriority、concurrent、local 等，此分支使用 LOAD XML、LOW_PRIORITY 等关键字。 */
     @Override
     public boolean visit(MySqlLoadXmlStatement x) {
         print0(ucase ? "LOAD XML " : "load xml ");
@@ -1761,12 +1805,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 CobarShowStatus 的 SQL 片段，此分支使用 SHOW COBAR_STATUS 关键字。 */
     @Override
     public boolean visit(CobarShowStatus x) {
         print0(ucase ? "SHOW COBAR_STATUS" : "show cobar_status");
         return false;
     }
 
+    /** 输出 DrdsShowDDLJobs 的 SQL 片段，涉及 full、jobIds，此分支使用 SHOW、FULL 等关键字。 */
     @Override
     public boolean visit(DrdsShowDDLJobs x) {
         print0(ucase ? "SHOW " : "show ");
@@ -1787,6 +1833,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsCancelDDLJob 的 SQL 片段，涉及 jobIds，此分支使用 CANCEL DDL 关键字。 */
     @Override
     public boolean visit(DrdsCancelDDLJob x) {
         print0(ucase ? "CANCEL DDL" : "cancel ddl");
@@ -1803,6 +1850,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsRecoverDDLJob 的 SQL 片段，涉及 allJobs、jobIds，此分支使用 RECOVER DDL 关键字。 */
     @Override
     public boolean visit(DrdsRecoverDDLJob x) {
         print0(ucase ? "RECOVER DDL" : "recover ddl");
@@ -1823,6 +1871,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsRollbackDDLJob 的 SQL 片段，涉及 jobIds，此分支使用 ROLLBACK DDL 关键字。 */
     @Override
     public boolean visit(DrdsRollbackDDLJob x) {
         print0(ucase ? "ROLLBACK DDL" : "rollback ddl");
@@ -1839,6 +1888,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsRemoveDDLJob 的 SQL 片段，涉及 allCompleted、allPending、jobIds，此分支使用 REMOVE DDL 关键字。 */
     @Override
     public boolean visit(DrdsRemoveDDLJob x) {
         print0(ucase ? "REMOVE DDL" : "remove ddl");
@@ -1861,12 +1911,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsInspectDDLJobCache 的 SQL 片段，此分支使用 INSPECT DDL CACHE 关键字。 */
     @Override
     public boolean visit(DrdsInspectDDLJobCache x) {
         print0(ucase ? "INSPECT DDL CACHE" : "inspect ddl cache");
         return false;
     }
 
+    /** 输出 DrdsClearDDLJobCache 的 SQL 片段，涉及 allJobs、jobIds，此分支使用 CLEAR DDL CACHE 关键字。 */
     @Override
     public boolean visit(DrdsClearDDLJobCache x) {
         print0(ucase ? "CLEAR DDL CACHE" : "clear ddl cache");
@@ -1887,6 +1939,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsChangeDDLJob 的 SQL 片段，涉及 jobId、skip、add 等，此分支使用 CHANGE DDL 关键字。 */
     @Override
     public boolean visit(DrdsChangeDDLJob x) {
         print0(ucase ? "CHANGE DDL " : "change ddl ");
@@ -1910,6 +1963,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsBaselineStatement 的 SQL 片段，涉及 operation、baselineIds、查询节点等，此分支使用 BASELINE 关键字。 */
     @Override
     public boolean visit(DrdsBaselineStatement x) {
         print0(ucase ? "BASELINE " : "baseline ");
@@ -1943,6 +1997,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsShowGlobalIndex 的 SQL 片段，涉及表名，此分支使用 SHOW GLOBAL INDEX 关键字。 */
     @Override
     public boolean visit(DrdsShowGlobalIndex x) {
         print0(ucase ? "SHOW GLOBAL INDEX" : "show global index");
@@ -1953,6 +2008,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 DrdsShowMetadataLock 的 SQL 片段，涉及模式名，此分支使用 SHOW METADATA LOCK 关键字。 */
     @Override
     public boolean visit(DrdsShowMetadataLock x) {
         print0(ucase ? "SHOW METADATA LOCK" : "show metadata lock");
@@ -1963,6 +2019,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlBinlogStatement 的 SQL 片段，涉及表达式，此分支使用 BINLOG 关键字。 */
     @Override
     public boolean visit(MySqlBinlogStatement x) {
         print0(ucase ? "BINLOG " : "binlog ");
@@ -1970,6 +2027,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCreateUserStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、users，此分支使用 CREATE USER、IF NOT EXISTS 关键字。 */
     @Override
     public boolean visit(MySqlCreateUserStatement x) {
         print0(ucase ? "CREATE USER " : "create user ");
@@ -1982,6 +2040,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 UserSpecification 的 SQL 片段，涉及用户标识、authPlugin、口令等，此分支使用 PASSWORD、RANDOM PASSWORD 关键字。 */
     @Override
     public boolean visit(UserSpecification x) {
         x.getUser().accept(this);
@@ -2012,6 +2071,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlPartitionByKey 的 SQL 片段，涉及 linear、列清单。 */
     @Override
     public boolean visit(MySqlPartitionByKey x) {
         if (x.isLinear()) {
@@ -2026,30 +2086,35 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowPlanCacheStatusStatement 的 SQL 片段，此分支使用 SHOW PLANCACHE STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowPlanCacheStatusStatement x) {
         print0(ucase ? "SHOW PLANCACHE STATUS" : "show plancache status");
         return false;
     }
 
+    /** 输出 MySqlClearPlanCacheStatement 的 SQL 片段，此分支使用 CLEAR PLANCACHE 关键字。 */
     @Override
     public boolean visit(MySqlClearPlanCacheStatement x) {
         print0(ucase ? "CLEAR PLANCACHE" : "clear plancache");
         return false;
     }
 
+    /** 输出 MySqlDisabledPlanCacheStatement 的 SQL 片段，此分支使用 DISABLED PLANCACHE 关键字。 */
     @Override
     public boolean visit(MySqlDisabledPlanCacheStatement x) {
         print0(ucase ? "DISABLED PLANCACHE" : "disabled plancache");
         return false;
     }
 
+    /** 输出 MySqlExplainPlanCacheStatement 的 SQL 片段，此分支使用 EXPLAIN PLANCACHE 关键字。 */
     @Override
     public boolean visit(MySqlExplainPlanCacheStatement x) {
         print0(ucase ? "EXPLAIN PLANCACHE" : "explain plancache");
         return false;
     }
 
+    /** 输出 MySqlUpdatePlanCacheStatement 的 SQL 片段，涉及 formSelect、toSelect，此分支使用 UPDATE PLANCACHE 关键字。 */
     @Override
     public boolean visit(MySqlUpdatePlanCacheStatement x) {
         print0(ucase ? "UPDATE PLANCACHE " : "update plancache ");
@@ -2061,6 +2126,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlOutFileExpr 的 SQL 片段，涉及 file、字符集、columnsTerminatedBy 等，此分支使用 OUTFILE 关键字。 */
     @Override
     public boolean visit(MySqlOutFileExpr x) {
         print0(ucase ? "OUTFILE " : "outfile ");
@@ -2108,6 +2174,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlExplainStatement 的 SQL 片段，涉及 headHintsDirect、describe、提示列表等，此分支使用 TYPE、FORMAT 关键字。 */
     @Override
     public boolean visit(MySqlExplainStatement x) {
         List<SQLCommentHint> hints = x.getHeadHintsDirect();
@@ -2219,6 +2286,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlUpdateStatement 的 SQL 片段，涉及 headHintsDirect、with、returning 等，此分支使用 SELECT、FROM 等关键字。 */
     @Override
     public boolean visit(MySqlUpdateStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -2323,6 +2391,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlSetTransactionStatement 的 SQL 片段，涉及全局标志、会话标志、isolationLevel 等，此分支使用 SET、GLOBAL 等关键字。 */
     @Override
     public boolean visit(MySqlSetTransactionStatement x) {
         print0(ucase ? "SET " : "set ");
@@ -2384,24 +2453,28 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
 //        return false;
 //    }
 
+    /** 输出 MySqlShowAuthorsStatement 的 SQL 片段，此分支使用 SHOW AUTHORS 关键字。 */
     @Override
     public boolean visit(MySqlShowAuthorsStatement x) {
         print0(ucase ? "SHOW AUTHORS" : "show authors");
         return false;
     }
 
+    /** 输出 MySqlShowBinaryLogsStatement 的 SQL 片段，此分支使用 SHOW BINARY LOGS 关键字。 */
     @Override
     public boolean visit(MySqlShowBinaryLogsStatement x) {
         print0(ucase ? "SHOW BINARY LOGS" : "show binary logs");
         return false;
     }
 
+    /** 输出 MySqlShowMasterLogsStatement 的 SQL 片段，此分支使用 SHOW MASTER LOGS 关键字。 */
     @Override
     public boolean visit(MySqlShowMasterLogsStatement x) {
         print0(ucase ? "SHOW MASTER LOGS" : "show master logs");
         return false;
     }
 
+    /** 输出 MySqlShowCollationStatement 的 SQL 片段，涉及匹配模式、WHERE 筛选条件，此分支使用 SHOW COLLATION 关键字。 */
     @Override
     public boolean visit(MySqlShowCollationStatement x) {
         print0(ucase ? "SHOW COLLATION" : "show collation");
@@ -2416,6 +2489,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowBinLogEventsStatement 的 SQL 片段，涉及 in、FROM 子句中的数据来源、LIMIT 结果集范围，此分支使用 SHOW BINLOG EVENTS 关键字。 */
     @Override
     public boolean visit(MySqlShowBinLogEventsStatement x) {
         print0(ucase ? "SHOW BINLOG EVENTS" : "show binlog events");
@@ -2434,6 +2508,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowCharacterSetStatement 的 SQL 片段，涉及匹配模式、WHERE 筛选条件，此分支使用 SHOW CHARACTER SET 关键字。 */
     @Override
     public boolean visit(MySqlShowCharacterSetStatement x) {
         print0(ucase ? "SHOW CHARACTER SET" : "show character set");
@@ -2448,12 +2523,16 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowContributorsStatement 的 SQL 片段，此分支使用 SHOW CONTRIBUTORS 关键字。 */
     @Override
     public boolean visit(MySqlShowContributorsStatement x) {
         print0(ucase ? "SHOW CONTRIBUTORS" : "show contributors");
         return false;
     }
 
+    /**
+     * 输出 MySqlShowCreateDatabaseStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、数据库名，此分支使用 SHOW CREATE DATABASE、IF NOT EXISTS 关键字。
+     */
     @Override
     public boolean visit(MySqlShowCreateDatabaseStatement x) {
         print0(ucase ? "SHOW CREATE DATABASE " : "show create database ");
@@ -2464,6 +2543,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowCreateEventStatement 的 SQL 片段，涉及 eventName，此分支使用 SHOW CREATE EVENT 关键字。 */
     @Override
     public boolean visit(MySqlShowCreateEventStatement x) {
         print0(ucase ? "SHOW CREATE EVENT " : "show create event ");
@@ -2471,6 +2551,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowCreateFunctionStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW CREATE FUNCTION 关键字。 */
     @Override
     public boolean visit(MySqlShowCreateFunctionStatement x) {
         print0(ucase ? "SHOW CREATE FUNCTION " : "show create function ");
@@ -2478,6 +2559,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowCreateProcedureStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW CREATE PROCEDURE 关键字。 */
     @Override
     public boolean visit(MySqlShowCreateProcedureStatement x) {
         print0(ucase ? "SHOW CREATE PROCEDURE " : "show create procedure ");
@@ -2485,6 +2567,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowCreateTriggerStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW CREATE TRIGGER 关键字。 */
     @Override
     public boolean visit(MySqlShowCreateTriggerStatement x) {
         print0(ucase ? "SHOW CREATE TRIGGER " : "show create trigger ");
@@ -2492,6 +2575,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowEngineStatement 的 SQL 片段，涉及名称节点、选项，此分支使用 SHOW ENGINE 关键字。 */
     @Override
     public boolean visit(MySqlShowEngineStatement x) {
         print0(ucase ? "SHOW ENGINE " : "show engine ");
@@ -2501,6 +2585,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowEventsStatement 的 SQL 片段，涉及模式名、LIKE 匹配条件、WHERE 筛选条件，此分支使用 SHOW EVENTS 关键字。 */
     @Override
     public boolean visit(MySqlShowEventsStatement x) {
         print0(ucase ? "SHOW EVENTS" : "show events");
@@ -2522,6 +2607,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowFunctionCodeStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW FUNCTION CODE 关键字。 */
     @Override
     public boolean visit(MySqlShowFunctionCodeStatement x) {
         print0(ucase ? "SHOW FUNCTION CODE " : "show function code ");
@@ -2529,6 +2615,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowFunctionStatusStatement 的 SQL 片段，涉及 LIKE 匹配条件、WHERE 筛选条件，此分支使用 SHOW FUNCTION STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowFunctionStatusStatement x) {
         print0(ucase ? "SHOW FUNCTION STATUS" : "show function status");
@@ -2545,6 +2632,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowEnginesStatement 的 SQL 片段，涉及存储设置，此分支使用 SHOW STORAGE ENGINES、SHOW ENGINES 关键字。 */
     @Override
     public boolean visit(MySqlShowEnginesStatement x) {
         if (x.isStorage()) {
@@ -2555,6 +2643,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowErrorsStatement 的 SQL 片段，涉及 count、LIMIT 结果集范围，此分支使用 SHOW ERRORS 关键字。 */
     @Override
     public boolean visit(MySqlShowErrorsStatement x) {
         if (x.isCount()) {
@@ -2569,6 +2658,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowGrantsStatement 的 SQL 片段，涉及用户标识、ON 条件，此分支使用 SHOW GRANTS 关键字。 */
     @Override
     public boolean visit(MySqlShowGrantsStatement x) {
         print0(ucase ? "SHOW GRANTS" : "show grants");
@@ -2586,6 +2676,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlUserName 的 SQL 片段，涉及 userName、host、identifiedBy。 */
     @Override
     public boolean visit(MySqlUserName x) {
         String userName = x.getUserName();
@@ -2621,12 +2712,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowMasterStatusStatement 的 SQL 片段，此分支使用 SHOW MASTER STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowMasterStatusStatement x) {
         print0(ucase ? "SHOW MASTER STATUS" : "show master status");
         return false;
     }
 
+    /** 输出 MySqlShowOpenTablesStatement 的 SQL 片段，涉及数据库名、LIKE 匹配条件、WHERE 筛选条件，此分支使用 SHOW OPEN TABLES 关键字。 */
     @Override
     public boolean visit(MySqlShowOpenTablesStatement x) {
         print0(ucase ? "SHOW OPEN TABLES" : "show open tables");
@@ -2649,12 +2742,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowPluginsStatement 的 SQL 片段，此分支使用 SHOW PLUGINS 关键字。 */
     @Override
     public boolean visit(MySqlShowPluginsStatement x) {
         print0(ucase ? "SHOW PLUGINS" : "show plugins");
         return false;
     }
 
+    /** 输出 MySqlShowPartitionsStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW DBPARTITIONS 关键字。 */
     @Override
     public boolean visit(MySqlShowPartitionsStatement x) {
         print0(ucase ? "SHOW DBPARTITIONS " : "show dbpartitions ");
@@ -2662,6 +2757,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLShowPartitionsStmt 的 SQL 片段，涉及表来源，此分支使用 SHOW PARTITIONS FROM 关键字。 */
     @Override
     public boolean visit(SQLShowPartitionsStmt x) {
         print0(ucase ? "SHOW PARTITIONS FROM " : "show partitions from ");
@@ -2669,12 +2765,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowPrivilegesStatement 的 SQL 片段，此分支使用 SHOW PRIVILEGES 关键字。 */
     @Override
     public boolean visit(MySqlShowPrivilegesStatement x) {
         print0(ucase ? "SHOW PRIVILEGES" : "show privileges");
         return false;
     }
 
+    /** 输出 MySqlShowProcedureCodeStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW PROCEDURE CODE 关键字。 */
     @Override
     public boolean visit(MySqlShowProcedureCodeStatement x) {
         print0(ucase ? "SHOW PROCEDURE CODE " : "show procedure code ");
@@ -2682,6 +2780,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowProcedureStatusStatement 的 SQL 片段，涉及 LIKE 匹配条件、WHERE 筛选条件，此分支使用 SHOW PROCEDURE STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowProcedureStatusStatement x) {
         print0(ucase ? "SHOW PROCEDURE STATUS" : "show procedure status");
@@ -2697,11 +2796,13 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowProcessListStatement 的 SQL 片段。 */
     @Override
     public boolean visit(MySqlShowProcessListStatement x) {
         return visit((SQLShowProcessListStatement) x);
     }
 
+    /** 输出 MySqlShowProfileStatement 的 SQL 片段，涉及 types、forQuery、LIMIT 结果集范围，此分支使用 SHOW PROFILE 关键字。 */
     @Override
     public boolean visit(MySqlShowProfileStatement x) {
         print0(ucase ? "SHOW PROFILE" : "show profile");
@@ -2726,12 +2827,16 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowProfilesStatement 的 SQL 片段，此分支使用 SHOW PROFILES 关键字。 */
     @Override
     public boolean visit(MySqlShowProfilesStatement x) {
         print0(ucase ? "SHOW PROFILES" : "show profiles");
         return false;
     }
 
+    /**
+     * 输出 MySqlShowRelayLogEventsStatement 的 SQL 片段，涉及 logName、FROM 子句中的数据来源、LIMIT 结果集范围，此分支使用 SHOW RELAYLOG EVENTS 关键字。
+     */
     @Override
     public boolean visit(MySqlShowRelayLogEventsStatement x) {
         print0("SHOW RELAYLOG EVENTS");
@@ -2754,12 +2859,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowSlaveHostsStatement 的 SQL 片段，此分支使用 SHOW SLAVE HOSTS 关键字。 */
     @Override
     public boolean visit(MySqlShowSlaveHostsStatement x) {
         print0(ucase ? "SHOW SLAVE HOSTS" : "show slave hosts");
         return false;
     }
 
+    /** 输出 MySqlShowSlowStatement 的 SQL 片段，涉及 full、physical、WHERE 筛选条件等，此分支使用 SHOW、FULL 等关键字。 */
     @Override
     public boolean visit(MySqlShowSlowStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -2791,6 +2898,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowSequencesStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW SEQUENCES 关键字。 */
     @Override
     public boolean visit(MySqlShowSequencesStatement x) {
         print0(ucase ? "SHOW SEQUENCES" : "show sequences");
@@ -2813,12 +2921,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowSlaveStatusStatement 的 SQL 片段，此分支使用 SHOW SLAVE STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowSlaveStatusStatement x) {
         print0(ucase ? "SHOW SLAVE STATUS" : "show slave status");
         return false;
     }
 
+    /** 输出 MySqlShowTableStatusStatement 的 SQL 片段，涉及 headHintsDirect、数据库名、表组等，此分支使用 SHOW TABLE STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowTableStatusStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -2852,18 +2962,21 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlShowDbLockStatement 的 SQL 片段，此分支使用 SHOW DBLOCK 关键字。 */
     @Override
     public boolean visit(MysqlShowDbLockStatement x) {
         print0(ucase ? "SHOW DBLOCK" : "show dblock");
         return false;
     }
 
+    /** 输出 MysqlShowHtcStatement 的 SQL 片段，此分支使用 SHOW HTC 关键字。 */
     @Override
     public boolean visit(MysqlShowHtcStatement x) {
         print0(ucase ? "SHOW HTC" : "show htc");
         return false;
     }
 
+    /** 输出 MysqlShowStcStatement 的 SQL 片段，涉及 his，此分支使用 SHOW STC HIS、SHOW STC 关键字。 */
     @Override
     public boolean visit(MysqlShowStcStatement x) {
         if (x.isHis()) {
@@ -2874,6 +2987,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowTriggersStatement 的 SQL 片段，涉及数据库名、LIKE 匹配条件、WHERE 筛选条件，此分支使用 SHOW TRIGGERS 关键字。 */
     @Override
     public boolean visit(MySqlShowTriggersStatement x) {
         print0(ucase ? "SHOW TRIGGERS" : "show triggers");
@@ -2896,6 +3010,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowRuleStatement 的 SQL 片段，涉及 full、version、名称节点等，此分支使用 SHOW、FULL RULE 等关键字。 */
     @Override
     public boolean visit(MySqlShowRuleStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -2933,6 +3048,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowRuleStatusStatement 的 SQL 片段，涉及 full、version、WHERE 筛选条件等，此分支使用 SHOW RULE 关键字。 */
     @Override
     public boolean visit(MySqlShowRuleStatusStatement x) {
         print0(ucase ? "SHOW RULE" : "show rule");
@@ -2963,6 +3079,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowPhysicalProcesslistStatement 的 SQL 片段，涉及 full，此分支使用 SHOW 关键字。 */
     @Override
     public boolean visit(MySqlShowPhysicalProcesslistStatement x) {
         print0(ucase ? "SHOW" : "show");
@@ -2976,6 +3093,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlRenameSequenceStatement 的 SQL 片段，涉及名称节点、to，此分支使用 RENAME SEQUENCE 关键字。 */
     @Override
     public boolean visit(MySqlRenameSequenceStatement x) {
         print0(ucase ? "RENAME SEQUENCE " : "rename sequence ");
@@ -2985,6 +3103,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCheckTableStatement 的 SQL 片段，涉及 tables，此分支使用 CHECK TABLE 关键字。 */
     @Override
     public boolean visit(MySqlCheckTableStatement x) {
         print0(ucase ? "CHECK TABLE " : "check table ");
@@ -2992,6 +3111,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlCreateFullTextCharFilterStatement 的 SQL 片段，涉及名称节点、typeName、选项集合，此分支使用 CREATE FULLTEXT CHARFILTER 关键字。 */
     @Override
     public boolean visit(MysqlCreateFullTextCharFilterStatement x) {
         print0(ucase ? "CREATE FULLTEXT CHARFILTER " : "create fulltext charfilter ");
@@ -3007,6 +3127,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlShowFullTextStatement 的 SQL 片段，涉及类型标记，此分支使用 SHOW FULLTEXT、DICTIONARIES 关键字。 */
     @Override
     public boolean visit(MysqlShowFullTextStatement x) {
         print0(ucase ? "SHOW FULLTEXT " : "show fulltext ");
@@ -3018,6 +3139,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlShowCreateFullTextStatement 的 SQL 片段，涉及类型标记、名称节点，此分支使用 SHOW CREATE FULLTEXT 关键字。 */
     @Override
     public boolean visit(MysqlShowCreateFullTextStatement x) {
         print0(ucase ? "SHOW CREATE FULLTEXT " : "show create fulltext ");
@@ -3027,6 +3149,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlAlterFullTextStatement 的 SQL 片段，涉及类型标记、名称节点、子项，此分支使用 ALTER FULLTEXT 关键字。 */
     @Override
     public boolean visit(MysqlAlterFullTextStatement x) {
         print0(ucase ? "ALTER FULLTEXT " : "alter fulltext ");
@@ -3038,6 +3161,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLAlterTableDropClusteringKey 的 SQL 片段，涉及 keyName，此分支使用 DROP CLUSTERED KEY 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropClusteringKey x) {
         print0(ucase ? "DROP CLUSTERED KEY " : "drop clustered key ");
@@ -3046,6 +3170,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlDropFullTextStatement 的 SQL 片段，涉及类型标记、名称节点，此分支使用 DROP FULLTEXT 关键字。 */
     @Override
     public boolean visit(MysqlDropFullTextStatement x) {
         print0(ucase ? "DROP FULLTEXT " : "drop fulltext ");
@@ -3055,6 +3180,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 MysqlCreateFullTextTokenizerStatement 的 SQL 片段，涉及名称节点、typeName、userDefinedDict 等，此分支使用 CREATE FULLTEXT TOKENIZER 关键字。
+     */
     @Override
     public boolean visit(MysqlCreateFullTextTokenizerStatement x) {
         print0(ucase ? "CREATE FULLTEXT TOKENIZER " : "create fulltext tokenizer ");
@@ -3075,6 +3203,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlCreateFullTextTokenFilterStatement 的 SQL 片段，涉及名称节点、typeName、选项集合，此分支使用 CREATE FULLTEXT TOKENFILTER 关键字。 */
     @Override
     public boolean visit(MysqlCreateFullTextTokenFilterStatement x) {
         print0(ucase ? "CREATE FULLTEXT TOKENFILTER " : "create fulltext tokenfilter ");
@@ -3088,6 +3217,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 MysqlCreateFullTextAnalyzerStatement 的 SQL 片段，涉及名称节点、tokenizer、charfilters 等，此分支使用 CREATE FULLTEXT ANALYZER 关键字。
+     */
     @Override
     public boolean visit(MysqlCreateFullTextAnalyzerStatement x) {
         print0(ucase ? "CREATE FULLTEXT ANALYZER " : "create fulltext analyzer ");
@@ -3124,6 +3256,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MysqlCreateFullTextDictionaryStatement 的 SQL 片段，涉及名称节点、列节点、注释，此分支使用 CREATE FULLTEXT DICTIONARY、COMMENT 关键字。 */
     @Override
     public boolean visit(MysqlCreateFullTextDictionaryStatement x) {
         print0(ucase ? "CREATE FULLTEXT DICTIONARY " : "create fulltext dictionary ");
@@ -3141,6 +3274,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableAlterFullTextIndex 的 SQL 片段，涉及索引名、analyzerType、analyzerName。 */
     @Override
     public boolean visit(MySqlAlterTableAlterFullTextIndex x) {
         print0(ucase ? " ALTER INDEX " : " alter index ");
@@ -3155,6 +3289,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlExtPartition 的 SQL 片段，涉及子项列表。 */
     @Override
     public boolean visit(MySqlExtPartition x) {
         print0(ucase ? "EXTPARTITION (" : "extpartition (");
@@ -3173,6 +3308,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlExtPartition.Item 的 SQL 片段，涉及 dbPartition、dbPartitionBy、tbPartition 等，此分支使用 DBPARTITION、TBPARTITION 关键字。 */
     public boolean visit(MySqlExtPartition.Item x) {
         SQLName dbPartition = x.getDbPartition();
         if (dbPartition != null) {
@@ -3204,6 +3340,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowTraceStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW TRACE 关键字。 */
     @Override
     public boolean visit(MySqlShowTraceStatement x) {
         print0(ucase ? "SHOW TRACE" : "show trace");
@@ -3226,6 +3363,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowBroadcastsStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW BROADCASTS 关键字。 */
     @Override
     public boolean visit(MySqlShowBroadcastsStatement x) {
         print0(ucase ? "SHOW BROADCASTS" : "show broadcasts");
@@ -3248,6 +3386,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowDatasourcesStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW DATASOURCES 关键字。 */
     @Override
     public boolean visit(MySqlShowDatasourcesStatement x) {
         print0(ucase ? "SHOW DATASOURCES" : "show datasources");
@@ -3270,6 +3409,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowNodeStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW NODE 关键字。 */
     @Override
     public boolean visit(MySqlShowNodeStatement x) {
         print0(ucase ? "SHOW NODE" : "show node");
@@ -3292,6 +3432,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowHelpStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW HELP 关键字。 */
     @Override
     public boolean visit(MySqlShowHelpStatement x) {
         print0(ucase ? "SHOW HELP" : "show help");
@@ -3314,6 +3455,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlFlashbackStatement 的 SQL 片段，涉及名称节点、renameTo，此分支使用 FLASHBACK TABLE 关键字。 */
     @Override
     public boolean visit(MySqlFlashbackStatement x) {
         print0(ucase ? "FLASHBACK TABLE " : "flashback table ");
@@ -3328,6 +3470,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowConfigStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW CONFIG 关键字。 */
     @Override
     public boolean visit(MySqlShowConfigStatement x) {
         print0(ucase ? "SHOW CONFIG " : "show config ");
@@ -3335,6 +3478,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowPlanCacheStatement 的 SQL 片段，涉及查询节点，此分支使用 SHOW PLANCACHE PLAN 关键字。 */
     @Override
     public boolean visit(MySqlShowPlanCacheStatement x) {
         print0(ucase ? "SHOW PLANCACHE PLAN" : "show plancache plan");
@@ -3343,6 +3487,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowDdlStatusStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW DDL STATUS 关键字。 */
     @Override
     public boolean visit(MySqlShowDdlStatusStatement x) {
         print0(ucase ? "SHOW DDL STATUS" : "show ddl status");
@@ -3365,6 +3510,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowDsStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW DS 关键字。 */
     @Override
     public boolean visit(MySqlShowDsStatement x) {
         print0(ucase ? "SHOW DS" : "show ds");
@@ -3387,6 +3533,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlShowTopologyStatement 的 SQL 片段，涉及 full、名称节点、WHERE 筛选条件等，此分支使用 SHOW、FULL 等关键字。 */
     @Override
     public boolean visit(MySqlShowTopologyStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -3417,6 +3564,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLShowVariantsStatement 的 SQL 片段，涉及全局标志、会话标志、LIKE 匹配条件等，此分支使用 SHOW、GLOBAL 等关键字。 */
     @Override
     public boolean visit(SQLShowVariantsStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -3444,6 +3592,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLAlterTableStatement 的 SQL 片段，涉及 headHintsDirect、online、offline 等，此分支使用 ALTER、ONLINE 等关键字。 */
     @Override
     public boolean visit(SQLAlterTableStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -3525,6 +3674,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLAlterTableAddColumn 的 SQL 片段，涉及列清单、firstColumn、afterColumn 等，此分支使用 ADD COLUMN 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddColumn x) {
         print0(ucase ? "ADD COLUMN " : "add column ");
@@ -3549,6 +3699,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlRenameTableStatement.Item 的 SQL 片段，涉及名称节点、to。 */
     @Override
     public boolean visit(MySqlRenameTableStatement.Item x) {
         x.getName().accept(this);
@@ -3557,6 +3708,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlRenameTableStatement 的 SQL 片段，涉及子项列表，此分支使用 RENAME TABLE 关键字。 */
     @Override
     public boolean visit(MySqlRenameTableStatement x) {
         print0(ucase ? "RENAME TABLE " : "rename table ");
@@ -3564,6 +3716,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlUseIndexHint 的 SQL 片段，涉及选项、indexList 列表，此分支使用 USE INDEX、FOR 关键字。 */
     @Override
     public boolean visit(MySqlUseIndexHint x) {
         print0(ucase ? "USE INDEX " : "use index ");
@@ -3578,6 +3731,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlIgnoreIndexHint 的 SQL 片段，涉及选项、indexList 列表，此分支使用 IGNORE INDEX、FOR 关键字。 */
     @Override
     public boolean visit(MySqlIgnoreIndexHint x) {
         print0(ucase ? "IGNORE INDEX " : "ignore index ");
@@ -3592,6 +3746,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLExprTableSource 的 SQL 片段，涉及表达式、sampling、partitionSize 等。 */
     public boolean visit(SQLExprTableSource x) {
         printTableSourceExpr(x.getExpr());
 
@@ -3636,6 +3791,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlLockTableStatement 的 SQL 片段，涉及子项列表，此分支使用 LOCK TABLES 关键字。 */
     @Override
     public boolean visit(MySqlLockTableStatement x) {
         print0(ucase ? "LOCK TABLES" : "lock tables");
@@ -3647,6 +3803,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlLockTableStatement.Item 的 SQL 片段，涉及表来源、lockType、提示列表。 */
     @Override
     public boolean visit(MySqlLockTableStatement.Item x) {
         x.getTableSource().accept(this);
@@ -3662,12 +3819,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlUnlockTablesStatement 的 SQL 片段，此分支使用 UNLOCK TABLES 关键字。 */
     @Override
     public boolean visit(MySqlUnlockTablesStatement x) {
         print0(ucase ? "UNLOCK TABLES" : "unlock tables");
         return false;
     }
 
+    /** 输出 MySqlForceIndexHint 的 SQL 片段，涉及选项、indexList 列表，此分支使用 FORCE INDEX、FOR 关键字。 */
     @Override
     public boolean visit(MySqlForceIndexHint x) {
         print0(ucase ? "FORCE INDEX " : "force index ");
@@ -3682,6 +3841,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableChangeColumn 的 SQL 片段，涉及列名、newColumnDefinition、firstColumn 等，此分支使用 CHANGE COLUMN 关键字。 */
     @Override
     public boolean visit(MySqlAlterTableChangeColumn x) {
         print0(ucase ? "CHANGE COLUMN " : "change column ");
@@ -3701,6 +3861,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 MySqlAlterTableModifyColumn 的 SQL 片段，涉及 newColumnDefinition、firstColumn、afterColumn 等，此分支使用 MODIFY COLUMN 关键字。
+     */
     @Override
     public boolean visit(MySqlAlterTableModifyColumn x) {
         print0(ucase ? "MODIFY COLUMN " : "modify column ");
@@ -3718,6 +3881,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableOption 的 SQL 片段，涉及名称节点、值。 */
     @Override
     public boolean visit(MySqlAlterTableOption x) {
         print0(x.getName());
@@ -3726,6 +3890,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterDatabaseSetOption 的 SQL 片段，涉及选项集合、ON 条件，此分支使用 SET 关键字。 */
     @Override
     public boolean visit(MySqlAlterDatabaseSetOption x) {
         print0(ucase ? "SET " : "set ");
@@ -3740,6 +3905,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterDatabaseKillJob 的 SQL 片段，涉及 jobType、jobId，此分支使用 KILL 关键字。 */
     @Override
     public boolean visit(MySqlAlterDatabaseKillJob x) {
         print0(ucase ? "KILL " : "kill ");
@@ -3749,6 +3915,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlHelpStatement 的 SQL 片段，涉及 content，此分支使用 HELP 关键字。 */
     @Override
     public boolean visit(MySqlHelpStatement x) {
         print0(ucase ? "HELP " : "help ");
@@ -3756,6 +3923,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCharExpr 的 SQL 片段，涉及 parenthesized、字符集、排序规则等。 */
     @Override
     public boolean visit(MySqlCharExpr x) {
         if (this.parameterized) {
@@ -3800,12 +3968,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlUnique 的 SQL 片段，涉及索引定义。 */
     @Override
     public boolean visit(MySqlUnique x) {
         visit(x.getIndexDefinition());
         return false;
     }
 
+    /** 输出 MysqlForeignKey 的 SQL 片段，涉及 hasConstraint、名称节点、索引名等，此分支使用 CONSTRAINT、FOREIGN KEY 关键字。 */
     @Override
     public boolean visit(MysqlForeignKey x) {
         if (x.isHasConstraint()) {
@@ -3852,12 +4022,16 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableDiscardTablespace 的 SQL 片段，此分支使用 DISCARD TABLESPACE 关键字。 */
     @Override
     public boolean visit(MySqlAlterTableDiscardTablespace x) {
         print0(ucase ? "DISCARD TABLESPACE" : "discard tablespace");
         return false;
     }
 
+    /**
+     * 输出 MySqlCreateExternalCatalogStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点、properties 等，此分支使用 CREATE EXTERNAL CATALOG、IF NOT EXISTS 关键字。
+     */
     @Override
     public boolean visit(MySqlCreateExternalCatalogStatement x) {
         print0(ucase ? "CREATE EXTERNAL CATALOG " : "create external catalog ");
@@ -3883,12 +4057,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableImportTablespace 的 SQL 片段，此分支使用 IMPORT TABLESPACE 关键字。 */
     @Override
     public boolean visit(MySqlAlterTableImportTablespace x) {
         print0(ucase ? "IMPORT TABLESPACE" : "import tablespace");
         return false;
     }
 
+    /** 输出 SQLAssignItem 的 SQL 片段，涉及目标节点、值，此分支使用 NAMES、CHARACTER SET 等关键字。 */
     @Override
     public boolean visit(SQLAssignItem x) {
         String tagetString = x.getTarget().toString();
@@ -3912,6 +4088,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 TableSpaceOption 的 SQL 片段，涉及名称节点、存储设置。 */
     @Override
     public boolean visit(TableSpaceOption x) {
         x.getName().accept(this);
@@ -3923,6 +4100,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 将 SEPARATOR 等 SQL 片段写入访问器的输出。 */
     protected void visitAggregateRest(SQLAggregateExpr x) {
         boolean withGroup = x.isWithinGroup();
         if (withGroup) {
@@ -3944,6 +4122,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         }
     }
 
+    /** 输出 MySqlAnalyzeStatement 的 SQL 片段，涉及 noWriteToBinlog、local、adbColumns 等，此分支使用 ANALYZE、NO_WRITE_TO_BINLOG 等关键字。 */
     @Override
     public boolean visit(MySqlAnalyzeStatement x) {
         print0(ucase ? "ANALYZE " : "analyze ");
@@ -4019,6 +4198,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 MySqlOptimizeStatement 的 SQL 片段，涉及 noWriteToBinlog、local、tableSources，此分支使用 OPTIMIZE、NO_WRITE_TO_BINLOG 等关键字。
+     */
     @Override
     public boolean visit(MySqlOptimizeStatement x) {
         print0(ucase ? "OPTIMIZE " : "optimize ");
@@ -4036,6 +4218,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterUserStatement 的 SQL 片段，涉及 IF EXISTS 标志、alterUsers、passwordOption，此分支使用 ALTER USER 关键字。 */
     @Override
     public boolean visit(MySqlAlterUserStatement x) {
         print0(ucase ? "ALTER USER" : "alter user");
@@ -4088,6 +4271,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLSetStatement 的 SQL 片段，涉及 attribute、maridbSetForStatement、选项等，此分支使用 SET、STATEMENT 等关键字。 */
     @Override
     public boolean visit(SQLSetStatement x) {
         boolean printSet = Boolean.TRUE.equals(x.getAttribute("parser.set")) || DbType.oracle != dbType;
@@ -4121,6 +4305,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlHintStatement 的 SQL 片段，涉及提示列表。 */
     @Override
     public boolean visit(MySqlHintStatement x) {
         List<SQLCommentHint> hints = x.getHints();
@@ -4131,6 +4316,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlOrderingExpr 的 SQL 片段，涉及表达式、类型标记。 */
     @Override
     public boolean visit(MySqlOrderingExpr x) {
         x.getExpr().accept(this);
@@ -4142,6 +4328,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLBlockStatement 的 SQL 片段，涉及 labelName、参数列表、endOfCommit 等，此分支使用 DECLARE、BEGIN 等关键字。 */
     @Override
     public boolean visit(SQLBlockStatement x) {
         SQLObject parent = x.getParent();
@@ -4205,6 +4392,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLIfStatement 的 SQL 片段，涉及条件表达式、语句列表、elseIfList 列表等，此分支使用 IF、END IF 关键字。 */
     @Override
     public boolean visit(SQLIfStatement x) {
         print0(ucase ? "IF " : "if ");
@@ -4234,6 +4422,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLIfStatement.ElseIf 的 SQL 片段，涉及条件表达式、语句列表，此分支使用 ELSEIF 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.ElseIf x) {
         print0(ucase ? "ELSEIF " : "elseif ");
@@ -4253,6 +4442,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLIfStatement.Else 的 SQL 片段，涉及语句列表，此分支使用 ELSE 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.Else x) {
         print0(ucase ? "ELSE " : "else ");
@@ -4270,6 +4460,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCaseStatement 的 SQL 片段，涉及条件表达式、whenList 列表、elseItem，此分支使用 CASE、END CASE 关键字。 */
     @Override
     public boolean visit(MySqlCaseStatement x) {
         print0(ucase ? "CASE " : "case ");
@@ -4287,6 +4478,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlDeclareStatement 的 SQL 片段，涉及 varList 列表，此分支使用 DECLARE 关键字。 */
     @Override
     public boolean visit(MySqlDeclareStatement x) {
         print0(ucase ? "DECLARE " : "declare ");
@@ -4294,6 +4486,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlSelectIntoStatement 的 SQL 片段，涉及查询节点、varList 列表。 */
     @Override
     public boolean visit(MySqlSelectIntoStatement x) {
         x.getSelect().accept(this);
@@ -4307,6 +4500,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlWhenStatement 的 SQL 片段，涉及条件表达式、语句列表，此分支使用 WHEN 关键字。 */
     @Override
     public boolean visit(MySqlWhenStatement x) {
         print0(ucase ? "WHEN " : "when ");
@@ -4323,6 +4517,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLLoopStatement 的 SQL 片段，涉及 labelName、语句列表，此分支使用 LOOP、END LOOP 关键字。 */
     @Override
     public boolean visit(SQLLoopStatement x) {
         if (x.getLabelName() != null && !x.getLabelName().equals("")) {
@@ -4350,6 +4545,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLWhileStatement 的 SQL 片段，涉及 labelName、条件表达式、语句列表，此分支使用 WHILE、END WHILE 关键字。 */
     @Override
     public boolean visit(SQLWhileStatement x) {
         String label = x.getLabelName();
@@ -4378,6 +4574,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlLeaveStatement 的 SQL 片段，涉及 labelName，此分支使用 LEAVE 关键字。 */
     @Override
     public boolean visit(MySqlLeaveStatement x) {
         print0(ucase ? "LEAVE " : "leave ");
@@ -4385,6 +4582,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlIterateStatement 的 SQL 片段，涉及 labelName，此分支使用 ITERATE 关键字。 */
     @Override
     public boolean visit(MySqlIterateStatement x) {
         print0(ucase ? "ITERATE " : "iterate ");
@@ -4392,6 +4590,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlRepeatStatement 的 SQL 片段，涉及 labelName、语句列表、条件表达式，此分支使用 REPEAT、UNTIL 等关键字。 */
     @Override
     public boolean visit(MySqlRepeatStatement x) {
         // TODO Auto-generated method stub
@@ -4423,6 +4622,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCursorDeclareStatement 的 SQL 片段，涉及 cursorName、查询节点，此分支使用 DECLARE 关键字。 */
     @Override
     public boolean visit(MySqlCursorDeclareStatement x) {
         print0(ucase ? "DECLARE " : "declare ");
@@ -4435,6 +4635,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlUpdateTableSource 的 SQL 片段，涉及 update。 */
     @Override
     public boolean visit(MySqlUpdateTableSource x) {
         MySqlUpdateStatement update = x.getUpdate();
@@ -4444,6 +4645,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableAlterColumn 的 SQL 片段，涉及列节点、默认表达式、dropDefault 等，此分支使用 ALTER COLUMN 关键字。 */
     @Override
     public boolean visit(MySqlAlterTableAlterColumn x) {
         print0(ucase ? "ALTER COLUMN " : "alter column ");
@@ -4460,12 +4662,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableForce 的 SQL 片段，此分支使用 FORCE 关键字。 */
     @Override
     public boolean visit(MySqlAlterTableForce x) {
         print0(ucase ? "FORCE" : "force");
         return false;
     }
 
+    /** 输出 MySqlAlterTableLock 的 SQL 片段，涉及 lockType。 */
     @Override
     public boolean visit(MySqlAlterTableLock x) {
         print0(ucase ? "LOCK = " : "lock = ");
@@ -4473,12 +4677,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableAlgorithm 的 SQL 片段，涉及 algorithmType。 */
     public boolean visit(MySqlAlterTableAlgorithm x) {
         print0(ucase ? "ALGORITHM = " : "algorithm = ");
         printExpr(x.getAlgorithmType());
         return false;
     }
 
+    /** 输出 MySqlAlterTableOrderBy 的 SQL 片段，涉及列清单，此分支使用 ORDER BY 关键字。 */
     @Override
     public boolean visit(MySqlAlterTableOrderBy x) {
         print0(ucase ? "ORDER BY " : "order by ");
@@ -4486,6 +4692,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTableValidation 的 SQL 片段，涉及 withValidation，此分支使用 WITH VALIDATION、WITHOUT VALIDATION 关键字。 */
     @Override
     public boolean visit(MySqlAlterTableValidation x) {
         if (x.isWithValidation()) {
@@ -4496,6 +4703,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlSubPartitionByKey 的 SQL 片段，涉及 linear、列清单、subPartitionsCount 计数。 */
     @Override
     public boolean visit(MySqlSubPartitionByKey x) {
         if (x.isLinear()) {
@@ -4513,6 +4721,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlSubPartitionByValue 的 SQL 片段，涉及列清单、lifecycle、subPartitionsCount 计数等。 */
     @Override
     public boolean visit(MySqlSubPartitionByValue x) {
         print0(ucase ? "SUBPARTITION BY VALUE (" : "subpartition by value (");
@@ -4535,6 +4744,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLAlterTablePartitionCount 的 SQL 片段，涉及 count，此分支使用 PARTITIONS 关键字。 */
     @Override
     public boolean visit(SQLAlterTablePartitionCount x) {
         print0(ucase ? "PARTITIONS " : "partitons ");
@@ -4542,6 +4752,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLAlterTableBlockSize 的 SQL 片段，涉及 size，此分支使用 BLOCK_SIZE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableBlockSize x) {
         print0(ucase ? "BLOCK_SIZE " : "block_size ");
@@ -4549,6 +4760,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLAlterTableCompression 的 SQL 片段，涉及名称节点。 */
     @Override
     public boolean visit(SQLAlterTableCompression x) {
         print0(ucase ? "COMPRESSION = " : "compression = ");
@@ -4556,6 +4768,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlSubPartitionByList 的 SQL 片段，涉及键清单、attribute、列清单等，此分支使用 SUBPARTITION BY LIST 关键字。 */
     @Override
     public boolean visit(MySqlSubPartitionByList x) {
         print0(ucase ? "SUBPARTITION BY LIST " : "subpartition by list ");
@@ -4588,6 +4801,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlDeclareHandlerStatement 的 SQL 片段，涉及 handleType、conditionValues、spStatement，此分支使用 DECLARE 关键字。 */
     @Override
     public boolean visit(MySqlDeclareHandlerStatement x) {
         String handleType = x.getHandleType().name();
@@ -4620,6 +4834,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlDeclareConditionStatement 的 SQL 片段，涉及 conditionName、conditionValue，此分支使用 DECLARE、SQLSTATE 关键字。 */
     @Override
     public boolean visit(MySqlDeclareConditionStatement x) {
         print0(ucase ? "DECLARE " : "declare ");
@@ -4637,6 +4852,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLAlterTableDropColumnItem 的 SQL 片段，涉及列清单、级联标志，此分支使用 DROP COLUMN 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropColumnItem x) {
         for (int i = 0; i < x.getColumns().size(); ++i) {
@@ -4657,6 +4873,8 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
     }
 
     /**
+     * 输出 SQLCreateProcedureStatement 的 SQL 片段，涉及 orReplace、名称节点、参数列表等，此分支使用 CREATE OR REPLACE PROCEDURE、CREATE PROCEDURE 等关键字。
+     *
      * visit procedure create node
      */
     @Override
@@ -4731,6 +4949,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 访问过程中复用 printCreateFunctionReturns、print 处理本分支的数据。 */
     protected void printCreateFunctionBody(SQLCreateFunctionStatement x) {
         printCreateFunctionReturns(x);
 
@@ -4757,12 +4976,14 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         block.accept(this);
     }
 
+    /** 访问过程中复用 println、print 处理本分支的数据。 */
     protected void printCreateFunctionReturns(SQLCreateFunctionStatement x) {
         println();
         print(ucase ? "RETURNS " : "returns ");
         x.getReturnDataType().accept(this);
     }
 
+    /** 输出 SQLCommentStatement 的 SQL 片段，涉及类型标记、ON 条件、注释，此分支使用 ALTER TABLE 关键字。 */
     @Override
     public boolean visit(SQLCommentStatement x) {
         SQLCommentStatement.Type type = x.getType();
@@ -4790,6 +5011,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlFlushStatement 的 SQL 片段，涉及 noWriteToBinlog、local、binaryLogs 等，此分支使用 FLUSH 关键字。 */
     @Override
     public boolean visit(MySqlFlushStatement x) {
         print0(ucase ? "FLUSH" : "flush");
@@ -4873,6 +5095,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlEventSchedule 的 SQL 片段，涉及 at、every、starts 等，此分支使用 AT、EVERY 等关键字。 */
     @Override
     public boolean visit(MySqlEventSchedule x) {
         int cnt = 0;
@@ -4917,6 +5140,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCreateEventStatement 的 SQL 片段，涉及 definer、IF NOT EXISTS 标志、名称节点等，此分支使用 CREATE、EVENT 等关键字。 */
     @Override
     public boolean visit(MySqlCreateEventStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -4969,6 +5193,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 MySqlCreateAddLogFileGroupStatement 的 SQL 片段，涉及名称节点、addUndoFile、初始连接数等，此分支使用 CREATE LOGFILE GROUP、ADD UNDOFILE 关键字。
+     */
     @Override
     public boolean visit(MySqlCreateAddLogFileGroupStatement x) {
         print0(ucase ? "CREATE LOGFILE GROUP " : "create logfile group ");
@@ -5020,6 +5247,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCreateServerStatement 的 SQL 片段，涉及名称节点、foreignDataWrapper、host 等，此分支使用 CREATE SERVER、HOST 等关键字。 */
     @Override
     public boolean visit(MySqlCreateServerStatement x) {
         print0(ucase ? "CREATE SERVER " : "create server ");
@@ -5094,6 +5322,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlCreateTableSpaceStatement 的 SQL 片段，涉及名称节点、addDataFile、fileBlockSize 等，此分支使用 CREATE TABLESPACE 关键字。 */
     @Override
     public boolean visit(MySqlCreateTableSpaceStatement x) {
         print0(ucase ? "CREATE TABLESPACE " : "create tablespace ");
@@ -5166,6 +5395,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterEventStatement 的 SQL 片段，涉及 definer、名称节点、schedule 等，此分支使用 ALTER、EVENT 等关键字。 */
     @Override
     public boolean visit(MySqlAlterEventStatement x) {
         print0(ucase ? "ALTER " : "alter ");
@@ -5217,6 +5447,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 MySqlAlterLogFileGroupStatement 的 SQL 片段，涉及名称节点、addUndoFile、初始连接数等，此分支使用 ALTER LOGFILE GROUP、ADD UNDOFILE 关键字。
+     */
     @Override
     public boolean visit(MySqlAlterLogFileGroupStatement x) {
         print0(ucase ? "ALTER LOGFILE GROUP " : "alter logfile group ");
@@ -5244,6 +5477,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterServerStatement 的 SQL 片段，涉及名称节点、用户标识，此分支使用 ALTER SERVER、USER 关键字。 */
     @Override
     public boolean visit(MySqlAlterServerStatement x) {
         print0(ucase ? "ALTER SERVER " : "alter server ");
@@ -5261,6 +5495,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlAlterTablespaceStatement 的 SQL 片段，涉及名称节点、addDataFile、初始连接数等，此分支使用 CREATE TABLESPACE 关键字。 */
     @Override
     public boolean visit(MySqlAlterTablespaceStatement x) {
         print0(ucase ? "CREATE TABLESPACE " : "create tablespace ");
@@ -5291,6 +5526,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlChecksumTableStatement 的 SQL 片段，涉及 tables，此分支使用 CHECKSUM TABLE 关键字。 */
     @Override
     public boolean visit(MySqlChecksumTableStatement x) {
         print0(ucase ? "CHECKSUM TABLE " : "checksum table ");
@@ -5318,6 +5554,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         }
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 print、println。 */
     public void printInsertColumns(List<SQLExpr> columns) {
         final int size = columns.size();
         if (size > 0) {
@@ -5354,6 +5591,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         }
     }
 
+    /** 输出 SQLValuesTableSource 的 SQL 片段，涉及值列表、别名、列清单，此分支使用 VALUES 关键字。 */
     @Override
     public boolean visit(SQLValuesTableSource x) {
         print('(');
@@ -5386,10 +5624,12 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 SQLExternalRecordFormat 的 SQL 片段。 */
     public boolean visit(SQLExternalRecordFormat x) {
         return hiveVisit(x);
     }
 
+    /** 输出 MySqlJSONTableExpr 的 SQL 片段，涉及表达式、path、列清单。 */
     public boolean visit(MySqlJSONTableExpr x) {
         print0(ucase ? "JSON_TABLE(" : "json_table(");
         x.getExpr().accept(this);
@@ -5411,6 +5651,9 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /**
+     * 输出 TidbSplitTableStatement 的 SQL 片段，涉及 splitSyntaxOptionRegionFor、splitSyntaxOptionPartition、表名等，此分支使用 SPLIT、REGION FOR 等关键字。
+     */
     public boolean visit(TidbSplitTableStatement x) {
         print0(ucase ? "SPLIT " : "split ");
         if (x.isSplitSyntaxOptionRegionFor()) {
@@ -5460,6 +5703,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlJSONTableExpr.Column 的 SQL 片段，涉及名称节点、ordinality、SQL 数据类型等，此分支使用 DEFAULT 关键字。 */
     public boolean visit(MySqlJSONTableExpr.Column x) {
         x.getName().accept(this);
 
@@ -5558,6 +5802,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
 //        return false;
 //    }
 
+    /** 输出 MysqlAlterTableAlterCheck 的 SQL 片段，涉及名称节点、enforced，此分支使用 ALTER CONSTRAINT 关键字。 */
     public boolean visit(MysqlAlterTableAlterCheck x) {
         print0(ucase ? "ALTER CONSTRAINT " : "alter constraint ");
 
@@ -5578,6 +5823,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return false;
     }
 
+    /** 输出 MySqlXAStatement 的 SQL 片段，涉及类型标记、id，此分支使用 XA 关键字。 */
     public boolean visit(MySqlXAStatement x) {
         print0(ucase ? "XA " : "xa ");
 
@@ -5604,6 +5850,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
     protected void printTableOptionsPostfix(SQLCreateTableStatement x) {
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     @Override
     protected void printTableOption(SQLExpr name, SQLExpr value, int index) {
         println();
@@ -5612,6 +5859,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         value.accept(this);
     }
 
+    /** 输出 SQLPartitionSingle 的 SQL 片段。 */
     @Override
     public boolean visit(SQLPartitionSingle x) {
         if (x instanceof MysqlPartitionSingle) {
@@ -5620,6 +5868,7 @@ public class MySqlOutputVisitor extends SQLASTOutputVisitor implements MySqlASTV
         return super.visit(x);
     }
 
+    /** 输出 MysqlPartitionSingle 的 SQL 片段，涉及名称节点、值列表、dataDirectory 等，此分支使用 DBPARTITION、TBPARTITION 等关键字。 */
     public boolean visit(MysqlPartitionSingle x) {
         boolean isDbPartiton = false, isTbPartition = false;
         final SQLObject parent = x.getParent();

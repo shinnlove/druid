@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
  **/
 @Slf4j
 public class HttpUtil {
+    /** 处理 get 时通过 getStatusLine、getEntity 与关联对象交互。 */
     public static <T> T get(String url, Class<T> resultType) {
         CloseableHttpClient httpClient = HttpClients.createDefault();
         log.info(url);

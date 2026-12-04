@@ -21,9 +21,11 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oracle 方言的 ALTER SESSION 语句节点，保存子项列表。 */
 public class OracleAlterSessionStatement extends OracleStatementImpl implements OracleAlterStatement {
     private List<SQLAssignItem> items = new ArrayList<SQLAssignItem>();
 
+    /** 将当前 OracleAlterSessionStatement 交给 OracleASTVisitor。访问器要求继续时，依次访问子项列表，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -32,10 +34,12 @@ public class OracleAlterSessionStatement extends OracleStatementImpl implements 
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getItems() {
         return items;
     }
 
+    /** 更新子项列表，后续读取使用当前字段 items。 */
     public void setItems(List<SQLAssignItem> items) {
         this.items = items;
     }

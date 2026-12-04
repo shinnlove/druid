@@ -19,6 +19,9 @@ import com.alibaba.druid.sql.ast.SQLName;
 
 import java.util.List;
 
+/**
+ * 通用 SQL 语法树中的 SQLForeignKeyConstraint 契约，调用方可通过 getReferencingColumns、getReferencedTable、getReferencedTableName 等操作相应节点。
+ */
 public interface SQLForeignKeyConstraint extends SQLConstraint, SQLTableElement, SQLTableConstraint {
     List<SQLName> getReferencingColumns();
 

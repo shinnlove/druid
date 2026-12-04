@@ -54,6 +54,7 @@ public class DialectFeature {
         }
     }
 
+    /** 根据运行时类型分别处理 LexerFeature、ParserFeature，对应分支可在此方法中定位。 */
     public void configFeature(Feature feature, boolean state) {
         if (feature instanceof LexerFeature) {
             this.lexerFeature = feature.config(this.lexerFeature, state);
@@ -76,6 +77,7 @@ public class DialectFeature {
         }
     }
 
+    /** 根据运行时类型分别处理 LexerFeature、ParserFeature，对应分支可在此方法中定位。 */
     public boolean isEnabled(Feature feature) {
         if (feature instanceof LexerFeature) {
             return feature.isEnabled(this.lexerFeature);
@@ -86,12 +88,16 @@ public class DialectFeature {
         }
     }
 
+    /** 定义 Feature 的调用契约。从 isEnabled、config、getMask 可定位实现端需要提供的操作。 */
     public interface Feature {
         boolean isEnabled(long features);
         long config(long features, boolean state);
         long getMask();
     }
 
+    /**
+     * 列出 LexerFeature 的取值，包括 ScanSQLTypeBlockComment、ScanSQLTypeWithSemi、ScanSQLTypeWithFrom、ScanSQLTypeWithFunction、ScanSQLTypeWithBegin 等。
+     */
     public enum LexerFeature implements Feature {
         ScanSQLTypeBlockComment(1L),
         ScanSQLTypeWithSemi(1L << 1),
@@ -122,6 +128,7 @@ public class DialectFeature {
             return mask;
         }
 
+        /** 初始化 LexerFeature，保存 mask。 */
         LexerFeature(long mask) {
             this.mask = mask;
         }
@@ -143,6 +150,7 @@ public class DialectFeature {
         }
     }
 
+    /** 列出 ParserFeature 的取值，包括 AcceptUnion、QueryRestSemi、AsofJoin、GlobalJoin、JoinAt 等。 */
     public enum ParserFeature implements Feature {
         AcceptUnion(1L),
         QueryRestSemi(1L << 1),
@@ -206,6 +214,7 @@ public class DialectFeature {
 
         private final long mask;
 
+        /** 初始化 ParserFeature，保存 mask。 */
         ParserFeature(long mask) {
             this.mask = mask;
         }

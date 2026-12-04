@@ -19,7 +19,9 @@ import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** mysql 方言的 OBJECT 语法节点。 */
 public abstract class MySqlObjectImpl extends SQLObjectImpl implements MySqlObject {
+    /** 将通用访问器分派到 MySqlASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor v) {
         if (v instanceof MySqlASTVisitor) {

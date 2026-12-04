@@ -39,6 +39,7 @@ public class DruidXADataSource extends DruidDataSource implements XADataSource {
 
     private Object h2Factory;
 
+    /** 返回 DruidPooledXAConnection 实例，供调用方继续使用。 */
     @Override
     public XAConnection getXAConnection() throws SQLException {
         DruidPooledConnection conn = this.getConnection();
@@ -59,6 +60,7 @@ public class DruidXADataSource extends DruidDataSource implements XADataSource {
         }
     }
 
+    /** 构造 XAConnection 时会创建 JtdsXAConnection、DmdbXAConnection 等。 */
     private XAConnection createPhysicalXAConnection(Connection physicalConn) throws SQLException {
         DbType dbType = DbType.of(this.dbTypeName);
 
@@ -94,6 +96,7 @@ public class DruidXADataSource extends DruidDataSource implements XADataSource {
         }
     }
 
+    /** 此实现没有提供该操作，调用 getXAConnection 会抛出 UnsupportedOperationException。 */
     @Override
     public XAConnection getXAConnection(String user, String password) throws SQLException {
         throw new UnsupportedOperationException("Not supported by DruidDataSource");

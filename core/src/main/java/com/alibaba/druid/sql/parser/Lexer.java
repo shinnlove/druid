@@ -36,6 +36,8 @@ import static com.alibaba.druid.sql.parser.SQLParserFeature.*;
 import static com.alibaba.druid.sql.parser.Token.*;
 
 /**
+ * 维护 SQL 文本的扫描位置与当前 token。nextToken 识别下一个词法单元，语法解析器据此推进。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class Lexer {
@@ -88,19 +90,23 @@ public class Lexer {
     protected int posColumn;
     protected DialectFeature dialectFeature;
 
+    /** 以 input, (CommentHandler) null 委托给同类构造入口，复用其初始化逻辑。 */
     public Lexer(String input) {
         this(input, (CommentHandler) null);
     }
 
+    /** 以 input, null, dbType 委托给同类构造入口，复用其初始化逻辑。 */
     public Lexer(String input, DbType dbType) {
         this(input, null, dbType);
     }
 
+    /** 初始化 Lexer，保存 commentHandler。 */
     public Lexer(String input, CommentHandler commentHandler) {
         this(input, true);
         this.commentHandler = commentHandler;
     }
 
+    /** 初始化 Lexer，保存 commentHandler、数据库方言。 */
     public Lexer(String input, CommentHandler commentHandler, DbType dbType) {
         this(input, true);
         this.commentHandler = commentHandler;
@@ -110,30 +116,37 @@ public class Lexer {
             this.keywords = Keywords.DM_KEYWORDS;
         }
     }
+    /** 本方法向 Lexer 等本类调用点返回 Keywords。 */
     protected Keywords loadKeywords() {
         return Keywords.DEFAULT_KEYWORDS;
     }
 
+    /** 读取 Lexer 上保存的 keepSourceLocation 标志。 */
     public boolean isKeepSourceLocation() {
         return keepSourceLocation;
     }
 
+    /** 读取 Lexer 上保存的 keepComments 标志。 */
     public boolean isKeepComments() {
         return keepComments;
     }
 
+    /** 更新 keepComments，同一字段也在 config 中使用。 */
     public void setKeepComments(boolean keepComments) {
         this.keepComments = keepComments;
     }
 
+    /** 向调用方提供当前对象持有的 CommentHandler，底层引用保存在 commentHandler。 */
     public CommentHandler getCommentHandler() {
         return commentHandler;
     }
 
+    /** 用传入的 CommentHandler 替换当前 CommentHandler 属性引用。 */
     public void setCommentHandler(CommentHandler commentHandler) {
         this.commentHandler = commentHandler;
     }
 
+    /** 本方法向 reset、Lexer 等本类调用点返回 char。 */
     public final char charAt(int index) {
         if (index >= text.length()) {
             return EOI;
@@ -142,18 +155,22 @@ public class Lexer {
         return text.charAt(index);
     }
 
+    /** 本方法向 scanVariable、scanVariable_at 等本类调用点返回 String。 */
     public final String addSymbol() {
         return subString(mark, bufPos);
     }
 
+    /** 由 text.substring 完成返回值计算。 */
     public final String subString(int offset, int count) {
         return text.substring(offset, offset + count);
     }
 
+    /** 由 text.substring 完成返回值计算。 */
     public final String subString(int offset) {
         return text.substring(offset);
     }
 
+    /** 本方法向 decimalValue、numberExpr 等本类调用点返回 char[]。 */
     public final char[] sub_chars(int offset, int count) {
         char[] chars = new char[count];
         text.getChars(offset, offset + count, chars, 0);
@@ -172,14 +189,17 @@ public class Lexer {
         }
     }
 
+    /** 由 text.getChars 完成当前操作。 */
     public void arraycopy(int srcPos, char[] dest, int destPos, int length) {
         text.getChars(srcPos, srcPos + length, dest, destPos);
     }
 
+    /** 读取 Lexer 上保存的 allowComment 标志。 */
     public boolean isAllowComment() {
         return allowComment;
     }
 
+    /** 将 allowComment 标志写入当前 Lexer 实例。 */
     public void setAllowComment(boolean allowComment) {
         this.allowComment = allowComment;
     }
@@ -200,6 +220,7 @@ public class Lexer {
         String stringVal;
     }
 
+    /** 读取关键字表，结果来自当前对象的 keywords 字段。 */
     public Keywords getKeywords() {
         return keywords;
     }
@@ -210,6 +231,7 @@ public class Lexer {
         return this.savePoint = markOut();
     }
 
+    /** 本方法向 mark 等本类调用点返回 SavePoint。 */
     public SavePoint markOut() {
         SavePoint savePoint = new SavePoint();
         savePoint.bp = pos;
@@ -224,6 +246,7 @@ public class Lexer {
         return savePoint;
     }
 
+    /** 本类 scanSQLType 会调用此方法，处理其中的 reset 步骤。 */
     public void reset(SavePoint savePoint) {
         this.pos = savePoint.bp;
         this.bufPos = savePoint.sp;
@@ -237,16 +260,19 @@ public class Lexer {
     }
 
     //出现多次调用mark()后调用reset()会有问题
+    /** 复用同名重载，实际传入 this.savePoint。 */
     @Deprecated
     public void reset() {
         this.reset(this.savePoint);
     }
 
+    /** 本类 scanSQLType 会调用此方法，处理其中的 reset 步骤。 */
     public void reset(int pos) {
         this.pos = pos;
         this.ch = charAt(pos);
     }
 
+    /** 初始化 Lexer，保存 skipComment、文本、pos。 */
     public Lexer(String input, boolean skipComment) {
         this.skipComment = skipComment;
 
@@ -267,6 +293,7 @@ public class Lexer {
         this.dialectFeature = FEATURE;
     }
 
+    /** 以 new String(input, 0, inputLength), skipComment 委托给同类构造入口，复用其初始化逻辑。 */
     public Lexer(char[] input, int inputLength, boolean skipComment) {
         this(new String(input, 0, inputLength), skipComment);
     }
@@ -279,6 +306,7 @@ public class Lexer {
         ch = charAt(--pos);
     }
 
+    /** 本方法向 scanSQLType、nextToken 等本类调用点返回 boolean。 */
     public boolean isEOF() {
         return pos >= text.length();
     }
@@ -291,6 +319,8 @@ public class Lexer {
     }
 
     /**
+     * 读取词法标记，结果来自当前对象的 token 字段。
+     *
      * Return the current token, set by nextToken().
      */
     public final Token token() {
@@ -329,14 +359,17 @@ public class Lexer {
         return false;
     }
 
+    /** 更新词法标记，后续读取使用当前字段 token。 */
     public void setToken(Token token) {
         this.token = token;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public final DbType getDbType() {
         return this.dbType;
     }
 
+    /** 以 IDENTIFIER、LITERAL_ALIAS、LITERAL_CHARS 等标记区分语法分支。 */
     public String info() {
         computeRowAndColumn();
 
@@ -371,6 +404,7 @@ public class Lexer {
         return buf.toString();
     }
 
+    /** 处理 AS 对应的词法标记。 */
     public final void nextTokenComma() {
         if (ch == ' ') {
             scanChar();
@@ -411,6 +445,7 @@ public class Lexer {
         nextToken();
     }
 
+    /** 处理 AS 对应的词法标记。 */
     public final void nextTokenCommaValue() {
         if (ch == ' ') {
             scanChar();
@@ -451,6 +486,7 @@ public class Lexer {
         nextTokenValue();
     }
 
+    /** 处理 AS 对应的词法标记。 */
     public final void nextTokenEq() {
         if (ch == ' ') {
             scanChar();
@@ -506,6 +542,7 @@ public class Lexer {
         nextToken();
     }
 
+    /** 以 QUES、NULL、LITERAL_NCHARS、RPAREN 等标记区分语法分支。 */
     public final void nextTokenValue() {
         while (ch == ' ') {
             scanChar();
@@ -606,10 +643,12 @@ public class Lexer {
         nextToken();
     }
 
+    /** 本方法向 nextTokenValue、nextTokenIdent 等本类调用点返回 boolean。 */
     static boolean isVariantChar(char ch) {
         return ch == '{' || (ch >= '0' && ch <= '9');
     }
 
+    /** 处理 BY 对应的词法标记。 */
     public final void nextTokenBy() {
         while (ch == ' ') {
             scanChar();
@@ -632,6 +671,7 @@ public class Lexer {
         nextToken();
     }
 
+    /** 以 NOT、NULL 等标记区分语法分支。 */
     public final void nextTokenNotOrNull() {
         while (ch == ' ') {
             scanChar();
@@ -669,6 +709,7 @@ public class Lexer {
         nextToken();
     }
 
+    /** 从 nextTokenIdent 继续追踪语法处理时，可在 scanChar、isVariantChar 观察输入如何被消费。 */
     public final void nextTokenIdent() {
         while (ch == ' ') {
             scanChar();
@@ -693,6 +734,7 @@ public class Lexer {
         nextToken();
     }
 
+    /** 扫描当前输入时识别 USER 词法标记。 */
     public final SQLType scanSQLType() {
         _loop:
         for (; ; ) {
@@ -1019,6 +1061,7 @@ public class Lexer {
         return SQLType.UNKNOWN;
     }
 
+    /** 扫描当前输入时识别 USER 词法标记。 */
     public final SQLType scanSQLTypeV2() {
         SQLType sqlType = scanSQLType();
         if (sqlType == SQLType.CREATE) {
@@ -1122,6 +1165,7 @@ public class Lexer {
         return sqlType;
     }
 
+    /** 从 nextTokenAlias 继续追踪语法处理时，可在 isWhitespace、charAt 观察输入如何被消费。 */
     public final void nextTokenAlias() {
         startPos = pos;
         bufPos = 0;
@@ -1156,6 +1200,7 @@ public class Lexer {
         }
     }
 
+    /** 从 nextPath 继续追踪语法处理时，可在 isWhitespace、charAt 观察输入如何被消费。 */
     public final void nextPath() {
         while (isWhitespace(ch)) {
             ch = charAt(++pos);
@@ -1174,6 +1219,7 @@ public class Lexer {
         token = LITERAL_PATH;
     }
 
+    /** 从 nextTokenForSet 继续追踪语法处理时，可在 isWhitespace、charAt 观察输入如何被消费。 */
     public final void nextTokenForSet() {
         while (isWhitespace(ch)) {
             ch = charAt(++pos);
@@ -1245,10 +1291,12 @@ public class Lexer {
         return false;
     }
 
+    /** 处理 QUES 对应的词法标记。 */
     protected void nextTokenQues() {
         token = Token.QUES;
     }
 
+    /** 根据当前字符选择扫描逻辑，推进位置并更新 token。空白、标识符、数字、字符串和标点各有处理路径。 */
     public final void nextToken() {
         startPos = pos;
         bufPos = 0;
@@ -1519,11 +1567,13 @@ public class Lexer {
 
     }
 
+    /** 本类 nextToken 会调用此方法，处理其中的 scanLBracket 步骤。 */
     protected void scanLBracket() {
         scanChar();
         token = LBRACKET;
     }
 
+    /** 扫描当前输入时识别 PLUS、SUBGTGT、SUBGT 等词法标记。 */
     private void scanOperator() {
         switch (ch) {
             case '+':
@@ -1744,6 +1794,7 @@ public class Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 AS 词法标记。 */
     protected void scanString() {
         mark = pos;
         boolean hasSpecial = false;
@@ -1796,6 +1847,7 @@ public class Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 AS 词法标记。 */
     protected final void scanString2() {
         {
             boolean hasSpecial = false;
@@ -1899,6 +1951,7 @@ public class Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 AS、IDENTIFIER 词法标记。 */
     protected final void scanString2_d() {
         {
             boolean hasSpecial = false;
@@ -2023,6 +2076,7 @@ public class Lexer {
         }
     }
 
+    /** 从 scanString2PutEscapedChar 继续追踪语法处理时，可在 putChar、dialectFeatureEnabled 观察输入如何被消费。 */
     private void scanString2PutEscapedChar(char escaped, boolean supportUnicodeCodePoint) {
         switch (escaped) {
             case '0':
@@ -2086,6 +2140,7 @@ public class Lexer {
         }
     }
 
+    /** 从 scanAlias 继续追踪语法处理时，可在 charAt、info 观察输入如何被消费。 */
     protected void scanAlias() {
         final char quote = ch;
         {
@@ -2243,6 +2298,7 @@ public class Lexer {
         scanVariable();
     }
 
+    /** 扫描当前输入时识别 MONKEYS_AT_GT、VARIANT 词法标记。 */
     public void scanVariable() {
         if (ch != ':' && ch != '#' && ch != '$' && !(ch == '@' && dialectFeatureEnabled(ScanVariableAt))) {
             throw new ParserException("illegal variable. " + info());
@@ -2374,6 +2430,7 @@ public class Lexer {
         token = Token.VARIANT;
     }
 
+    /** 扫描当前输入时识别 VARIANT 词法标记。 */
     protected void scanVariable_at() {
         if (ch != '@') {
             throw new ParserException("illegal variable. " + info());
@@ -2406,6 +2463,7 @@ public class Lexer {
         token = Token.VARIANT;
     }
 
+    /** 从 scanComment 继续追踪语法处理时，可在 charAt、scanSingleLineComment 观察输入如何被消费。 */
     public void scanComment() {
         if (!allowComment) {
             throw new NotAllowCommentException();
@@ -2421,6 +2479,7 @@ public class Lexer {
         }
     }
 
+    /** 从 scanLineArgument 继续追踪语法处理时，可在 scanChar、isWhitespace 观察输入如何被消费。 */
     public List<String> scanLineArgument() {
         List<String> args = new ArrayList<>();
         while (ch == ' ') {
@@ -2473,6 +2532,7 @@ public class Lexer {
         return args;
     }
 
+    /** 扫描当前输入时识别 MULTI_LINE_COMMENT 词法标记。 */
     protected void scanMultiLineComment() {
         Token lastToken = this.token;
         int depth = 1;
@@ -2532,6 +2592,7 @@ public class Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 LINE_COMMENT 词法标记。 */
     protected void scanSingleLineComment() {
         Token lastToken = this.token;
 
@@ -2582,6 +2643,7 @@ public class Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 IDENTIFIER、LPAREN、RPAREN 词法标记。 */
     public void scanIdentifier() {
         this.hashLCase = 0;
         this.hash = 0;
@@ -2714,10 +2776,12 @@ public class Lexer {
         }
     }
 
+    /** 由 CharTypes.letterOrUnderScore 完成返回值计算。 */
     protected boolean isFirstIdentifierChar0(char ch) {
         return CharTypes.letterOrUnderScore(ch);
     }
 
+    /** 扫描当前输入时识别 IDENTIFIER、LPAREN、RPAREN 词法标记。 */
     protected void scanIdentifier0() {
         this.hashLCase = 0;
         this.hash = 0;
@@ -2849,6 +2913,7 @@ public class Lexer {
         }
     }
 
+    /** 扫描当前输入时识别 BITS、LITERAL_INT、LITERAL_FLOAT 等词法标记。 */
     public void scanNumber() {
         mark = pos;
         numberSale = 0;
@@ -3003,6 +3068,7 @@ public class Lexer {
         token = Token.LITERAL_INT;
     }
 
+    /** 扫描当前输入时识别 IDENTIFIER、LITERAL_HEX 词法标记。 */
     public void scanHexaDecimal() {
         mark = pos;
         bufPos = 0;
@@ -3044,15 +3110,19 @@ public class Lexer {
         return subString(mark, bufPos);
     }
 
+    /** 本方法向 nextToken、scanNumber 等本类调用点返回 boolean。 */
     public final boolean isDigit(char ch) {
         return ch >= '0' && ch <= '9';
     }
 
+    /** 本方法向 scanNumber 等本类调用点返回 boolean。 */
     protected static final boolean isDigit2(char ch) {
         return ch == '+' || ch == '-' || (ch >= '0' && ch <= '9');
     }
 
     /**
+     * 本类 scanString、scanString2 等会调用此方法，处理其中的 putChar 步骤。
+     *
      * Append a character to sbuf.
      */
     protected final void putChar(char ch) {
@@ -3073,6 +3143,8 @@ public class Lexer {
     }
 
     /**
+     * 本方法向 info 等本类调用点返回 String。
+     *
      * The value of a literal token, recorded as a string. For integers, leading 0x and 'l' suffixes are suppressed.
      */
     public final String stringVal() {
@@ -3091,6 +3163,7 @@ public class Lexer {
         out.append(text, mark, mark + bufPos);
     }
 
+    /** 处理 IDENTIFIER 对应的词法标记。 */
     public final boolean identifierEquals(String text) {
         if (token != Token.IDENTIFIER) {
             return false;
@@ -3102,6 +3175,7 @@ public class Lexer {
         return text.equalsIgnoreCase(stringVal);
     }
 
+    /** 处理 IDENTIFIER 对应的词法标记。 */
     public final boolean identifierEquals(long hash_lower) {
         if (token != Token.IDENTIFIER) {
             return false;
@@ -3134,6 +3208,7 @@ public class Lexer {
         return comments;
     }
 
+    /** 本方法向 nextToken 等本类调用点返回 boolean。 */
     private boolean isOperator(char ch) {
         switch (ch) {
             case '!':
@@ -3163,6 +3238,7 @@ public class Lexer {
     }
 
     // QS_TODO negative number is invisible for lexer
+    /** 返回 BigInteger 实例，供调用方继续使用。 */
     public final Number integerValue() {
         long result = 0;
         boolean negative = false;
@@ -3231,11 +3307,13 @@ public class Lexer {
         this.token = token;
     }
 
+    /** 本方法向 integerValue 等本类调用点返回 String。 */
     public final String numberString() {
         return text.substring(mark, mark + bufPos);
         // return subString(mark, bufPos);
     }
 
+    /** 返回 BigDecimal 实例，供调用方继续使用。 */
     public BigDecimal decimalValue() {
         if (numberSale > 0 && !numberExp) {
             int len = bufPos;
@@ -3271,6 +3349,7 @@ public class Lexer {
         return new BigDecimal(value);
     }
 
+    /** 返回 SQLNumberExpr 实例，供调用方继续使用。 */
     public SQLNumberExpr numberExpr() {
         char[] value = sub_chars(mark, bufPos);
         if (!StringUtils.isNumber(value)) {
@@ -3280,6 +3359,7 @@ public class Lexer {
         return new SQLNumberExpr(value);
     }
 
+    /** 返回 SQLNumberExpr 实例，供调用方继续使用。 */
     public SQLNumberExpr numberExpr(SQLObject parent) {
         char[] value = sub_chars(mark, bufPos);
         if (!StringUtils.isNumber(value)) {
@@ -3289,6 +3369,7 @@ public class Lexer {
         return new SQLNumberExpr(value, parent);
     }
 
+    /** 返回 SQLNumberExpr 实例，供调用方继续使用。 */
     public SQLNumberExpr numberExpr(boolean negate) {
         char[] value = sub_chars(mark, bufPos);
         if (!StringUtils.isNumber(value)) {
@@ -3305,27 +3386,33 @@ public class Lexer {
         }
     }
 
+    /** 定义 CommentHandler 的调用契约。从 handle 可定位实现端需要提供的操作。 */
     public static interface CommentHandler {
         boolean handle(Token lastToken, String comment);
     }
 
+    /** 以 comments 不等于 null 为成立条件。 */
     public boolean hasComment() {
         return comments != null;
     }
 
+    /** 读取 commentCount 计数，结果来自当前对象的 commentCount 字段。 */
     public int getCommentCount() {
         return commentCount;
     }
 
+    /** 处理 EOF 对应的词法标记。 */
     public void skipToEOF() {
         pos = text.length();
         this.token = Token.EOF;
     }
 
+    /** 读取 Lexer 上保存的 endOfComment 标志。 */
     public boolean isEndOfComment() {
         return endOfComment;
     }
 
+    /** 本方法向 scanMultiLineComment、scanSingleLineComment 等本类调用点返回 boolean。 */
     protected boolean isSafeComment(String comment) {
         if (comment == null) {
             return true;
@@ -3361,6 +3448,7 @@ public class Lexer {
         return true;
     }
 
+    /** 本方法向 isSafeComment 等本类调用点返回 boolean。 */
     private static boolean containsWord(String text, String word) {
         int index = 0;
         while ((index = text.indexOf(word, index)) != -1) {
@@ -3375,6 +3463,7 @@ public class Lexer {
         return false;
     }
 
+    /** 本类 scanMultiLineComment、scanSingleLineComment 会调用此方法，处理其中的 addComment 步骤。 */
     protected void addComment(String comment) {
         if (comments == null) {
             comments = new ArrayList<String>(2);
@@ -3382,6 +3471,7 @@ public class Lexer {
         comments.add(comment);
     }
 
+    /** 返回对象持有的 comments 集合，调用方取得的是同一个容器引用。 */
     public final List<String> getComments() {
         return comments;
     }
@@ -3409,6 +3499,7 @@ public class Lexer {
         x.setSource(line, column);
     }
 
+    /** 本类 info 会调用此方法，处理其中的 computeRowAndColumn 步骤。 */
     public void computeRowAndColumn() {
         int line = 1;
         int column = 1;
@@ -3426,10 +3517,12 @@ public class Lexer {
         this.posColumn = column;
     }
 
+    /** 返回 posLine 字段，同一属性也由 computeRowAndColumn 访问。 */
     public int getPosLine() {
         return posLine;
     }
 
+    /** 返回 posColumn 字段，同一属性也由 computeRowAndColumn 访问。 */
     public int getPosColumn() {
         return posColumn;
     }
@@ -3448,14 +3541,17 @@ public class Lexer {
         }
     }
 
+    /** 向调用方提供当前对象持有的 TimeZone，底层引用保存在 timeZone。 */
     public TimeZone getTimeZone() {
         return timeZone;
     }
 
+    /** 用传入的 TimeZone 替换当前 TimeZone 属性引用。 */
     public void setTimeZone(TimeZone timeZone) {
         this.timeZone = timeZone;
     }
 
+    /** 由 SQLParserFeature.isEnabled 完成返回值计算。 */
     public final boolean isEnabled(SQLParserFeature feature) {
         return SQLParserFeature.isEnabled(this.features, feature);
     }
@@ -3514,10 +3610,12 @@ public class Lexer {
         return buf.toString();
     }
 
+    /** 读取文本，结果来自当前对象的 text 字段。 */
     public String getSource() {
         return text;
     }
 
+    /** 由 dialectFeature.isEnabled 完成返回值计算。 */
     protected boolean dialectFeatureEnabled(DialectFeature.LexerFeature feature) {
         return dialectFeature.isEnabled(feature);
     }

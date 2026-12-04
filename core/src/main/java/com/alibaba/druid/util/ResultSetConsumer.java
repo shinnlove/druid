@@ -19,6 +19,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * 定义 ResultSetConsumer 的调用契约。从 apply、accept 可定位实现端需要提供的操作。
+ *
  * Created by wenshao on 03/06/2017.
  */
 public interface ResultSetConsumer<T> {

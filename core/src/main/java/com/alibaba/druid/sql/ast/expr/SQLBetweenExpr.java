@@ -22,6 +22,7 @@ import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 
+/** 通用 SQL 的 BETWEEN 表达式节点，保存 testExpr、否定标志、beginExpr 等。 */
 public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Serializable {
     private static final long serialVersionUID = 1L;
     public SQLExpr testExpr;
@@ -31,6 +32,7 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
     public SQLBetweenExpr() {
     }
 
+    /** 构造 SQLBetweenExpr 的副本，testExpr、beginExpr、endExpr 使用各自的 clone 复制。 */
     public SQLBetweenExpr clone() {
         SQLBetweenExpr x = new SQLBetweenExpr();
         if (testExpr != null) {
@@ -53,11 +55,13 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
         setEndExpr(endExpr);
     }
 
+    /** 初始化 SQLBetweenExpr，保存否定标志。 */
     public SQLBetweenExpr(SQLExpr testExpr, boolean not, SQLExpr beginExpr, SQLExpr endExpr) {
         this(testExpr, beginExpr, endExpr);
         this.not = not;
     }
 
+    /** 将当前 SQLBetweenExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.testExpr != null) {
@@ -75,14 +79,17 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 testExpr，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Arrays.<SQLObject>asList(this.testExpr, beginExpr, this.endExpr);
     }
 
+    /** 取得 testExpr 对应的 SQLExpr 子结构。 */
     public SQLExpr getTestExpr() {
         return this.testExpr;
     }
 
+    /** 设置 testExpr，并把传入子节点的父引用指向当前 SQLBetweenExpr，使其能回溯所属语法结构。 */
     public void setTestExpr(SQLExpr testExpr) {
         if (testExpr != null) {
             testExpr.setParent(this);
@@ -90,18 +97,22 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
         this.testExpr = testExpr;
     }
 
+    /** 读取否定标志，结果来自当前对象的 not 字段。 */
     public boolean isNot() {
         return this.not;
     }
 
+    /** 更新否定标志，后续读取使用当前字段 not。 */
     public void setNot(boolean not) {
         this.not = not;
     }
 
+    /** 取得 beginExpr 对应的 SQLExpr 子结构。 */
     public SQLExpr getBeginExpr() {
         return this.beginExpr;
     }
 
+    /** 设置 beginExpr，并把传入子节点的父引用指向当前 SQLBetweenExpr，使其能回溯所属语法结构。 */
     public void setBeginExpr(SQLExpr beginExpr) {
         if (beginExpr != null) {
             beginExpr.setParent(this);
@@ -109,10 +120,12 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
         this.beginExpr = beginExpr;
     }
 
+    /** 取得 endExpr 对应的 SQLExpr 子结构。 */
     public SQLExpr getEndExpr() {
         return this.endExpr;
     }
 
+    /** 设置 endExpr，并把传入子节点的父引用指向当前 SQLBetweenExpr，使其能回溯所属语法结构。 */
     public void setEndExpr(SQLExpr endExpr) {
         if (endExpr != null) {
             endExpr.setParent(this);
@@ -120,6 +133,7 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
         this.endExpr = endExpr;
     }
 
+    /** 按 beginExpr、endExpr、testExpr 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -131,6 +145,7 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
         return result;
     }
 
+    /** 比较节点时使用 beginExpr、endExpr、否定标志等。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -175,6 +190,7 @@ public class SQLBetweenExpr extends SQLExprImpl implements SQLReplaceable, Seria
         return SQLBooleanExpr.DATA_TYPE;
     }
 
+    /** 按原子节点引用定位可替换项，可更新 testExpr、beginExpr、endExpr。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (expr == testExpr) {

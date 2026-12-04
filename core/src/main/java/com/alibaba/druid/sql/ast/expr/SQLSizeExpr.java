@@ -24,6 +24,7 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 SIZE 表达式节点，保存值、unit。 */
 public class SQLSizeExpr extends SQLExprImpl {
     private SQLExpr value;
     private Unit unit;
@@ -40,12 +41,14 @@ public class SQLSizeExpr extends SQLExprImpl {
         }
     }
 
+    /** 初始化 SQLSizeExpr，保存值、unit。 */
     public SQLSizeExpr(SQLExpr value, Unit unit) {
         super();
         this.value = value;
         this.unit = unit;
     }
 
+    /** 将当前 SQLSizeExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -56,30 +59,37 @@ public class SQLSizeExpr extends SQLExprImpl {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露值，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(value);
     }
 
+    /** 取得值对应的 SQLExpr 子结构。 */
     public SQLExpr getValue() {
         return value;
     }
 
+    /** 把传入的 SQLExpr 直接保存为值。 */
     public void setValue(SQLExpr value) {
         this.value = value;
     }
 
+    /** 取得 unit 的 Unit 表示，供解析后的节点读取使用。 */
     public Unit getUnit() {
         return unit;
     }
 
+    /** 用传入的 Unit 替换当前 Unit 属性引用。 */
     public void setUnit(Unit unit) {
         this.unit = unit;
     }
 
+    /** 列举通用 SQL 节点的 Unit 取值，包括 B、K、M 等。 */
     public static enum Unit {
         B, K, M, G, T, P, E
     }
 
+    /** 构造 SQLSizeExpr 的副本，值使用各自的 clone 复制。 */
     public SQLSizeExpr clone() {
         SQLSizeExpr x = new SQLSizeExpr();
 
@@ -91,6 +101,7 @@ public class SQLSizeExpr extends SQLExprImpl {
         return x;
     }
 
+    /** 比较节点时使用值、unit。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -108,6 +119,7 @@ public class SQLSizeExpr extends SQLExprImpl {
         return unit == that.unit;
     }
 
+    /** 按值、unit 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = value != null ? value.hashCode() : 0;

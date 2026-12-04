@@ -19,6 +19,7 @@ import java.sql.SQLException;
 import java.sql.Struct;
 import java.util.Map;
 
+/** 为测试或演示提供 MockStruct，使上层可以在可控的 JDBC 调用环境中运行。 */
 public class MockStruct implements Struct {
     @Override
     public String getSQLTypeName() throws SQLException {

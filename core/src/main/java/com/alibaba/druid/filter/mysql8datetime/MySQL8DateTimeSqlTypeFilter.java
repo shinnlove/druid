@@ -48,6 +48,8 @@ public class MySQL8DateTimeSqlTypeFilter extends FilterAdapter {
     }
 
     /**
+     * 根据运行时类型分别处理 LocalDateTime，对应分支可在此方法中定位。
+     *
      * Replaces a LocalDateTime object with its equivalent Timestamp object.
      * If the input object is not an instance of LocalDateTime, it is returned as is.
      * This method is specifically designed to handle cases where upgrading to MySQL JDBC 8.0.23 or above
@@ -65,6 +67,8 @@ public class MySQL8DateTimeSqlTypeFilter extends FilterAdapter {
     }
 
     /**
+     * 将 resultSet 的 getMetaData 原参数传给后续链，保留过滤器的调用次序。
+     *
      * Retrieves the metadata for the result set, including information about the columns and their properties.
      * This method wraps the original result set metadata with a custom implementation that handles MySQL 8.0.23 or above
      * compatibility for LocalDateTime objects.

@@ -21,9 +21,11 @@ import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** oracle 方言的 ALTER TABLESPACE ADD DATA FILE 语法节点，保存 files。 */
 public class OracleAlterTablespaceAddDataFile extends OracleSQLObjectImpl implements OracleAlterTablespaceItem {
     private List<OracleFileSpecification> files = new ArrayList<OracleFileSpecification>();
 
+    /** 将当前 OracleAlterTablespaceAddDataFile 交给 OracleASTVisitor。访问器要求继续时，依次访问 files，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -32,10 +34,12 @@ public class OracleAlterTablespaceAddDataFile extends OracleSQLObjectImpl implem
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 files 集合，调用方取得的是同一个容器引用。 */
     public List<OracleFileSpecification> getFiles() {
         return files;
     }
 
+    /** 将 files 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setFiles(List<OracleFileSpecification> files) {
         this.files = files;
     }

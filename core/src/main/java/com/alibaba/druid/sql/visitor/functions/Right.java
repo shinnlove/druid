@@ -22,9 +22,11 @@ import com.alibaba.druid.sql.visitor.SQLEvalVisitorUtils;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 RIGHT 函数语义。从 eval 可查看实参处理。 */
 public class Right implements Function {
     public static final Right instance = new Right();
 
+    /** 为 SQL 函数 RIGHT 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         if (x.getArguments().size() != 2) {
             return SQLEvalVisitor.EVAL_ERROR;

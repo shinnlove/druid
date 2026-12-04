@@ -20,6 +20,7 @@ import com.alibaba.druid.sql.ast.SQLHint;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 EXPR HINT 表达式节点，保存表达式。 */
 public class SQLExprHint extends SQLObjectImpl implements SQLHint {
     private SQLExpr expr;
 
@@ -30,10 +31,12 @@ public class SQLExprHint extends SQLObjectImpl implements SQLHint {
         this.setExpr(expr);
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLExprHint，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -42,6 +45,7 @@ public class SQLExprHint extends SQLObjectImpl implements SQLHint {
         this.expr = expr;
     }
 
+    /** 将当前 SQLExprHint 交给 SQLASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -50,6 +54,7 @@ public class SQLExprHint extends SQLObjectImpl implements SQLHint {
         visitor.endVisit(this);
     }
 
+    /** 构造 SQLExprHint 的副本，表达式使用各自的 clone 复制。 */
     public SQLExprHint clone() {
         SQLExprHint x = new SQLExprHint();
         if (expr != null) {

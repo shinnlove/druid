@@ -33,6 +33,7 @@ public class ListDG {
         public Object from;
         public Object to;
 
+        /** 初始化 Edge，保存 FROM 子句中的数据来源、to。 */
         public Edge(Object from, Object to) {
             this.from = from;
             this.to = to;
@@ -100,6 +101,7 @@ public class ListDG {
     /*
      * 将node节点链接到list的最后
      */
+    /** 本类 ListDG 会调用此方法，处理其中的 linkLast 步骤。 */
     private void linkLast(ENode list, ENode node) {
         ENode p = list;
 
@@ -112,6 +114,7 @@ public class ListDG {
     /*
      * 返回ch位置
      */
+    /** 本方法向 ListDG 等本类调用点返回 int。 */
     private int getPosition(Object ch) {
         for (int i = 0; i < mVexs.size(); i++) {
             if (mVexs.get(i).data == ch) {
@@ -206,6 +209,7 @@ public class ListDG {
         }
     }
 
+    /** 复用同名重载，实际传入 new Object[mVexs.size()]。 */
     public boolean topologicalSort() {
         return topologicalSort(new Object[mVexs.size()]);
     }

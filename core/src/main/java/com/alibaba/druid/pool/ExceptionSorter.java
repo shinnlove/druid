@@ -19,6 +19,8 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
+ * 实现的 JDBC 异常分类，判断异常是否足以将连接标记为不可继续使用。
+ *
  * An interface to allow for exception evaluation.
  */
 public interface ExceptionSorter {

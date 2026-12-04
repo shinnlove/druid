@@ -15,27 +15,34 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.List;
 
+/** 从词法输入构建 bigquery 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class BigQueryStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new BigQueryExprParser(sql)。 */
     public BigQueryStatementParser(String sql) {
         super(new BigQueryExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new BigQueryExprParser(sql, features)。 */
     public BigQueryStatementParser(String sql, SQLParserFeature... features) {
         super(new BigQueryExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new BigQueryExprParser(lexer)。 */
     public BigQueryStatementParser(Lexer lexer) {
         super(new BigQueryExprParser(lexer));
     }
 
+    /** 构造 BigQuerySelectParser 时会创建 BigQuerySelectParser。 */
     public BigQuerySelectParser createSQLSelectParser() {
         return new BigQuerySelectParser(this.exprParser, selectListCache);
     }
 
+    /** 返回 BigQueryCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new BigQueryCreateTableParser(this.exprParser);
     }
 
+    /** 解析 CREATE TABLE SUPPORT SCHEMA 时识别 SCHEMA、DATABASE 词法标记。 */
     @Override
     public void parseCreateTableSupportSchema() {
         if (lexer.token() == Token.SCHEMA) {
@@ -45,6 +52,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 CREATE DATABASE 时识别 LPAREN、COMMA、RPAREN 词法标记。 */
     @Override
     public SQLStatement parseCreateDatabase() {
         SQLStatement stmt = super.parseCreateDatabase();
@@ -70,6 +78,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE PROCEDURE 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateProcedureStatement。 */
     @Override
     public SQLCreateProcedureStatement parseCreateProcedure() {
         SQLCreateProcedureStatement stmt = new SQLCreateProcedureStatement();
@@ -99,6 +108,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE FUNCTION 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateFunctionStatement、SQLExprStatement。 */
     @Override
     public SQLCreateFunctionStatement parseCreateFunction() {
         SQLCreateFunctionStatement createFunction = new SQLCreateFunctionStatement();
@@ -175,6 +185,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return createFunction;
     }
 
+    /** 解析 DECLARE 时识别 DECLARE、COMMA、EOF 等词法标记，本分支构造 SQLDeclareStatement、SQLDeclareItem。 */
     public SQLStatement parseDeclare() {
         accept(Token.DECLARE);
         SQLDeclareStatement declareStatement = new SQLDeclareStatement();
@@ -197,6 +208,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return declareStatement;
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 BEGIN、RAISE 词法标记。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.identifierEquals("ASSERT")) {
             statementList.add(parseAssert());
@@ -217,6 +229,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 EXPORT DATA 时识别 WITH、AS、LPAREN 等词法标记，本分支构造 SQLExprTableSource、SQLSelectStatement。 */
     protected SQLStatement parseExportData() {
         acceptIdentifier("EXPORT");
         acceptIdentifier("DATA");
@@ -244,6 +257,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 EXECUTE 时识别 INTO、USING、AS 等词法标记。 */
     @Override
     public SQLStatement parseExecute() {
         acceptIdentifier(FnvHash.Constants.EXECUTE);
@@ -274,6 +288,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RAISE 时识别 RAISE、USING、EQ 词法标记，本分支构造 SQLRaiseStatement。 */
     public SQLStatement parseRaise() {
         accept(Token.RAISE);
         SQLRaiseStatement sqlRaiseStatement = new SQLRaiseStatement();
@@ -286,6 +301,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return sqlRaiseStatement;
     }
 
+    /** 解析 ASSERT 时识别 AS 词法标记。 */
     protected SQLStatement parseAssert() {
         acceptIdentifier("ASSERT");
         BigQueryAssertStatement stmt = new BigQueryAssertStatement();
@@ -303,6 +319,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 DELETE 时识别 DELETE、FROM、WHERE 词法标记，本分支构造 SQLDeleteStatement。 */
     public SQLDeleteStatement parseDeleteStatement() {
         SQLDeleteStatement deleteStatement = new SQLDeleteStatement(getDbType());
 
@@ -320,11 +337,13 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 由 this.lexer.nextIf 完成当前操作。 */
     @Override
     protected void mergeBeforeName() {
         this.lexer.nextIf(Token.INTO);
     }
 
+    /** 解析 BLOCK 时识别 BEGIN、IDENTIFIER、EXCEPTION 等词法标记，本分支构造 SQLStartTransactionStatement、SQLBlockStatement。 */
     public SQLStatement parseBlock() {
         accept(Token.BEGIN);
         if (lexer.identifierEquals("TRANSACTION") || lexer.identifierEquals("TRAN")) {
@@ -345,6 +364,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         return block;
     }
 
+    /** 处理 OPTIONS 对应的词法标记，内部用 parseAssignItem 继续解析。 */
     protected void createViewAs(SQLCreateViewStatement createView) {
         if (lexer.nextIfIdentifier(FnvHash.Constants.OPTIONS)) {
             exprParser.parseAssignItem(createView.getOptions(), createView);
@@ -352,6 +372,7 @@ public class BigQueryStatementParser extends SQLStatementParser {
         super.createViewAs(createView);
     }
 
+    /** 解析 CREATE MODEL 时识别 CREATE、IF、NOT 等词法标记。 */
     @Override
     protected SQLStatement parseCreateModel() {
         accept(Token.CREATE);

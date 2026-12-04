@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.Executor;
 
+/** 为测试或演示提供 MockConnection，使上层可以在可控的 JDBC 调用环境中运行。对象持有 closed、driver、savepointIdSeed 等。 */
 public class MockConnection extends ConnectionBase implements Connection {
     // private static final Log LOG = LogFactory.getLog(MockConnection.class);
 
@@ -43,10 +44,12 @@ public class MockConnection extends ConnectionBase implements Connection {
 
     private String lastSql;
 
+    /** 以 null, null, null 委托给同类构造入口，复用其初始化逻辑。 */
     public MockConnection() {
         this(null, null, null);
     }
 
+    /** 初始化 MockConnection，保存 driver。 */
     public MockConnection(MockDriver driver, String url, Properties connectProperties) {
         super(url, connectProperties);
 
@@ -61,46 +64,57 @@ public class MockConnection extends ConnectionBase implements Connection {
         return lastSql;
     }
 
+    /** 将 lastSql 文本写入当前 MockConnection 实例。 */
     public void setLastSql(String lastSql) {
         this.lastSql = lastSql;
     }
 
+    /** 向调用方提供当前对象持有的 SQLException，底层引用保存在 error。 */
     public SQLException getError() {
         return error;
     }
 
+    /** 用传入的 SQLException 替换当前 Error 属性引用。 */
     public void setError(SQLException error) {
         this.error = error;
     }
 
+    /** 返回对象持有的 savepoints 集合，调用方取得的是同一个容器引用。 */
     public List<Savepoint> getSavepoints() {
         return savepoints;
     }
 
+    /** 读取 lastActiveTimeMillis 时间（毫秒），结果来自当前对象的 lastActiveTimeMillis 字段。 */
     public long getLastActiveTimeMillis() {
         return lastActiveTimeMillis;
     }
 
+    /** 更新 lastActiveTimeMillis 时间（毫秒），后续读取使用当前字段 lastActiveTimeMillis。 */
     public void setLastActiveTimeMillis(long lastActiveTimeMillis) {
         this.lastActiveTimeMillis = lastActiveTimeMillis;
     }
 
+    /** 读取 createdTimeMillis 时间（毫秒），结果来自当前对象的 createdTimeMillis 字段。 */
     public long getCreatedTimeMillis() {
         return createdTimeMillis;
     }
 
+    /** 返回 id 字段，同一属性也由 MockConnection 访问。 */
     public long getId() {
         return id;
     }
 
+    /** 向调用方提供当前对象持有的 MockDriver，底层引用保存在 driver。 */
     public MockDriver getDriver() {
         return driver;
     }
 
+    /** 用传入的 MockDriver 替换当前 Driver 属性引用。 */
     public void setDriver(MockDriver driver) {
         this.driver = driver;
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
@@ -111,6 +125,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return null;
     }
 
+    /** 由 iface.isInstance 完成返回值计算。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         return iface.isInstance(this);
@@ -123,6 +138,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return createMockStatement();
     }
 
+    /** 构造 MockStatement 时会创建 MockStatement。 */
     private MockStatement createMockStatement() {
         if (driver != null) {
             return driver.createMockStatement(this);
@@ -180,6 +196,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         }
     }
 
+    /** 读取 MockConnection 上保存的 closed 标志。 */
     @Override
     public boolean isClosed() throws SQLException {
         return closed;
@@ -259,6 +276,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return savepoint;
     }
 
+    /** 本类 createStatement、prepareStatement 等会调用此方法，处理其中的 checkState 步骤。 */
     public void checkState() throws SQLException {
         if (error != null) {
             throw error;
@@ -325,6 +343,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return stmt;
     }
 
+    /** 构造 MockPreparedStatement 时会创建 MockPreparedStatement。 */
     private MockPreparedStatement createMockPreparedStatement(String sql) {
         if (driver != null) {
             return driver.createMockPreparedStatement(this, sql);
@@ -346,6 +365,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return stmt;
     }
 
+    /** 构造 MockCallableStatement 时会创建 MockCallableStatement。 */
     private MockCallableStatement createMockCallableStatement(String sql) {
         if (driver != null) {
             return driver.createMockCallableStatement(this, sql);
@@ -374,6 +394,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return createMockPreparedStatement(sql);
     }
 
+    /** 构造 Clob 时会创建 MockClob。 */
     @Override
     public Clob createClob() throws SQLException {
         if (driver != null) {
@@ -383,6 +404,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return new MockClob();
     }
 
+    /** 构造 Blob 时会创建 MockBlob。 */
     @Override
     public Blob createBlob() throws SQLException {
         if (driver != null) {
@@ -392,6 +414,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return new MockBlob();
     }
 
+    /** 构造 NClob 时会创建 MockNClob。 */
     @Override
     public NClob createNClob() throws SQLException {
         if (driver != null) {
@@ -401,6 +424,7 @@ public class MockConnection extends ConnectionBase implements Connection {
         return new MockNClob();
     }
 
+    /** 构造 SQLXML 时会创建 MockSQLXML。 */
     @Override
     public SQLXML createSQLXML() throws SQLException {
         if (driver != null) {
@@ -428,37 +452,45 @@ public class MockConnection extends ConnectionBase implements Connection {
         return null;
     }
 
+    /** 返回 Properties 实例，供调用方继续使用。 */
     @Override
     public Properties getClientInfo() throws SQLException {
         return new Properties();
     }
 
+    /** 构造 Array 时会创建 MockArray。 */
     @Override
     public Array createArrayOf(String typeName, Object[] elements) throws SQLException {
         return new MockArray();
     }
 
+    /** 构造 Struct 时会创建 MockStruct。 */
     @Override
     public Struct createStruct(String typeName, Object[] attributes) throws SQLException {
         return new MockStruct();
     }
 
+    /** 此实现没有提供该操作，调用 setSchema 会抛出 SQLFeatureNotSupportedException。 */
     public void setSchema(String schema) throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 此实现没有提供该操作，调用 getSchema 会抛出 SQLFeatureNotSupportedException。 */
     public String getSchema() throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 此实现没有提供该操作，调用 abort 会抛出 SQLFeatureNotSupportedException。 */
     public void abort(Executor executor) throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 更新 networkTimeout 超时设置，后续读取使用当前字段 networkTimeout。 */
     public void setNetworkTimeout(Executor executor, int milliseconds) throws SQLException {
         this.networkTimeout = milliseconds;
     }
 
+    /** 读取 networkTimeout 超时设置，结果来自当前对象的 networkTimeout 字段。 */
     public int getNetworkTimeout() throws SQLException {
         return networkTimeout;
     }

@@ -23,9 +23,11 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 LOCATE 函数语义。从 eval 可查看实参处理。 */
 public class Locate implements Function {
     public static final Locate instance = new Locate();
 
+    /** 为 SQL 函数 LOCATE 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         List<SQLExpr> params = x.getArguments();
         int paramSize = params.size();

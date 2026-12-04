@@ -75,6 +75,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 应用通过这个 DataSource 借连接。池用 connections 数组保存空闲 holder，用 activeCount 记录已借出的连接。创建线程、借用线程和归还线程共享同一把池锁，通过 empty 和 notEmpty 交接供需。
+ * <p>从 init、getConnectionInternal 和 recycle 三处往下读，可以依次看到物理连接的创建、借出和归还。
+ *
  * @author ljw [ljw2083@alibaba-inc.com]
  * @author wenshao [szujobs@hotmail.com]
  */
@@ -91,8 +94,10 @@ public class DruidDataSource extends DruidAbstractDataSource
     private volatile long connectErrorCount;
     private long recycleCount;
     private long removeAbandonedCount;
+    /** 在 notEmpty 上完成等待的累计次数，一次借用可能等待多次。 */
     private long notEmptyWaitCount;
     private long notEmptySignalCount;
+    /** 所有等待者在 notEmpty 上的累计等待时间，以纳秒保存。 */
     private long notEmptyWaitNanos;
     private int keepAliveCheckCount;
     private int activePeak;
@@ -102,15 +107,20 @@ public class DruidDataSource extends DruidAbstractDataSource
     private volatile int keepAliveCheckErrorCount;
     private volatile Throwable keepAliveCheckErrorLast;
     // store
+    /** 空闲 holder 数组，只有 [0, poolingCount) 区间可以借出。 */
     private volatile DruidConnectionHolder[] connections;
+    /** 当前可借的空闲 holder 数，也是插入下一个空闲 holder 的下标。 */
     private int poolingCount;
+    /** 已借出且仍计入池容量的连接数。 */
     private int activeCount;
     private volatile int createDirectCount;
     private volatile long discardCount;
     private int notEmptyWaitThreadCount;
     private int notEmptyWaitThreadPeak;
     //
+    /** 维护时从空闲集合暂时移出的待淘汰 holder。 */
     private DruidConnectionHolder[] evictConnections;
+    /** 移出空闲集合、等待锁外存活检查的 holder。 */
     private DruidConnectionHolder[] keepAliveConnections;
     // for clean connection old references.
     private volatile DruidConnectionHolder[] nullConnections;
@@ -139,6 +149,7 @@ public class DruidDataSource extends DruidAbstractDataSource
     private volatile boolean closed;
     private long closeTimeMillis = -1L;
 
+    /** 本池统计归属对象，显式开启全局模式时可能由多个数据源共享。 */
     protected JdbcDataSourceStat dataSourceStat;
 
     private boolean useGlobalDataSourceStat;
@@ -168,6 +179,7 @@ public class DruidDataSource extends DruidAbstractDataSource
     protected static final AtomicIntegerFieldUpdater<DruidDataSource> createDirectCountUpdater
             = AtomicIntegerFieldUpdater.newUpdater(DruidDataSource.class, "createDirectCount");
 
+    /** 以 false 委托给同类构造入口，复用其初始化逻辑。 */
     public DruidDataSource() {
         this(false);
     }
@@ -178,10 +190,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         configFromPropeties(System.getProperties());
     }
 
+    /** 读取 DruidDataSource 上保存的 asyncInit 标志。 */
     public boolean isAsyncInit() {
         return asyncInit;
     }
 
+    /** 将 asyncInit 标志写入当前 DruidDataSource 实例。 */
     public void setAsyncInit(boolean asyncInit) {
         this.asyncInit = asyncInit;
     }
@@ -197,6 +211,8 @@ public class DruidDataSource extends DruidAbstractDataSource
     }
 
     /**
+     * 通过 lock 保护 configFromProperties 中共享状态的访问，锁的释放与临界区成对出现。
+     *
      * support config after init
      */
     public void configFromProperties(Properties properties) {
@@ -214,6 +230,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 运行期重读属性时先在锁内校验成对的容量参数及凭据变更，再处理使用旧连接信息的存量连接。 */
     private void configFromPropertiesAfterInit(Properties properties) {
         String url = properties.getProperty("druid.url");
         if (url != null) {
@@ -362,6 +379,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 通过 lock 保护 hasOlderVersionUrlUserPasswordConnection 中共享状态的访问，锁的释放与临界区成对出现。 */
     private boolean hasOlderVersionUrlUserPasswordConnection() {
         lock.lock();
         try {
@@ -377,6 +395,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return false;
     }
 
+    /** 在锁保护下读取 isLowWaterLevel 所需的状态，退出时释放锁。 */
     private boolean isLowWaterLevel() {
         lock.lock();
         try {
@@ -386,34 +405,42 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 killWhenSocketReadTimeout 超时设置，结果来自当前对象的 killWhenSocketReadTimeout 字段。 */
     public boolean isKillWhenSocketReadTimeout() {
         return killWhenSocketReadTimeout;
     }
 
+    /** 更新 killWhenSocketReadTimeout 超时设置，后续读取使用当前字段 killWhenSocketReadTimeout。 */
     public void setKillWhenSocketReadTimeout(boolean killWhenSocketTimeOut) {
         this.killWhenSocketReadTimeout = killWhenSocketTimeOut;
     }
 
+    /** 读取 DruidDataSource 上保存的 useGlobalDataSourceStat 标志。 */
     public boolean isUseGlobalDataSourceStat() {
         return useGlobalDataSourceStat;
     }
 
+    /** 将 useGlobalDataSourceStat 标志写入当前 DruidDataSource 实例。 */
     public void setUseGlobalDataSourceStat(boolean useGlobalDataSourceStat) {
         this.useGlobalDataSourceStat = useGlobalDataSourceStat;
     }
 
+    /** 读取 DruidDataSource 上保存的 keepAlive 标志。 */
     public boolean isKeepAlive() {
         return keepAlive;
     }
 
+    /** 将 keepAlive 标志写入当前 DruidDataSource 实例。 */
     public void setKeepAlive(boolean keepAlive) {
         this.keepAlive = keepAlive;
     }
 
+    /** 本方法向 getStatDataForMBean 等本类调用点返回 String。 */
     public String getInitStackTrace() {
         return initStackTrace;
     }
 
+    /** 读取 resetStatEnable 开关，结果来自当前对象的 resetStatEnable 字段。 */
     public boolean isResetStatEnable() {
         return resetStatEnable;
     }
@@ -425,14 +452,17 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 discardCount 计数，结果来自当前对象的 discardCount 字段。 */
     public long getDiscardCount() {
         return discardCount;
     }
 
+    /** 复用同名重载，实际传入 null。 */
     public void restart() throws SQLException {
         this.restart(null);
     }
 
+    /** 通过 lock 保护 restart 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void restart(Properties properties) throws SQLException {
         lock.lock();
         try {
@@ -457,6 +487,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 通过 lock 保护 resetStat 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void resetStat() {
         if (!isResetStatEnable()) {
             return;
@@ -503,14 +534,17 @@ public class DruidDataSource extends DruidAbstractDataSource
         resetCountUpdater.incrementAndGet(this);
     }
 
+    /** 读取重置次数，结果来自当前对象的 resetCount 字段。 */
     public long getResetCount() {
         return this.resetCount;
     }
 
+    /** 读取 DruidDataSource 上保存的 enable 标志。 */
     public boolean isEnable() {
         return enable;
     }
 
+    /** 通过 lock 保护 setEnable 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void setEnable(boolean enable) {
         lock.lock();
         try {
@@ -528,6 +562,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         setPoolPreparedStatements0(value);
     }
 
+    /** 通过 lock 保护 setPoolPreparedStatements0 中共享状态的访问，锁的释放与临界区成对出现。 */
     private void setPoolPreparedStatements0(boolean value) {
         if (this.poolPreparedStatements == value) {
             return;
@@ -561,6 +596,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 通过 lock 保护 setMaxActive 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void setMaxActive(int maxActive) {
         if (this.maxActive == maxActive) {
             return;
@@ -605,6 +641,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 处理 setConnectProperties 时通过 configFromProperties 与关联对象交互。 */
     @SuppressWarnings("rawtypes")
     public void setConnectProperties(Properties properties) {
         if (properties == null) {
@@ -656,6 +693,11 @@ public class DruidDataSource extends DruidAbstractDataSource
         this.connectProperties = properties;
     }
 
+    /**
+     * 配置完成或首次借用时进入。锁内再次检查初始化标志，避免两个首请求重复建池。随后解析驱动、建立统计对象与空闲数组，再按同步或异步策略准备初始连接。
+     *
+     * <p>后台线程的就绪通知只代表线程已经启动。同步建连错误可以在注册管理对象后抛出，本版 finally 仍设置 inited，排障要结合异常和 poolingCount。
+     */
     public void init() throws SQLException {
         if (inited) {
             return;
@@ -664,6 +706,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         // bug fixed for dead lock, for issue #2980
         DruidDriver.getInstance();
 
+        // 首请求可能同时抵达，后面的第二次 inited 检查在这把池锁内完成。
         final ReentrantLock lock = this.lock;
         try {
             lock.lockInterruptibly();
@@ -694,6 +737,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             }
             initTimeoutsFromUrlOrProperties();
 
+            // 先把当前数据源交给显式配置的过滤器，让统计等扩展读取连接属性。
             for (Filter filter : filters) {
                 filter.init(this);
             }
@@ -715,6 +759,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                 }
             }
 
+            // 先排除无法满足的容量、回收周期等组合，以免后台线程接手一套矛盾的配置。
             if (maxActive <= 0) {
                 throw new IllegalArgumentException("illegal maxActive " + maxActive);
             }
@@ -743,6 +788,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                 this.driverClass = driverClass.trim();
             }
 
+            // 补充由 SPI 发现的扩展，选择驱动与该驱动对应的连接检查策略。
             initFromSPIServiceLoader();
 
             resolveDriver();
@@ -755,6 +801,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             initValidConnectionChecker();
             validationQueryCheck();
 
+            // 统计可以按池独立保存，也可以显式共享同一个全局对象。
             if (isUseGlobalDataSourceStat()) {
                 dataSourceStat = JdbcDataSourceStat.getGlobal();
                 if (dataSourceStat == null) {
@@ -769,6 +816,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             }
             dataSourceStat.setResetStatEnable(this.resetStatEnable);
 
+            // 主数组仅保存空闲 holder。回收扫描另有暂存候选的数组。
             connections = new DruidConnectionHolder[maxActive];
             evictConnections = new DruidConnectionHolder[maxActive];
             keepAliveConnections = new DruidConnectionHolder[maxActive];
@@ -776,6 +824,7 @@ public class DruidDataSource extends DruidAbstractDataSource
 
             SQLException connectError = null;
 
+            // 配置调度器的异步模式提交任务，同步模式在当前线程建立 initialSize 条物理连接。
             if (createScheduler != null && asyncInit) {
                 for (int i = 0; i < initialSize; ++i) {
                     submitCreateTask(true);
@@ -805,6 +854,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             }
 
             createAndLogThread();
+            // 创建线程负责补给，销毁线程负责周期维护。使用外部调度器时改走任务模式。
             createAndStartCreatorThread();
             createAndStartDestroyThread();
 
@@ -819,6 +869,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             init = true;
 
             initedTime = new Date();
+            // 登记后，统计门面可以枚举到该数据源。
             registerMbean();
 
             if (connectError != null && poolingCount == 0) {
@@ -849,6 +900,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             throw e;
 
         } finally {
+            // 即使上方抛出异常也会执行到这里，不能只用这个标志判断初始连接是否建立成功。
             inited = true;
             lock.unlock();
 
@@ -911,6 +963,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             || jdbcUrl.startsWith("jdbc:mariadb:loadbalance://") || jdbcUrl.startsWith("jdbc:mariadb:replication://");
     }
 
+    /** 本类 init、emptySignal 会调用此方法，处理其中的 submitCreateTask 步骤。 */
     private void submitCreateTask(boolean initTask) {
         createTaskCount++;
         CreateConnectionTask task = new CreateConnectionTask(initTask);
@@ -936,6 +989,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         this.createSchedulerFutures.put(task, createScheduler.submit(task));
     }
 
+    /** 本方法向 put 等本类调用点返回 boolean。 */
     private boolean clearCreateTask(long taskId) {
         if (createTasks == null) {
             return false;
@@ -968,6 +1022,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return false;
     }
 
+    /** 本类 init 会调用此方法，处理其中的 createAndLogThread 步骤。 */
     private void createAndLogThread() {
         if (this.timeBetweenLogStatsMillis <= 0) {
             return;
@@ -980,6 +1035,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         this.resetStatEnable = false;
     }
 
+    /** 配置了销毁调度器时注册定时任务，否则启动池自己的维护线程。 */
     protected void createAndStartDestroyThread() {
         destroyTask = new DestroyTask();
 
@@ -998,6 +1054,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         destroyConnectionThread.start();
     }
 
+    /** 选择创建连接的执行方式，显式调度器与池内专用线程走各自的启动分支。 */
     protected void createAndStartCreatorThread() {
         if (createScheduler == null) {
             String threadName = "Druid-ConnectionPool-Create-" + System.identityHashCode(this);
@@ -1007,6 +1064,8 @@ public class DruidDataSource extends DruidAbstractDataSource
     }
 
     /**
+     * 本类 init 会调用此方法，处理其中的 initFromSPIServiceLoader 步骤。
+     *
      * load filters from SPI ServiceLoader
      *
      * @see ServiceLoader
@@ -1058,6 +1117,8 @@ public class DruidDataSource extends DruidAbstractDataSource
     }
 
     /**
+     * 本类 initFromSPIServiceLoader、initFromWrapDriverUrl 会调用此方法，处理其中的 addFilter 步骤。
+     *
      * 会去重复
      *
      * @param filter
@@ -1078,6 +1139,7 @@ public class DruidDataSource extends DruidAbstractDataSource
 
     }
 
+    /** 本类 init 会调用此方法，处理其中的 validationQueryCheck 步骤。 */
     private void validationQueryCheck() {
         if (!(testOnBorrow || testOnReturn || testWhileIdle)) {
             return;
@@ -1112,6 +1174,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         LOG.error(errorMessage + "validationQuery not set");
     }
 
+    /** 综合现有 Driver、显式驱动类和 JDBC URL 解析真实驱动。随后建物理连接使用这一结果。 */
     protected void resolveDriver() throws SQLException {
         if (this.driver == null) {
             if (this.driverClass == null || this.driverClass.isEmpty()) {
@@ -1186,6 +1249,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 本类 initCheck 会调用此方法，处理其中的 oracleValidationQueryCheck 步骤。 */
     private void oracleValidationQueryCheck() {
         if (validationQuery == null) {
             return;
@@ -1215,6 +1279,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 本类 initCheck 会调用此方法，处理其中的 db2ValidationQueryCheck 步骤。 */
     private void db2ValidationQueryCheck() {
         if (validationQuery == null) {
             return;
@@ -1244,6 +1309,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 池启动时选取与实际驱动匹配的有效性检查器，为借用和保活等检查提供数据库专用实现。 */
     private void initValidConnectionChecker() {
         if (this.validConnectionChecker != null) {
             return;
@@ -1276,6 +1342,7 @@ public class DruidDataSource extends DruidAbstractDataSource
 
     }
 
+    /** 池启动时按驱动选择异常分类器，运行期依据它识别可能需要丢弃连接的错误。 */
     private void initExceptionSorter() {
         if (exceptionSorter instanceof NullExceptionSorter) {
             if (driver instanceof MockDriver) {
@@ -1335,11 +1402,13 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 复用同名重载，实际传入 maxWait。 */
     @Override
     public DruidPooledConnection getConnection() throws SQLException {
         return getConnection(maxWait);
     }
 
+    /** 借用连接的公共入口。URL 为空时本版本会记录警告并返回空值。正常路径先触发初始化，再根据过滤器列表选择链式借用或直接进入池。 */
     public DruidPooledConnection getConnection(long maxWaitMillis) throws SQLException {
         if (jdbcUrl == null || jdbcUrl.isEmpty()) {
             LOG.warn("getConnection but jdbcUrl is not set,jdbcUrl=" + jdbcUrl + ",username=" + username);
@@ -1365,11 +1434,13 @@ public class DruidDataSource extends DruidAbstractDataSource
         return getConnection(maxWait);
     }
 
+    /** 此实现没有提供该操作，调用 getPooledConnection 会抛出 UnsupportedOperationException。 */
     @Override
     public PooledConnection getPooledConnection(String user, String password) throws SQLException {
         throw new UnsupportedOperationException("Not supported by DruidDataSource");
     }
 
+    /** 控制借出前最后一轮校验。底层等待超时可按配置重试，取到的连接如已关闭或校验失败则丢弃并重取，通过后才交给调用方。 */
     public DruidPooledConnection getConnectionDirect(long maxWaitMillis) throws SQLException {
         int notFullTimeoutRetryCnt = 0;
         for (; ; ) {
@@ -1461,6 +1532,8 @@ public class DruidDataSource extends DruidAbstractDataSource
     }
 
     /**
+     * 回收失败或校验失败时走丢弃分支，处理物理连接和计数。需要补充空闲连接时通知建连方。
+     *
      * 抛弃连接，不进行回收，而是抛弃
      *
      * @param conn the connection to be discarded
@@ -1505,6 +1578,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return emptySignalCalled;
     }
 
+    /** 回收失败或校验失败时走丢弃分支，处理物理连接和计数。需要补充空闲连接时通知建连方。 */
     @Override
     public boolean discardConnection(DruidConnectionHolder holder) {
         boolean emptySignalCalled = false;
@@ -1547,6 +1621,11 @@ public class DruidDataSource extends DruidAbstractDataSource
         return emptySignalCalled;
     }
 
+    /**
+     * 在池锁下取得一个 holder，并把它从空闲转为活跃。maxWait 大于零时按截止时间等待，取不到时在异常中记录活跃数、上限和建连状态。
+     *
+     * <p>配置了建连调度器且队列积压时还有直接建连分支，主要借用路径仍可从 pollLast 和 takeLast 跟进。
+     */
     private DruidPooledConnection getConnectionInternal(long maxWait) throws SQLException {
         if (closed) {
             connectErrorCountUpdater.incrementAndGet(this);
@@ -1568,8 +1647,10 @@ public class DruidDataSource extends DruidAbstractDataSource
         DruidConnectionHolder holder;
 
         long startTime = System.currentTimeMillis();  //进入循环等待之前，先记录开始尝试获取连接的时间
+        // 同一轮取连接共用一个截止时刻，条件变量每次唤醒都从剩余预算继续。
         final long expiredTime = startTime + maxWait;
         for (boolean createDirect = false; ; ) {
+            // 建连调度器积压时，满足条件的借用线程有机会走直接创建分支。
             if (createDirect) {
                 try {
                     createStartNanosUpdater.set(this, System.nanoTime());
@@ -1589,6 +1670,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                         try {
                             if (activeCount + poolingCount < maxActive) {
                                 activeCount++;
+                                // holder 已从空闲数组取出，在同一个临界区把它计入活动连接。
                                 holder.active = true;
                                 if (activeCount > activePeak) {
                                     activePeak = activeCount;
@@ -1671,6 +1753,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                     }
                 }
 
+                // 正数采用有截止时间的等待，其余值转入 takeLast。
                 if (maxWait > 0) {
                     if (System.currentTimeMillis() < expiredTime) {
                         holder = pollLast(startTime, expiredTime);
@@ -1712,6 +1795,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
 
         if (holder == null) {
+            // 超时异常同时带出借用、容量和建连信息，便于区分池满与建连缓慢。
             long waitMillis = System.currentTimeMillis() - startTime;
 
             final long activeCount;
@@ -1777,6 +1861,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return new DruidPooledConnection(holder);
     }
 
+    /** 处理借用期间传回的异常。先记录错误并依类别判断是否属于致命连接故障，再执行与连接生命周期相应的处置。 */
     public void handleConnectionException(
             DruidPooledConnection pooledConnection,
             Throwable t,
@@ -1811,6 +1896,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 通过 activeConnectionLock、fatalErrorCountLock 等保护 handleFatalError 中共享状态的访问，锁的释放与临界区成对出现。 */
     protected final void handleFatalError(
             DruidPooledConnection conn,
             SQLException error,
@@ -1896,6 +1982,9 @@ public class DruidDataSource extends DruidAbstractDataSource
     }
 
     /**
+     * 归还的是一条已用过的会话。必要时先回滚未自动提交的可写连接，再恢复会话设置、检查寿命与有效性。符合条件时，在锁内扣减活跃数并放回数组。
+     * <p>校验失败、池已停用或连接达到淘汰条件时终止复用。这里与业务层调用逻辑 close 相隔一层，物理连接可能继续存活。
+     *
      * 回收连接
      */
     protected void recycle(DruidPooledConnection pooledConnection) throws SQLException {
@@ -1942,6 +2031,7 @@ public class DruidDataSource extends DruidAbstractDataSource
 
         try {
             // check need to rollback?
+            // 恢复会话参数之前，先处理上一借用者可能遗留的可写事务。
             if ((!isAutoCommit) && (!isReadOnly)) {
                 pooledConnection.rollback();
             }
@@ -1959,6 +2049,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                 holder.reset();
             }
 
+            // 放弃复用、达到使用上限或凭据版本过旧，都应截断正常归还路径。
             if (holder.discard) {
                 return;
             }
@@ -1983,6 +2074,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                 return;
             }
 
+            // 归还校验失败时直接关闭物理连接并修正活跃数，其他借用者不会取到它。
             if (testOnReturn) {
                 boolean validated = testConnectionInternal(holder, physicalConnection);
                 if (!validated) {
@@ -2033,6 +2125,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                 }
                 closeCount++;
 
+                // 归还和唤醒同在池锁保护内，唤醒的借用者重新拿锁后才能取走 holder。
                 result = putLast(holder, currentTimeMillis);
                 recycleCount++;
                 if (!result) {
@@ -2063,10 +2156,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 recycleErrorCount 计数，结果来自当前对象的 recycleErrorCount 字段。 */
     public long getRecycleErrorCount() {
         return recycleErrorCount;
     }
 
+    /** 通过 lock 保护 clearStatementCache 中共享状态的访问，锁的释放与临界区成对出现。 */
     public void clearStatementCache() throws SQLException {
         lock.lock();
         try {
@@ -2083,6 +2178,8 @@ public class DruidDataSource extends DruidAbstractDataSource
     }
 
     /**
+     * 关闭数据源。停止创建和维护任务，清理仍在空闲数组中的连接，撤销管理注册并唤醒等待者。此时已经借出的连接会在后续归还路径看到池状态。
+     *
      * close datasource
      */
     public void close() {
@@ -2164,6 +2261,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 将当前数据源交给 DruidDataSourceStatManager 登记，监控读取端据此枚举实例。 */
     public void registerMbean() {
         if (!mbeanRegistered) {
             AccessController.doPrivileged(new PrivilegedAction<Object>() {
@@ -2194,10 +2292,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 DruidDataSource 上保存的 mbeanRegistered 标志。 */
     public boolean isMbeanRegistered() {
         return mbeanRegistered;
     }
 
+    /** 在持有池锁时检查容量、丢弃标记和关闭状态。成功才把 holder 放到空闲数组尾部，并通过 notEmpty 唤醒一个借用者。返回值供上层决定是否关闭连接。 */
     boolean putLast(DruidConnectionHolder e, long lastActiveTimeMillis) {
         if (activeCount + poolingCount >= maxActive || e.discard || this.closed || this.closing) {
             return false;
@@ -2218,14 +2318,17 @@ public class DruidDataSource extends DruidAbstractDataSource
         return true;
     }
 
+    /** 复用 pollLast 的取尾逻辑，传入零截止时间使条件等待采用无限期形式。中断或池禁用仍能结束等待。 */
     private DruidConnectionHolder takeLast(long startTime) throws InterruptedException, SQLException {
         return pollLast(startTime, 0);
     }
 
+    /** 空闲数组为空时通知建连方，随后在 notEmpty 条件上释放锁并等待。被唤醒后先重新检查状态和剩余预算，只有拿到空闲 holder 才从数组尾部取出。 */
     private DruidConnectionHolder pollLast(long startTime, long expiredTime) throws InterruptedException, SQLException {
         try {
             long awaitStartTime;
             long estimate = 0;
+            // 被唤醒只意味着池状态可能变化，重新持锁后仍须确认有空闲连接。
             while (poolingCount == 0) {
                 // send signal to CreateThread create connection
                 emptySignal();
@@ -2242,6 +2345,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                     }
                 }
 
+                // 这个计数只包含正在等待可借连接的线程，创建方也会参考它判断需求。
                 notEmptyWaitThreadCount++;
                 if (notEmptyWaitThreadCount > notEmptyWaitThreadPeak) {
                     notEmptyWaitThreadPeak = notEmptyWaitThreadCount;
@@ -2285,14 +2389,17 @@ public class DruidDataSource extends DruidAbstractDataSource
         return last;
     }
 
+    /** 扣减空闲连接数，更新 DruidDataSource 上的本次统计。 */
     private final void decrementPoolingCount() {
         poolingCount--;
     }
 
+    /** 累计空闲连接数，更新 DruidDataSource 上的本次统计。 */
     private final void incrementPoolingCount() {
         poolingCount++;
     }
 
+    /** 池还没有凭据时，可用本次提供的用户名及口令初始化凭据。已有配置时须匹配，然后复用普通借用入口。 */
     @Override
     public Connection getConnection(String username, String password) throws SQLException {
         if (this.username == null
@@ -2316,6 +2423,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return getConnection();
     }
 
+    /** 在锁保护下读取 getCreateCount 所需的状态，退出时释放锁。 */
     public long getCreateCount() {
         lock.lock();
         try {
@@ -2325,6 +2433,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 在锁保护下读取 getDestroyCount 所需的状态，退出时释放锁。 */
     public long getDestroyCount() {
         lock.lock();
         try {
@@ -2334,6 +2443,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 在锁保护下读取 getConnectCount 所需的状态，退出时释放锁。 */
     public long getConnectCount() {
         lock.lock();
         try {
@@ -2343,14 +2453,17 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 closeCount 计数，结果来自当前对象的 closeCount 字段。 */
     public long getCloseCount() {
         return closeCount;
     }
 
+    /** 由 connectErrorCountUpdater.get 完成返回值计算。 */
     public long getConnectErrorCount() {
         return connectErrorCountUpdater.get(this);
     }
 
+    /** 在锁保护下读取 getPoolingCount 所需的状态，退出时释放锁。 */
     @Override
     public int getPoolingCount() {
         lock.lock();
@@ -2361,6 +2474,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 在锁保护下读取 getPoolingPeak 所需的状态，退出时释放锁。 */
     public int getPoolingPeak() {
         lock.lock();
         try {
@@ -2370,6 +2484,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getPoolingPeakTime() {
         if (poolingPeakTime <= 0) {
             return null;
@@ -2378,10 +2493,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         return new Date(poolingPeakTime);
     }
 
+    /** 读取 recycleCount 计数，结果来自当前对象的 recycleCount 字段。 */
     public long getRecycleCount() {
         return recycleCount;
     }
 
+    /** 在锁保护下读取 getActiveCount 所需的状态，退出时释放锁。 */
     public int getActiveCount() {
         lock.lock();
         try {
@@ -2402,6 +2519,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         statLogger.log(statValue);
     }
 
+    /** 生成用于分段采集的池统计值，按此入口的重置逻辑结算指标。采集端用它区分相邻周期。 */
     public DruidDataSourceStatValue getStatValueAndReset() {
         DruidDataSourceStatValue value = new DruidDataSourceStatValue();
 
@@ -2494,10 +2612,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         return value;
     }
 
+    /** 读取 removeAbandonedCount 计数，结果来自当前对象的 removeAbandonedCount 字段。 */
     public long getRemoveAbandonedCount() {
         return removeAbandonedCount;
     }
 
+    /** 通过 lock 保护 put 中共享状态的访问，锁的释放与临界区成对出现。 */
     protected boolean put(PhysicalConnectionInfo physicalConnectionInfo) {
         DruidConnectionHolder holder;
         try {
@@ -2518,6 +2638,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return put(holder, physicalConnectionInfo.createTaskId, false);
     }
 
+    /** 通过 lock 保护 put 中共享状态的访问，锁的释放与临界区成对出现。 */
     private boolean put(DruidConnectionHolder holder, long createTaskId, boolean checkExists) {
         lock.lock();
         try {
@@ -2564,6 +2685,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return true;
     }
 
+    /** 使用外部创建调度器时的建连任务。一次任务检查创建条件并尝试把成功建立的连接发布到池中。 */
     public class CreateConnectionTask implements Runnable {
         private int errorCount;
         private boolean initTask;
@@ -2573,6 +2695,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             taskId = createTaskIdSeedUpdater.getAndIncrement(DruidDataSource.this);
         }
 
+        /** 初始化 CreateConnectionTask，保存 initTask。 */
         public CreateConnectionTask(boolean initTask) {
             taskId = createTaskIdSeedUpdater.getAndIncrement(DruidDataSource.this);
             this.initTask = initTask;
@@ -2583,6 +2706,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             runInternal();
         }
 
+        /** 调度器模式下的实际建连流程，检查池状态、任务数与容量，建立物理连接后尝试加入空闲数组。 */
         private void runInternal() {
             for (; ; ) {
                 // addLast
@@ -2728,6 +2852,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 默认建连线程。持池锁判断空闲量、等待人数和容量，释放锁后执行耗时的物理建连，再交回池中。 */
     public class CreateConnectionThread extends Thread {
         private final CountDownLatch initedLatch = new CountDownLatch(1);
 
@@ -2736,10 +2861,12 @@ public class DruidDataSource extends DruidAbstractDataSource
             this.setDaemon(true);
         }
 
+        /** 向调用方提供当前对象持有的 CountDownLatch，底层引用保存在 initedLatch。 */
         public CountDownLatch getInitedLatch() {
             return initedLatch;
         }
 
+        /** 检查等待者数量、minIdle 与总容量，符合条件时在锁外建立物理连接。失败分支更新重试状态，成功后尝试发布到空闲池。 */
         public void run() {
             initedLatch.countDown();
 
@@ -2778,6 +2905,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                     }
 
                     // 防止创建超过maxActive数量的连接
+                    // 总容量已满时即使有人排队，也要等已有连接或容量状态变化。
                     if (activeCount + poolingCount >= maxActive) {
                         empty.await();
                         continue;
@@ -2797,6 +2925,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                 PhysicalConnectionInfo connection = null;
 
                 try {
+                    // 前一个 finally 已释放池锁，慢驱动握手不会占着这把锁。
                     connection = createPhysicalConnection();
                 } catch (SQLException e) {
                     LOG.error("create connection SQLException, url: " + sanitizedUrl(jdbcUrl) + ", errorCode " + e.getErrorCode()
@@ -2850,6 +2979,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 默认维护线程。按配置的间隔唤起 DestroyTask，让空闲连接回收和可选的遗弃检测按周期进行。 */
     public class DestroyConnectionThread extends Thread {
         private final CountDownLatch initedLatch = new CountDownLatch(1);
 
@@ -2858,10 +2988,12 @@ public class DruidDataSource extends DruidAbstractDataSource
             this.setDaemon(true);
         }
 
+        /** 向调用方提供当前对象持有的 CountDownLatch，底层引用保存在 initedLatch。 */
         public CountDownLatch getInitedLatch() {
             return initedLatch;
         }
 
+        /** 先通知 init 本线程已启动，再按配置间隔等待并执行维护任务。池关闭或线程中断时退出循环。 */
         public void run() {
             initedLatch.countDown();
 
@@ -2891,10 +3023,12 @@ public class DruidDataSource extends DruidAbstractDataSource
 
     }
 
+    /** 执行一次连接池维护，先按时间条件收缩和保活，再按配置检查借出过久的逻辑连接。 */
     public class DestroyTask implements Runnable {
         public DestroyTask() {
         }
 
+        /** 先按时间阈值处理空闲连接，启用 removeAbandoned 时再检查超时借用，两种回收针对不同集合。 */
         @Override
         public void run() {
             shrink(true, keepAlive);
@@ -2912,6 +3046,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             this.setDaemon(true);
         }
 
+        /** 按统计日志间隔等待，然后调用数据源的日志与重置逻辑，形成连续采样周期。 */
         public void run() {
             try {
                 for (; ; ) {
@@ -2929,6 +3064,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 扫描已登记的活跃借用，排除仍在执行的连接，根据持有时长挑出候选，再在后续步骤尝试回收。只有启用该跟踪时才具备相应的借用信息。 */
     public int removeAbandoned() {
         int removeCount = 0;
 
@@ -3030,6 +3166,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return ref;
     }
 
+    /** 本方法向 getStatValueAndReset、getStatData 等本类调用点返回 List&lt;String&gt;。 */
     @Override
     public List<String> getFilterClassNames() {
         List<String> names = new ArrayList<String>();
@@ -3064,15 +3201,18 @@ public class DruidDataSource extends DruidAbstractDataSource
         return properties.toString();
     }
 
+    /** 复用同名重载，实际传入 false, false。 */
     @Override
     public void shrink() {
         shrink(false, false);
     }
 
+    /** 复用同名重载，实际传入 checkTime, keepAlive。 */
     public void shrink(boolean checkTime) {
         shrink(checkTime, keepAlive);
     }
 
+    /** 维护任务在锁内扫描空闲 holder，将应淘汰与待保活的连接移出空闲数组。释放池锁后再关闭或校验，保活成功的连接仍需通过入池检查。 */
     public void shrink(boolean checkTime, boolean keepAlive) {
         if (poolingCount == 0) {
             return;
@@ -3096,6 +3236,7 @@ public class DruidDataSource extends DruidAbstractDataSource
                 return;
             }
 
+            // 超出 minIdle 的空闲连接和需要维持的底数适用不同的闲置回收条件。
             final int checkCount = poolingCount - minIdle;
             final long currentTimeMillis = System.currentTimeMillis();
             // remaining is the position of the next connection should be retained in the pool.
@@ -3155,6 +3296,7 @@ public class DruidDataSource extends DruidAbstractDataSource
             }
 
             // shrink connections by HotSpot intrinsic function _arraycopy for performance optimization.
+            // 先从可借集合移除淘汰、保活候选，锁外校验期间它们不能被借走。
             int removeCount = evictCount + keepAliveCount;
             if (removeCount > poolingCount) {
                 removeCount = poolingCount;
@@ -3279,6 +3421,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 在锁保护下读取 getWaitThreadCount 所需的状态，退出时释放锁。 */
     public int getWaitThreadCount() {
         lock.lock();
         try {
@@ -3288,10 +3431,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 notEmptyWaitCount 计数，结果来自当前对象的 notEmptyWaitCount 字段。 */
     public long getNotEmptyWaitCount() {
         return notEmptyWaitCount;
     }
 
+    /** 在锁保护下读取 getNotEmptyWaitThreadCount 所需的状态，退出时释放锁。 */
     public int getNotEmptyWaitThreadCount() {
         lock.lock();
         try {
@@ -3301,6 +3446,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 在锁保护下读取 getNotEmptyWaitThreadPeak 所需的状态，退出时释放锁。 */
     public int getNotEmptyWaitThreadPeak() {
         lock.lock();
         try {
@@ -3310,26 +3456,32 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 notEmptySignalCount 计数，结果来自当前对象的 notEmptySignalCount 字段。 */
     public long getNotEmptySignalCount() {
         return notEmptySignalCount;
     }
 
+    /** 从内部计时值换算 getNotEmptyWaitMillis 所用单位，计算为 notEmptyWaitNanos / (1000 * 1000)。 */
     public long getNotEmptyWaitMillis() {
         return notEmptyWaitNanos / (1000 * 1000);
     }
 
+    /** 读取 notEmptyWaitNanos 纳秒值，结果来自当前对象的 notEmptyWaitNanos 字段。 */
     public long getNotEmptyWaitNanos() {
         return notEmptyWaitNanos;
     }
 
+    /** 由 lock.getQueueLength 完成返回值计算。 */
     public int getLockQueueLength() {
         return lock.getQueueLength();
     }
 
+    /** 读取活动连接数峰值，结果来自当前对象的 activePeak 字段。 */
     public int getActivePeak() {
         return activePeak;
     }
 
+    /** 返回 Date 实例，供调用方继续使用。 */
     public Date getActivePeakTime() {
         if (activePeakTime <= 0) {
             return null;
@@ -3338,6 +3490,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return new Date(activePeakTime);
     }
 
+    /** 通过 lock 保护 dump 中共享状态的访问，锁的释放与临界区成对出现。 */
     public String dump() {
         lock.lock();
         try {
@@ -3347,6 +3500,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 读取 errorCount 计数，结果来自当前对象的 errorCount 字段。 */
     public long getErrorCount() {
         return this.errorCount;
     }
@@ -3437,6 +3591,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return buf.toString();
     }
 
+    /** 在锁保护下读取 getPoolingConnectionInfo 所需的状态，退出时释放锁。 */
     public List<Map<String, Object>> getPoolingConnectionInfo() {
         List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
         lock.lock();
@@ -3502,11 +3657,13 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 由 VERSION.getVersionNumber 完成返回值计算。 */
     @Override
     public String getVersion() {
         return VERSION.getVersionNumber();
     }
 
+    /** 向调用方提供当前对象持有的 JdbcDataSourceStat，底层引用保存在 dataSourceStat。 */
     @Override
     public JdbcDataSourceStat getDataSourceStat() {
         return dataSourceStat;
@@ -3516,6 +3673,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return cloneDruidDataSource();
     }
 
+    /** 本方法向 clone 等本类调用点返回 DruidDataSource。 */
     public DruidDataSource cloneDruidDataSource() {
         DruidDataSource x = new DruidDataSource();
 
@@ -3600,6 +3758,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 生成可供读取的字段映射，包含 Identity、Name、DbType、DriverClassName 等。 */
     public Map<String, Object> getStatData() {
         final int activeCount;
         final int activePeak;
@@ -3719,14 +3878,17 @@ public class DruidDataSource extends DruidAbstractDataSource
         return dataMap;
     }
 
+    /** 由 this.getDataSourceStat 完成返回值计算。 */
     public JdbcSqlStat getSqlStat(int sqlId) {
         return this.getDataSourceStat().getSqlStat(sqlId);
     }
 
+    /** 由 this.getDataSourceStat 完成返回值计算。 */
     public JdbcSqlStat getSqlStat(long sqlId) {
         return this.getDataSourceStat().getSqlStat(sqlId);
     }
 
+    /** 由 this.getDataSourceStat 完成返回值计算。 */
     public Map<String, JdbcSqlStat> getSqlStatMap() {
         return this.getDataSourceStat().getSqlStatMap();
     }
@@ -3741,6 +3903,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return null;
     }
 
+    /** 根据运行时类型分别处理 WallFilter，对应分支可在此方法中定位。 */
     public WallProviderStatValue getWallStatValue(boolean reset) {
         for (Filter filter : this.filters) {
             if (filter instanceof WallFilter) {
@@ -3752,10 +3915,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         return null;
     }
 
+    /** 向调用方提供当前对象持有的 Lock，底层引用保存在 lock。 */
     public Lock getLock() {
         return lock;
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) {
         for (Filter filter : this.filters) {
@@ -3772,6 +3937,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return super.isWrapperFor(iface);
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     public <T> T unwrap(Class<T> iface) {
         for (Filter filter : this.filters) {
@@ -3788,10 +3954,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         return super.unwrap(iface);
     }
 
+    /** 读取 DruidDataSource 上保存的 logDifferentThread 标志。 */
     public boolean isLogDifferentThread() {
         return logDifferentThread;
     }
 
+    /** 将 logDifferentThread 标志写入当前 DruidDataSource 实例。 */
     public void setLogDifferentThread(boolean logDifferentThread) {
         this.logDifferentThread = logDifferentThread;
     }
@@ -3803,11 +3971,13 @@ public class DruidDataSource extends DruidAbstractDataSource
         return getConnection();
     }
 
+    /** 复用同名重载，实际传入 this.maxActive。 */
     @Override
     public int fill() throws SQLException {
         return this.fill(this.maxActive);
     }
 
+    /** 通过 lock 保护 fill 中共享状态的访问，锁的释放与临界区成对出现。 */
     @Override
     public int fill(int toCount) throws SQLException {
         if (closed) {
@@ -3884,6 +4054,7 @@ public class DruidDataSource extends DruidAbstractDataSource
         return fillCount;
     }
 
+    /** 本方法向 initFromWrapDriverUrl、fill 等本类调用点返回 String。 */
     static String sanitizedUrl(String url) {
         if (url == null) {
             return null;
@@ -3900,11 +4071,13 @@ public class DruidDataSource extends DruidAbstractDataSource
         return url;
     }
 
+    /** 本方法向 fill 等本类调用点返回 boolean。 */
     private boolean isFillable(int toCount) {
         int currentCount = this.poolingCount + this.activeCount;
         return currentCount < toCount && currentCount < this.maxActive;
     }
 
+    /** 在锁保护下读取 isFull 所需的状态，退出时释放锁。 */
     public boolean isFull() {
         lock.lock();
         try {
@@ -3914,10 +4087,12 @@ public class DruidDataSource extends DruidAbstractDataSource
         }
     }
 
+    /** 把建连需求交给对应的执行方式。无参版本表示一份需求，有调度器时可提交创建任务，默认线程模式则使用 empty 条件。 */
     private void emptySignal() {
         emptySignal(1);
     }
 
+    /** 把建连需求交给对应的执行方式。无参版本表示一份需求，有调度器时可提交创建任务，默认线程模式则使用 empty 条件。 */
     private void emptySignal(int fillCount) {
         if (createScheduler == null) {
             if (activeCount + poolingCount >= maxActive) {
@@ -3966,22 +4141,27 @@ public class DruidDataSource extends DruidAbstractDataSource
     public void postDeregister() {
     }
 
+    /** 读取 DruidDataSource 上保存的 closed 标志。 */
     public boolean isClosed() {
         return this.closed;
     }
 
+    /** 读取 DruidDataSource 上保存的 checkExecuteTime 标志。 */
     public boolean isCheckExecuteTime() {
         return checkExecuteTime;
     }
 
+    /** 将 checkExecuteTime 标志写入当前 DruidDataSource 实例。 */
     public void setCheckExecuteTime(boolean checkExecuteTime) {
         this.checkExecuteTime = checkExecuteTime;
     }
 
+    /** 读取 DruidDataSource 上保存的 loadSpifilterSkip 标志。 */
     public boolean isLoadSpifilterSkip() {
         return loadSpifilterSkip;
     }
 
+    /** 将 loadSpifilterSkip 标志写入当前 DruidDataSource 实例。 */
     public void setLoadSpifilterSkip(boolean loadSpifilterSkip) {
         this.loadSpifilterSkip = loadSpifilterSkip;
     }

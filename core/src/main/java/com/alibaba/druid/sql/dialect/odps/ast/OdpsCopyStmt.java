@@ -18,23 +18,28 @@ package com.alibaba.druid.sql.dialect.odps.ast;
 import com.alibaba.druid.sql.dialect.odps.visitor.OdpsASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** odps 方言的 COPY STMT 语法节点，保存实参列表。 */
 public class OdpsCopyStmt extends OdpsStatementImpl {
     private String arguments;
 
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         accept0((OdpsASTVisitor) visitor);
     }
 
+    /** 将当前 OdpsCopyStmt 交给 OdpsASTVisitor，最后回调 endVisit。 */
     public void accept0(OdpsASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 读取实参列表，结果来自当前对象的 arguments 字段。 */
     public String getArguments() {
         return arguments;
     }
 
+    /** 更新实参列表，后续读取使用当前字段 arguments。 */
     public void setArguments(String arguments) {
         this.arguments = arguments;
     }

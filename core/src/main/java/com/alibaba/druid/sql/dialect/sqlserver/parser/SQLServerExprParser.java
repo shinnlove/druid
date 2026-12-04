@@ -30,6 +30,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.Arrays;
 import java.util.List;
 
+/** 从词法输入构建 sqlserver 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class SQLServerExprParser extends SQLExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -55,6 +56,7 @@ public class SQLServerExprParser extends SQLExprParser {
         }
     }
 
+    /** 初始化 SQLServerExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public SQLServerExprParser(Lexer lexer) {
         super(lexer);
         this.dbType = DbType.sqlserver;
@@ -74,6 +76,7 @@ public class SQLServerExprParser extends SQLExprParser {
         this.dbType = DbType.sqlserver;
     }
 
+    /** 以 LBRACKET、RBRACKET 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     public SQLExpr primary() {
         if (lexer.token() == Token.LBRACKET) {
             lexer.nextToken();
@@ -85,10 +88,12 @@ public class SQLServerExprParser extends SQLExprParser {
         return super.primary();
     }
 
+    /** 构造 SQLServerSelectParser 时会创建 SQLServerSelectParser。 */
     public SQLServerSelectParser createSelectParser() {
         return new SQLServerSelectParser(this);
     }
 
+    /** 以 DOTDOT、VALUE、NEXT、FOR 等标记区分语法分支，内部用 identifierEquals、primaryRest 继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         final Token token = lexer.token();
         if (token == Token.DOTDOT) {
@@ -121,6 +126,7 @@ public class SQLServerExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 以 LBRACKET、RBRACKET 等标记区分语法分支。 */
     protected SQLExpr dotRest(SQLExpr expr) {
         boolean backet = false;
 
@@ -138,6 +144,7 @@ public class SQLServerExprParser extends SQLExprParser {
         return expr;
     }
 
+    /** 以 DOTDOT、LBRACKET、RBRACKET 等标记区分语法分支。 */
     public SQLName nameRest(SQLName expr) {
         if (lexer.token() == Token.DOTDOT) {
             lexer.nextToken();
@@ -161,6 +168,7 @@ public class SQLServerExprParser extends SQLExprParser {
         return super.nameRest(expr);
     }
 
+    /** 解析 R OUTPUT 时识别 COMMA、INTO、LPAREN 等词法标记，本分支构造 SQLServerOutput、SQLExprTableSource。 */
     protected SQLServerOutput parserOutput() {
         if (lexer.identifierEquals("OUTPUT")) {
             lexer.nextToken();
@@ -192,6 +200,7 @@ public class SQLServerExprParser extends SQLExprParser {
         return null;
     }
 
+    /** 解析 SELECT ITEM 时识别 IDENTIFIER、COMMA 词法标记，本分支构造 SQLIdentifierExpr、SQLSelectItem。 */
     public SQLSelectItem parseSelectItem() {
         SQLExpr expr;
         if (lexer.token() == Token.IDENTIFIER) {
@@ -210,12 +219,14 @@ public class SQLServerExprParser extends SQLExprParser {
         return new SQLSelectItem(expr, alias);
     }
 
+    /** 构造 SQLColumnDefinition 时会创建 SQLColumnDefinition。 */
     public SQLColumnDefinition createColumnDefinition() {
         SQLColumnDefinition column = new SQLColumnDefinition();
         column.setDbType(dbType);
         return column;
     }
 
+    /** 解析 COLUMN REST 时识别 IDENTITY、LPAREN、COMMA 等词法标记，本分支构造 SQLNullExpr。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.token() == Token.IDENTITY) {
             lexer.nextToken();

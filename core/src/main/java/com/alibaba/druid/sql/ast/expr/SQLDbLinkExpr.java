@@ -23,6 +23,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 DB LINK 表达式节点，保存表达式、dbLink、dbLinkHashCode64 等。 */
 public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLReplaceable {
     private SQLExpr expr;
     private String dbLink;
@@ -33,26 +34,32 @@ public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLR
     public SQLDbLinkExpr() {
     }
 
+    /** 返回 dbLink 字段，同一属性也由 getDbLink 访问。 */
     public String getSimpleName() {
         return dbLink;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 把传入的 SQLExpr 直接保存为表达式。 */
     public void setExpr(SQLExpr expr) {
         this.expr = expr;
     }
 
+    /** 读取保存在 this.dbLink 的 String 值。 */
     public String getDbLink() {
         return this.dbLink;
     }
 
+    /** 将 dbLink 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setDbLink(String dbLink) {
         this.dbLink = dbLink;
     }
 
+    /** 将当前 SQLDbLinkExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -62,6 +69,7 @@ public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLR
         visitor.endVisit(this);
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {
@@ -71,6 +79,7 @@ public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLR
         return false;
     }
 
+    /** 以子节点列表形式暴露表达式，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(this.expr);
@@ -82,6 +91,7 @@ public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLR
         return (int) (value ^ (value >>> 32));
     }
 
+    /** 比较节点时使用 hashCode64。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -97,6 +107,7 @@ public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLR
         return this.hashCode64() == other.hashCode64();
     }
 
+    /** 构造 SQLDbLinkExpr 的副本，表达式使用各自的 clone 复制。 */
     public SQLDbLinkExpr clone() {
         SQLDbLinkExpr x = new SQLDbLinkExpr();
         if (expr != null) {
@@ -106,6 +117,7 @@ public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLR
         return x;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public long nameHashCode64() {
         if (dbLinkHashCode64 == 0
                 && dbLink != null) {
@@ -114,6 +126,7 @@ public class SQLDbLinkExpr extends SQLExprImpl implements SQLName, SQLExpr, SQLR
         return dbLinkHashCode64;
     }
 
+    /** 根据输入计算 64 位哈希，先统一字母大小写以便按名称匹配。 */
     @Override
     public long hashCode64() {
         if (hashCode64 == 0) {

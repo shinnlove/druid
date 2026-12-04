@@ -17,9 +17,11 @@ package com.alibaba.druid.pool;
 
 import java.sql.SQLException;
 
+/** 用 DataSourceClosedException 区分此类失败，调用方可按该类型处理异常。继承 SQLException。 */
 public class DataSourceClosedException extends SQLException {
     private static final long serialVersionUID = 1L;
 
+    /** 通过父类构造入口传递 reason。 */
     public DataSourceClosedException(String reason) {
         super(reason);
     }

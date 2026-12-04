@@ -18,16 +18,19 @@ package com.alibaba.druid.sql.dialect.oracle.ast.stmt;
 import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 
+/** oracle 方言的 LABEL 语句节点，保存 label。 */
 public class OracleLabelStatement extends OracleStatementImpl {
     private SQLName label;
 
     public OracleLabelStatement() {
     }
 
+    /** 初始化 OracleLabelStatement，保存 label。 */
     public OracleLabelStatement(SQLName label) {
         this.label = label;
     }
 
+    /** 将当前 OracleLabelStatement 交给 OracleASTVisitor。访问器要求继续时，依次访问 label，最后回调 endVisit。 */
     @Override
     public void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -36,10 +39,12 @@ public class OracleLabelStatement extends OracleStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得 label 对应的 SQLName 子结构。 */
     public SQLName getLabel() {
         return label;
     }
 
+    /** 把传入的 SQLName 直接保存为 label。 */
     public void setLabel(SQLName label) {
         this.label = label;
     }

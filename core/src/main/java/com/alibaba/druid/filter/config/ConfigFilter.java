@@ -104,6 +104,7 @@ public class ConfigFilter extends FilterAdapter {
     public ConfigFilter() {
     }
 
+    /** 按 DruidDataSource 等对象类型分派，相关处理可继续读 loadPropertyFromConfigFile、isDecrypt。 */
     public void init(DataSourceProxy dataSourceProxy) {
         if (!(dataSourceProxy instanceof DruidDataSource)) {
             throw new IllegalArgumentException("ConfigLoader only support DruidDataSource");
@@ -135,6 +136,7 @@ public class ConfigFilter extends FilterAdapter {
         }
     }
 
+    /** 从提供的配置读取 CONFIG_DECRYPT、SYS_PROP_CONFIG_DECRYPT，据此选择当前实例的设置。 */
     public boolean isDecrypt(Properties connectionProperties, Properties configFileProperties) {
         String decrypterId = connectionProperties.getProperty(CONFIG_DECRYPT);
         if (decrypterId == null || decrypterId.length() == 0) {
@@ -150,6 +152,7 @@ public class ConfigFilter extends FilterAdapter {
         return Boolean.valueOf(decrypterId);
     }
 
+    /** 从提供的配置读取 CONFIG_FILE、SYS_PROP_CONFIG_FILE，据此选择当前实例的设置。 */
     Properties loadPropertyFromConfigFile(Properties connectionProperties) {
         String configFile = connectionProperties.getProperty(CONFIG_FILE);
 
@@ -204,6 +207,7 @@ public class ConfigFilter extends FilterAdapter {
         }
     }
 
+    /** 从提供的配置读取 CONFIG_KEY、SYS_PROP_CONFIG_KEY，据此选择当前实例的设置。 */
     public PublicKey getPublicKey(Properties connectionProperties, Properties configFileProperties) {
         String key = null;
         if (configFileProperties != null) {
@@ -221,6 +225,7 @@ public class ConfigFilter extends FilterAdapter {
         return ConfigTools.getPublicKey(key);
     }
 
+    /** 本方法向 loadPropertyFromConfigFile 等本类调用点返回 Properties。 */
     public Properties loadConfig(String filePath) {
         Properties properties = new Properties();
 
@@ -265,6 +270,7 @@ public class ConfigFilter extends FilterAdapter {
         }
     }
 
+    /** 本方法向 loadConfig 等本类调用点返回 InputStream。 */
     private InputStream getFileAsStream(String filePath) throws FileNotFoundException {
         InputStream inStream = null;
         File file = new File(filePath);

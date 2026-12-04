@@ -62,6 +62,7 @@ public class DruidStatBeanDefinitionParser implements BeanDefinitionParser {
         return null;
     }
 
+    /** 本类 parse 会调用此方法，处理其中的 registerComponent 步骤。 */
     private static void registerComponent(ParserContext parserContext, BeanDefinitionBuilder builder,
                                           String beanName) {
         builder.setRole(BeanDefinition.ROLE_INFRASTRUCTURE);

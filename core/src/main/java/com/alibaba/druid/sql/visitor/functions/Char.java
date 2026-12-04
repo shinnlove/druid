@@ -23,9 +23,11 @@ import java.math.BigDecimal;
 
 import static com.alibaba.druid.sql.visitor.SQLEvalVisitor.EVAL_VALUE;
 
+/** 在表达式求值访问器中实现 CHAR 函数语义。从 eval 可查看实参处理。 */
 public class Char implements Function {
     public static final Char instance = new Char();
 
+    /** 为 SQL 函数 CHAR 处理实参并计算结果，分支可见 EVAL_ERROR、EVAL_VALUE 求值标识。 */
     public Object eval(SQLEvalVisitor visitor, SQLMethodInvokeExpr x) {
         if (x.getArguments().isEmpty()) {
             return SQLEvalVisitor.EVAL_ERROR;

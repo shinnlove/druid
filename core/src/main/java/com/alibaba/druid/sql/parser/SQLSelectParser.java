@@ -30,28 +30,34 @@ import java.util.List;
 
 import static com.alibaba.druid.sql.parser.DialectFeature.ParserFeature.*;
 
+/** 将 SELECT 的查询主体、表来源与组合查询组装为语法树，方言实现覆盖各自特有的子句。 */
 public class SQLSelectParser extends SQLParser {
     protected SQLExprParser exprParser;
     protected SQLSelectListCache selectListCache;
 
+    /** 通过父类构造入口传递 sql。 */
     public SQLSelectParser(String sql) {
         super(sql);
     }
 
+    /** 通过父类构造入口传递 lexer。 */
     public SQLSelectParser(Lexer lexer) {
         super(lexer);
     }
 
+    /** 以 exprParser, null 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLSelectParser(SQLExprParser exprParser) {
         this(exprParser, null);
     }
 
+    /** 初始化 SQLSelectParser，保存 exprParser、selectListCache。 */
     public SQLSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser.getLexer(), exprParser.getDbType());
         this.exprParser = exprParser;
         this.selectListCache = selectListCache;
     }
 
+    /** 以 LPAREN、WITH、LIMIT、HINT 等标记区分语法分支，内部用 parseWith、parseOrderBy 等继续解析。 */
     public SQLSelect select() {
         SQLSelect select = new SQLSelect();
 
@@ -128,10 +134,12 @@ public class SQLSelectParser extends SQLParser {
     protected void afterParseFetchClause(SQLSelectQueryBlock queryBlock) {}
     protected void afterParseLimitClause(SQLSelectQueryBlock queryBlock) {}
 
+    /** 构造 SQLUnionQuery 时会创建 SQLUnionQuery。 */
     protected SQLUnionQuery createSQLUnionQuery() {
         return new SQLUnionQuery(dbType);
     }
 
+    /** 以 ORDER、LIMIT 等标记区分语法分支，内部用 parseOrderBy、parseLimit 继续解析。 */
     public SQLUnionQuery unionRest(SQLUnionQuery union) {
         if (lexer.token == Token.ORDER) {
             SQLOrderBy orderBy = this.exprParser.parseOrderBy();
@@ -146,10 +154,12 @@ public class SQLSelectParser extends SQLParser {
         return union;
     }
 
+    /** 在已有查询后继续处理集合运算等尾部语法，保留左右查询与组合方式。 */
     public SQLSelectQuery queryRest(SQLSelectQuery selectQuery) {
         return queryRest(selectQuery, true);
     }
 
+    /** 在已有查询后继续处理集合运算等尾部语法，保留左右查询与组合方式。 */
     public SQLSelectQuery queryRest(SQLSelectQuery selectQuery, boolean acceptUnion) {
         if (!acceptUnion) {
             return selectQuery;
@@ -399,6 +409,7 @@ public class SQLSelectParser extends SQLParser {
         return selectQuery;
     }
 
+    /** 根据运行时类型分别处理 SQLUnionQuery，对应分支可在此方法中定位。 */
     private void setToLeft(SQLSelectQuery selectQuery,
                            SQLUnionQuery parentUnion,
                            SQLUnionQuery union,
@@ -426,14 +437,17 @@ public class SQLSelectParser extends SQLParser {
 
     }
 
+    /** 复用同名重载，实际传入 null, true。 */
     public SQLSelectQuery query() {
         return query(null, true);
     }
 
+    /** 复用同名重载，实际传入 parent, true。 */
     public SQLSelectQuery query(SQLObject parent) {
         return query(parent, true);
     }
 
+    /** 构造 SQLSelectQueryBlock 时会创建 SQLSelectQueryBlock。 */
     protected SQLSelectQueryBlock createSelectQueryBlock() {
         return new SQLSelectQueryBlock(dbType);
     }
@@ -447,6 +461,7 @@ public class SQLSelectParser extends SQLParser {
     protected void queryBefore(SQLSelectQueryBlock x) {
     }
 
+    /** 以 LPAREN、RPAREN、VALUES、TABLE 等标记区分语法分支，内部用 queryRest、parseTableSource 等继续解析。 */
     public SQLSelectQuery query(SQLObject parent, boolean acceptUnion) {
         if (lexer.token == Token.LPAREN) {
             lexer.nextToken();
@@ -533,6 +548,7 @@ public class SQLSelectParser extends SQLParser {
         return queryRest(queryBlock, acceptUnion);
     }
 
+    /** 解析 BEFORE SELECT LIST 时识别 DISTINCT、UNIQUE、ALL 词法标记。 */
     protected void parseBeforeSelectList(SQLSelectQueryBlock queryBlock) {
         if (lexer.token == Token.DISTINCT) {
             queryBlock.setDistionOption(SQLSetQuantifier.DISTINCT);
@@ -546,6 +562,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 以 LPAREN、RPAREN、COMMA 等标记区分语法分支，内部用 queryRest 继续解析。 */
     protected SQLSelectQuery valuesQuery(boolean acceptUnion) {
         lexer.nextToken();
         SQLValuesQuery valuesQuery = new SQLValuesQuery();
@@ -572,6 +589,7 @@ public class SQLSelectParser extends SQLParser {
         return queryRest(valuesQuery, acceptUnion);
     }
 
+    /** 以 WITH、RECURSIVE、LPAREN、RPAREN 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected void withSubquery(SQLSelect select) {
         if (lexer.token == Token.WITH) {
             lexer.nextToken();
@@ -616,6 +634,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 解析 WITH 时识别 WITH、RECURSIVE、LPAREN 等词法标记，本分支构造 SQLWithSubqueryClause。 */
     public SQLWithSubqueryClause parseWith() {
         SQLWithSubqueryClause withQueryClause = new SQLWithSubqueryClause();
         if (lexer.hasComment() && lexer.isKeepComments()) {
@@ -681,6 +700,7 @@ public class SQLSelectParser extends SQLParser {
         return withQueryClause;
     }
 
+    /** 解析 WHERE 时识别 WHERE、IDENTIFIER、LITERAL_CHARS 等词法标记，本分支构造 SQLTimestampExpr、SQLDateExpr 等。 */
     public void parseWhere(SQLSelectQueryBlock queryBlock) {
         if (lexer.token != Token.WHERE) {
             return;
@@ -803,6 +823,7 @@ public class SQLSelectParser extends SQLParser {
 
     protected void parseAfterOrderBy(SQLSelectQueryBlock queryBlock) {}
 
+    /** 解析 SORT BY 时识别 ORDER、BY、COMMA 词法标记。 */
     protected void parseSortBy(SQLSelectQueryBlock queryBlock) {
         if (lexer.token() == Token.ORDER) {
             SQLOrderBy orderBy = parseOrderBy();
@@ -859,6 +880,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 处理 QUALIFY 对应的词法标记。 */
     protected void qualify(SQLSelectQueryBlock queryBlock) {
         if (!lexer.nextIf(Token.QUALIFY)) {
             return;
@@ -867,6 +889,7 @@ public class SQLSelectParser extends SQLParser {
         queryBlock.setQualify(qualify);
     }
 
+    /** 解析 WINDOW 时识别 WINDOW、AS、COMMA 词法标记，本分支构造 SQLOver、SQLWindow。 */
     protected void parseWindow(SQLSelectQueryBlock queryBlock) {
         if (!(lexer.identifierEquals(FnvHash.Constants.WINDOW) || lexer.token == Token.WINDOW)) {
             return;
@@ -890,6 +913,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 解析 GROUP BY 时识别 GROUP、BY、HINT 等词法标记，本分支构造 SQLSelectGroupByClause、SQLMethodInvokeExpr。 */
     public void parseGroupBy(SQLSelectQueryBlock queryBlock) {
         if (lexer.token == Token.GROUP) {
             lexer.nextTokenBy();
@@ -1047,6 +1071,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 以 CUBE、ROLLUP 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected void parseOrderByWith(SQLSelectGroupByClause groupBy, SQLSelectQueryBlock queryBlock) {
         Lexer.SavePoint mark = lexer.mark();
         lexer.nextToken();
@@ -1062,6 +1087,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 解析 GROUP BY ITEM 时识别 LPAREN、RPAREN、ALL 等词法标记，本分支构造 SQLListExpr、SQLIdentifierExpr 等。 */
     protected SQLExpr parseGroupByItem() {
         if (lexer.token == Token.LPAREN) {
             Lexer.SavePoint mark = lexer.mark();
@@ -1140,6 +1166,7 @@ public class SQLSelectParser extends SQLParser {
         return item;
     }
 
+    /** 解析 SELECT LIST 时识别 COMMA、VARIANT、FROM 等词法标记。 */
     protected void parseSelectList(SQLSelectQueryBlock queryBlock) {
         final List<SQLSelectItem> selectList = queryBlock.getSelectList();
         boolean hasComma = true;
@@ -1197,10 +1224,12 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 本方法向 parseSelectList 等本类调用点返回 boolean。 */
     protected boolean parseSelectListFromError() {
         return true;
     }
 
+    /** 解析 FROM 时识别 FROM 词法标记。 */
     public void parseFrom(SQLSelectQueryBlock queryBlock) {
         if (!lexer.nextIf(Token.FROM)) {
             return;
@@ -1213,9 +1242,11 @@ public class SQLSelectParser extends SQLParser {
 
     }
 
+    /** 复用同名重载，实际传入 false。 */
     public SQLTableSource parseTableSource() {
         return parseTableSource(false);
     }
+    /** 解析 SQL 时识别 LPAREN、SELECT、WITH 等词法标记，本分支构造 SQLUnionQueryTableSource、SQLSubqueryTableSource 等。 */
     public SQLTableSource parseTableSource(boolean forFrom) {
         if (lexer.token == Token.LPAREN) {
             lexer.nextToken();
@@ -1364,10 +1395,12 @@ public class SQLSelectParser extends SQLParser {
         return tableSrc;
     }
 
+    /** 返回 SQLExprTableSource 实例，供调用方继续使用。 */
     protected SQLExprTableSource getTableSource() {
         return new SQLExprTableSource();
     }
 
+    /** 解析 TABLE SOURCE QUERY TABLE 时识别 LITERAL_ALIAS、LITERAL_CHARS、HINT 词法标记。 */
     protected void parseTableSourceQueryTableExpr(SQLExprTableSource tableReference) {
         if (lexer.token == Token.LITERAL_ALIAS || lexer.identifierEquals(FnvHash.Constants.IDENTIFIED)
                 || lexer.token == Token.LITERAL_CHARS) {
@@ -1398,6 +1431,7 @@ public class SQLSelectParser extends SQLParser {
         tableReference.setExpr(expr);
     }
 
+    /** 解析 LATERAL 时识别 LPAREN、SELECT、WITH 等词法标记，本分支构造 SQLSubqueryTableSource、SQLExprTableSource。 */
     protected SQLTableSource parseLateralTableSource() {
         if (lexer.token == Token.LPAREN) {
             Lexer.SavePoint mark = lexer.mark();
@@ -1440,6 +1474,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 解析 UNNEST 时识别 LPAREN、RPAREN、WITH 等词法标记，本分支构造 SQLUnnestTableSource。 */
     protected SQLTableSource parseUnnestTableSource() {
         if (lexer.identifierEquals(FnvHash.Constants.UNNEST)) {
             Lexer.SavePoint mark = lexer.mark();
@@ -1479,6 +1514,7 @@ public class SQLSelectParser extends SQLParser {
         return null;
     }
 
+    /** 解析 GENERATED 时识别 LPAREN、RPAREN 词法标记，本分支构造 SQLIdentifierExpr、SQLGeneratedTableSource。 */
     protected SQLTableSource parseGeneratedTableSource() {
         for (String returningFunction : getReturningFunctions()) {
             if (lexer.identifierEquals(returningFunction)) {
@@ -1508,10 +1544,12 @@ public class SQLSelectParser extends SQLParser {
         return null;
     }
 
+    /** 由 Collections.singletonList 完成返回值计算。 */
     protected List<String> getReturningFunctions() {
         return Collections.singletonList("GENERATE_SERIES");
     }
 
+    /** 读取表来源，结果来自当前对象的 tableSource 字段。 */
     protected SQLTableSource primaryTableSourceRest(SQLTableSource tableSource) {
         return tableSource;
     }
@@ -1519,6 +1557,7 @@ public class SQLSelectParser extends SQLParser {
     public void parseTableSourceSample(SQLTableSource tableSource) {
     }
 
+    /** 解析 TABLE SOURCE SAMPLE HIVE 时识别 LPAREN、OUT、OF 等词法标记，本分支构造 SQLTableSampling、SQLSizeExpr。 */
     public void parseTableSourceSampleHive(SQLTableSource tableSource) {
         if (lexer.identifierEquals(FnvHash.Constants.TABLESAMPLE) && tableSource instanceof SQLExprTableSource) {
             Lexer.SavePoint mark = lexer.mark();
@@ -1598,6 +1637,7 @@ public class SQLSelectParser extends SQLParser {
     }
     protected void parseJoinHint(SQLJoinTableSource join){}
 
+    /** 解析 TABLE SOURCE REST 时识别 HINT、OUTER、JOIN 等词法标记，本分支构造 SQLJoinTableSource、SQLSubqueryTableSource 等。 */
     public SQLTableSource parseTableSourceRest(SQLTableSource tableSource) {
         parseTableSourceSample(tableSource);
         if (lexer.hasComment()
@@ -2178,14 +2218,17 @@ public class SQLSelectParser extends SQLParser {
 
     public void parseAfterTableSourceRest(SQLTableSource tableSource) {}
 
+    /** 由 this.exprParser.expr 完成返回值计算。 */
     public SQLExpr expr() {
         return this.exprParser.expr();
     }
 
+    /** 由 this.exprParser.parseOrderBy 完成返回值计算。 */
     public SQLOrderBy parseOrderBy() {
         return this.exprParser.parseOrderBy();
     }
 
+    /** 处理 IDENTIFIER 对应的词法标记。 */
     public void acceptKeyword(String ident) {
         if (lexer.token == Token.IDENTIFIER && ident.equalsIgnoreCase(lexer.stringVal())) {
             lexer.nextToken();
@@ -2195,6 +2238,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 解析 FETCH 时识别 LIMIT、OFFSET、FETCH 等词法标记。 */
     public void parseFetchClause(SQLSelectQueryBlock queryBlock) {
         if (lexer.token == Token.LIMIT) {
             SQLLimit limit = this.exprParser.parseLimit();
@@ -2237,6 +2281,7 @@ public class SQLSelectParser extends SQLParser {
         afterParseFetchClause(queryBlock);
     }
 
+    /** 解析 HIERACHICAL 时识别 CONNECT、BY、PRIOR 等词法标记。 */
     protected void parseHierachical(SQLSelectQueryBlock queryBlock) {
         if (lexer.token == Token.CONNECT || lexer.identifierEquals(FnvHash.Constants.CONNECT)) {
             lexer.nextToken();
@@ -2288,6 +2333,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 解析 LATERAL VIEW 时识别 VIEW、OUTER、AS 等词法标记，本分支构造 SQLLateralViewTableSource。 */
     protected SQLTableSource parseLateralView(SQLTableSource tableSource) {
         accept(Token.VIEW);
         if (tableSource != null && "LATERAL".equalsIgnoreCase(tableSource.getAlias())) {
@@ -2326,6 +2372,7 @@ public class SQLSelectParser extends SQLParser {
         return parseTableSourceRest(lateralViewTabSrc);
     }
 
+    /** 解析 LATERAL VIEW AS 时识别 AS、NULL、COMMA 等词法标记，本分支构造 SQLIdentifierExpr。 */
     public void parseLateralViewAs(SQLLateralViewTableSource lateralViewTabSrc) {
         accept(Token.AS);
 
@@ -2356,6 +2403,7 @@ public class SQLSelectParser extends SQLParser {
         }
     }
 
+    /** 解析 VALUES 时识别 VALUES、ROW、LPAREN 等词法标记，本分支构造 SQLValuesTableSource、SQLListExpr。 */
     public SQLValuesTableSource parseValues() {
         SQLValuesTableSource tableSource = new SQLValuesTableSource();
         lexer.computeRowAndColumn(tableSource);
@@ -2408,6 +2456,7 @@ public class SQLSelectParser extends SQLParser {
         return tableSource;
     }
 
+    /** 解析 PIVOT IN 时识别 COMMA 词法标记，本分支构造 SQLSelectItem、SQLCharExpr。 */
     protected void parsePivotIn(SQLObjectImpl parent, List<SQLSelectItem> items) {
         for (; ; ) {
             SQLSelectItem item = new SQLSelectItem();
@@ -2428,6 +2477,7 @@ public class SQLSelectParser extends SQLParser {
             lexer.nextToken();
         }
     }
+    /** 解析 PIVOT 时识别 LPAREN、COMMA、FOR 等词法标记，本分支构造 SQLPivot、SQLSelectItem 等。 */
     protected void parsePivot(SQLTableSource tableSource) {
         SQLSelectItem item;
         if (lexer.identifierEquals(FnvHash.Constants.PIVOT)) {

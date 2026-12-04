@@ -25,6 +25,7 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.Collections;
 import java.util.List;
 
+/** mysql 方言的 USER NAME 语法节点，保存 userName、host、identifiedBy 等。 */
 public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
     private String userName;
     private String host;
@@ -33,6 +34,7 @@ public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
     private long userNameHashCod64;
     private long hashCode64;
 
+    /** 读取 MySqlUserName 保存的 userName 字符串。 */
     public String getUserName() {
         return userName;
     }
@@ -44,6 +46,7 @@ public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
         this.userNameHashCod64 = 0;
     }
 
+    /** 由 SQLUtils.normalize 完成返回值计算。 */
     public String getNormalizeUserName() {
         return SQLUtils.normalize(userName);
     }
@@ -59,12 +62,14 @@ public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
         this.userNameHashCod64 = 0;
     }
 
+    /** 将当前 MySqlUserName 交给 MySqlASTVisitor，最后回调 endVisit。 */
     @Override
     public void accept0(MySqlASTVisitor visitor) {
         visitor.visit(this);
         visitor.endVisit(this);
     }
 
+    /** 本方法向 toString 等本类调用点返回 String。 */
     public String getSimpleName() {
         StringBuilder buf = new StringBuilder();
 
@@ -94,10 +99,12 @@ public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
         return buf.toString();
     }
 
+    /** 读取 MySqlUserName 保存的 identifiedBy 字符串。 */
     public String getIdentifiedBy() {
         return identifiedBy;
     }
 
+    /** 将 identifiedBy 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setIdentifiedBy(String identifiedBy) {
         this.identifiedBy = identifiedBy;
     }
@@ -106,6 +113,7 @@ public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
         return getSimpleName();
     }
 
+    /** 构造 MySqlUserName 的副本，将当前实现选择保留的内容带入返回节点。 */
     public MySqlUserName clone() {
         MySqlUserName x = new MySqlUserName();
 
@@ -118,11 +126,13 @@ public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
         return x;
     }
 
+    /** 由 Collections.emptyList 完成返回值计算。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.emptyList();
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     public long nameHashCode64() {
         if (userNameHashCod64 == 0
                 && userName != null) {
@@ -131,6 +141,7 @@ public class MySqlUserName extends MySqlExprImpl implements SQLName, Cloneable {
         return userNameHashCod64;
     }
 
+    /** 根据输入计算 64 位哈希，可供后续标识比较使用。 */
     @Override
     public long hashCode64() {
         if (hashCode64 == 0) {

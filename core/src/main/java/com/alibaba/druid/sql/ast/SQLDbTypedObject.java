@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.ast;
 
 import com.alibaba.druid.DbType;
 
+/** 通用 SQL 语法树中的 SQLDbTypedObject 契约，调用方可通过 getDbType 操作相应节点。 */
 public interface SQLDbTypedObject extends SQLObject {
     DbType getDbType();
 }

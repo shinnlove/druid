@@ -22,6 +22,7 @@ import com.alibaba.druid.util.StringUtils;
 
 import java.sql.Connection;
 
+/** 为 OceanBase 连接提供存活校验，供池在创建、借出或归还的相应策略中调用。 */
 public class OceanBaseValidConnectionChecker extends ValidConnectionCheckerAdapter implements ValidConnectionChecker {
     private String commonValidateQuery = "SELECT 'x' FROM DUAL";
     /**
@@ -39,11 +40,13 @@ public class OceanBaseValidConnectionChecker extends ValidConnectionCheckerAdapt
         dbType = null;
     }
 
+    /** 初始化 OceanBaseValidConnectionChecker，保存数据库方言。 */
     public OceanBaseValidConnectionChecker(DbType dbType) {
         this.dbType = dbType;
         configFromProperties(System.getProperties());
     }
 
+    /** 校验 OceanBase 连接的可用性，检查过程会调用 isClosed。 */
     public boolean isValidConnection(final Connection conn,
                                      String validateQuery,
                                      int validationQueryTimeout) throws Exception {

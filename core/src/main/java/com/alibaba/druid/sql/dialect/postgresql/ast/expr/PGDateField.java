@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.dialect.postgresql.ast.expr;
 
+/** 列举 postgresql 方言节点的 PGDateField 取值，包括 CENTURY、DAY、DECADE 等。 */
 public enum PGDateField {
     CENTURY,
     DAY,

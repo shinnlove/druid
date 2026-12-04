@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.dialect.sqlserver.ast.SQLServerOutput;
 import com.alibaba.druid.sql.dialect.sqlserver.visitor.SQLServerASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** sqlserver 方言的 SERVER INSERT 语句节点，保存 defaultValues、top、output。 */
 public class SQLServerInsertStatement extends SQLInsertStatement implements SQLServerObject {
     private boolean defaultValues;
 
@@ -34,6 +35,7 @@ public class SQLServerInsertStatement extends SQLInsertStatement implements SQLS
         dbType = DbType.sqlserver;
     }
 
+    /** 将当前节点内容复制到目标对象，top、output 使用各自的 clone 复制。 */
     public void cloneTo(SQLServerInsertStatement x) {
         super.cloneTo(x);
         x.defaultValues = defaultValues;
@@ -45,6 +47,7 @@ public class SQLServerInsertStatement extends SQLInsertStatement implements SQLS
         }
     }
 
+    /** 将通用访问器分派到 SQLServerASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     public void accept0(SQLASTVisitor v) {
         if (v instanceof SQLServerASTVisitor) {
@@ -54,6 +57,7 @@ public class SQLServerInsertStatement extends SQLInsertStatement implements SQLS
         }
     }
 
+    /** 将当前 SQLServerInsertStatement 交给 SQLServerASTVisitor，子节点的遍历由 acceptChild 负责，最后回调 endVisit。 */
     @Override
     public void accept0(SQLServerASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -68,26 +72,32 @@ public class SQLServerInsertStatement extends SQLInsertStatement implements SQLS
         visitor.endVisit(this);
     }
 
+    /** 读取 SQLServerInsertStatement 上保存的 defaultValues 标志。 */
     public boolean isDefaultValues() {
         return defaultValues;
     }
 
+    /** 将 defaultValues 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setDefaultValues(boolean defaultValues) {
         this.defaultValues = defaultValues;
     }
 
+    /** 取得 output 对应的 SQLServerOutput 子结构。 */
     public SQLServerOutput getOutput() {
         return output;
     }
 
+    /** 把传入的 SQLServerOutput 直接保存为 output。 */
     public void setOutput(SQLServerOutput output) {
         this.output = output;
     }
 
+    /** 取得 top 对应的 SQLTop 子结构。 */
     public SQLTop getTop() {
         return top;
     }
 
+    /** 设置 top，并把传入子节点的父引用指向当前 SQLServerInsertStatement，使其能回溯所属语法结构。 */
     public void setTop(SQLTop top) {
         if (top != null) {
             top.setParent(this);
@@ -96,6 +106,7 @@ public class SQLServerInsertStatement extends SQLInsertStatement implements SQLS
         this.top = top;
     }
 
+    /** 新建 SQLServerInsertStatement，交给 cloneTo 复制节点内容后返回。 */
     public SQLServerInsertStatement clone() {
         SQLServerInsertStatement x = new SQLServerInsertStatement();
         cloneTo(x);

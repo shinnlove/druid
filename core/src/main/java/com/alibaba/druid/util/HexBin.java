@@ -52,10 +52,12 @@ public final class HexBin {
         }
     }
 
+    /** 复用同名重载，实际传入 bytes, true。 */
     public static String encode(byte[] bytes) {
         return encode(bytes, true);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String encode(byte[] bytes, boolean upperCase) {
         if (bytes == null) {
             return null;

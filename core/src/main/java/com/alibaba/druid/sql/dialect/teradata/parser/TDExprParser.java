@@ -11,6 +11,7 @@ import com.alibaba.druid.sql.parser.SQLParserFeature;
 import com.alibaba.druid.sql.parser.Token;
 import com.alibaba.druid.util.FnvHash;
 
+/** 从词法输入构建 teradata 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class TDExprParser extends SQLExprParser {
     public TDExprParser(String sql, SQLParserFeature... features) {
         super(new TDLexer(sql, features));
@@ -24,6 +25,7 @@ public class TDExprParser extends SQLExprParser {
         this.dbType = DbType.teradata;
     }
 
+    /** 解析 DATA TYPE DATE 时识别 FORMAT 词法标记。 */
     @Override
     protected SQLDataType parseDataTypeDate(StringBuilder typeName, int sourceLine, int sourceColumn) {
         TDDateDataType dataType = new TDDateDataType(typeName.toString());
@@ -35,6 +37,7 @@ public class TDExprParser extends SQLExprParser {
         return dataType;
     }
 
+    /** 解析 PRIMARY KEY 时识别 PRIMARY、INDEX、LPAREN 等词法标记，本分支构造 SQLPrimaryKeyImpl。 */
     @Override
     public SQLPrimaryKey parsePrimaryKey() {
         accept(Token.PRIMARY);

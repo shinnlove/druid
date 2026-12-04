@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 CREATE ROLE 语句节点，保存名称节点、IF NOT EXISTS 标志。 */
 public class SQLCreateRoleStatement extends SQLStatementImpl implements SQLCreateStatement {
     private SQLName name;
     protected boolean ifNotExists;
@@ -31,10 +32,12 @@ public class SQLCreateRoleStatement extends SQLStatementImpl implements SQLCreat
     public SQLCreateRoleStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLCreateRoleStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLCreateRoleStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -43,6 +46,7 @@ public class SQLCreateRoleStatement extends SQLStatementImpl implements SQLCreat
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -52,22 +56,27 @@ public class SQLCreateRoleStatement extends SQLStatementImpl implements SQLCreat
         return children;
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 把传入的 SQLName 直接保存为名称节点。 */
     public void setName(SQLName name) {
         this.name = name;
     }
 
+    /** 读取 IF NOT EXISTS 标志，结果来自当前对象的 ifNotExists 字段。 */
     public boolean isIfNotExists() {
         return ifNotExists;
     }
 
+    /** 更新 IF NOT EXISTS 标志，后续读取使用当前字段 ifNotExists。 */
     public void setIfNotExists(boolean ifNotExists) {
         this.ifNotExists = ifNotExists;
     }
 
+    /** 返回 DDLObjectType.ROLE 这一固定标识。 */
     @Override
     public DDLObjectType getDDLObjectType() {
         return DDLObjectType.ROLE;

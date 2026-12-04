@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.builder;
 
+/** 提供 SQLDeleteBuilder 的 SQL 构建能力。与 from、limit、where 等对照，可以看到支持的构建操作。 */
 public interface SQLDeleteBuilder {
     SQLDeleteBuilder from(String table);
 

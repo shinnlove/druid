@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 ALTER DATABASE 语句节点，保存名称节点、upgradeDataDirectoryName、character 等。 */
 public class SQLAlterDatabaseStatement extends SQLStatementImpl implements SQLAlterStatement {
     private SQLName name;
     private boolean upgradeDataDirectoryName;
@@ -41,10 +42,12 @@ public class SQLAlterDatabaseStatement extends SQLStatementImpl implements SQLAl
         this.setDbType(dbType);
     }
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 SQLAlterDatabaseStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName name) {
         if (name != null) {
             name.setParent(this);
@@ -52,10 +55,12 @@ public class SQLAlterDatabaseStatement extends SQLStatementImpl implements SQLAl
         this.name = name;
     }
 
+    /** 取得 character 对应的 SQLAlterCharacter 子结构。 */
     public SQLAlterCharacter getCharacter() {
         return character;
     }
 
+    /** 设置 character，并把传入子节点的父引用指向当前 SQLAlterDatabaseStatement，使其能回溯所属语法结构。 */
     public void setCharacter(SQLAlterCharacter character) {
         if (character != null) {
             character.setParent(this);
@@ -63,14 +68,17 @@ public class SQLAlterDatabaseStatement extends SQLStatementImpl implements SQLAl
         this.character = character;
     }
 
+    /** 读取 SQLAlterDatabaseStatement 上保存的 upgradeDataDirectoryName 标志。 */
     public boolean isUpgradeDataDirectoryName() {
         return upgradeDataDirectoryName;
     }
 
+    /** 将 upgradeDataDirectoryName 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setUpgradeDataDirectoryName(boolean upgradeDataDirectoryName) {
         this.upgradeDataDirectoryName = upgradeDataDirectoryName;
     }
 
+    /** 将当前 SQLAlterDatabaseStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问名称节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -79,18 +87,22 @@ public class SQLAlterDatabaseStatement extends SQLStatementImpl implements SQLAl
         visitor.endVisit(this);
     }
 
+    /** 取得子项对应的 SQLAlterDatabaseItem 子结构。 */
     public SQLAlterDatabaseItem getItem() {
         return item;
     }
 
+    /** 把传入的 SQLAlterDatabaseItem 直接保存为子项。 */
     public void setItem(SQLAlterDatabaseItem item) {
         this.item = item;
     }
 
+    /** 返回对象持有的 properties 集合，调用方取得的是同一个容器引用。 */
     public List<SQLAssignItem> getProperties() {
         return properties;
     }
 
+    /** 以子节点列表形式暴露名称节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         return Collections.<SQLObject>singletonList(name);

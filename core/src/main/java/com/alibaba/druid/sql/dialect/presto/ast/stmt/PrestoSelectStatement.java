@@ -22,20 +22,25 @@ import com.alibaba.druid.sql.dialect.presto.visitor.PrestoASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 /**
+ * presto 方言的 SELECT 语句节点。
+ *
  * presto 的 select语句
  * <p>
  * author zhangcanlong
  * date 2022/01/11
  */
 public class PrestoSelectStatement extends SQLSelectStatement implements PrestoSQLStatement {
+    /** 构造时将 presto 方言传给父类作为解析或输出上下文。 */
     public PrestoSelectStatement() {
         super(DbType.presto);
     }
 
+    /** 构造时将 presto 方言传给父类作为解析或输出上下文。 */
     public PrestoSelectStatement(SQLSelect select) {
         super(select, DbType.presto);
     }
 
+    /** 将通用访问器分派到 PrestoASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof PrestoASTVisitor) {
@@ -45,6 +50,7 @@ public class PrestoSelectStatement extends SQLSelectStatement implements PrestoS
         }
     }
 
+    /** 沿用父类 accept0 的实现。 */
     public void accept0(PrestoASTVisitor visitor) {
         super.accept0(visitor);
     }

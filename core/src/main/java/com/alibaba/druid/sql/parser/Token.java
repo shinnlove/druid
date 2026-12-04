@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.parser;
 
 /**
+ * 列出 Token 的取值，包括 SELECT、DELETE、INSERT、UPDATE、FROM 等。
+ *
  * SQL Token
  *
  * @author wenshao [szujobs@hotmail.com]
@@ -408,10 +410,12 @@ public enum Token {
 
     public final String name;
 
+    /** 以 null 委托给同类构造入口，复用其初始化逻辑。 */
     Token() {
         this(null);
     }
 
+    /** 初始化 Token，保存名称节点。 */
     Token(String name) {
         this.name = name;
     }

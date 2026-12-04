@@ -24,15 +24,19 @@ import com.alibaba.druid.sql.ast.statement.*;
 import com.alibaba.druid.sql.dialect.oracle.ast.stmt.OracleSelectQueryBlock;
 import com.alibaba.druid.util.FnvHash;
 
+/** 将 oracle 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class OracleToMySqlOutputVisitor extends OracleOutputVisitor {
+    /** 通过父类构造入口传递 appender, printPostSemi。 */
     public OracleToMySqlOutputVisitor(StringBuilder appender, boolean printPostSemi) {
         super(appender, printPostSemi);
     }
 
+    /** 通过父类构造入口传递 appender。 */
     public OracleToMySqlOutputVisitor(StringBuilder appender) {
         super(appender);
     }
 
+    /** 输出 OracleSelectQueryBlock 的 SQL 片段，涉及 WHERE 筛选条件、FROM 子句中的数据来源，此分支使用 ROWNUM、LIMIT 关键字。 */
     public boolean visit(OracleSelectQueryBlock x) {
         boolean parentIsSelectStatment = false;
         {
@@ -143,6 +147,7 @@ public class OracleToMySqlOutputVisitor extends OracleOutputVisitor {
         return super.visit(x);
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     static boolean isRowNumber(SQLExpr expr) {
         if (expr instanceof SQLIdentifierExpr) {
             return ((SQLIdentifierExpr) expr)

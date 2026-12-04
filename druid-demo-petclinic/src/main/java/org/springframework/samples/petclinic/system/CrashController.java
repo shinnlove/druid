@@ -19,6 +19,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
+ * 示例应用的 Web 控制器，处理 /oups 等请求。
+ *
  * Controller used to showcase what happens when an exception is thrown
  *
  * @author Michael Isvy

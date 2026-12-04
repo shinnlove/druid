@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.support.monitor.annotation;
 
+/** 列出 AggregateType 的取值，包括 None、Sum、Max、Last。 */
 public enum AggregateType {
     None, //
     Sum, //

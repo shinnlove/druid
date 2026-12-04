@@ -17,6 +17,8 @@ import com.alibaba.druid.util.FnvHash;
 import java.util.Arrays;
 
 /**
+ * 从词法输入构建 spark 方言的表达式节点。实现继承 HiveExprParser，重点读方言覆盖的解析入口。
+ *
  * @author peiheng.qph
  * @version $Id: AntsparkExprParser.java, v 0.1 2018年09月14日 15:04 peiheng.qph Exp $
  */
@@ -46,15 +48,18 @@ public class SparkExprParser extends HiveExprParser {
         this(new SparkLexer(sql, features));
         this.lexer.nextToken();
     }
+    /** 以 lexer, DbType.spark 委托给同类构造入口，复用其初始化逻辑。 */
     public SparkExprParser(Lexer lexer) {
         this(lexer, DbType.spark);
     }
 
+    /** 初始化 SparkExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public SparkExprParser(Lexer lexer, DbType dbType) {
         super(lexer, dbType);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
         this.aggregateFunctionHashCodes = AGGREGATE_FUNCTIONS_CODES;
     }
+    /** 以 COLON、LBRACKET、RBRACKET、COLLATE 等标记区分语法分支，内部用 primaryRest、identifierEquals 等继续解析。 */
     public SQLExpr primaryRest(SQLExpr expr) {
         //        if(lexer.token() == Token.COLON) {
         //            lexer.nextToken();
@@ -85,6 +90,7 @@ public class SparkExprParser extends HiveExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 以 LPAREN、COMMA、RPAREN、OUTLINE 等标记区分语法分支，内部用 primaryRest 继续解析。 */
     public SQLExpr primary() {
         final Token tok = lexer.token();
         switch (tok) {
@@ -161,6 +167,7 @@ public class SparkExprParser extends HiveExprParser {
         return super.primary();
     }
 
+    /** 解析 ROW FORMAT 时识别 BY、ESCAPE 词法标记，本分支构造 SQLExternalRecordFormat。 */
     public SQLExternalRecordFormat parseRowFormat() {
         lexer.nextToken();
         acceptIdentifier("FORMAT");
@@ -219,16 +226,19 @@ public class SparkExprParser extends HiveExprParser {
         return format;
     }
 
+    /** 解析 ALIAS 时处理当前语法分支，本分支构造 SQLCharExpr。 */
     protected SQLExpr parseAliasExpr(String alias) {
         String chars = alias.substring(1, alias.length() - 1);
         return new SQLCharExpr(chars);
     }
 
+    /** 解析 DATASOURCE 时处理当前语法分支，本分支构造 SQLCharExpr。 */
     protected SQLExpr parseDatasource(String alias) {
         String chars = alias.substring(1, alias.length() - 1);
         return new SQLCharExpr(chars);
     }
 
+    /** 解析 COLUMN REST 时识别 BY 词法标记。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.identifierEquals(FnvHash.Constants.MAPPED)) {
             lexer.nextToken();

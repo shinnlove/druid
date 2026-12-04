@@ -33,6 +33,8 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 在多数据源选择流程中提供 PoolUpdater。它维护 nodesToDel、highAvailableDataSource、lock 等。
+ *
  * Update the DataSource Connection Pool when notified.
  *
  * @author DigitalSonic
@@ -49,6 +51,7 @@ public class PoolUpdater implements Observer {
     private volatile boolean inited;
     private boolean allowEmptyPool;
 
+    /** 读取 PoolUpdater 上保存的 inited 标志。 */
     public boolean isInited() {
         return inited;
     }
@@ -106,6 +109,8 @@ public class PoolUpdater implements Observer {
     }
 
     /**
+     * 通过 lock 保护 update 中共享状态的访问，锁的释放与临界区成对出现。
+     *
      * Process the given NodeEvent[]. Maybe add / delete some nodes.
      */
     @Override
@@ -141,6 +146,8 @@ public class PoolUpdater implements Observer {
     }
 
     /**
+     * 通过 lock 保护 removeDataSources 中共享状态的访问，锁的释放与临界区成对出现。
+     *
      * Remove unused DataSources.
      */
     public void removeDataSources() {
@@ -187,6 +194,7 @@ public class PoolUpdater implements Observer {
         }
     }
 
+    /** 本类 update 会调用此方法，处理其中的 addNode 步骤。 */
     protected void addNode(NodeEvent event) {
         String nodeName = event.getNodeName();
         String url = event.getUrl();
@@ -214,6 +222,7 @@ public class PoolUpdater implements Observer {
         }
     }
 
+    /** 本类 update 会调用此方法，处理其中的 deleteNode 步骤。 */
     protected void deleteNode(NodeEvent event) {
         String nodeName = event.getNodeName();
         Map<String, DataSource> map = highAvailableDataSource.getDataSourceMap();
@@ -228,26 +237,31 @@ public class PoolUpdater implements Observer {
         blacklistNode(nodeName);
     }
 
+    /** 本类 removeDataSources、addNode 会调用此方法，处理其中的 cancelBlacklistNode 步骤。 */
     private void cancelBlacklistNode(String nodeName) {
         LOG.info("Cancel the deletion of Node " + nodeName + ".");
         nodesToDel.remove(nodeName);
         highAvailableDataSource.removeBlackList(nodeName);
     }
 
+    /** 本类 deleteNode 会调用此方法，处理其中的 blacklistNode 步骤。 */
     private void blacklistNode(String nodeName) {
         LOG.info("Deleting Node " + nodeName + ", just add it into blacklist.");
         nodesToDel.add(nodeName);
         highAvailableDataSource.addBlackList(nodeName);
     }
 
+    /** 向调用方提供当前对象持有的 HighAvailableDataSource，底层引用保存在 highAvailableDataSource。 */
     public HighAvailableDataSource getHighAvailableDataSource() {
         return highAvailableDataSource;
     }
 
+    /** 用传入的 HighAvailableDataSource 替换当前 HighAvailableDataSource 属性引用。 */
     public void setHighAvailableDataSource(HighAvailableDataSource highAvailableDataSource) {
         this.highAvailableDataSource = highAvailableDataSource;
     }
 
+    /** 返回对象持有的 nodesToDel 集合，调用方取得的是同一个容器引用。 */
     public Set<String> getNodesToDel() {
         return nodesToDel;
     }
@@ -256,14 +270,17 @@ public class PoolUpdater implements Observer {
         return intervalSeconds;
     }
 
+    /** 将 intervalSeconds 数值写入当前 PoolUpdater 实例。 */
     public void setIntervalSeconds(int intervalSeconds) {
         this.intervalSeconds = intervalSeconds;
     }
 
+    /** 读取 PoolUpdater 上保存的 allowEmptyPool 标志。 */
     public boolean isAllowEmptyPool() {
         return allowEmptyPool;
     }
 
+    /** 将 allowEmptyPool 标志写入当前 PoolUpdater 实例。 */
     public void setAllowEmptyPool(boolean allowEmptyPool) {
         this.allowEmptyPool = allowEmptyPool;
     }

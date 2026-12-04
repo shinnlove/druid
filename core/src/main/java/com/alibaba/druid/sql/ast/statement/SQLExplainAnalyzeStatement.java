@@ -23,16 +23,19 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 EXPLAIN ANALYZE 语句节点，保存查询节点。 */
 public class SQLExplainAnalyzeStatement extends SQLStatementImpl {
     protected SQLSelect select;
 
     public SQLExplainAnalyzeStatement() {
     }
 
+    /** 通过父类构造入口传递 dbType。 */
     public SQLExplainAnalyzeStatement(DbType dbType) {
         super(dbType);
     }
 
+    /** 将当前 SQLExplainAnalyzeStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问查询节点，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -41,6 +44,7 @@ public class SQLExplainAnalyzeStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露查询节点，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -50,10 +54,12 @@ public class SQLExplainAnalyzeStatement extends SQLStatementImpl {
         return children;
     }
 
+    /** 取得查询节点对应的 SQLSelect 子结构。 */
     public SQLSelect getSelect() {
         return select;
     }
 
+    /** 把传入的 SQLSelect 直接保存为查询节点。 */
     public void setSelect(SQLSelect select) {
         this.select = select;
     }

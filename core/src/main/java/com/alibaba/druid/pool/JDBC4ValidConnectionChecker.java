@@ -19,6 +19,8 @@ import java.sql.Connection;
 import java.util.Properties;
 
 /**
+ * 为 JDBC4 连接提供存活校验，供池在创建、借出或归还的相应策略中调用。
+ *
  * Common ValidConnectionChecker for JDBC4 to use Connection.isValid.
  *
  * Author : kimmking(kimmking@apache.org)
@@ -26,6 +28,7 @@ import java.util.Properties;
  * Since 1.2.17
  */
 public class JDBC4ValidConnectionChecker implements ValidConnectionChecker {
+    /** 校验 JDBC4 连接的可用性，检查过程会调用 isValid。 */
     @Override
     public boolean isValidConnection(Connection c, String query, int validationQueryTimeout) throws Exception {
         Connection conn = c;

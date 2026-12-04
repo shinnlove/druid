@@ -17,5 +17,6 @@ package com.alibaba.druid.sql.dialect.db2.ast;
 
 import com.alibaba.druid.sql.ast.SQLStatement;
 
+/** db2 方言语法树中的 DB2Statement 契约，用作语法节点的类型标记。 */
 public interface DB2Statement extends SQLStatement, DB2Object {
 }

@@ -8,6 +8,7 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.Arrays;
 
+/** 从词法输入构建 sqlite 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class SQLiteExprParser extends SQLExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -35,6 +36,7 @@ public class SQLiteExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 SQLiteExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public SQLiteExprParser(Lexer lexer) {
         super(lexer);
         dbType = lexer.getDbType();

@@ -38,6 +38,7 @@ import java.sql.Types;
 import java.util.Arrays;
 import java.util.List;
 
+/** 从词法输入构建 mysql 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。 */
 public class MySqlExprParser extends SQLExprParser {
     public static final String[] AGGREGATE_FUNCTIONS;
 
@@ -94,6 +95,7 @@ public class MySqlExprParser extends SQLExprParser {
         }
     }
 
+    /** 初始化 MySqlExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public MySqlExprParser(Lexer lexer) {
         super(lexer, DbType.mysql);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -105,6 +107,7 @@ public class MySqlExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 初始化 MySqlExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public MySqlExprParser(String sql, SQLParserFeature... features) {
         super(new MySqlLexer(sql, features), DbType.mysql);
         this.aggregateFunctions = AGGREGATE_FUNCTIONS;
@@ -168,6 +171,7 @@ public class MySqlExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 以 VARCHAR、LITERAL_CHARS、CHAR、JSON 等标记区分语法分支，内部用 parseLong 继续解析。 */
     @Override
     protected SQLExpr primaryIdentifierRest(long hash_lower, String ident) {
         SQLExpr sqlExpr = null;
@@ -230,6 +234,7 @@ public class MySqlExprParser extends SQLExprParser {
         return sqlExpr;
     }
 
+    /** 以 LITERAL_ALIAS、LITERAL_CHARS、LITERAL_NCHARS 等标记区分语法分支。 */
     @Override
     protected SQLExpr primaryLiteralCharsRest(SQLExpr sqlExpr) {
         lexer.nextTokenValue();
@@ -252,6 +257,7 @@ public class MySqlExprParser extends SQLExprParser {
         return sqlExpr;
     }
 
+    /** 以 LITERAL_ALIAS、LITERAL_CHARS、LITERAL_NCHARS 等标记区分语法分支。 */
     @Override
     protected SQLExpr primaryLiteralNCharsRest(SQLExpr sqlExpr) {
         SQLMethodInvokeExpr concat = null;
@@ -284,6 +290,7 @@ public class MySqlExprParser extends SQLExprParser {
         return sqlExpr;
     }
 
+    /** 以 LITERAL_CHARS、LITERAL_ALIAS 等标记区分语法分支。 */
     @Override
     protected SQLExpr bitXorRestSUBGT() {
         if (lexer.token() == Token.LITERAL_CHARS || lexer.token() == Token.LITERAL_ALIAS) {
@@ -293,16 +300,19 @@ public class MySqlExprParser extends SQLExprParser {
         }
     }
 
+    /** 返回 SQLCharExpr 实例，供调用方继续使用。 */
     @Override
     protected SQLExpr primarySubLiteralAliasRest() {
         return new SQLCharExpr(lexer.stringVal());
     }
 
+    /** 由 lexer.nextTokenValue 完成当前操作。 */
     @Override
     protected void primaryQues() {
         lexer.nextTokenValue();
     }
 
+    /** 处理 LPAREN 对应的词法标记。 */
     @Override
     protected SQLExpr primaryDistinct(SQLExpr sqlExpr) {
         Lexer.SavePoint mark = lexer.mark();
@@ -315,6 +325,7 @@ public class MySqlExprParser extends SQLExprParser {
         return sqlExpr;
     }
 
+    /** 以 MATCH、EXTRACT、POSITION、CONVERT 等标记区分语法分支，内部用 parseMatch、parseExtract 等继续解析。 */
     @Override
     protected SQLExpr methodRestAllowIdentifierMethodSpecific(String methodName, long hash_lower, SQLMethodInvokeExpr methodInvokeExpr) {
         if (hash_lower == FnvHash.Constants.MATCH) {
@@ -364,6 +375,7 @@ public class MySqlExprParser extends SQLExprParser {
         return null;
     }
 
+    /** 由 lexer.nextTokenValue 完成当前操作。 */
     @Override
     protected void exprListComma() {
         lexer.nextTokenValue();
@@ -378,6 +390,7 @@ public class MySqlExprParser extends SQLExprParser {
         lexer.nextToken();
     }
 
+    /** 处理 PRECISION 对应的词法标记，内部用 identifierEquals 继续解析。 */
     @Override
     protected void parseDataTypePrecision(StringBuilder typeName) {
         if (lexer.identifierEquals(FnvHash.Constants.PRECISION)) {
@@ -386,6 +399,7 @@ public class MySqlExprParser extends SQLExprParser {
         }
     }
 
+    /** 解析 COLUMN REST DEFAULT 时识别 LITERAL_CHARS 词法标记，本分支构造 SQLCharExpr。 */
     @Override
     protected SQLExpr parseColumnRestDefault() {
         SQLExpr defaultExpr;
@@ -398,6 +412,7 @@ public class MySqlExprParser extends SQLExprParser {
         return defaultExpr;
     }
 
+    /** 以 USING、HASH 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     @Override
     protected void parseIndexSpecific(SQLIndexDefinition indexDefinition) {
         if (lexer.identifierEquals(FnvHash.Constants.USING)) {
@@ -417,6 +432,7 @@ public class MySqlExprParser extends SQLExprParser {
         }
     }
 
+    /** 解析 INDEX OPTIONS 时识别 COMMENT、HINT、WITH 等词法标记，本分支构造 SQLIdentifierExpr、SQLAssignItem 等。 */
     @Override
     protected void parseIndexOptions(SQLIndexDefinition indexDefinition) {
         _opts:
@@ -560,6 +576,7 @@ public class MySqlExprParser extends SQLExprParser {
         }
     }
 
+    /** 解析 SELECT ITEM REST 时识别 LITERAL_CHARS、LPAREN、LITERAL_HEX 等词法标记，本分支构造 SQLBinaryOpExpr、SQLIdentifierExpr 等。 */
     @Override
     protected SQLExpr parseSelectItemRest(String ident, long hash_lower) {
         SQLExpr expr = null;
@@ -843,6 +860,7 @@ public class MySqlExprParser extends SQLExprParser {
         lexer.nextTokenValue();
         return this.methodRest(expr, false);
     }
+    /** 解析 SELECT ITEM IDENTIFIER 时识别 PARTITION、LIKE 词法标记。 */
     protected Pair<String, SQLExpr> parseSelectItemIdentifier(SQLExpr expr) {
         String as = null;
         if (lexer.hashLCase() == FnvHash.Constants.FORCE) {
@@ -912,6 +930,7 @@ public class MySqlExprParser extends SQLExprParser {
         }
         return alias;
     }
+    /** 在通用表达式解析前后识别 MySQL 特有形式，已匹配的输入形成相应表达式节点。 */
     public SQLExpr primary() {
         final Token tok = lexer.token();
         switch (tok) {
@@ -1285,6 +1304,7 @@ public class MySqlExprParser extends SQLExprParser {
 
     }
 
+    /** 解析 JSON TABLE COLUMN 时识别 FOR、EXISTS、LPAREN 等词法标记。 */
     protected MySqlJSONTableExpr.Column parseJsonTableColumn() {
         MySqlJSONTableExpr.Column column = new MySqlJSONTableExpr.Column();
 
@@ -1357,6 +1377,7 @@ public class MySqlExprParser extends SQLExprParser {
         return column;
     }
 
+    /** 以 LITERAL_CHARS、COLLATE、IDENTIFIER、LITERAL_ALIAS 等标记区分语法分支，内部用 primaryRest、identifierEquals 等继续解析。 */
     public final SQLExpr primaryRest(SQLExpr expr) {
         if (expr == null) {
             throw new IllegalArgumentException("expr");
@@ -1507,6 +1528,7 @@ public class MySqlExprParser extends SQLExprParser {
         return super.primaryRest(expr);
     }
 
+    /** 以 LPAREN、CURRENT_USER、RPAREN 等标记区分语法分支。 */
     public SQLName userName() {
         SQLName name = this.name();
         if (lexer.token() == Token.LPAREN && name.hashCode64() == FnvHash.Constants.CURRENT_USER) {
@@ -1518,6 +1540,7 @@ public class MySqlExprParser extends SQLExprParser {
         return (SQLName) userNameRest(name);
     }
 
+    /** 以 VARIANT、LITERAL_CHARS、PERCENT、IDENTIFIED 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     private SQLExpr userNameRest(SQLExpr expr) {
         if (lexer.token() != Token.VARIANT || !lexer.stringVal().startsWith("@")) {
             return expr;
@@ -1569,6 +1592,7 @@ public class MySqlExprParser extends SQLExprParser {
         return userName;
     }
 
+    /** 解析 POSITION 时识别 IN、COMMA、RPAREN 词法标记，本分支构造 SQLMethodInvokeExpr。 */
     protected SQLExpr parsePosition() {
         SQLExpr expr = this.primary();
         expr = this.primaryRest(expr);
@@ -1595,6 +1619,7 @@ public class MySqlExprParser extends SQLExprParser {
         return primaryRest(locate);
     }
 
+    /** 解析 EXTRACT 时识别 IDENTIFIER、FROM、RPAREN 词法标记，本分支构造 SQLExtractExpr。 */
     protected SQLExpr parseExtract() {
         SQLExpr expr;
         if (lexer.token() != Token.IDENTIFIER) {
@@ -1619,10 +1644,12 @@ public class MySqlExprParser extends SQLExprParser {
         return primaryRest(expr);
     }
 
+    /** 构造 SQLSelectParser 时会创建 MySqlSelectParser。 */
     public SQLSelectParser createSelectParser() {
         return new MySqlSelectParser(this);
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、LPAREN、RPAREN 等词法标记，本分支构造 SQLMethodInvokeExpr、SQLIntervalExpr。 */
     protected SQLExpr parseInterval() {
         accept(Token.INTERVAL);
 
@@ -1731,6 +1758,7 @@ public class MySqlExprParser extends SQLExprParser {
         }
     }
 
+    /** 解析 COLUMN 时识别 SET、IDENTIFIER、LITERAL_CHARS 等词法标记，本分支构造 SQLColumnDefinition、SQLIdentifierExpr 等。 */
     public SQLColumnDefinition parseColumn() {
         SQLColumnDefinition column = new SQLColumnDefinition();
         column.setDbType(dbType);
@@ -1781,6 +1809,7 @@ public class MySqlExprParser extends SQLExprParser {
         return parseColumnRest(column);
     }
 
+    /** 解析 COLUMN REST 时识别 ON、UPDATE、EQ 等词法标记，本分支构造 SQLIdentifierExpr、SQLCharExpr 等。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.token() == Token.ON) {
             lexer.nextToken();
@@ -1977,6 +2006,7 @@ public class MySqlExprParser extends SQLExprParser {
         return column;
     }
 
+    /** 解析 DATA TYPE REST 时处理当前语法分支，本分支构造 SQLArrayDataType。 */
     protected SQLDataType parseDataTypeRest(SQLDataType dataType) {
         super.parseDataTypeRest(dataType);
 
@@ -2002,6 +2032,7 @@ public class MySqlExprParser extends SQLExprParser {
         return dataType;
     }
 
+    /** 解析 ASSIGN ITEM 时识别 IDENTIFIER、DEFAULT、QUES 等词法标记，本分支构造 SQLAssignItem、SQLVariantRefExpr 等。 */
     public SQLAssignItem parseAssignItem(boolean variant, SQLObject parent) {
         SQLAssignItem item = new SQLAssignItem();
 
@@ -2103,6 +2134,7 @@ public class MySqlExprParser extends SQLExprParser {
         return item;
     }
 
+    /** 以 VARIANT、LITERAL_CHARS、IDENTIFIED、BY 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public SQLName nameRest(SQLName name) {
         if (lexer.token() == Token.VARIANT && "@".equals(lexer.stringVal())) {
             lexer.nextToken();
@@ -2128,6 +2160,7 @@ public class MySqlExprParser extends SQLExprParser {
         return super.nameRest(name);
     }
 
+    /** 解析 PRIMARY KEY 时识别 PRIMARY、KEY、LPAREN 等词法标记，本分支构造 MySqlPrimaryKey、SQLSelectOrderByItem。 */
     @Override
     public MySqlPrimaryKey parsePrimaryKey() {
         MySqlPrimaryKey primaryKey = new MySqlPrimaryKey();
@@ -2209,16 +2242,19 @@ public class MySqlExprParser extends SQLExprParser {
         */
     }
 
+    /** 解析 UNIQUE 时处理当前语法分支，本分支构造 MySqlUnique。 */
     public MySqlUnique parseUnique() {
         MySqlUnique unique = new MySqlUnique();
         parseIndex(unique.getIndexDefinition());
         return unique;
     }
 
+    /** 构造 SQLForeignKeyImpl 时会创建 MysqlForeignKey。 */
     protected SQLForeignKeyImpl createForeignKey() {
         return new MysqlForeignKey();
     }
 
+    /** 解析 FOREIGN KEY 时识别 FOREIGN、KEY、LPAREN 等词法标记。 */
     public MysqlForeignKey parseForeignKey() {
         accept(Token.FOREIGN);
         accept(Token.KEY);
@@ -2279,6 +2315,7 @@ public class MySqlExprParser extends SQLExprParser {
         return fk;
     }
 
+    /** 解析 AGGREGATE EXPR REST 时识别 ORDER 词法标记。 */
     protected SQLAggregateExpr parseAggregateExprRest(SQLAggregateExpr aggregateExpr) {
         if (lexer.token() == Token.ORDER) {
             SQLOrderBy orderBy = this.parseOrderBy();
@@ -2297,6 +2334,7 @@ public class MySqlExprParser extends SQLExprParser {
         return aggregateExpr;
     }
 
+    /** 解析 SELECT GROUP BY ITEM 时识别 ASC、DESC 词法标记，本分支构造 MySqlOrderingExpr。 */
     public MySqlOrderingExpr parseSelectGroupByItem() {
         MySqlOrderingExpr item = new MySqlOrderingExpr();
 
@@ -2313,6 +2351,7 @@ public class MySqlExprParser extends SQLExprParser {
         return item;
     }
 
+    /** 解析 SUB PARTITION 时识别 EQ、TABLESPACE、INDEX 等词法标记，本分支构造 SQLSubPartition。 */
     public SQLSubPartition parseSubPartition() {
         SQLSubPartition subPartition = new SQLSubPartition();
         subPartition.setName(this.name());
@@ -2382,6 +2421,7 @@ public class MySqlExprParser extends SQLExprParser {
         return subPartition;
     }
 
+    /** 解析 PARTITION 时识别 PARTITION、LITERAL_INT、EQ 等词法标记，本分支构造 SQLIdentifierExpr。 */
     public MysqlPartitionSingle parsePartition() {
         if (lexer.identifierEquals(FnvHash.Constants.DBPARTITION)
                 || lexer.identifierEquals(FnvHash.Constants.TBPARTITION)
@@ -2500,6 +2540,7 @@ public class MySqlExprParser extends SQLExprParser {
         return partitionDef;
     }
 
+    /** 解析 ALIAS 时处理当前语法分支，本分支构造 SQLIdentifierExpr、SQLCharExpr。 */
     protected SQLExpr parseAliasExpr(String alias) {
         if (isEnabled(SQLParserFeature.KeepNameQuotes)) {
             return new SQLIdentifierExpr(alias);
@@ -2509,6 +2550,7 @@ public class MySqlExprParser extends SQLExprParser {
         return new SQLCharExpr(newLexer.stringVal());
     }
 
+    /** 解析 TABLE OPTIONS 时识别 EOF、IDENTIFIER、TABLESPACE 等词法标记，本分支构造 SQLAssignItem、SQLIdentifierExpr 等。 */
     public boolean parseTableOptions(List<SQLAssignItem> assignItems, SQLDDLStatement parent) {
         // Check whether table options.
         boolean succeed = false;
@@ -2674,6 +2716,7 @@ public class MySqlExprParser extends SQLExprParser {
         return succeed;
     }
 
+    /** 解析 CHECK 时识别 NOT 词法标记。 */
     public SQLCheck parseCheck() {
         SQLCheck check = super.parseCheck();
         boolean enforce = true;

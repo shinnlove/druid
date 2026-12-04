@@ -19,13 +19,16 @@ import com.alibaba.druid.sql.ast.SQLExpr;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE SET LIFECYCLE 语法节点，保存 lifecycle。 */
 public class SQLAlterTableSetLifecycle extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLExpr lifecycle;
 
+    /** 取得 lifecycle 对应的 SQLExpr 子结构。 */
     public SQLExpr getLifecycle() {
         return lifecycle;
     }
 
+    /** 设置 lifecycle，并把传入子节点的父引用指向当前 SQLAlterTableSetLifecycle，使其能回溯所属语法结构。 */
     public void setLifecycle(SQLExpr comment) {
         if (comment != null) {
             comment.setParent(this);
@@ -33,6 +36,7 @@ public class SQLAlterTableSetLifecycle extends SQLObjectImpl implements SQLAlter
         this.lifecycle = comment;
     }
 
+    /** 将当前 SQLAlterTableSetLifecycle 交给 SQLASTVisitor。访问器要求继续时，依次访问 lifecycle，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {

@@ -15,15 +15,19 @@ import com.alibaba.druid.sql.dialect.starrocks.visitor.StarRocksOutputVisitor;
 
 import java.util.List;
 
+/** 将 doris 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class DorisOutputVisitor extends StarRocksOutputVisitor implements DorisASTVisitor {
+    /** 构造时将 doris 方言传给父类作为解析或输出上下文。 */
     public DorisOutputVisitor(StringBuilder appender) {
         super(appender, DbType.doris, Doris.DIALECT);
     }
 
+    /** 构造时将 doris 方言传给父类作为解析或输出上下文。 */
     public DorisOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.doris, Doris.DIALECT, parameterized);
     }
 
+    /** 将 ALL、DISTINCT、UNIQUE 等 SQL 片段写入访问器的输出。 */
     public void printSqlSetQuantifier(SQLSelectQueryBlock x) {
         final int distinctOption = x.getDistionOption();
         if (SQLSetQuantifier.ALL == distinctOption) {
@@ -37,6 +41,7 @@ public class DorisOutputVisitor extends StarRocksOutputVisitor implements DorisA
         }
     }
 
+    /** 输出 DorisExprTableSource 的 SQL 片段，涉及表达式、分区清单、tablets 等，此分支使用 REPEATABLE、AS 关键字。 */
     @Override
     public boolean visit(DorisExprTableSource x) {
         printTableSourceExpr(x.getExpr());
@@ -105,6 +110,7 @@ public class DorisOutputVisitor extends StarRocksOutputVisitor implements DorisA
         return false;
     }
 
+    /** 输出 SQLTableSampling 的 SQL 片段，涉及 percent、rows、byteLength，此分支使用 TABLESAMPLE 关键字。 */
     @Override
     public boolean visit(SQLTableSampling x) {
         print0(ucase ? "TABLESAMPLE" : "tablesample");
@@ -131,6 +137,7 @@ public class DorisOutputVisitor extends StarRocksOutputVisitor implements DorisA
         return false;
     }
 
+    /** 将 INSERT OVERWRITE TABLE 等 SQL 片段写入访问器的输出。 */
     @Override
     public void printInsertOverWrite(SQLInsertStatement x) {
         print0(ucase ? "INSERT OVERWRITE TABLE " : "insert overwrite table ");

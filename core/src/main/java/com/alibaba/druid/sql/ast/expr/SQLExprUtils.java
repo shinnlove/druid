@@ -30,7 +30,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
 
+/** 通用 SQL 的 EXPR UTILS 表达式节点。 */
 public class SQLExprUtils {
+    /** 先核对比较对象的类型，再按本对象保存的属性判定相等。 */
     public static boolean equals(SQLExpr a, SQLExpr b) {
         if (a == b) {
             return true;
@@ -70,6 +72,7 @@ public class SQLExprUtils {
         return a.equals(b);
     }
 
+    /** 根据运行时类型分别处理 SQLLiteralExpr、SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     public static boolean isLiteralExpr(SQLExpr expr) {
         if (expr instanceof SQLLiteralExpr) {
             return true;
@@ -83,10 +86,12 @@ public class SQLExprUtils {
         return false;
     }
 
+    /** 复用同名重载，实际传入 o, null。 */
     public static SQLExpr fromJavaObject(Object o) {
         return fromJavaObject(o, null);
     }
 
+    /** 返回 SQLNullExpr、SQLCharExpr、SQLDecimalExpr 等实例，具体类型取决于当前分支。 */
     public static SQLExpr fromJavaObject(Object o, TimeZone timeZone) {
         if (o == null) {
             return new SQLNullExpr();
@@ -146,6 +151,7 @@ public class SQLExprUtils {
         return SQLUtils.toSQLString(expr, dbType);
     }
 
+    /** 构造 SQLDataType 时会创建 SQLDataTypeImpl。 */
     public static SQLDataType createDataTypeFromJdbc(DbType dbType, int jdbType, Integer precision, Integer scale) {
         SQLDataType dataType = null;
 

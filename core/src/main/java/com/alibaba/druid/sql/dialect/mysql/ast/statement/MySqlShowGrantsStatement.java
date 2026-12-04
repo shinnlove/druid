@@ -19,11 +19,13 @@ import com.alibaba.druid.DbType;
 import com.alibaba.druid.sql.ast.statement.SQLShowGrantsStatement;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 SHOW GRANTS 语句节点。 */
 public class MySqlShowGrantsStatement extends SQLShowGrantsStatement implements MySqlShowStatement {
     public MySqlShowGrantsStatement() {
         dbType = DbType.mysql;
     }
 
+    /** 将当前 MySqlShowGrantsStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问用户标识，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, user);

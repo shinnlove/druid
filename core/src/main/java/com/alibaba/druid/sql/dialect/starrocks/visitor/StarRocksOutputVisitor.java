@@ -32,28 +32,35 @@ import com.alibaba.druid.util.JdbcUtils;
 import java.util.List;
 import java.util.Locale;
 
+/** 将 starrocks 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarRocksASTVisitor {
     {
         this.shardingSupport = true;
     }
 
+    /** 构造时将 starrocks 方言传给父类作为解析或输出上下文。 */
     public StarRocksOutputVisitor(StringBuilder appender) {
         super(appender, DbType.starrocks, StarRocks.DIALECT);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, dialect。 */
     public StarRocksOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect) {
         super(appender, dbType, dialect);
     }
 
+    /** 构造时将 starrocks 方言传给父类作为解析或输出上下文。 */
     public StarRocksOutputVisitor(StringBuilder appender, boolean parameterized) {
         super(appender, DbType.starrocks, StarRocks.DIALECT, parameterized);
     }
 
+    /** 通过父类构造入口传递 appender, dbType, dialect, parameterized。 */
     public StarRocksOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect, boolean parameterized) {
         super(appender, dbType, dialect, parameterized);
     }
 
     /**
+     * 按 SQLExprHint 等对象类型分派，相关处理可继续读 print0。
+     *
      * Print StarRocks Join Hint in bracket syntax: [BROADCAST], [SHUFFLE], [BUCKET], [COLOCATE].
      *
      * @see <a href="https://docs.starrocks.io/zh/docs/3.3/administration/Query_planning/">StarRocks Query Hint</a>
@@ -71,6 +78,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         }
     }
 
+    /** 按 StarRocksCreateTableStatement 等对象类型分派，相关处理可继续读 print0。 */
     @Override
     protected void printEngine(SQLCreateTableStatement x) {
         if (x instanceof StarRocksCreateTableStatement) {
@@ -82,10 +90,12 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         }
     }
 
+    /** 输出 StarRocksCreateTableStatement 的 SQL 片段。 */
     public boolean visit(StarRocksCreateTableStatement x) {
         return visit((SQLCreateTableStatement) x);
     }
 
+    /** 输出 SQLCreateTableStatement 的 SQL 片段，涉及注释。 */
     @Override
     public boolean visit(SQLCreateTableStatement x) {
         printCreateTable(x, false);
@@ -100,6 +110,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         return false;
     }
 
+    /** 将 CREATE、TABLE、IF NOT EXISTS 等 SQL 片段写入访问器的输出。 */
     protected void printCreateTable(SQLCreateTableStatement x, boolean printSelect) {
         print0(ucase ? "CREATE " : "create ");
         printCreateTableFeatures(x);
@@ -117,6 +128,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         printTableElements(x.getTableElementList());
     }
 
+    /** 按 StarRocksAggregateKey、StarRocksDuplicateKey 等对象类型分派，相关处理可继续读 println、print0。 */
     protected void printUniqueKey(SQLCreateTableStatement x) {
         if (x.getUnique() != null) {
             println();
@@ -134,6 +146,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         }
     }
 
+    /** 将 DISTRIBUTED BY、RANDOM BUCKETS 等 SQL 片段写入访问器的输出。 */
     protected void printDistributedBy(SQLCreateTableStatement x) {
         if (x instanceof StarRocksCreateTableStatement) {
             StarRocksCreateTableStatement createTable = (StarRocksCreateTableStatement) x;
@@ -162,6 +175,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         }
     }
 
+    /** 根据运行时类型分别处理 StarRocksCreateTableStatement，对应分支可在此方法中定位。 */
     protected void printOrderBy(SQLCreateTableStatement x) {
         if (x instanceof StarRocksCreateTableStatement) {
             StarRocksCreateTableStatement createTable = (StarRocksCreateTableStatement) x;
@@ -169,6 +183,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         }
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     @Override
     protected void printTableOptionsPrefix(SQLCreateTableStatement x) {
         println();
@@ -177,6 +192,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         println();
     }
 
+    /** 按 StarRocksCreateTableStatement 等对象类型分派，相关处理可继续读 println、print0。 */
     @Override
     protected void printTableOptions(SQLCreateTableStatement statement) {
         super.printTableOptions(statement);
@@ -199,6 +215,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         }
     }
 
+    /** 按 SQLArrayExpr、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 print0、println。 */
     protected void print(List<? extends SQLExpr> exprList) {
         int size = exprList.size();
         if (size == 0) {
@@ -250,6 +267,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         print(')');
     }
 
+    /** 输出 SQLColumnDefinition 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点、SQL 数据类型等，此分支使用 IF NOT EXISTS、AS 等关键字。 */
     public boolean visit(SQLColumnDefinition x) {
         if (x.isIfNotExists()) {
             print0(ucase ? "IF NOT EXISTS " : "if not exists ");
@@ -310,6 +328,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         return false;
     }
 
+    /** 输出 StarRocksCreateResourceStatement 的 SQL 片段，涉及 external、名称节点、properties，此分支使用 CREATE、EXTERNAL 等关键字。 */
     public boolean visit(StarRocksCreateResourceStatement x) {
         print0(ucase ? "CREATE " : "create ");
         if (x.isExternal()) {
@@ -325,6 +344,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         return false;
     }
 
+    /** 输出 StarRocksIndexDefinition 的 SQL 片段，涉及索引名、列清单、索引类型等，此分支使用 INDEX 关键字。 */
     public boolean visit(StarRocksIndexDefinition x) {
         print0(ucase ? "INDEX " : "index ");
         x.getIndexName().accept(this);
@@ -351,6 +371,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         return false;
     }
 
+    /** 访问过程中复用 print、print0 处理本分支的数据。 */
     protected void printIndexOption(SQLExpr name, SQLExpr value, int index) {
         if (index != 0) {
             print(", ");
@@ -369,6 +390,7 @@ public class StarRocksOutputVisitor extends SQLASTOutputVisitor implements StarR
         value.accept(this);
     }
 
+    /** 访问过程中复用 print0、println 处理本分支的数据。 */
     @Override
     protected void printSQLPartitions(List<SQLPartition> partitions) {
         int partitionsSize = partitions.size();

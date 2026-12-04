@@ -11,15 +11,19 @@ import com.alibaba.druid.util.FnvHash;
 
 import java.util.List;
 
+/** 从词法输入构建 snowflake 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class SnowflakeStatementParser extends SQLStatementParser {
+    /** 通过父类构造入口传递 new SnowflakeExprParser(sql)。 */
     public SnowflakeStatementParser(String sql) {
         super(new SnowflakeExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new SnowflakeExprParser(sql, features)。 */
     public SnowflakeStatementParser(String sql, SQLParserFeature... features) {
         super(new SnowflakeExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new SnowflakeExprParser(lexer)。 */
     public SnowflakeStatementParser(Lexer lexer) {
         super(new SnowflakeExprParser(lexer));
     }
@@ -32,14 +36,17 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 构造 SnowflakeSelectParser 时会创建 SnowflakeSelectParser。 */
     public SnowflakeSelectParser createSQLSelectParser() {
         return new SnowflakeSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 返回 SnowflakeCreateTableParser 实例，供调用方继续使用。 */
     public SQLCreateTableParser getSQLCreateTableParser() {
         return new SnowflakeCreateTableParser(this.exprParser);
     }
 
+    /** 处理 SESSION 对应的词法标记，内部用 parseAlterSessionRest、parseAlterWarehouseRest 等继续解析。 */
     @Override
     protected SQLStatement alterRest(Lexer.SavePoint mark) {
         // Handle Snowflake-specific ALTER statements
@@ -72,6 +79,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return super.alterRest(mark);
     }
 
+    /** 解析 STATEMENT LIST DIALECT 时识别 BEGIN、COMMIT 词法标记。 */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.token() == Token.BEGIN) {
             statementList.add(parseBlock());
@@ -97,6 +105,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 BLOCK 时识别 BEGIN、EXCEPTION、END 词法标记，本分支构造 SQLStartTransactionStatement、SQLBlockStatement。 */
     public SQLStatement parseBlock() {
         accept(Token.BEGIN);
         if (lexer.nextIfIdentifier("TRANSACTION") || lexer.nextIfIdentifier("TRAN")) {
@@ -116,17 +125,20 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return block;
     }
 
+    /** 解析 INSERT OVERWRITE 时识别 INTO 词法标记。 */
     @Override
     protected void parseInsertOverwrite(SQLInsertInto insertStatement) {
         insertStatement.setOverwrite(true);
         lexer.nextIf(Token.INTO);
     }
 
+    /** 由 this.lexer.nextIf 完成当前操作。 */
     @Override
     protected void mergeBeforeName() {
         this.lexer.nextIf(Token.INTO);
     }
 
+    /** 解析 DELETE 时识别 DELETE、FROM、USING 等词法标记，本分支构造 SQLDeleteStatement。 */
     public SQLDeleteStatement parseDeleteStatement() {
         SQLDeleteStatement deleteStatement = new SQLDeleteStatement(getDbType());
 
@@ -149,6 +161,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 解析 USE 时识别 USE、DATABASE、SCHEMA 词法标记，本分支构造 SQLUseStatement、SQLPropertyExpr 等。 */
     @Override
     public SQLUseStatement parseUse() {
         accept(Token.USE);
@@ -175,6 +188,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 COPY 时识别 INTO、LPAREN、COMMA 等词法标记，本分支构造 SQLCopyFromStatement、SQLExprTableSource。 */
     @Override
     public SQLStatement parseCopy() {
         acceptIdentifier("COPY");
@@ -206,6 +220,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return copyStmt;
     }
 
+    /** 解析 COPY INTO OPTIONS 时识别 EQ、LPAREN、COMMA 等词法标记。 */
     private void parseCopyIntoOptions() {
         for (;;) {
             if (lexer.nextIfIdentifier("FILES")) {
@@ -261,6 +276,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 KEY VALUE PAIRS 时识别 RPAREN、IDENTIFIER、TYPE 等词法标记。 */
     private void parseKeyValuePairs() {
         for (;;) {
             if (lexer.token() == Token.RPAREN) {
@@ -290,6 +306,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 EXECUTE 时识别 IDENTIFIER、IMMEDIATE 词法标记，本分支构造 SQLCallStatement、SQLIdentifierExpr。 */
     @Override
     public SQLStatement parseExecute() {
         acceptIdentifier("EXECUTE");
@@ -311,6 +328,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CALL 时识别 LPAREN、RPAREN 词法标记，本分支构造 SQLCallStatement。 */
     @Override
     public SQLCallStatement parseCall() {
         acceptIdentifier("CALL");
@@ -325,6 +343,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SHOW 时识别 SHOW、DATABASE、LIKE 等词法标记，本分支构造 SQLShowTablesStatement、SQLShowDatabasesStatement 等。 */
     public SQLStatement parseShow() {
         accept(Token.SHOW);
 
@@ -423,6 +442,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SHOW LIKE AND IN 时识别 LIKE、IN、FROM 等词法标记。 */
     private void parseShowLikeAndIn(SQLShowTablesStatement stmt) {
         if (lexer.nextIf(Token.LIKE)) {
             stmt.setLike(this.exprParser.expr());
@@ -434,6 +454,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 DESCRIBE 时识别 DESC、TABLE、FUNCTION 等词法标记，本分支构造 SQLDescribeStatement。 */
     @Override
     public SQLStatement parseDescribe() {
         lexer.nextIf(Token.DESC);
@@ -469,12 +490,14 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== ALTER SESSION ====================
 
+    /** 解析 ALTER SESSION 时识别 ALTER、SESSION 词法标记。 */
     public SQLStatement parseAlterSession() {
         accept(Token.ALTER);
         accept(Token.SESSION);
         return parseAlterSessionRest();
     }
 
+    /** 解析 ALTER SESSION REST 时识别 SET、EQ、COMMA 词法标记，本分支构造 SQLSetStatement、SQLAssignItem 等。 */
     private SQLStatement parseAlterSessionRest() {
         SQLSetStatement stmt = new SQLSetStatement(getDbType());
 
@@ -503,12 +526,14 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== ALTER WAREHOUSE ====================
 
+    /** 解析 ALTER WAREHOUSE 时识别 ALTER 词法标记。 */
     public SQLStatement parseAlterWarehouse() {
         accept(Token.ALTER);
         acceptIdentifier("WAREHOUSE");
         return parseAlterWarehouseRest();
     }
 
+    /** 解析 ALTER WAREHOUSE REST 时识别 IF、SET、IDENTIFIER 等词法标记，本分支构造 SQLAlterTableStatement。 */
     private SQLStatement parseAlterWarehouseRest() {
         SQLAlterTableStatement stmt = new SQLAlterTableStatement(getDbType());
         stmt.putAttribute("objectType", "WAREHOUSE");
@@ -540,6 +565,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 WAREHOUSE PARAMETERS 时识别 IDENTIFIER、EQ、COMMA 词法标记。 */
     private void parseWarehouseParameters(SQLAlterTableStatement stmt) {
         for (;;) {
             if (lexer.token() == Token.IDENTIFIER) {
@@ -558,12 +584,14 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== ALTER STAGE ====================
 
+    /** 解析 ALTER STAGE 时识别 ALTER 词法标记。 */
     public SQLStatement parseAlterStage() {
         accept(Token.ALTER);
         acceptIdentifier("STAGE");
         return parseAlterStageRest();
     }
 
+    /** 解析 ALTER STAGE REST 时识别 IF、TO、SET 等词法标记，本分支构造 SQLAlterTableStatement。 */
     private SQLStatement parseAlterStageRest() {
         SQLAlterTableStatement stmt = new SQLAlterTableStatement(getDbType());
         stmt.putAttribute("objectType", "STAGE");
@@ -596,6 +624,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 STAGE OPTIONS 时识别 EQ、LPAREN、RPAREN 词法标记。 */
     private void parseStageOptions(SQLAlterTableStatement stmt) {
         for (;;) {
             if (lexer.nextIfIdentifier("URL")) {
@@ -650,12 +679,14 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== ALTER TASK ====================
 
+    /** 解析 ALTER TASK 时识别 ALTER 词法标记。 */
     public SQLStatement parseAlterTask() {
         accept(Token.ALTER);
         acceptIdentifier("TASK");
         return parseAlterTaskRest();
     }
 
+    /** 解析 ALTER TASK REST 时识别 IF、TO、SET 等词法标记，本分支构造 SQLAlterTableStatement。 */
     private SQLStatement parseAlterTaskRest() {
         SQLAlterTableStatement stmt = new SQLAlterTableStatement(getDbType());
         stmt.putAttribute("objectType", "TASK");
@@ -695,6 +726,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 TASK OPTIONS 时识别 EQ、WHEN 词法标记。 */
     private void parseTaskOptions(SQLAlterTableStatement stmt) {
         for (;;) {
             if (lexer.nextIfIdentifier("WAREHOUSE")) {
@@ -731,12 +763,14 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== ALTER STREAM ====================
 
+    /** 解析 ALTER STREAM 时识别 ALTER 词法标记。 */
     public SQLStatement parseAlterStream() {
         accept(Token.ALTER);
         acceptIdentifier("STREAM");
         return parseAlterStreamRest();
     }
 
+    /** 解析 ALTER STREAM REST 时识别 IF、TO、SET 等词法标记，本分支构造 SQLAlterTableStatement。 */
     private SQLStatement parseAlterStreamRest() {
         SQLAlterTableStatement stmt = new SQLAlterTableStatement(getDbType());
         stmt.putAttribute("objectType", "STREAM");
@@ -762,12 +796,14 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== ALTER PIPE ====================
 
+    /** 解析 ALTER PIPE 时识别 ALTER 词法标记。 */
     public SQLStatement parseAlterPipe() {
         accept(Token.ALTER);
         acceptIdentifier("PIPE");
         return parseAlterPipeRest();
     }
 
+    /** 解析 ALTER PIPE REST 时识别 IF、TO、SET 等词法标记，本分支构造 SQLAlterTableStatement。 */
     private SQLStatement parseAlterPipeRest() {
         SQLAlterTableStatement stmt = new SQLAlterTableStatement(getDbType());
         stmt.putAttribute("objectType", "PIPE");
@@ -800,6 +836,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== ALTER FILE FORMAT ====================
 
+    /** 解析 ALTER FILE FORMAT 时识别 ALTER 词法标记。 */
     public SQLStatement parseAlterFileFormat() {
         accept(Token.ALTER);
         lexer.nextIfIdentifier("FILE");
@@ -807,6 +844,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
         return parseAlterFileFormatRest();
     }
 
+    /** 解析 ALTER FILE FORMAT REST 时识别 IF、TO、SET 等词法标记，本分支构造 SQLAlterTableStatement。 */
     private SQLStatement parseAlterFileFormatRest() {
         SQLAlterTableStatement stmt = new SQLAlterTableStatement(getDbType());
         stmt.putAttribute("objectType", "FILE_FORMAT");
@@ -830,6 +868,7 @@ public class SnowflakeStatementParser extends SQLStatementParser {
 
     // ==================== COMMIT ====================
 
+    /** 解析 COMMIT 时识别 COMMIT 词法标记，本分支构造 SQLCommitStatement。 */
     public SQLStatement parseCommit() {
         accept(Token.COMMIT);
         SQLCommitStatement stmt = new SQLCommitStatement();

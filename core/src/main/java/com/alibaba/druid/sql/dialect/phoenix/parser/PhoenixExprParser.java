@@ -20,6 +20,8 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.SQLParserFeature;
 
 /**
+ * 从词法输入构建 phoenix 方言的表达式节点。实现继承 SQLExprParser，重点读方言覆盖的解析入口。
+ *
  * Created by wenshao on 16/9/13.
  */
 public class PhoenixExprParser extends SQLExprParser {
@@ -28,6 +30,7 @@ public class PhoenixExprParser extends SQLExprParser {
         this.lexer.nextToken();
     }
 
+    /** 通过父类构造入口传递 lexer。 */
     public PhoenixExprParser(Lexer lexer) {
         super(lexer);
     }

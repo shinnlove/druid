@@ -25,6 +25,7 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
+/** 通用 SQL 的 NOT 表达式节点，保存表达式。 */
 public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLReplaceable {
     private static final long serialVersionUID = 1L;
     public SQLExpr expr;
@@ -32,6 +33,7 @@ public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLRe
     public SQLNotExpr() {
     }
 
+    /** 初始化 SQLNotExpr，保存表达式。 */
     public SQLNotExpr(SQLExpr expr) {
         if (expr != null) {
             expr.setParent(this);
@@ -39,10 +41,12 @@ public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLRe
         this.expr = expr;
     }
 
+    /** 取得表达式对应的 SQLExpr 子结构。 */
     public SQLExpr getExpr() {
         return this.expr;
     }
 
+    /** 设置表达式，并把传入子节点的父引用指向当前 SQLNotExpr，使其能回溯所属语法结构。 */
     public void setExpr(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -56,6 +60,7 @@ public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLRe
         this.expr.output(buf);
     }
 
+    /** 将当前 SQLNotExpr 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.expr != null) {
@@ -66,11 +71,13 @@ public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLRe
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表达式，供外部统一遍历。 */
     @Override
     public List getChildren() {
         return Collections.singletonList(this.expr);
     }
 
+    /** 按表达式组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -79,6 +86,7 @@ public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLRe
         return result;
     }
 
+    /** 比较节点时使用表达式。 */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -101,6 +109,7 @@ public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLRe
         return true;
     }
 
+    /** 构造 SQLNotExpr 的副本，表达式使用各自的 clone 复制。 */
     public SQLNotExpr clone() {
         SQLNotExpr x = new SQLNotExpr();
         if (expr != null) {
@@ -113,6 +122,7 @@ public final class SQLNotExpr extends SQLExprImpl implements Serializable, SQLRe
         return SQLBooleanExpr.DATA_TYPE;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表达式。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (this.expr == expr) {

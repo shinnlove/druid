@@ -9,6 +9,7 @@ import com.alibaba.druid.sql.parser.Lexer;
 import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.Token;
 
+/** 从词法输入构建 hologres 方言的建表节点。实现继承 PGCreateTableParser，重点读方言覆盖的解析入口。 */
 public class HologresCreateTableParser
         extends PGCreateTableParser {
     public HologresCreateTableParser(SQLExprParser exprParser) {
@@ -16,6 +17,7 @@ public class HologresCreateTableParser
         dbType = DbType.hologres;
     }
 
+    /** 解析 CREATE TABLE REST 时识别 PARTITION、OF、BY 等词法标记。 */
     protected void parseCreateTableRest(SQLCreateTableStatement stmt) {
         boolean isLogical = lexer.nextIfIdentifier("LOGICAL");
         // For partition of/by for PG

@@ -17,12 +17,14 @@ package com.alibaba.druid.sql.ast;
 
 import java.util.List;
 
+/** 通用 SQL 的 EXPR 表达式节点，保存 parenthesized、parenthesizedCount 计数。 */
 public abstract class SQLExprImpl extends SQLObjectImpl implements SQLExpr {
     protected boolean parenthesized;
     protected int parenthesizedCount;
     public SQLExprImpl() {
     }
 
+    /** 读取 SQLExprImpl 上保存的 parenthesized 标志。 */
     public boolean isParenthesized() {
         return parenthesized;
     }
@@ -36,10 +38,12 @@ public abstract class SQLExprImpl extends SQLObjectImpl implements SQLExpr {
         }
     }
 
+    /** 读取 parenthesizedCount 计数，结果来自当前对象的 parenthesizedCount 字段。 */
     public int getParenthesizedCount() {
         return parenthesizedCount;
     }
 
+    /** 更新 parenthesizedCount 计数，后续读取使用当前字段 parenthesizedCount。 */
     public void setParenthesizedCount(int parenthesizedCount) {
         this.parenthesizedCount = parenthesizedCount;
     }
@@ -54,6 +58,7 @@ public abstract class SQLExprImpl extends SQLObjectImpl implements SQLExpr {
 
     public abstract SQLExpr clone();
 
+    /** 新建 void，交给 cloneTo 复制节点内容后返回。 */
     protected void cloneTo(SQLExprImpl x) {
         super.cloneTo(x);
         x.parenthesized = this.parenthesized;
@@ -64,6 +69,7 @@ public abstract class SQLExprImpl extends SQLObjectImpl implements SQLExpr {
         return null;
     }
 
+    /** 按当前节点支持的结构返回子项，以便遍历者逐项处理。 */
     @Override
     public List<SQLObject> getChildren() {
         return null;

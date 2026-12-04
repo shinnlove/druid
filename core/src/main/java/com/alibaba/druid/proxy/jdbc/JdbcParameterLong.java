@@ -31,10 +31,12 @@ public final class JdbcParameterLong implements JdbcParameter {
 
     private final long value;
 
+    /** 初始化 JdbcParameterLong，保存值。 */
     private JdbcParameterLong(long value) {
         this.value = value;
     }
 
+    /** 返回 JdbcParameterLong 实例，供调用方继续使用。 */
     public static JdbcParameterLong valueOf(long value) {
         if (value >= 0 && value < cache.length) {
             return cache[(int) value];
@@ -43,6 +45,7 @@ public final class JdbcParameterLong implements JdbcParameter {
         return new JdbcParameterLong(value);
     }
 
+    /** 读取值，结果来自当前对象的 value 字段。 */
     @Override
     public Object getValue() {
         return value;
@@ -58,6 +61,7 @@ public final class JdbcParameterLong implements JdbcParameter {
         return null;
     }
 
+    /** 返回 Types.BIGINT 这一固定标识。 */
     @Override
     public int getSqlType() {
         return Types.BIGINT;

@@ -19,14 +19,17 @@ import java.io.*;
 import java.sql.Clob;
 import java.sql.SQLException;
 
+/** 为测试或演示提供 MockClob，使上层可以在可控的 JDBC 调用环境中运行。对象持有 bytes、out。 */
 public class MockClob implements Clob {
     private byte[] bytes;
     private ByteArrayOutputStream out = new ByteArrayOutputStream();
 
+    /** 以 new byte[0] 委托给同类构造入口，复用其初始化逻辑。 */
     public MockClob() {
         this(new byte[0]);
     }
 
+    /** 初始化 MockClob，保存 bytes。 */
     public MockClob(byte[] bytes) {
         this.bytes = bytes;
     }
@@ -36,6 +39,7 @@ public class MockClob implements Clob {
         return bytes.length;
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     @Override
     public String getSubString(long pos, int length) throws SQLException {
         return new String(bytes, (int) (pos - 1), length);
@@ -46,11 +50,13 @@ public class MockClob implements Clob {
         return null;
     }
 
+    /** 返回 ByteArrayInputStream 实例，供调用方继续使用。 */
     @Override
     public InputStream getAsciiStream() throws SQLException {
         return new ByteArrayInputStream(bytes);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     @Override
     public long position(String searchstr, long start) throws SQLException {
         if (bytes.length == 0) {

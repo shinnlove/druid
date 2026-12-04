@@ -17,6 +17,7 @@ package com.alibaba.druid.sql.ast.expr;
 
 import java.util.Calendar;
 
+/** 列举通用 SQL 节点的 SQLIntervalUnit 取值，包括 YEAR、YEAR_MONTH、QUARTER 等。 */
 public enum SQLIntervalUnit {
     YEAR,
     YEAR_MONTH,
@@ -53,6 +54,7 @@ public enum SQLIntervalUnit {
     public final String name;
     public final String nameLCase;
 
+    /** 初始化 SQLIntervalUnit，保存名称节点。 */
     SQLIntervalUnit(String name) {
         this.name = name;
         this.nameLCase = name.toLowerCase();

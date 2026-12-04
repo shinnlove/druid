@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/** 通用 SQL 的 METHOD INVOKE 表达式节点，保存 removeBrackets、实参列表、函数或方法名等。 */
 public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, Serializable {
     private static final long serialVersionUID = 1L;
     private boolean removeBrackets;
@@ -41,15 +42,18 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
     protected String trimOption;
     protected transient SQLDataType resolvedReturnDataType;
 
+    /** 初始化 SQLMethodInvokeExpr，保存 removeBrackets。 */
     public SQLMethodInvokeExpr() {
         this.removeBrackets = false;
     }
 
+    /** 初始化 SQLMethodInvokeExpr，保存函数或方法名、removeBrackets。 */
     public SQLMethodInvokeExpr(String methodName) {
         this.methodName = methodName;
         this.removeBrackets = false;
     }
 
+    /** 初始化 SQLMethodInvokeExpr，保存 removeBrackets。 */
     public SQLMethodInvokeExpr(SQLIdentifierExpr methodName) {
         this.methodName = methodName.name;
         this.methodNameHashCode64 = methodName.hashCode64;
@@ -57,18 +61,21 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.removeBrackets = false;
     }
 
+    /** 初始化 SQLMethodInvokeExpr，保存函数或方法名、methodNameHashCode64、removeBrackets。 */
     public SQLMethodInvokeExpr(String methodName, long methodNameHashCode64) {
         this.methodName = methodName;
         this.methodNameHashCode64 = methodNameHashCode64;
         this.removeBrackets = false;
     }
 
+    /** 初始化 SQLMethodInvokeExpr，保存函数或方法名、removeBrackets。 */
     public SQLMethodInvokeExpr(String methodName, SQLExpr owner) {
         this.methodName = methodName;
         setOwner(owner);
         this.removeBrackets = false;
     }
 
+    /** 初始化 SQLMethodInvokeExpr，保存函数或方法名、removeBrackets。 */
     public SQLMethodInvokeExpr(String methodName, SQLExpr owner, SQLExpr... params) {
         this.methodName = methodName;
         setOwner(owner);
@@ -78,6 +85,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.removeBrackets = false;
     }
 
+    /** 初始化 SQLMethodInvokeExpr，保存函数或方法名、removeBrackets。 */
     public SQLMethodInvokeExpr(String methodName, SQLExpr owner, List<SQLExpr> params) {
         this.methodName = methodName;
         setOwner(owner);
@@ -87,6 +95,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.removeBrackets = false;
     }
 
+    /** 本方法向 equals、hashCode 等本类调用点返回 long。 */
     public long methodNameHashCode64() {
         if (methodNameHashCode64 == 0
                 && methodName != null) {
@@ -103,6 +112,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         return hashCode64;
     }
 
+    /** 根据运行时类型分别处理 SQLName，对应分支可在此方法中定位。 */
     protected void computeHashCode64() {
         long hash;
         if (owner instanceof SQLName) {
@@ -122,6 +132,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         hashCode64 = hash;
     }
 
+    /** 读取函数或方法名，结果来自当前对象的 methodName 字段。 */
     public String getMethodName() {
         return this.methodName;
     }
@@ -132,6 +143,8 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
     }
 
     /**
+     * 返回对象持有的 arguments 集合，调用方取得的是同一个容器引用。
+     *
      * instead of getArguments
      *
      * @deprecated
@@ -140,10 +153,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         return this.arguments;
     }
 
+    /** 返回对象持有的 arguments 集合，调用方取得的是同一个容器引用。 */
     public List<SQLExpr> getArguments() {
         return this.arguments;
     }
 
+    /** 设置 argument，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void setArgument(int i, SQLExpr arg) {
         if (arg != null) {
             arg.setParent(this);
@@ -159,6 +174,8 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
     }
 
     /**
+     * 追加参数，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。
+     *
      * deprecated, instead of addArgument
      *
      * @deprecated
@@ -170,6 +187,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.arguments.add(param);
     }
 
+    /** 追加 argument，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void addArgument(SQLExpr arg) {
         if (arg != null) {
             arg.setParent(this);
@@ -183,10 +201,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         }
     }
 
+    /** 取得限定名的所属对象对应的 SQLExpr 子结构。 */
     public SQLExpr getOwner() {
         return this.owner;
     }
 
+    /** 设置限定名的所属对象，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void setOwner(SQLExpr owner) {
         if (owner != null) {
             owner.setParent(this);
@@ -194,10 +214,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.owner = owner;
     }
 
+    /** 取得 FROM 子句中的数据来源对应的 SQLExpr 子结构。 */
     public SQLExpr getFrom() {
         return from;
     }
 
+    /** 设置 FROM 子句中的数据来源，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void setFrom(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -231,6 +253,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         buf.append(")");
     }
 
+    /** 将当前 SQLMethodInvokeExpr 交给 SQLASTVisitor。访问器要求继续时，依次访问 content、as，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -266,6 +289,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露限定名的所属对象、实参列表，供外部统一遍历。 */
     public List getChildren() {
         if (this.owner == null) {
             return this.arguments;
@@ -277,6 +301,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         return children;
     }
 
+    /** 将当前 SQLMethodInvokeExpr 交给 OracleASTVisitor。访问器要求继续时，依次访问 content、as，最后回调 endVisit。 */
     protected void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.content != null) {
@@ -311,6 +336,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         visitor.endVisit(this);
     }
 
+    /** 比较节点时使用 methodNameHashCode64、限定名的所属对象、content 等。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -341,6 +367,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
 
     }
 
+    /** 按限定名的所属对象、实参列表、FROM 子句中的数据来源组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = (int) (methodNameHashCode64() ^ (methodNameHashCode64() >>> 32));
@@ -350,12 +377,14 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         return result;
     }
 
+    /** 新建 SQLMethodInvokeExpr，交给 cloneTo 复制节点内容后返回。 */
     public SQLMethodInvokeExpr clone() {
         SQLMethodInvokeExpr x = new SQLMethodInvokeExpr();
         cloneTo(x);
         return x;
     }
 
+    /** 将当前节点内容复制到目标对象，限定名的所属对象、arg、FROM 子句中的数据来源等使用各自的 clone 复制。 */
     public void cloneTo(SQLMethodInvokeExpr x) {
         super.cloneTo(x);
         x.methodName = methodName;
@@ -396,6 +425,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         x.setRemoveBrackets(removeBrackets);
     }
 
+    /** 按原子节点引用定位可替换项，可更新父节点、FROM 子句中的数据来源、USING 子句等。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (target == null) {
@@ -428,6 +458,7 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     public boolean match(String owner, String function) {
         if (function == null) {
             return false;
@@ -568,10 +599,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         return null;
     }
 
+    /** 取得 USING 子句对应的 SQLExpr 子结构。 */
     public SQLExpr getUsing() {
         return using;
     }
 
+    /** 设置 USING 子句，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void setUsing(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -579,10 +612,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.using = x;
     }
 
+    /** 取得 hasFor 对应的 SQLExpr 子结构。 */
     public SQLExpr getFor() {
         return hasFor;
     }
 
+    /** 设置 for，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void setFor(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -594,14 +629,17 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         return trimOption;
     }
 
+    /** 将 trimOption 文本保存在当前语法节点上，供访问该节点时读取。 */
     public void setTrimOption(String trimOption) {
         this.trimOption = trimOption;
     }
 
+    /** 取得 resolvedReturnDataType 对应的 SQLDataType 子结构。 */
     public SQLDataType getResolvedReturnDataType() {
         return resolvedReturnDataType;
     }
 
+    /** 把传入的 SQLDataType 直接保存为 resolvedReturnDataType。 */
     public void setResolvedReturnDataType(SQLDataType resolvedReturnDataType) {
         this.resolvedReturnDataType = resolvedReturnDataType;
     }
@@ -609,10 +647,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
     private SQLExpr as;
     private SQLExpr content;
 
+    /** 取得 as 对应的 SQLExpr 子结构。 */
     public SQLExpr getAs() {
         return as;
     }
 
+    /** 设置 as，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void setAs(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -620,10 +660,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.as = x;
      }
 
+    /** 取得 content 对应的 SQLExpr 子结构。 */
     public SQLExpr getContent() {
         return content;
     }
 
+    /** 设置 content，并把传入子节点的父引用指向当前 SQLMethodInvokeExpr，使其能回溯所属语法结构。 */
     public void setContent(SQLExpr x) {
         if (x != null) {
             x.setParent(this);
@@ -631,10 +673,12 @@ public class SQLMethodInvokeExpr extends SQLExprImpl implements SQLReplaceable, 
         this.content = x;
     }
 
+    /** 读取 SQLMethodInvokeExpr 上保存的 removeBrackets 标志。 */
     public boolean isRemoveBrackets() {
         return removeBrackets;
     }
 
+    /** 更新 removeBrackets，同一字段也在 SQLMethodInvokeExpr 中使用。 */
     public void setRemoveBrackets(boolean removeBrackets) {
         this.removeBrackets = removeBrackets;
     }

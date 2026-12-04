@@ -20,6 +20,7 @@ import javax.management.openmbean.CompositeData;
 
 import java.util.Date;
 
+/** 暴露 JdbcStatementStat 的 JMX 管理契约。可从 getCreateCount、getPrepareCount、getPrepareCallCount 等查到具体可读属性或管理操作。 */
 public interface JdbcStatementStatMBean {
     long getCreateCount();
 

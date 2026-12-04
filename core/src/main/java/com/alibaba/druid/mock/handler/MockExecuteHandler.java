@@ -20,6 +20,7 @@ import com.alibaba.druid.mock.MockStatementBase;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+/** 为测试或演示提供 MockExecuteHandler，使上层可以在可控的 JDBC 调用环境中运行。 */
 public interface MockExecuteHandler {
     ResultSet executeQuery(MockStatementBase statement, String sql) throws SQLException;
 }

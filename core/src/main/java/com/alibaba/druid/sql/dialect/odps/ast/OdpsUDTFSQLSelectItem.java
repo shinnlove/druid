@@ -21,15 +21,18 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.ArrayList;
 
+/** odps 方言的 UDTFSQL SELECT ITEM 语法节点。 */
 public class OdpsUDTFSQLSelectItem extends SQLSelectItem implements OdpsObject {
     public OdpsUDTFSQLSelectItem() {
         super.aliasList = new ArrayList<String>();
     }
 
+    /** 此实现没有提供该操作，调用 setAlias 会抛出 UnsupportedOperationException。 */
     public void setAlias(String alias) {
         throw new UnsupportedOperationException();
     }
 
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof OdpsASTVisitor) {
             accept0((OdpsASTVisitor) visitor);
@@ -38,6 +41,7 @@ public class OdpsUDTFSQLSelectItem extends SQLSelectItem implements OdpsObject {
         }
     }
 
+    /** 将当前 OdpsUDTFSQLSelectItem 交给 OdpsASTVisitor。访问器要求继续时，依次访问表达式，最后回调 endVisit。 */
     public void accept0(OdpsASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.expr);

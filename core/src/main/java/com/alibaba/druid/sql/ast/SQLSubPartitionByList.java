@@ -17,9 +17,11 @@ package com.alibaba.druid.sql.ast;
 
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 SUB PARTITION BY LIST 语法节点，保存列节点。 */
 public class SQLSubPartitionByList extends SQLSubPartitionBy {
     protected SQLName column;
 
+    /** 将当前 SQLSubPartitionByList 交给 SQLASTVisitor。访问器要求继续时，依次访问列节点、subPartitionsCount 计数，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -29,10 +31,12 @@ public class SQLSubPartitionByList extends SQLSubPartitionBy {
         visitor.endVisit(this);
     }
 
+    /** 取得列节点对应的 SQLName 子结构。 */
     public SQLName getColumn() {
         return column;
     }
 
+    /** 设置列节点，并把传入子节点的父引用指向当前 SQLSubPartitionByList，使其能回溯所属语法结构。 */
     public void setColumn(SQLName column) {
         if (column != null) {
             column.setParent(this);
@@ -40,6 +44,7 @@ public class SQLSubPartitionByList extends SQLSubPartitionBy {
         this.column = column;
     }
 
+    /** 构造 SQLSubPartitionByList 的副本，列节点使用各自的 clone 复制。 */
     public SQLSubPartitionByList clone() {
         SQLSubPartitionByList x = new SQLSubPartitionByList();
         if (column != null) {

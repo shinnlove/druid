@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 结果集代理，连接读取动作与产生它的语句。过滤器能在关闭时通过相同代理取回 SQL、行数和构造时间。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetProxy {
@@ -53,6 +55,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
 
     private FilterChainImpl filterChain;
 
+    /** 初始化 ResultSetProxyImpl，保存语句对象、结果集、SQL 文本。 */
     public ResultSetProxyImpl(StatementProxy statement, ResultSet resultSet, long id, String sql) {
         super(resultSet, id);
         this.statement = statement;
@@ -61,10 +64,12 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         sqlStat = this.statement.getSqlStat();
     }
 
+    /** 读取 constructNano 纳秒值，结果来自当前对象的 constructNano 字段。 */
     public long getConstructNano() {
         return constructNano;
     }
 
+    /** 更新 constructNano 纳秒值，后续读取使用当前字段 constructNano。 */
     public void setConstructNano(long constructNano) {
         this.constructNano = constructNano;
     }
@@ -75,30 +80,37 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         }
     }
 
+    /** 读取 ResultSetProxyImpl 保存的 cursorIndex 数值。 */
     public int getCursorIndex() {
         return cursorIndex;
     }
 
+    /** 读取实际读取行数，结果来自当前对象的 fetchRowCount 字段。 */
     public int getFetchRowCount() {
         return fetchRowCount;
     }
 
+    /** 读取 SQL 文本，结果来自当前对象的 sql 字段。 */
     public String getSql() {
         return sql;
     }
 
+    /** 读取 SQL 统计对象，结果来自当前对象的 sqlStat 字段。 */
     public JdbcSqlStat getSqlStat() {
         return sqlStat;
     }
 
+    /** 读取结果集，结果来自当前对象的 resultSet 字段。 */
     public ResultSet getResultSetRaw() {
         return resultSet;
     }
 
+    /** 读取语句对象，结果来自当前对象的 statement 字段。 */
     public StatementProxy getStatementProxy() {
         return this.statement;
     }
 
+    /** 构造 FilterChainImpl 时会创建 FilterChainImpl。 */
     public FilterChainImpl createChain() {
         FilterChainImpl chain = this.filterChain;
         if (chain == null) {
@@ -110,11 +122,13 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return chain;
     }
 
+    /** 本类 absolute、afterLast 等会调用此方法，处理其中的 recycleFilterChain 步骤。 */
     public void recycleFilterChain(FilterChainImpl chain) {
         chain.reset();
         this.filterChain = chain;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_absolute 执行，finally 中归还链对象。 */
     @Override
     public boolean absolute(int row) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -123,6 +137,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_afterLast 执行，finally 中归还链对象。 */
     @Override
     public void afterLast() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -130,6 +145,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_beforeFirst 执行，finally 中归还链对象。 */
     @Override
     public void beforeFirst() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -137,6 +153,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_cancelRowUpdates 执行，finally 中归还链对象。 */
     @Override
     public void cancelRowUpdates() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -144,6 +161,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_clearWarnings 执行，finally 中归还链对象。 */
     @Override
     public void clearWarnings() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -151,6 +169,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_close 执行，finally 中归还链对象。 */
     @Override
     public void close() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -159,6 +178,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_deleteRow 执行，finally 中归还链对象。 */
     @Override
     public void deleteRow() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -166,6 +186,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_findColumn 执行，finally 中归还链对象。 */
     @Override
     public int findColumn(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -175,6 +196,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_first 执行，finally 中归还链对象。 */
     @Override
     public boolean first() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -183,6 +205,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getArray 执行，finally 中归还链对象。 */
     @Override
     public Array getArray(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -191,6 +214,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getArray 执行，finally 中归还链对象。 */
     @Override
     public Array getArray(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -199,6 +223,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public InputStream getAsciiStream(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -207,6 +232,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public InputStream getAsciiStream(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -215,6 +241,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public BigDecimal getBigDecimal(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -223,6 +250,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public BigDecimal getBigDecimal(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -231,6 +259,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public BigDecimal getBigDecimal(int columnIndex, int scale) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -239,6 +268,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public BigDecimal getBigDecimal(String columnLabel, int scale) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -247,6 +277,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public InputStream getBinaryStream(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -255,6 +286,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public InputStream getBinaryStream(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -263,6 +295,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBlob 执行，finally 中归还链对象。 */
     @Override
     public Blob getBlob(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -271,6 +304,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBlob 执行，finally 中归还链对象。 */
     @Override
     public Blob getBlob(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -279,6 +313,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBoolean 执行，finally 中归还链对象。 */
     @Override
     public boolean getBoolean(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -287,6 +322,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBoolean 执行，finally 中归还链对象。 */
     @Override
     public boolean getBoolean(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -295,6 +331,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getByte 执行，finally 中归还链对象。 */
     @Override
     public byte getByte(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -303,6 +340,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getByte 执行，finally 中归还链对象。 */
     @Override
     public byte getByte(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -311,6 +349,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBytes 执行，finally 中归还链对象。 */
     @Override
     public byte[] getBytes(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -319,6 +358,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getBytes 执行，finally 中归还链对象。 */
     @Override
     public byte[] getBytes(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -327,6 +367,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public Reader getCharacterStream(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -335,6 +376,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public Reader getCharacterStream(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -343,6 +385,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getClob 执行，finally 中归还链对象。 */
     @Override
     public Clob getClob(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -351,6 +394,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getClob 执行，finally 中归还链对象。 */
     @Override
     public Clob getClob(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -359,6 +403,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getConcurrency 执行，finally 中归还链对象。 */
     @Override
     public int getConcurrency() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -367,6 +412,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getCursorName 执行，finally 中归还链对象。 */
     @Override
     public String getCursorName() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -375,6 +421,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getDate 执行，finally 中归还链对象。 */
     @Override
     public Date getDate(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -383,6 +430,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getDate 执行，finally 中归还链对象。 */
     @Override
     public Date getDate(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -391,6 +439,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getDate 执行，finally 中归还链对象。 */
     @Override
     public Date getDate(int columnIndex, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -399,6 +448,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getDate 执行，finally 中归还链对象。 */
     @Override
     public Date getDate(String columnLabel, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -407,6 +457,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getDouble 执行，finally 中归还链对象。 */
     @Override
     public double getDouble(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -415,6 +466,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getDouble 执行，finally 中归还链对象。 */
     @Override
     public double getDouble(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -423,6 +475,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getFetchDirection 执行，finally 中归还链对象。 */
     @Override
     public int getFetchDirection() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -431,6 +484,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getFetchSize 执行，finally 中归还链对象。 */
     @Override
     public int getFetchSize() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -439,6 +493,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getFloat 执行，finally 中归还链对象。 */
     @Override
     public float getFloat(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -447,6 +502,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getFloat 执行，finally 中归还链对象。 */
     @Override
     public float getFloat(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -455,6 +511,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getHoldability 执行，finally 中归还链对象。 */
     @Override
     public int getHoldability() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -463,6 +520,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getInt 执行，finally 中归还链对象。 */
     @Override
     public int getInt(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -471,6 +529,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getInt 执行，finally 中归还链对象。 */
     @Override
     public int getInt(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -479,6 +538,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getLong 执行，finally 中归还链对象。 */
     @Override
     public long getLong(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -487,6 +547,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getLong 执行，finally 中归还链对象。 */
     @Override
     public long getLong(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -495,6 +556,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getMetaData 执行，finally 中归还链对象。 */
     @Override
     public ResultSetMetaData getMetaData() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -503,6 +565,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public Reader getNCharacterStream(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -511,6 +574,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public Reader getNCharacterStream(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -519,6 +583,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getNClob 执行，finally 中归还链对象。 */
     @Override
     public NClob getNClob(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -527,6 +592,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getNClob 执行，finally 中归还链对象。 */
     @Override
     public NClob getNClob(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -535,6 +601,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getNString 执行，finally 中归还链对象。 */
     @Override
     public String getNString(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -543,6 +610,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getNString 执行，finally 中归还链对象。 */
     @Override
     public String getNString(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -551,6 +619,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -559,6 +628,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -567,6 +637,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(int columnIndex, Map<String, Class<?>> map) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -575,6 +646,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getObject 执行，finally 中归还链对象。 */
     @Override
     public Object getObject(String columnLabel, Map<String, Class<?>> map) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -583,6 +655,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getRef 执行，finally 中归还链对象。 */
     @Override
     public Ref getRef(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -591,6 +664,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getRef 执行，finally 中归还链对象。 */
     @Override
     public Ref getRef(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -599,6 +673,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getRow 执行，finally 中归还链对象。 */
     @Override
     public int getRow() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -607,6 +682,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getRowId 执行，finally 中归还链对象。 */
     @Override
     public RowId getRowId(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -615,6 +691,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getRowId 执行，finally 中归还链对象。 */
     @Override
     public RowId getRowId(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -623,6 +700,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getSQLXML 执行，finally 中归还链对象。 */
     @Override
     public SQLXML getSQLXML(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -631,6 +709,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getSQLXML 执行，finally 中归还链对象。 */
     @Override
     public SQLXML getSQLXML(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -639,6 +718,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getShort 执行，finally 中归还链对象。 */
     @Override
     public short getShort(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -647,6 +727,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getShort 执行，finally 中归还链对象。 */
     @Override
     public short getShort(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -655,6 +736,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getStatement 执行，finally 中归还链对象。 */
     @Override
     public Statement getStatement() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -663,6 +745,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return stmt;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getString 执行，finally 中归还链对象。 */
     @Override
     public String getString(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -671,6 +754,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getString 执行，finally 中归还链对象。 */
     @Override
     public String getString(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -679,6 +763,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTime 执行，finally 中归还链对象。 */
     @Override
     public Time getTime(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -687,6 +772,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTime 执行，finally 中归还链对象。 */
     @Override
     public Time getTime(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -695,6 +781,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTime 执行，finally 中归还链对象。 */
     @Override
     public Time getTime(int columnIndex, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -703,6 +790,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTime 执行，finally 中归还链对象。 */
     @Override
     public Time getTime(String columnLabel, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -711,6 +799,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public Timestamp getTimestamp(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -719,6 +808,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public Timestamp getTimestamp(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -727,6 +817,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public Timestamp getTimestamp(int columnIndex, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -735,6 +826,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getTimestamp 执行，finally 中归还链对象。 */
     @Override
     public Timestamp getTimestamp(String columnLabel, Calendar cal) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -743,6 +835,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getType 执行，finally 中归还链对象。 */
     @Override
     public int getType() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -751,6 +844,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getURL 执行，finally 中归还链对象。 */
     @Override
     public URL getURL(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -759,6 +853,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getURL 执行，finally 中归还链对象。 */
     @Override
     public URL getURL(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -767,6 +862,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getUnicodeStream 执行，finally 中归还链对象。 */
     @Override
     public InputStream getUnicodeStream(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -775,6 +871,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getUnicodeStream 执行，finally 中归还链对象。 */
     @Override
     public InputStream getUnicodeStream(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -783,6 +880,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getWarnings 执行，finally 中归还链对象。 */
     @Override
     public SQLWarning getWarnings() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -791,6 +889,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_insertRow 执行，finally 中归还链对象。 */
     @Override
     public void insertRow() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -798,6 +897,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_isAfterLast 执行，finally 中归还链对象。 */
     @Override
     public boolean isAfterLast() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -806,6 +906,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_isBeforeFirst 执行，finally 中归还链对象。 */
     @Override
     public boolean isBeforeFirst() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -814,6 +915,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_isClosed 执行，finally 中归还链对象。 */
     @Override
     public boolean isClosed() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -822,6 +924,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_isFirst 执行，finally 中归还链对象。 */
     @Override
     public boolean isFirst() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -830,6 +933,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_isLast 执行，finally 中归还链对象。 */
     @Override
     public boolean isLast() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -838,6 +942,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_last 执行，finally 中归还链对象。 */
     @Override
     public boolean last() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -846,6 +951,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_moveToCurrentRow 执行，finally 中归还链对象。 */
     @Override
     public void moveToCurrentRow() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -853,6 +959,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_moveToInsertRow 执行，finally 中归还链对象。 */
     @Override
     public void moveToInsertRow() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -860,6 +967,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_next 执行，finally 中归还链对象。 */
     @Override
     public boolean next() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -876,6 +984,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return moreRows;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_previous 执行，finally 中归还链对象。 */
     @Override
     public boolean previous() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -889,6 +998,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return moreRows;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_refreshRow 执行，finally 中归还链对象。 */
     @Override
     public void refreshRow() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -896,6 +1006,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_relative 执行，finally 中归还链对象。 */
     @Override
     public boolean relative(int rows) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -904,6 +1015,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_rowDeleted 执行，finally 中归还链对象。 */
     @Override
     public boolean rowDeleted() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -912,6 +1024,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_rowInserted 执行，finally 中归还链对象。 */
     @Override
     public boolean rowInserted() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -920,6 +1033,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_rowUpdated 执行，finally 中归还链对象。 */
     @Override
     public boolean rowUpdated() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -928,6 +1042,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_setFetchDirection 执行，finally 中归还链对象。 */
     @Override
     public void setFetchDirection(int direction) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -935,6 +1050,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_setFetchSize 执行，finally 中归还链对象。 */
     @Override
     public void setFetchSize(int rows) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -942,6 +1058,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateArray 执行，finally 中归还链对象。 */
     @Override
     public void updateArray(int columnIndex, Array x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -949,6 +1066,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateArray 执行，finally 中归还链对象。 */
     @Override
     public void updateArray(String columnLabel, Array x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -956,6 +1074,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void updateAsciiStream(int columnIndex, InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -963,6 +1082,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void updateAsciiStream(String columnLabel, InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -970,6 +1090,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void updateAsciiStream(int columnIndex, InputStream x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -977,6 +1098,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void updateAsciiStream(String columnLabel, InputStream x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -984,6 +1106,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void updateAsciiStream(int columnIndex, InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -991,6 +1114,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateAsciiStream 执行，finally 中归还链对象。 */
     @Override
     public void updateAsciiStream(String columnLabel, InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -998,6 +1122,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public void updateBigDecimal(int columnIndex, BigDecimal x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1005,6 +1130,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBigDecimal 执行，finally 中归还链对象。 */
     @Override
     public void updateBigDecimal(String columnLabel, BigDecimal x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1012,6 +1138,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void updateBinaryStream(int columnIndex, InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1019,6 +1146,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void updateBinaryStream(String columnLabel, InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1026,6 +1154,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void updateBinaryStream(int columnIndex, InputStream x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1033,6 +1162,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void updateBinaryStream(String columnLabel, InputStream x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1040,6 +1170,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void updateBinaryStream(int columnIndex, InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1047,6 +1178,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBinaryStream 执行，finally 中归还链对象。 */
     @Override
     public void updateBinaryStream(String columnLabel, InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1054,6 +1186,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBlob 执行，finally 中归还链对象。 */
     @Override
     public void updateBlob(int columnIndex, Blob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1061,6 +1194,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBlob 执行，finally 中归还链对象。 */
     @Override
     public void updateBlob(String columnLabel, Blob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1068,6 +1202,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBlob 执行，finally 中归还链对象。 */
     @Override
     public void updateBlob(int columnIndex, InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1075,6 +1210,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBlob 执行，finally 中归还链对象。 */
     @Override
     public void updateBlob(String columnLabel, InputStream x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1082,6 +1218,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBlob 执行，finally 中归还链对象。 */
     @Override
     public void updateBlob(int columnIndex, InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1089,6 +1226,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBlob 执行，finally 中归还链对象。 */
     @Override
     public void updateBlob(String columnLabel, InputStream x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1096,6 +1234,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBoolean 执行，finally 中归还链对象。 */
     @Override
     public void updateBoolean(int columnIndex, boolean x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1103,6 +1242,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBoolean 执行，finally 中归还链对象。 */
     @Override
     public void updateBoolean(String columnLabel, boolean x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1110,6 +1250,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateByte 执行，finally 中归还链对象。 */
     @Override
     public void updateByte(int columnIndex, byte x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1117,6 +1258,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateByte 执行，finally 中归还链对象。 */
     @Override
     public void updateByte(String columnLabel, byte x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1124,6 +1266,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBytes 执行，finally 中归还链对象。 */
     @Override
     public void updateBytes(int columnIndex, byte[] x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1131,6 +1274,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateBytes 执行，finally 中归还链对象。 */
     @Override
     public void updateBytes(String columnLabel, byte[] x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1138,6 +1282,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateCharacterStream(int columnIndex, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1145,6 +1290,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateCharacterStream(String columnLabel, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1152,6 +1298,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateCharacterStream(int columnIndex, Reader x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1159,6 +1306,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateCharacterStream(String columnLabel, Reader x, int length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1166,6 +1314,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateCharacterStream(int columnIndex, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1173,6 +1322,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateCharacterStream(String columnLabel, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1180,6 +1330,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateClob 执行，finally 中归还链对象。 */
     @Override
     public void updateClob(int columnIndex, Clob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1187,6 +1338,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateClob 执行，finally 中归还链对象。 */
     @Override
     public void updateClob(String columnLabel, Clob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1194,6 +1346,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateClob 执行，finally 中归还链对象。 */
     @Override
     public void updateClob(int columnIndex, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1201,6 +1354,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateClob 执行，finally 中归还链对象。 */
     @Override
     public void updateClob(String columnLabel, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1208,6 +1362,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateClob 执行，finally 中归还链对象。 */
     @Override
     public void updateClob(int columnIndex, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1215,6 +1370,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateClob 执行，finally 中归还链对象。 */
     @Override
     public void updateClob(String columnLabel, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1222,6 +1378,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateDate 执行，finally 中归还链对象。 */
     @Override
     public void updateDate(int columnIndex, Date x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1229,6 +1386,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateDate 执行，finally 中归还链对象。 */
     @Override
     public void updateDate(String columnLabel, Date x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1236,6 +1394,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateDouble 执行，finally 中归还链对象。 */
     @Override
     public void updateDouble(int columnIndex, double x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1243,6 +1402,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateDouble 执行，finally 中归还链对象。 */
     @Override
     public void updateDouble(String columnLabel, double x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1250,6 +1410,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateFloat 执行，finally 中归还链对象。 */
     @Override
     public void updateFloat(int columnIndex, float x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1257,6 +1418,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateFloat 执行，finally 中归还链对象。 */
     @Override
     public void updateFloat(String columnLabel, float x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1264,6 +1426,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateInt 执行，finally 中归还链对象。 */
     @Override
     public void updateInt(int columnIndex, int x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1271,6 +1434,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateInt 执行，finally 中归还链对象。 */
     @Override
     public void updateInt(String columnLabel, int x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1278,6 +1442,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateLong 执行，finally 中归还链对象。 */
     @Override
     public void updateLong(int columnIndex, long x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1285,6 +1450,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateLong 执行，finally 中归还链对象。 */
     @Override
     public void updateLong(String columnLabel, long x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1292,6 +1458,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateNCharacterStream(int columnIndex, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1299,6 +1466,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateNCharacterStream(String columnLabel, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1306,6 +1474,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateNCharacterStream(int columnIndex, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1313,6 +1482,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNCharacterStream 执行，finally 中归还链对象。 */
     @Override
     public void updateNCharacterStream(String columnLabel, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1320,6 +1490,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNClob 执行，finally 中归还链对象。 */
     @Override
     public void updateNClob(int columnIndex, NClob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1327,6 +1498,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNClob 执行，finally 中归还链对象。 */
     @Override
     public void updateNClob(String columnLabel, NClob x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1334,6 +1506,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNClob 执行，finally 中归还链对象。 */
     @Override
     public void updateNClob(int columnIndex, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1341,6 +1514,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNClob 执行，finally 中归还链对象。 */
     @Override
     public void updateNClob(String columnLabel, Reader x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1348,6 +1522,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNClob 执行，finally 中归还链对象。 */
     @Override
     public void updateNClob(int columnIndex, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1355,6 +1530,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNClob 执行，finally 中归还链对象。 */
     @Override
     public void updateNClob(String columnLabel, Reader x, long length) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1362,6 +1538,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNString 执行，finally 中归还链对象。 */
     @Override
     public void updateNString(int columnIndex, String x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1369,6 +1546,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNString 执行，finally 中归还链对象。 */
     @Override
     public void updateNString(String columnLabel, String x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1376,6 +1554,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNull 执行，finally 中归还链对象。 */
     @Override
     public void updateNull(int columnIndex) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1383,6 +1562,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateNull 执行，finally 中归还链对象。 */
     @Override
     public void updateNull(String columnLabel) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1390,6 +1570,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateObject 执行，finally 中归还链对象。 */
     @Override
     public void updateObject(int columnIndex, Object x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1397,6 +1578,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateObject 执行，finally 中归还链对象。 */
     @Override
     public void updateObject(String columnLabel, Object x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1404,6 +1586,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateObject 执行，finally 中归还链对象。 */
     @Override
     public void updateObject(int columnIndex, Object x, int scaleOrLength) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1411,6 +1594,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateObject 执行，finally 中归还链对象。 */
     @Override
     public void updateObject(String columnLabel, Object x, int scaleOrLength) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1418,6 +1602,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateRef 执行，finally 中归还链对象。 */
     @Override
     public void updateRef(int columnIndex, Ref x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1425,6 +1610,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateRef 执行，finally 中归还链对象。 */
     @Override
     public void updateRef(String columnLabel, Ref x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1432,6 +1618,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateRow 执行，finally 中归还链对象。 */
     @Override
     public void updateRow() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1439,6 +1626,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateRowId 执行，finally 中归还链对象。 */
     @Override
     public void updateRowId(int columnIndex, RowId x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1446,6 +1634,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateRowId 执行，finally 中归还链对象。 */
     @Override
     public void updateRowId(String columnLabel, RowId x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1453,6 +1642,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateSQLXML 执行，finally 中归还链对象。 */
     @Override
     public void updateSQLXML(int columnIndex, SQLXML x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1460,6 +1650,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateSQLXML 执行，finally 中归还链对象。 */
     @Override
     public void updateSQLXML(String columnLabel, SQLXML x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1467,6 +1658,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateShort 执行，finally 中归还链对象。 */
     @Override
     public void updateShort(int columnIndex, short x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1474,6 +1666,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateShort 执行，finally 中归还链对象。 */
     @Override
     public void updateShort(String columnLabel, short x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1481,6 +1674,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateString 执行，finally 中归还链对象。 */
     @Override
     public void updateString(int columnIndex, String x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1488,6 +1682,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateString 执行，finally 中归还链对象。 */
     @Override
     public void updateString(String columnLabel, String x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1495,6 +1690,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateTime 执行，finally 中归还链对象。 */
     @Override
     public void updateTime(int columnIndex, Time x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1502,6 +1698,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateTime 执行，finally 中归还链对象。 */
     @Override
     public void updateTime(String columnLabel, Time x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1509,6 +1706,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateTimestamp 执行，finally 中归还链对象。 */
     @Override
     public void updateTimestamp(int columnIndex, Timestamp x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1516,6 +1714,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_updateTimestamp 执行，finally 中归还链对象。 */
     @Override
     public void updateTimestamp(String columnLabel, Timestamp x) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1523,6 +1722,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         recycleFilterChain(chain);
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_wasNull 执行，finally 中归还链对象。 */
     @Override
     public boolean wasNull() throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1532,6 +1732,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return result;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getObject 执行，finally 中归还链对象。 */
     @Override
     public <T> T getObject(int columnIndex, Class<T> type) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1540,6 +1741,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 创建本次 JDBC 调用的过滤器链，经 resultSet_getObject 执行，finally 中归还链对象。 */
     @Override
     public <T> T getObject(String columnLabel, Class<T> type) throws SQLException {
         FilterChainImpl chain = createChain();
@@ -1548,50 +1750,60 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return value;
     }
 
+    /** 读取 closeCount 计数，结果来自当前对象的 closeCount 字段。 */
     public int getCloseCount() {
         return closeCount;
     }
 
+    /** 累计 readStringLength，更新 ResultSetProxyImpl 上的本次统计。 */
     @Override
     public void addReadStringLength(int length) {
         this.readStringLength += length;
     }
 
+    /** 返回 readStringLength 字段，同一属性也由 addReadStringLength 访问。 */
     @Override
     public long getReadStringLength() {
         return readStringLength;
     }
 
+    /** 累计 readBytesLength，更新 ResultSetProxyImpl 上的本次统计。 */
     @Override
     public void addReadBytesLength(int length) {
         this.readBytesLength += length;
     }
 
+    /** 返回 readBytesLength 字段，同一属性也由 addReadBytesLength 访问。 */
     @Override
     public long getReadBytesLength() {
         return readBytesLength;
     }
 
+    /** 累计 openInputStreamCount 计数，更新 ResultSetProxyImpl 上的本次统计。 */
     @Override
     public void incrementOpenInputStreamCount() {
         openInputStreamCount++;
     }
 
+    /** 读取 openInputStreamCount 计数，结果来自当前对象的 openInputStreamCount 字段。 */
     @Override
     public int getOpenInputStreamCount() {
         return openInputStreamCount;
     }
 
+    /** 累计 openReaderCount 计数，更新 ResultSetProxyImpl 上的本次统计。 */
     @Override
     public void incrementOpenReaderCount() {
         openReaderCount++;
     }
 
+    /** 读取 openReaderCount 计数，结果来自当前对象的 openReaderCount 字段。 */
     @Override
     public int getOpenReaderCount() {
         return openReaderCount;
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
@@ -1602,6 +1814,7 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return super.unwrap(iface);
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         if (iface == ResultSetProxy.class || iface == ResultSetProxyImpl.class) {
@@ -1643,21 +1856,25 @@ public class ResultSetProxyImpl extends WrapperProxyImpl implements ResultSetPro
         return hiddenColumns.size();
     }
 
+    /** 返回对象持有的 hiddenColumns 集合，调用方取得的是同一个容器引用。 */
     @Override
     public List<Integer> getHiddenColumns() {
         return this.hiddenColumns;
     }
 
+    /** 将 logicColumnMap 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     @Override
     public void setLogicColumnMap(Map<Integer, Integer> logicColumnMap) {
         this.logicColumnMap = logicColumnMap;
     }
 
+    /** 将 physicalColumnMap 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     @Override
     public void setPhysicalColumnMap(Map<Integer, Integer> physicalColumnMap) {
         this.physicalColumnMap = physicalColumnMap;
     }
 
+    /** 将 hiddenColumns 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     @Override
     public void setHiddenColumns(List<Integer> hiddenColumns) {
         this.hiddenColumns = hiddenColumns;

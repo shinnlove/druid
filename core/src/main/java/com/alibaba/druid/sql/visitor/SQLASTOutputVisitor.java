@@ -64,6 +64,7 @@ import java.util.*;
 
 import static com.alibaba.druid.util.Utils.getBoolean;
 
+/** 按节点类型输出 SQL。格式化和参数化共享打印路径，方言访问器再覆盖特有语法的输出。 */
 public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements ParameterizedVisitor, PrintableVisitor {
     public static Boolean defaultPrintStatementAfterSemi;
 
@@ -116,30 +117,36 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         features |= VisitorFeature.OutputPrettyFormat.mask;
     }
 
+    /** 初始化 SQLASTOutputVisitor，保存 appender。 */
     public SQLASTOutputVisitor(StringBuilder appender) {
         this.appender = appender;
     }
 
+    /** 以 appender, dbType, SQLDialect.of(dbType) 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLASTOutputVisitor(StringBuilder appender, DbType dbType) {
         this(appender, dbType, SQLDialect.of(dbType));
     }
 
+    /** 初始化 SQLASTOutputVisitor，保存 appender、数据库方言、dialect。 */
     public SQLASTOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect) {
         this.appender = appender;
         this.dbType = dbType;
         this.dialect = dialect;
     }
 
+    /** 初始化 SQLASTOutputVisitor，保存 appender。 */
     public SQLASTOutputVisitor(StringBuilder appender, boolean parameterized) {
         this.appender = appender;
         this.dialect = SQLDialect.of(dbType);
         this.config(VisitorFeature.OutputParameterized, parameterized);
     }
 
+    /** 以 appender, dbType, SQLDialect.of(dbType), parameterized 委托给同类构造入口，复用其初始化逻辑。 */
     public SQLASTOutputVisitor(StringBuilder appender, DbType dbType, boolean parameterized) {
         this(appender, dbType, SQLDialect.of(dbType), parameterized);
     }
 
+    /** 初始化 SQLASTOutputVisitor，保存 appender、数据库方言、dialect。 */
     public SQLASTOutputVisitor(StringBuilder appender, DbType dbType, SQLDialect dialect, boolean parameterized) {
         this.appender = appender;
         this.dbType = dbType;
@@ -147,22 +154,27 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         this.config(VisitorFeature.OutputParameterized, parameterized);
     }
 
+    /** 读取 replaceCount 计数，结果来自当前对象的 replaceCount 字段。 */
     public int getReplaceCount() {
         return this.replaceCount;
     }
 
+    /** 累计 replaceCount 计数，更新 SQLASTOutputVisitor 上的本次统计。 */
     public void incrementReplaceCunt() {
         replaceCount++;
     }
 
+    /** 向调用方提供当前对象持有的 TimeZone，底层引用保存在 timeZone。 */
     public TimeZone getTimeZone() {
         return timeZone;
     }
 
+    /** 用传入的 TimeZone 替换当前 TimeZone 属性引用。 */
     public void setTimeZone(TimeZone timeZone) {
         this.timeZone = timeZone;
     }
 
+    /** 根据运行时类型分别处理 SQLPropertyExpr，对应分支可在此方法中定位。 */
     public void addTableMapping(String srcTable, String destTable) {
         if (tableMapping == null) {
             tableMapping = new HashMap<String, String>();
@@ -179,10 +191,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         tableMapping.put(srcTable, destTable);
     }
 
+    /** 将 tableMapping 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setTableMapping(Map<String, String> tableMapping) {
         this.tableMapping = tableMapping;
     }
 
+    /** 本方法向 visit 等本类调用点返回 List&lt;Object&gt;。 */
     public List<Object> getParameters() {
         if (parameters == null) {
             parameters = new ArrayList<Object>();
@@ -215,25 +229,31 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 inputParameters 切换为传入的集合引用，元素沿用调用方传入的实例。 */
     public void setInputParameters(List<Object> parameters) {
         this.inputParameters = parameters;
     }
 
     /**
+     * 更新参数列表，后续读取使用当前字段 parameters。
+     *
      * @since 1.1.5
      */
     public void setOutputParameters(List<Object> parameters) {
         this.parameters = parameters;
     }
 
+    /** 读取 indentCount 计数，结果来自当前对象的 indentCount 字段。 */
     public int getIndentCount() {
         return indentCount;
     }
 
+    /** 向调用方提供当前对象持有的 StringBuilder，底层引用保存在 appender。 */
     public StringBuilder getAppender() {
         return appender;
     }
 
+    /** 本方法向 println、visitInternal 等本类调用点返回 boolean。 */
     public boolean isPrettyFormat() {
         return isEnabled(VisitorFeature.OutputPrettyFormat);
     }
@@ -242,14 +262,17 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         config(VisitorFeature.OutputPrettyFormat, prettyFormat);
     }
 
+    /** 扣减 indentCount 计数，更新 SQLASTOutputVisitor 上的本次统计。 */
     public void decrementIndent() {
         this.indentCount--;
     }
 
+    /** 累计 indentCount 计数，更新 SQLASTOutputVisitor 上的本次统计。 */
     public void incrementIndent() {
         this.indentCount++;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     public boolean isParameterized() {
         return isEnabled(VisitorFeature.OutputParameterized);
     }
@@ -258,14 +281,17 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         config(VisitorFeature.OutputParameterized, parameterized);
     }
 
+    /** 读取 parameterizedMergeInList 列表，结果来自当前对象的 parameterizedMergeInList 字段。 */
     public boolean isParameterizedMergeInList() {
         return parameterizedMergeInList;
     }
 
+    /** 更新 parameterizedMergeInList 列表，后续读取使用当前字段 parameterizedMergeInList。 */
     public void setParameterizedMergeInList(boolean parameterizedMergeInList) {
         this.parameterizedMergeInList = parameterizedMergeInList;
     }
 
+    /** 读取 parameterizedQuesUnMergeInList 列表，结果来自当前对象的 parameterizedQuesUnMergeInList 字段。 */
     public boolean isParameterizedQuesUnMergeInList() {
         return parameterizedQuesUnMergeInList;
     }
@@ -274,14 +300,17 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         config(VisitorFeature.OutputParameterizedQuesUnMergeInList, parameterizedQuesUnMergeInList);
     }
 
+    /** 读取 SQLASTOutputVisitor 上保存的 exportTables 标志。 */
     public boolean isExportTables() {
         return exportTables;
     }
 
+    /** 将 exportTables 标志写入当前 SQLASTOutputVisitor 实例。 */
     public void setExportTables(boolean exportTables) {
         this.exportTables = exportTables;
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     public final void print(char value) {
         if (endLineComment) {
             println();
@@ -290,6 +319,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0(value);
     }
 
+    /** 本类 print、printUcase 等会调用此方法，处理其中的 print0 步骤。 */
     protected final void print0(char value) {
         if (this.appender == null) {
             return;
@@ -298,6 +328,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         this.appender.append(value);
     }
 
+    /** 本类 printAlias、printAndAccept 等会调用此方法，处理其中的 print 步骤。 */
     public void print(int value) {
         if (this.appender == null) {
             return;
@@ -306,6 +337,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         appender.append(value);
     }
 
+    /** 本类 printAlias、printAndAccept 等会调用此方法，处理其中的 print 步骤。 */
     public void print(long value) {
         if (this.appender == null) {
             return;
@@ -314,6 +346,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         appender.append(value);
     }
 
+    /** 本类 printAlias、printAndAccept 等会调用此方法，处理其中的 print 步骤。 */
     public void print(float value) {
         if (this.appender == null) {
             return;
@@ -322,6 +355,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         appender.append(value);
     }
 
+    /** 本类 printAlias、printAndAccept 等会调用此方法，处理其中的 print 步骤。 */
     public void print(double value) {
         if (this.appender == null) {
             return;
@@ -330,6 +364,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         appender.append(value);
     }
 
+    /** 将 DATE、TIME、TIMESTAMP 等 SQL 片段写入访问器的输出。 */
     public void print(Date date) {
         if (this.appender == null) {
             return;
@@ -354,6 +389,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0("'" + dateFormat.format(date) + "'");
     }
 
+    /** 本类 printAlias、printAndAccept 等会调用此方法，处理其中的 print 步骤。 */
     public void print(String text) {
         if (this.appender == null) {
             return;
@@ -361,6 +397,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0(text);
     }
 
+    /** 本类 print、printUcase 等会调用此方法，处理其中的 print0 步骤。 */
     protected void print0(String text) {
         if (appender == null) {
             return;
@@ -372,6 +409,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     protected void printUcase(String text) {
         print0(ucase ? text.toUpperCase() : text.toLowerCase());
     }
+    /** 本类 printFunctionName、printTableSourceExpr 会调用此方法，处理其中的 printName0 步骤。 */
     protected void printName0(String name, boolean needQuote) {
         StringBuilder appender = this.appender;
         if (appender == null || name.isEmpty()) {
@@ -395,10 +433,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 复用同名重载，实际传入 name, true。 */
     protected void printName0(String name) {
         printName0(name, true);
     }
 
+    /** 本方法向 printAlias0 等本类调用点返回 boolean。 */
     protected boolean nameHasSpecial(String alias) {
         int len = alias.length();
         if (len == 0) {
@@ -417,6 +457,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 nameHasSpecial、isEnabled 处理本分支的数据。 */
     protected void printAlias0(String alias) {
         boolean special = nameHasSpecial(alias);
         StringBuilder appender = this.appender;
@@ -436,6 +477,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 print、printAlias0 处理本分支的数据。 */
     protected void printAlias(String alias) {
         if (alias == null || alias.length() == 0) {
             return;
@@ -462,6 +504,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 incrementIndent、println 处理本分支的数据。 */
     protected void printlnAndAccept(List<? extends SQLObject> nodes, boolean needPrintLine) {
         if (needPrintLine) {
             incrementIndent();
@@ -485,6 +528,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 print、incrementIndent 处理本分支的数据。 */
     protected void printAndAccept(
             String prefix,
             String suffix,
@@ -515,6 +559,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print(suffix);
     }
 
+    /** 访问过程中复用 print0、printExpr 处理本分支的数据。 */
     protected void printAndAccept(List<? extends SQLExpr> nodes, String seperator, boolean parameterized) {
         for (int i = 0, size = nodes.size(); i < size; ++i) {
             if (i != 0) {
@@ -524,6 +569,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 根据运行时类型分别处理 SQLName、SQLAggregateExpr、SQLMethodInvokeExpr 等，对应分支可在此方法中定位。 */
     private static int paramCount(SQLExpr x) {
         if (x instanceof SQLName) {
             return 1;
@@ -563,6 +609,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return 1;
     }
 
+    /** 按 SQLName、SQLMethodInvokeExpr 等对象类型分派，相关处理可继续读 printlnComments、paramCount。 */
     protected void printSelectList(List<SQLSelectItem> selectList) {
         this.indentCount++;
         for (int i = 0, lineItemCount = 0, size = selectList.size(); i < size; ++i, ++lineItemCount) {
@@ -631,6 +678,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 本类 println、visit 会调用此方法，处理其中的 printIndent 步骤。 */
     protected void printIndent() {
         if (this.appender == null) {
             return;
@@ -641,6 +689,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 isPrettyFormat、print 处理本分支的数据。 */
     public void println() {
         if (!isPrettyFormat() && !endLineComment) {
             print(' ');
@@ -655,11 +704,13 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 本类 printAndAccept、printlnAndAccept 等会调用此方法，处理其中的 println 步骤。 */
     public void println(String text) {
         print(text);
         println();
     }
 
+    /** 本类 printAndAccept、printlnAndAccept 等会调用此方法，处理其中的 println 步骤。 */
     public void println(char ch) {
         print(ch);
         println();
@@ -667,18 +718,22 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
 
     // ////////////////////
 
+    /** 输出 SQLBetweenExpr 的 SQL 片段。 */
     public boolean visit(SQLBetweenExpr x) {
         return binaryOpSupport.visitBetweenExpr(x);
     }
 
+    /** 输出 SQLBinaryOpExprGroup 的 SQL 片段。 */
     public boolean visit(SQLBinaryOpExprGroup x) {
         return binaryOpSupport.visitBinaryOpExprGroup(x);
     }
 
+    /** 输出 SQLBinaryOpExpr 的 SQL 片段。 */
     public boolean visit(SQLBinaryOpExpr x) {
         return binaryOpSupport.visitBinaryOpExpr(x);
     }
 
+    /** 输出 SQLTypeExpr 的 SQL 片段，涉及 SQL 数据类型、值。 */
     public boolean visit(SQLTypeExpr x) {
         boolean needPrefixDataType = ! (x instanceof SQLBooleanExpr);
         boolean needQuota = ! (x instanceof SQLBooleanExpr);
@@ -700,6 +755,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
         return false;
     }
+    /** 将 NOTFOUND 等 SQL 片段写入访问器的输出。 */
     public boolean visitInternal(SQLBinaryOpExpr x) {
         SQLBinaryOperator operator = x.getOperator();
         if (this.parameterized
@@ -875,6 +931,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0(ucase ? operator.name : operator.nameLCase);
     }
 
+    /** 按 SQLBinaryOpExpr、SQLBinaryOpExprGroup 等对象类型分派，相关处理可继续读 print、printExpr。 */
     private void visitorBinaryRight(SQLBinaryOpExpr x) {
         SQLExpr right = x.getRight();
         SQLBinaryOperator op = x.getOperator();
@@ -951,6 +1008,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 按 SQLBinaryOpExpr、SQLBinaryOpExprGroup 等对象类型分派，相关处理可继续读 print、printExpr。 */
     private void visitBinaryLeft(SQLExpr left, SQLBinaryOperator op) {
         if (left instanceof SQLBinaryOpExpr) {
             SQLBinaryOpExpr binaryLeft = (SQLBinaryOpExpr) left;
@@ -1067,6 +1125,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 本类 printFrom、visit 会调用此方法，处理其中的 printTableSource 步骤。 */
     protected void printTableSource(SQLTableSource x) {
         Class<?> clazz = x.getClass();
         if (clazz == SQLJoinTableSource.class) {
@@ -1080,6 +1139,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 printQuery 步骤。 */
     protected void printQuery(SQLSelectQuery x) {
         Class<?> clazz = x.getClass();
         if (clazz == SQLSelectQueryBlock.class) {
@@ -1091,10 +1151,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 复用同名重载，实际传入 x, parameterized。 */
     protected final void printExpr(SQLExpr x) {
         printExpr(x, parameterized);
     }
 
+    /** 访问过程中复用 visit、printInteger 处理本分支的数据。 */
     protected final void printExpr(SQLExpr x, boolean parameterized) {
         Class<?> clazz = x.getClass();
         if (clazz == SQLIdentifierExpr.class) {
@@ -1131,6 +1193,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
             x.accept(this);
         }
     }
+    /** 输出 SQLCaseExpr 的 SQL 片段，涉及 parenthesized、valueExpr、子项列表等，此分支使用 CASE、ELSE 等关键字。 */
     public boolean visit(SQLCaseExpr x) {
         if (x.isParenthesized()) {
             print('(');
@@ -1173,6 +1236,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCaseExpr.Item 的 SQL 片段，涉及 conditionExpr、valueExpr，此分支使用 WHEN、THEN 关键字。 */
     public boolean visit(SQLCaseExpr.Item x) {
         print0(ucase ? "WHEN " : "when ");
         SQLExpr conditionExpr = x.getConditionExpr();
@@ -1211,6 +1275,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCaseStatement 的 SQL 片段，涉及 valueExpr、子项列表、elseStatements，此分支使用 CASE、ELSE 等关键字。 */
     public boolean visit(SQLCaseStatement x) {
         print0(ucase ? "CASE" : "case");
         SQLExpr valueExpr = x.getValueExpr();
@@ -1238,6 +1303,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCaseStatement.Item 的 SQL 片段，涉及 conditionExpr、语句对象，此分支使用 WHEN 关键字。 */
     public boolean visit(SQLCaseStatement.Item x) {
         print0(ucase ? "WHEN " : "when ");
         printExpr(x.getConditionExpr(), parameterized);
@@ -1250,6 +1316,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLGetDiagnosticsStatement 的 SQL 片段，涉及表达式，此分支使用 GET DIAGNOSTICS 关键字。 */
     public boolean visit(SQLGetDiagnosticsStatement x) {
         print(ucase ? "GET DIAGNOSTICS " : "get diagnostics ");
 
@@ -1257,6 +1324,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCastExpr 的 SQL 片段，涉及 try、表达式、SQL 数据类型。 */
     public boolean visit(SQLCastExpr x) {
         tryPrintLparen(x);
         if (x.isTry()) {
@@ -1272,10 +1340,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCharExpr 的 SQL 片段。 */
     public boolean visit(SQLCharExpr x) {
         return visit(x, this.parameterized);
     }
 
+    /** 输出 SQLCharExpr 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、文本等。 */
     public boolean visit(SQLCharExpr x, boolean parameterized) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -1302,6 +1372,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 NULL 等 SQL 片段写入访问器的输出。 */
     protected void printChars(String text) {
         if (text == null) {
             print0(ucase ? "NULL" : "null");
@@ -1316,12 +1387,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLDataType 的 SQL 片段。 */
     public boolean visit(SQLDataType x) {
         printDataType(x);
 
         return false;
     }
 
+    /** 按 SQLDataTypeImpl 等对象类型分派，相关处理可继续读 print0、print。 */
     protected void printDataType(SQLDataType x) {
         boolean parameterized = this.parameterized;
         this.parameterized = false;
@@ -1363,6 +1436,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         this.parameterized = parameterized;
     }
 
+    /** 输出 SQLCharacterDataType 的 SQL 片段。 */
     public boolean visit(SQLCharacterDataType x) {
         visit((SQLDataType) x);
 
@@ -1377,6 +1451,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExistsExpr 的 SQL 片段，涉及否定标志、子查询、提示元素。 */
     public boolean visit(SQLExistsExpr x) {
         if (x.isNot()) {
             print0(ucase ? "NOT EXISTS (" : "not exists (");
@@ -1398,6 +1473,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIdentifierExpr 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、名称节点等。 */
     public boolean visit(SQLIdentifierExpr x) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -1437,6 +1513,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return printName(x, name, shardingSupport);
     }
 
+    /** 本方法向 printName、printTableSourceExpr 等本类调用点返回 String。 */
     public String unwrapShardingTable(String name) {
         char c0 = name.charAt(0);
         char c_last = name.charAt(name.length() - 1);
@@ -1471,6 +1548,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return realName;
     }
 
+    /** 按 SQLExprTableSource、SQLPropertyExpr 等对象类型分派，相关处理可继续读 unwrapShardingTable、isTableSourceAlias。 */
     private boolean printName(SQLName x, String name, boolean shardingSupport) {
         if (shardingSupport) {
             SQLObject parent = x.getParent();
@@ -1519,6 +1597,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLInListExpr 的 SQL 片段，涉及 parenthesized、表达式、targetList 列表等。 */
     public boolean visit(SQLInListExpr x) {
         if (x.isParenthesized()) {
             print('(');
@@ -1731,6 +1810,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLContainsExpr 的 SQL 片段，涉及表达式、否定标志、targetList 列表。 */
     public boolean visit(SQLContainsExpr x) {
         SQLExpr expr = x.getExpr();
         if (expr != null) {
@@ -1784,6 +1864,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIntegerExpr 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、afterCommentsDirect。 */
     public boolean visit(SQLIntegerExpr x) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -1804,6 +1885,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
 
     private static final Integer ONE = Integer.valueOf(1);
 
+    /** 按 SQLBinaryOpExpr、SQLIdentifierExpr 等对象类型分派，相关处理可继续读 printlnComments、print。 */
     protected void printInteger(SQLIntegerExpr x, boolean parameterized) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -1867,6 +1949,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLMethodInvokeExpr 的 SQL 片段，涉及 beforeCommentsDirect、parenthesized、限定名的所属对象等。 */
     public boolean visit(SQLMethodInvokeExpr x) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -1913,6 +1996,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 TO_CHAR、TO_DATE、DATE_FORMAT 等 SQL 片段写入访问器的输出。 */
     protected void printMethodParameters(SQLMethodInvokeExpr x, List<SQLExpr> parameters) {
         String function = x.getMethodName();
         long nameHashCode64 = x.methodNameHashCode64();
@@ -1980,6 +2064,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
             printExpr(param, parameterized);
         }
     }
+    /** 按 SQLParametricMethodInvokeExpr 等对象类型分派，相关处理可继续读 print、print0。 */
     protected void printMethodParameters(SQLMethodInvokeExpr x) {
         List<SQLExpr> parameters = x.getArguments();
 
@@ -2046,6 +2131,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 printMethodOwner 步骤。 */
     protected void printMethodOwner(SQLExpr owner) {
         printExpr(owner, parameterized);
         print('.');
@@ -2055,6 +2141,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         printName0(name, false);
     }
 
+    /** 输出 SQLAggregateExpr 的 SQL 片段，涉及实参列表、限定名的所属对象、函数或方法名等。 */
     public boolean visit(SQLAggregateExpr x) {
         boolean parameterized = this.parameterized;
         if (x.methodNameHashCode64() == FnvHash.Constants.GROUP_CONCAT) {
@@ -2130,6 +2217,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 print0、print 处理本分支的数据。 */
     protected void visitAggregateRest(SQLAggregateExpr x) {
         boolean withGroup = x.isWithinGroup();
         if (withGroup) {
@@ -2150,6 +2238,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLAllColumnExpr 的 SQL 片段，涉及限定名的所属对象、except、替换标志。 */
     public boolean visit(SQLAllColumnExpr x) {
         SQLExpr owner = x.getOwner();
         if (owner != null) {
@@ -2176,6 +2265,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return true;
     }
 
+    /** 输出 SQLNCharExpr 的 SQL 片段，涉及文本，此分支使用 NULL 关键字。 */
     public boolean visit(SQLNCharExpr x) {
         if (this.parameterized) {
             print('?');
@@ -2197,6 +2287,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLNotExpr 的 SQL 片段，涉及表达式、提示元素，此分支使用 NOT 关键字。 */
     public boolean visit(SQLNotExpr x) {
         print0(ucase ? "NOT " : "not ");
         SQLExpr expr = x.getExpr();
@@ -2231,6 +2322,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLNullExpr 的 SQL 片段，涉及 beforeCommentsDirect、afterCommentsDirect，此分支使用 NULL 关键字。 */
     public boolean visit(SQLNullExpr x) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -2262,6 +2354,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLNumberExpr 的 SQL 片段。 */
     public boolean visit(SQLNumberExpr x) {
         if (this.parameterized) {
             print('?');
@@ -2277,6 +2370,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPropertyExpr 的 SQL 片段，涉及 beforeCommentsDirect、限定名的所属对象、splitString 等。 */
     public boolean visit(SQLPropertyExpr x) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -2342,6 +2436,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLJoinTableSource，对应分支可在此方法中定位。 */
     protected boolean isTableSourceAlias(SQLTableSource from, String... tableNames) {
         String alias = from.getAlias();
 
@@ -2369,6 +2464,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLQueryExpr 的 SQL 片段，涉及 parenthesized、子查询。 */
     public boolean visit(SQLQueryExpr x) {
         SQLObject parent = x.getParent();
         if (parent instanceof SQLSelect) {
@@ -2424,10 +2520,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     protected boolean legacyCube() {
         return dbType == DbType.oracle;
     }
 
+    /** 输出 SQLSelectGroupByClause 的 SQL 片段，涉及 paren、withRollUp、withCube 等，此分支使用 GROUP BY、DISTINCT 关键字。 */
     public boolean visit(SQLSelectGroupByClause x) {
         boolean paren = legacyCube() || x.isParen();
         boolean rollup = x.isWithRollUp();
@@ -2535,12 +2633,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 HAVING 等 SQL 片段写入访问器的输出。 */
     protected void printHaving(SQLExpr having) {
         println();
         print0(ucase ? "HAVING " : "having ");
         having.accept(this);
     }
 
+    /** 输出 SQLSelect 的 SQL 片段，涉及 headHint、withSubQuery、查询主体等。 */
     public boolean visit(SQLSelect x) {
         SQLHint headHint = x.getHeadHint();
         if (headHint != null) {
@@ -2579,6 +2679,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print(' ');
     }
 
+    /** 将 ALL、DISTINCT、UNIQUE 等 SQL 片段写入访问器的输出。 */
     public void printSqlSetQuantifier(SQLSelectQueryBlock x) {
         final int distinctOption = x.getDistionOption();
         if (SQLSetQuantifier.ALL == distinctOption) {
@@ -2592,6 +2693,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
 
     public void printTop(SQLSelectQueryBlock x) {
     }
+    /** 输出 SQLSelectQueryBlock 的 SQL 片段，涉及 parenthesized、beforeCommentsDirect、with 等，此分支使用 SELECT、DISTRIBUTE BY 等关键字。 */
     public boolean visit(SQLSelectQueryBlock x) {
         if (x.isParenthesized()) {
             print('(');
@@ -2666,6 +2768,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 INTO 等 SQL 片段写入访问器的输出。 */
     protected void printInto(SQLSelectQueryBlock x) {
         SQLExprTableSource into = x.getInto();
         if (into != null) {
@@ -2675,6 +2778,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 QUALIFY 等 SQL 片段写入访问器的输出。 */
     protected void printQualify(SQLSelectQueryBlock x) {
         SQLExpr qualify = x.getQualify();
         if (qualify == null) {
@@ -2685,11 +2789,13 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         qualify.accept(this);
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 printOrderBy 步骤。 */
     protected void printOrderBy(SQLSelectQueryBlock x) {
         SQLOrderBy orderBy = x.getOrderBy();
         printOrderBy(orderBy);
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 printOrderBy 步骤。 */
     protected void printOrderBy(SQLOrderBy orderBy) {
         if (orderBy == null) {
             return;
@@ -2698,6 +2804,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         orderBy.accept(this);
     }
 
+    /** 将 FROM 等 SQL 片段写入访问器的输出。 */
     protected void printFrom(SQLSelectQueryBlock x) {
         SQLTableSource from = x.getFrom();
         if (from == null) {
@@ -2717,6 +2824,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         printTableSource(from);
     }
 
+    /** 访问过程中复用 println、visit 处理本分支的数据。 */
     protected void printGroupBy(SQLSelectQueryBlock x) {
         SQLSelectGroupByClause groupBy = x.getGroupBy();
         if (groupBy == null) {
@@ -2726,6 +2834,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         visit(groupBy);
     }
 
+    /** 本类 printFetchFirst 会调用此方法，处理其中的 printLimit 步骤。 */
     protected void printLimit(SQLSelectQueryBlock x) {
         SQLLimit limit = x.getLimit();
         if (limit == null) {
@@ -2735,6 +2844,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         limit.accept(this);
     }
 
+    /** 将 WINDOW 等 SQL 片段写入访问器的输出。 */
     protected void printWindow(SQLSelectQueryBlock x) {
         List<SQLWindow> windows = x.getWindows();
         if (windows == null || windows.isEmpty()) {
@@ -2745,6 +2855,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         printAndAccept(windows, ", ");
     }
 
+    /** 将 WHERE 等 SQL 片段写入访问器的输出。 */
     protected void printWhere(SQLSelectQueryBlock queryBlock) {
         SQLExpr where = queryBlock.getWhere();
         if (where == null) {
@@ -2762,6 +2873,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     }
 
     protected void printAfterFetch(SQLSelectQueryBlock x) {}
+    /** 将 ORDER BY、OFFSET、FETCH NEXT 等 SQL 片段写入访问器的输出。 */
     protected void printFetchFirst(SQLSelectQueryBlock x) {
         SQLLimit limit = x.getLimit();
         if (limit == null) {
@@ -2811,6 +2923,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLStructExpr 的 SQL 片段，涉及 SQL 数据类型、子项列表。 */
     public boolean visit(SQLStructExpr x) {
         SQLStructDataType dataType = x.getDataType();
         if (dataType != null) {
@@ -2826,6 +2939,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLArrayDataType、SQLStructExpr，对应分支可在此方法中定位。 */
     protected boolean needPrintLine(SQLStructExpr x) {
         List<SQLAliasedExpr> fields = x.getItems();
         boolean needPrintLine = false;
@@ -2843,6 +2957,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return needPrintLine;
     }
 
+    /** 输出 SQLAliasedExpr 的 SQL 片段，涉及表达式、别名。 */
     public boolean visit(SQLAliasedExpr x) {
         SQLExpr expr = x.getExpr();
         if (expr == null) {
@@ -2859,6 +2974,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSelectItem 的 SQL 片段，涉及 connectByRoot、表达式、别名等，此分支使用 CONNECT_BY_ROOT 关键字。 */
     public boolean visit(SQLSelectItem x) {
         if (x.isConnectByRoot()) {
             print0(ucase ? "CONNECT_BY_ROOT " : "connect_by_root ");
@@ -2916,12 +3032,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 replaceQuota、print0 处理本分支的数据。 */
     protected void printExprAlias(String alias) {
         alias = replaceQuota(alias);
         print0(ucase ? " AS " : " as ");
         printAlias0(alias);
     }
 
+    /** 输出 SQLOrderBy 的 SQL 片段，涉及子项列表、siblings，此分支使用 ORDER SIBLINGS BY、ORDER BY 关键字。 */
     public boolean visit(SQLOrderBy x) {
         List<SQLSelectOrderByItem> items = x.getItems();
 
@@ -2943,6 +3061,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSelectOrderByItem 的 SQL 片段，涉及表达式、排序规则、opclass 等。 */
     public boolean visit(SQLSelectOrderByItem x) {
         SQLExpr expr = x.getExpr();
 
@@ -2990,6 +3109,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 本类 printTableSourceExpr 会调用此方法，处理其中的 addTable 步骤。 */
     protected void addTable(String table) {
         if (tables == null) {
             if (this.table == null) {
@@ -3003,6 +3123,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         this.tables.add(table);
     }
 
+    /** 按 SQLIdentifierExpr、SQLPropertyExpr 等对象类型分派，相关处理可继续读 addTable、isEnabled。 */
     protected void printTableSourceExpr(SQLExpr expr) {
         if (exportTables) {
             addTable(expr.toString());
@@ -3145,6 +3266,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
 
     }
 
+    /** 本方法向 visit、printExprAlias 等本类调用点返回 String。 */
     public String replaceQuota(String name) {
         if (dialect != null && name.length() >= 2 && dialect.getQuoteChars() != SQLDialect.DEFAULT_QUOTE_INT) {
             if ((name.charAt(0) == '`' && name.charAt(name.length() - 1) == '`')
@@ -3163,6 +3285,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
         return name;
     }
+    /** 输出 SQLExprTableSource 的 SQL 片段，涉及 lateral、表达式、sampling 等，此分支使用 LATERAL、AS 关键字。 */
     public boolean visit(SQLExprTableSource x) {
         if (x.isLateral()) {
             print0(ucase ? "LATERAL " : "lateral ");
@@ -3219,6 +3342,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLSelectStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、查询节点。 */
     public boolean visit(SQLSelectStatement stmt) {
         List<SQLCommentHint> headHints = stmt.getHeadHintsDirect();
         if (headHints != null) {
@@ -3240,6 +3364,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLVariantRefExpr 的 SQL 片段，涉及 beforeCommentsDirect、索引、名称节点等。 */
     public boolean visit(SQLVariantRefExpr x) {
         if (x.hasBeforeComment()) {
             printlnComments(x.getBeforeCommentsDirect());
@@ -3290,11 +3415,13 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 print0、print 处理本分支的数据。 */
     private void printParameterWithSingleQuot(Object param) {
         print0("'");
         print(String.valueOf(param));
         print0("'");
     }
+    /** 将 NULL 等 SQL 片段写入访问器的输出。 */
     public void printParameter(Object param) {
         if (param == null) {
             print0(ucase ? "NULL" : "null");
@@ -3403,6 +3530,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0("'" + param.getClass().getName() + "'");
     }
 
+    /** 输出 SQLDropTableStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、提示列表等，此分支使用 DROP、EXTERNAL 等关键字。 */
     public boolean visit(SQLDropTableStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
         if (headHints != null) {
@@ -3467,6 +3595,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0(ucase ? " CASCADE" : " cascade");
     }
 
+    /**
+     * 输出 SQLDropViewStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、IF EXISTS 标志等，此分支使用 DROP VIEW、IF EXISTS 关键字。
+     */
     public boolean visit(SQLDropViewStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
         if (headHints != null) {
@@ -3494,6 +3625,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropEventStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP EVENT、IF EXISTS 关键字。 */
     public boolean visit(SQLDropEventStatement x) {
         print0(ucase ? "DROP EVENT " : "drop event ");
 
@@ -3505,6 +3637,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropResourceStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP RESOURCE、IF EXISTS 关键字。 */
     public boolean visit(SQLDropResourceStatement x) {
         print0(ucase ? "DROP RESOURCE " : "drop resource ");
 
@@ -3516,6 +3649,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropResourceGroupStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP RESOURCE GROUP、IF EXISTS 关键字。 */
     public boolean visit(SQLDropResourceGroupStatement x) {
         print0(ucase ? "DROP RESOURCE GROUP " : "drop resource group ");
 
@@ -3527,12 +3661,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLListResourceGroupStatement 的 SQL 片段，此分支使用 LIST RESOURCE GROUP 关键字。 */
     public boolean visit(SQLListResourceGroupStatement x) {
         print0(ucase ? "LIST RESOURCE GROUP" : "list resource group");
 
         return false;
     }
 
+    /** 输出 SQLColumnDefinition 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点、SQL 数据类型等，此分支使用 IF NOT EXISTS 关键字。 */
     public boolean visit(SQLColumnDefinition x) {
         boolean parameterized = this.parameterized;
         this.parameterized = false;
@@ -3655,6 +3791,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 print0、printAndAccept 处理本分支的数据。 */
     protected void printColumnProperties(SQLColumnDefinition x) {
         List<SQLAssignItem> colProperties = x.getColPropertiesDirect();
         if (colProperties == null || colProperties.isEmpty()) {
@@ -3665,6 +3802,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0(ucase ? ")" : ")");
     }
 
+    /** 访问过程中复用 print0、printAndAccept 处理本分支的数据。 */
     protected void printMappedBy(List<SQLAssignItem> mappedBy) {
         if (mappedBy != null && mappedBy.size() > 0) {
             print0(ucase ? " MAPPED BY (" : " mapped by (");
@@ -3673,6 +3811,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 print0、printExpr 处理本分支的数据。 */
     protected void printGeneratedAlways(SQLColumnDefinition x, boolean parameterized) {
         SQLExpr generatedAlwaysAs = x.getGeneratedAlwaysAs();
         if (generatedAlwaysAs != null) {
@@ -3695,6 +3834,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0(ucase ? " AUTO_INCREMENT" : " auto_increment");
     }
 
+    /** 输出 SQLColumnDefinition.Identity 的 SQL 片段，涉及 seed、increment，此分支使用 IDENTITY 关键字。 */
     @Override
     public boolean visit(SQLColumnDefinition.Identity x) {
         print0(ucase ? "IDENTITY" : "identity");
@@ -3709,17 +3849,20 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 visitColumnDefault 步骤。 */
     protected void visitColumnDefault(SQLColumnDefinition x) {
         print0(ucase ? " DEFAULT " : " default ");
         printExpr(x.getDefaultExpr(), false);
     }
 
+    /** 访问过程中复用 print、print0 处理本分支的数据。 */
     protected void visitAggType(SQLColumnDefinition x) {
         print(' ');
         print0(ucase ? x.getAggType().getText().toUpperCase(Locale.ROOT) :
                 x.getAggType().getText().toLowerCase(Locale.ROOT));
     }
 
+    /** 输出 SQLDeleteStatement 的 SQL 片段，涉及 FROM 子句中的数据来源、别名、表名等，此分支使用 DELETE FROM、DELETE 等关键字。 */
     public boolean visit(SQLDeleteStatement x) {
         SQLTableSource from = x.getFrom();
         String alias = x.getAlias();
@@ -3751,15 +3894,20 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCurrentOfCursorExpr 的 SQL 片段，涉及 cursorName，此分支使用 CURRENT OF 关键字。 */
     public boolean visit(SQLCurrentOfCursorExpr x) {
         print0(ucase ? "CURRENT OF " : "current of ");
         printExpr(x.getCursorName(), parameterized);
         return false;
     }
 
+    /** 将 INSERT OVERWRITE 等 SQL 片段写入访问器的输出。 */
     public void printInsertOverWrite(SQLInsertStatement x) {
         print0(ucase ? "INSERT OVERWRITE " : "insert overwrite ");
     }
+    /**
+     * 输出 SQLInsertStatement 的 SQL 片段，涉及 headHintsDirect、insertBeforeCommentsDirect、with 等，此分支使用 UPSERT INTO、INSERT INTO 等关键字。
+     */
     public boolean visit(SQLInsertStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
         if (headHints != null) {
@@ -3817,6 +3965,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 println、print。 */
     public void printInsertColumns(List<SQLExpr> columns) {
         final int size = columns.size();
         if (size > 0) {
@@ -3864,6 +4013,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLUpdateSetItem 的 SQL 片段，涉及列节点、值。 */
     public boolean visit(SQLUpdateSetItem x) {
         printExpr(x.getColumn(), parameterized);
         print0(" = ");
@@ -3871,6 +4021,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUpdateStatement 的 SQL 片段，涉及 headHintsDirect、with、表来源等，此分支使用 UPDATE、SET 等关键字。 */
     public boolean visit(SQLUpdateStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
         if (headHints != null) {
@@ -3928,6 +4079,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 print0、println 处理本分支的数据。 */
     protected void printTableElements(List<SQLTableElement> tableElementList) {
         int size = tableElementList.size();
         if (size == 0) {
@@ -3946,6 +4098,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print(')');
     }
 
+    /** 访问过程中复用 print、isPrettyFormat 处理本分支的数据。 */
     protected void printTableElement(List<SQLTableElement> tableElementList, int i) {
         int size = tableElementList.size();
         SQLTableElement element = tableElementList.get(i);
@@ -3972,6 +4125,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
 
     protected void printOrderBy(SQLCreateTableStatement x) {
     }
+    /** 输出 SQLCreateTableStatement 的 SQL 片段，涉及 tablespace。 */
     public boolean visit(SQLCreateTableStatement x) {
         printCreateTable(x, false);
         printPartitionOf(x);
@@ -3984,6 +4138,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 PARTITION BY 等 SQL 片段写入访问器的输出。 */
     protected void printPartitionBy(SQLCreateTableStatement x) {
         SQLPartitionBy partitionBy = x.getPartitioning();
         if (partitionBy == null) {
@@ -3994,6 +4149,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         partitionBy.accept(this);
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     protected void printSortedBy(List<SQLSelectOrderByItem> sortedBy) {
         if (sortedBy.size() > 0) {
             println();
@@ -4003,6 +4159,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 RANGE 等 SQL 片段写入访问器的输出。 */
     protected void printClusteredBy(SQLCreateTableStatement x) {
         List<SQLSelectOrderByItem> clusteredBy = x.getClusteredBy();
         if (clusteredBy.isEmpty()) {
@@ -4019,6 +4176,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
 
     protected void printCreateTableAfterName(SQLCreateTableStatement x) {}
 
+    /** 将 CREATE、TABLE、IF NOT EXISTS 等 SQL 片段写入访问器的输出。 */
     protected void printCreateTable(SQLCreateTableStatement x, boolean printSelect) {
         print0(ucase ? "CREATE " : "create ");
 
@@ -4058,6 +4216,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         printSelectAs(x, printSelect);
     }
 
+    /** 访问过程中复用 print0、print 处理本分支的数据。 */
     protected void printInherits(SQLCreateTableStatement x) {
         SQLExprTableSource inherits = x.getInherits();
         if (inherits != null) {
@@ -4067,6 +4226,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 print0、printExpr 处理本分支的数据。 */
     protected void printStoredBy(SQLCreateTableStatement x) {
         SQLExpr storedBy = x.getStoredBy();
         if (storedBy != null) {
@@ -4075,6 +4235,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 AS 等 SQL 片段写入访问器的输出。 */
     protected void printSelectAs(SQLCreateTableStatement x, boolean printSelect) {
         SQLSelect select = x.getSelect();
         if (printSelect && select != null) {
@@ -4086,6 +4247,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 PARTITION OF 等 SQL 片段写入访问器的输出。 */
     protected void printPartitionOf(SQLCreateTableStatement x) {
         SQLPartitionOf partitionOf = x.getPartitionOf();
         if (partitionOf != null) {
@@ -4095,6 +4257,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 TABLESPACE 等 SQL 片段写入访问器的输出。 */
     protected void printTablespace(SQLName tablespace) {
         if (tablespace != null) {
             println();
@@ -4103,6 +4266,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 COMMENT 等 SQL 片段写入访问器的输出。 */
     protected void printComment(SQLExpr comment) {
         if (comment == null) {
             return;
@@ -4115,6 +4279,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     protected void printCollate(SQLCreateTableStatement x){
     }
 
+    /** 访问过程中复用 print0、printExpr 处理本分支的数据。 */
     protected void printStoredAs(SQLCreateTableStatement x) {
         SQLExpr storedAs = x.getStoredAs();
         if (storedAs == null) {
@@ -4124,6 +4289,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         printExpr(storedAs, parameterized);
     }
 
+    /** 输出 SQLUniqueConstraint 的 SQL 片段，涉及名称节点、列清单，此分支使用 CONSTRAINT 关键字。 */
     public boolean visit(SQLUniqueConstraint x) {
         if (x.getName() != null) {
             print0(ucase ? "CONSTRAINT " : "constraint ");
@@ -4143,6 +4309,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLNotNullConstraint 的 SQL 片段，涉及名称节点、enable，此分支使用 CONSTRAINT、NOT NULL 关键字。 */
     public boolean visit(SQLNotNullConstraint x) {
         SQLName name = x.getName();
         if (name != null) {
@@ -4172,6 +4339,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLNullConstraint 的 SQL 片段，涉及名称节点，此分支使用 CONSTRAINT、NULL 关键字。 */
     public boolean visit(SQLNullConstraint x) {
         SQLName name = x.getName();
         if (name != null) {
@@ -4183,6 +4351,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUnionQuery 的 SQL 片段，涉及 with、运算符、relations 等。 */
     @Override
     public boolean visit(SQLUnionQuery x) {
         SQLWithSubqueryClause with = x.getWith();
@@ -4368,6 +4537,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUnaryExpr 的 SQL 片段，涉及运算符、parenthesized、表达式。 */
     @Override
     public boolean visit(SQLUnaryExpr x) {
         SQLUnaryOperator operator = x.getOperator();
@@ -4417,6 +4587,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLHexExpr 的 SQL 片段，涉及 hex、attribute，此分支使用 USING 关键字。 */
     @Override
     public boolean visit(SQLHexExpr x) {
         if (this.parameterized) {
@@ -4447,6 +4618,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSetStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、选项等，此分支使用 SETPROJECT、SET 关键字。 */
     @Override
     public boolean visit(SQLSetStatement x) {
         if (x.getHeadHintsDirect() != null) {
@@ -4485,6 +4657,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAssignItem 的 SQL 片段，涉及目标节点、值。 */
     @Override
     public boolean visit(SQLAssignItem x) {
         x.getTarget().accept(this);
@@ -4504,6 +4677,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCallStatement 的 SQL 片段，涉及 brace、outParameter、procedureName 等，此分支使用 CALL 关键字。 */
     @Override
     public boolean visit(SQLCallStatement x) {
         if (x.isBrace()) {
@@ -4527,6 +4701,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     }
 
     protected void printJoinHint(SQLJoinTableSource x){}
+    /** 输出 SQLJoinTableSource 的 SQL 片段，涉及 beforeCommentsDirect、提示元素、左操作数等，此分支使用 NATURAL、GLOBAL 等关键字。 */
     @Override
     public boolean visit(SQLJoinTableSource x) {
         if (x.hasBeforeComment()) {
@@ -4646,6 +4821,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLJoinTableSource.UDJ 的 SQL 片段，涉及函数节点、实参列表、别名等，此分支使用 USING 关键字。 */
     public boolean visit(SQLJoinTableSource.UDJ x) {
         print0(ucase ? "USING " : "using ");
         x.getFunction().accept(this);
@@ -4707,11 +4883,13 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 ValuesClause 的 SQL 片段。 */
     @Override
     public boolean visit(ValuesClause x) {
         return visit(x, parameters);
     }
 
+    /** 输出 ValuesClause 的 SQL 片段，涉及 originalString、replaceCount 计数、值列表，此分支使用 NULL 关键字。 */
     public boolean visit(ValuesClause x, List<Object> parameters) {
         if ((!this.parameterized)
                 && isEnabled(VisitorFeature.OutputUseInsertValueClauseOriginalString)
@@ -4836,6 +5014,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSomeExpr 的 SQL 片段，涉及子查询。 */
     @Override
     public boolean visit(SQLSomeExpr x) {
         print0(ucase ? "SOME (" : "some (");
@@ -4848,6 +5027,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAnyExpr 的 SQL 片段，涉及子查询。 */
     @Override
     public boolean visit(SQLAnyExpr x) {
         print0(ucase ? "ANY (" : "any (");
@@ -4860,6 +5040,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAllExpr 的 SQL 片段，涉及子查询。 */
     @Override
     public boolean visit(SQLAllExpr x) {
         print0(ucase ? "ALL (" : "all (");
@@ -4872,6 +5053,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLInSubQueryExpr 的 SQL 片段，涉及表达式、否定标志、全局标志等。 */
     @Override
     public boolean visit(SQLInSubQueryExpr x) {
         if (x.getExpr() instanceof SQLIdentifierExpr) {
@@ -4908,6 +5090,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLListExpr 的 SQL 片段，涉及子项列表。 */
     @Override
     public boolean visit(SQLListExpr x) {
         print('(');
@@ -4917,6 +5100,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSubqueryTableSource 的 SQL 片段，涉及 lateral、hintsSize、提示列表等，此分支使用 LATERAL 关键字。 */
     @Override
     public boolean visit(SQLSubqueryTableSource x) {
         if (x.isLateral()) {
@@ -4970,6 +5154,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUnnestTableSource 的 SQL 片段，涉及子项列表、ordinality、列清单等。 */
     @Override
     public boolean visit(SQLUnnestTableSource x) {
         print0(ucase ? "UNNEST(" : "unnest(");
@@ -5013,6 +5198,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLGeneratedTableSource 的 SQL 片段，涉及函数或方法名、子项列表、列清单等。 */
     @Override
     public boolean visit(SQLGeneratedTableSource x) {
         printExpr(x.getMethodName());
@@ -5047,6 +5233,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLTruncateStatement 的 SQL 片段，涉及 headHintsDirect、IF EXISTS 标志、tableSources 等，此分支使用 TRUNCATE TABLE、IF EXISTS 关键字。
+     */
     @Override
     public boolean visit(SQLTruncateStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -5105,16 +5294,19 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDefaultExpr 的 SQL 片段，此分支使用 DEFAULT 关键字。 */
     @Override
     public boolean visit(SQLDefaultExpr x) {
         print0(ucase ? "DEFAULT" : "default");
         return false;
     }
 
+    /** 离开 SQLCommentStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLCommentStatement x) {
     }
 
+    /** 输出 SQLCommentStatement 的 SQL 片段，涉及类型标记、ON 条件、注释，此分支使用 COMMENT ON 关键字。 */
     @Override
     public boolean visit(SQLCommentStatement x) {
         print0(ucase ? "COMMENT ON " : "comment on ");
@@ -5130,6 +5322,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLBeginStatement 的 SQL 片段，涉及 tidbTxnMode，此分支使用 BEGIN 关键字。 */
     @Override
     public boolean visit(SQLBeginStatement x) {
         print0(ucase ? "BEGIN " : "begin ");
@@ -5139,6 +5332,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUseStatement 的 SQL 片段，涉及数据库名，此分支使用 USE 关键字。 */
     @Override
     public boolean visit(SQLUseStatement x) {
         print0(ucase ? "USE " : "use ");
@@ -5150,6 +5344,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return DbType.odps == dbType;
     }
 
+    /** 输出 SQLAlterTableAddColumn 的 SQL 片段，涉及 IF NOT EXISTS 标志、列清单、restrict 等，此分支使用 ADD 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddColumn x) {
         print0(ucase ? "ADD" : "add");
@@ -5178,6 +5373,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableReplaceColumn 的 SQL 片段，涉及列清单。 */
     @Override
     public boolean visit(SQLAlterTableReplaceColumn x) {
         print0(ucase ? "REPLACE COLUMNS (" : "replace columns (");
@@ -5186,6 +5382,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDropColumnItem 的 SQL 片段，涉及 IF EXISTS 标志、列清单、restrict 等，此分支使用 DROP COLUMN、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropColumnItem x) {
         print0(ucase ? "DROP COLUMN " : "drop column ");
@@ -5203,6 +5400,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDeleteByCondition 的 SQL 片段，涉及 WHERE 筛选条件，此分支使用 DELETE WHERE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDeleteByCondition x) {
         printUcase("DELETE WHERE ");
@@ -5211,10 +5409,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 离开 SQLAlterTableAddColumn 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLAlterTableAddColumn x) {
     }
 
+    /** 输出 SQLDropIndexStatement 的 SQL 片段，涉及索引名、表名、算法选项等，此分支使用 DROP INDEX 关键字。 */
     @Override
     public boolean visit(SQLDropIndexStatement x) {
         print0(ucase ? "DROP INDEX " : "drop index ");
@@ -5241,6 +5441,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropLogFileGroupStatement 的 SQL 片段，涉及名称节点，此分支使用 DROP LOGFILE GROUP 关键字。 */
     @Override
     public boolean visit(SQLDropLogFileGroupStatement x) {
         print0(ucase ? "DROP LOGFILE GROUP " : "drop logfile group ");
@@ -5249,6 +5450,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropServerStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP SERVER、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropServerStatement x) {
         print0(ucase ? "DROP SERVER " : "drop server ");
@@ -5260,6 +5462,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropTypeStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP TYPE、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropTypeStatement x) {
         print0(ucase ? "DROP TYPE " : "drop type ");
@@ -5271,6 +5474,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropSynonymStatement 的 SQL 片段，涉及 public、IF EXISTS 标志、名称节点等，此分支使用 DROP PUBLIC SYNONYM、DROP SYNONYM 等关键字。 */
     @Override
     public boolean visit(SQLDropSynonymStatement x) {
         if (x.isPublic()) {
@@ -5292,6 +5496,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSavePointStatement 的 SQL 片段，涉及名称节点，此分支使用 SAVEPOINT 关键字。 */
     @Override
     public boolean visit(SQLSavePointStatement x) {
         print0(ucase ? "SAVEPOINT" : "savepoint");
@@ -5303,6 +5508,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLReleaseSavePointStatement 的 SQL 片段，涉及名称节点，此分支使用 RELEASE SAVEPOINT 关键字。 */
     @Override
     public boolean visit(SQLReleaseSavePointStatement x) {
         print0(ucase ? "RELEASE SAVEPOINT " : "release savepoint ");
@@ -5310,6 +5516,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLRollbackStatement 的 SQL 片段，涉及 to，此分支使用 ROLLBACK 关键字。 */
     @Override
     public boolean visit(SQLRollbackStatement x) {
         print0(ucase ? "ROLLBACK" : "rollback");
@@ -5320,6 +5527,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCommentHint 的 SQL 片段，涉及 beforeCommentsDirect、文本。 */
     public boolean visit(SQLCommentHint x) {
         if (x.hasBeforeComment() && !parameterized) {
             printlnComment(x.getBeforeCommentsDirect());
@@ -5331,6 +5539,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLCreateDatabaseStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、physical 等，此分支使用 CREATE、PHYSICAL 等关键字。
+     */
     @Override
     public boolean visit(SQLCreateDatabaseStatement x) {
         if (x.getHeadHintsDirect() != null) {
@@ -5459,6 +5670,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLCreateTableGroupStatement 的 SQL 片段，涉及 IF NOT EXISTS 标志、名称节点、partitionNum，此分支使用 CREATE TABLEGROUP、IF NOT EXISTS 关键字。
+     */
     public boolean visit(SQLCreateTableGroupStatement x) {
         print0(ucase ? "CREATE TABLEGROUP " : "create tablegroup ");
         if (x.isIfNotExists()) {
@@ -5475,6 +5689,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropTableGroupStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP TABLEGROUP、IF NOT EXISTS 关键字。 */
     public boolean visit(SQLDropTableGroupStatement x) {
         print0(ucase ? "DROP TABLEGROUP " : "drop tablegroup ");
         if (x.isIfExists()) {
@@ -5485,6 +5700,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableGroupStatement 的 SQL 片段，涉及名称节点、选项集合，此分支使用 ALTER TABLEGROUP 关键字。 */
     @Override
     public boolean visit(SQLAlterTableGroupStatement x) {
         print0(ucase ? "ALTER TABLEGROUP " : "alter tablegroup ");
@@ -5495,6 +5711,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterSystemGetConfigStatement 的 SQL 片段，涉及名称节点，此分支使用 ALTER SYSTEM GET CONFIG 关键字。 */
     @Override
     public boolean visit(SQLAlterSystemGetConfigStatement x) {
         print0(ucase ? "ALTER SYSTEM GET CONFIG " : "alter system get config ");
@@ -5503,6 +5720,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterSystemSetConfigStatement 的 SQL 片段，涉及选项集合，此分支使用 ALTER SYSTEM SET CONFIG 关键字。 */
     @Override
     public boolean visit(SQLAlterSystemSetConfigStatement x) {
         print0(ucase ? "ALTER SYSTEM SET CONFIG " : "alter system set config ");
@@ -5512,6 +5730,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterViewStatement 的 SQL 片段，涉及算法选项、definer、sqlSecurity 等，此分支使用 ALTER、SQL SECURITY 等关键字。 */
     @Override
     public boolean visit(SQLAlterViewStatement x) {
         print0(ucase ? "ALTER " : "alter ");
@@ -5584,6 +5803,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCreateViewStatement 的 SQL 片段，涉及 orReplace、算法选项、definer 等，此分支使用 CREATE、OR REPLACE 等关键字。 */
     @Override
     public boolean visit(SQLCreateViewStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -5664,6 +5884,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 AS 等 SQL 片段写入访问器的输出。 */
     protected void printCreateViewAs(SQLCreateViewStatement x) {
         println();
         print0(ucase ? "AS" : "as");
@@ -5680,6 +5901,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLCreateViewStatement.Column 的 SQL 片段，涉及表达式、注释。 */
     public boolean visit(SQLCreateViewStatement.Column x) {
         x.getExpr().accept(this);
 
@@ -5692,6 +5914,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDropIndex 的 SQL 片段，涉及索引名，此分支使用 DROP INDEX 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropIndex x) {
         print0(ucase ? "DROP INDEX " : "drop index ");
@@ -5699,6 +5922,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLOver 的 SQL 片段，涉及分区子句、ORDER BY 排序子句、distributeBy 等，此分支使用 PARTITION BY、DISTRIBUTE BY 等关键字。 */
     @Override
     public boolean visit(SQLOver x) {
         print0(ucase ? "(" : "(");
@@ -5821,6 +6045,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 按 SQLIdentifierExpr 等对象类型分派，相关处理可继续读 print、print0。 */
     void printWindowingExpr(SQLExpr expr) {
         if (expr == null) {
             return;
@@ -5834,6 +6059,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLKeep 的 SQL 片段，涉及 denseRank、ORDER BY 排序子句。 */
     @Override
     public boolean visit(SQLKeep x) {
         if (x.getDenseRank() == SQLKeep.DenseRank.FIRST) {
@@ -5848,6 +6074,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLColumnPrimaryKey 的 SQL 片段，涉及名称节点、notEnforced，此分支使用 CONSTRAINT、PRIMARY KEY 关键字。 */
     @Override
     public boolean visit(SQLColumnPrimaryKey x) {
         SQLName name = x.getName();
@@ -5863,6 +6090,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLColumnUniqueKey 的 SQL 片段，涉及名称节点，此分支使用 CONSTRAINT、UNIQUE 关键字。 */
     @Override
     public boolean visit(SQLColumnUniqueKey x) {
         SQLName name = x.getName();
@@ -5875,6 +6103,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLColumnCheck 的 SQL 片段，涉及名称节点、表达式、enable 等，此分支使用 CONSTRAINT、CHECK 关键字。 */
     @Override
     public boolean visit(SQLColumnCheck x) {
         SQLName name = x.getName();
@@ -5907,6 +6136,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLColumnDefault 的 SQL 片段，涉及默认表达式，此分支使用 DEFAULT 关键字。 */
     @Override
     public boolean visit(SQLColumnDefault x) {
         print0(ucase ? "DEFAULT " : "default ");
@@ -5914,6 +6144,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLWithSubqueryClause 的 SQL 片段，涉及 beforeCommentsDirect、recursive、entries，此分支使用 WITH、RECURSIVE 关键字。 */
     @Override
     public boolean visit(SQLWithSubqueryClause x) {
         if ((!isParameterized()) && isPrettyFormat() && x.hasBeforeComment()) {
@@ -5930,6 +6161,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLWithSubqueryClause.Entry 的 SQL 片段，涉及 beforeCommentsDirect、别名、列清单等，此分支使用 AS、MATERIALIZED 等关键字。 */
     @Override
     public boolean visit(SQLWithSubqueryClause.Entry x) {
         if (isPrettyFormat() && x.hasBeforeComment()) {
@@ -5969,6 +6201,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableModifyClusteredBy 的 SQL 片段，涉及 clusterColumns，此分支使用 CLUSTERED BY 关键字。 */
     @Override
     public boolean visit(SQLAlterTableModifyClusteredBy x) {
         print0(ucase ? "CLUSTERED BY " : "clustered by ");
@@ -5980,6 +6213,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAlterColumn 的 SQL 片段，涉及 originColumn、列节点、setNotNull 等，此分支使用 CHANGE COLUMN、CHANGE 等关键字。 */
     @Override
     public boolean visit(SQLAlterTableAlterColumn x) {
         if (DbType.odps == dbType) {
@@ -6043,6 +6277,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCheck 的 SQL 片段，涉及名称节点、表达式、enforced，此分支使用 CONSTRAINT、CHECK 关键字。 */
     @Override
     public boolean visit(SQLCheck x) {
         SQLName name = x.getName();
@@ -6070,6 +6305,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDefault 的 SQL 片段，涉及名称节点、表达式、列节点等，此分支使用 CONSTRAINT、DEFAULT 关键字。 */
     @Override
     public boolean visit(SQLDefault x) {
         SQLName name = x.getName();
@@ -6097,6 +6333,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDropForeignKey 的 SQL 片段，涉及索引名，此分支使用 DROP FOREIGN KEY 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropForeignKey x) {
         print0(ucase ? "DROP FOREIGN KEY " : "drop foreign key ");
@@ -6104,12 +6341,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDropPrimaryKey 的 SQL 片段，此分支使用 DROP PRIMARY KEY 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropPrimaryKey x) {
         print0(ucase ? "DROP PRIMARY KEY" : "drop primary key");
         return false;
     }
 
+    /** 输出 SQLAlterTableDropKey 的 SQL 片段，涉及 keyName，此分支使用 DROP KEY 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropKey x) {
         print0(ucase ? "DROP KEY " : "drop key ");
@@ -6117,6 +6356,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTablePartitionCount 的 SQL 片段，涉及 count，此分支使用 PARTITIONS 关键字。 */
     @Override
     public boolean visit(SQLAlterTablePartitionCount x) {
         print0(ucase ? "PARTITIONS " : "partitons ");
@@ -6124,6 +6364,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableBlockSize 的 SQL 片段，涉及 size，此分支使用 BLOCK_SIZE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableBlockSize x) {
         print0(ucase ? "BLOCK_SIZE " : "block_size ");
@@ -6131,30 +6372,37 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableEnableKeys 的 SQL 片段，此分支使用 ENABLE KEYS 关键字。 */
     @Override
     public boolean visit(SQLAlterTableEnableKeys x) {
         print0(ucase ? "ENABLE KEYS" : "enable keys");
         return false;
     }
 
+    /** 输出 SQLAlterTableDisableKeys 的 SQL 片段，此分支使用 DISABLE KEYS 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDisableKeys x) {
         print0(ucase ? "DISABLE KEYS" : "disable keys");
         return false;
     }
 
+    /** 输出 SQLAlterTableDisableConstraint 的 SQL 片段，涉及 constraintName，此分支使用 DISABLE CONSTRAINT 关键字。 */
     public boolean visit(SQLAlterTableDisableConstraint x) {
         print0(ucase ? "DISABLE CONSTRAINT " : "disable constraint ");
         x.getConstraintName().accept(this);
         return false;
     }
 
+    /** 输出 SQLAlterTableEnableConstraint 的 SQL 片段，涉及 constraintName，此分支使用 ENABLE CONSTRAINT 关键字。 */
     public boolean visit(SQLAlterTableEnableConstraint x) {
         print0(ucase ? "ENABLE CONSTRAINT " : "enable constraint ");
         x.getConstraintName().accept(this);
         return false;
     }
 
+    /**
+     * 输出 SQLAlterTableDropConstraint 的 SQL 片段，涉及 IF EXISTS 标志、constraintName、级联标志等，此分支使用 DROP CONSTRAINT、IF EXISTS 关键字。
+     */
     @Override
     public boolean visit(SQLAlterTableDropConstraint x) {
         print0(ucase ? "DROP CONSTRAINT " : "drop constraint ");
@@ -6170,6 +6418,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
         return false;
     }
+    /** 输出 SQLAlterTableDropCheck 的 SQL 片段，涉及 IF EXISTS 标志、checkName，此分支使用 DROP CHECK、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropCheck x) {
         print0(ucase ? "DROP CHECK " : "drop check ");
@@ -6179,6 +6428,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         x.getCheckName().accept(this);
         return false;
     }
+    /** 输出 SQLAlterTableValidateConstraint 的 SQL 片段，涉及 constraintName，此分支使用 VALIDATE CONSTRAINT 关键字。 */
     @Override
     public boolean visit(SQLAlterTableValidateConstraint x) {
         print0(ucase ? "VALIDATE CONSTRAINT " : "validate constraint ");
@@ -6186,6 +6436,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableStatement 的 SQL 片段，涉及 only、IF EXISTS 标志、名称节点等，此分支使用 ALTER TABLE、ONLY 等关键字。 */
     @Override
     public boolean visit(SQLAlterTableStatement x) {
         print0(ucase ? "ALTER TABLE " : "alter table ");
@@ -6249,12 +6500,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExprHint 的 SQL 片段，涉及表达式。 */
     @Override
     public boolean visit(SQLExprHint x) {
         x.getExpr().accept(this);
         return false;
     }
 
+    /** 输出 SQLCreateIndexStatement 的 SQL 片段，涉及类型标记、全局标志、local 等，此分支使用 CREATE、GLOBAL 等关键字。 */
     @Override
     public boolean visit(SQLCreateIndexStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -6321,6 +6574,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUnique 的 SQL 片段，涉及名称节点、列清单、disableNovalidate，此分支使用 CONSTRAINT 关键字。 */
     @Override
     public boolean visit(SQLUnique x) {
         SQLName name = x.getName();
@@ -6338,6 +6592,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPrimaryKeyImpl 的 SQL 片段，涉及名称节点、clustered、列清单等，此分支使用 CONSTRAINT、PRIMARY KEY 等关键字。 */
     @Override
     public boolean visit(SQLPrimaryKeyImpl x) {
         SQLName name = x.getName();
@@ -6368,6 +6623,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRenameColumn 的 SQL 片段，涉及列节点、to，此分支使用 RENAME COLUMN 关键字。 */
     @Override
     public boolean visit(SQLAlterTableRenameColumn x) {
         print0(ucase ? "RENAME COLUMN " : "rename column ");
@@ -6377,6 +6633,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRenameConstraint 的 SQL 片段，涉及约束、to，此分支使用 RENAME CONSTRAINT 关键字。 */
     @Override
     public boolean visit(SQLAlterTableRenameConstraint x) {
         print0(ucase ? "RENAME CONSTRAINT " : "rename constraint ");
@@ -6386,6 +6643,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLColumnReference 的 SQL 片段，涉及名称节点、表节点、列清单等，此分支使用 CONSTRAINT、REFERENCES 关键字。 */
     @Override
     public boolean visit(SQLColumnReference x) {
         SQLName name = x.getName();
@@ -6425,6 +6683,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLForeignKeyImpl 的 SQL 片段，涉及名称节点、referencingColumns、被引用表名等，此分支使用 CONSTRAINT、REFERENCES 等关键字。 */
     @Override
     public boolean visit(SQLForeignKeyImpl x) {
         SQLName name = x.getName();
@@ -6468,6 +6727,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropSequenceStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP SEQUENCE、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropSequenceStatement x) {
         print0(ucase ? "DROP SEQUENCE " : "drop sequence ");
@@ -6478,10 +6738,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 离开 SQLDropSequenceStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLDropSequenceStatement x) {
     }
 
+    /** 输出 SQLDropTriggerStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP TRIGGER、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropTriggerStatement x) {
         print0(ucase ? "DROP TRIGGER " : "drop trigger ");
@@ -6493,10 +6755,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 离开 SQLDropUserStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLDropUserStatement x) {
     }
 
+    /** 输出 SQLDropUserStatement 的 SQL 片段，涉及 IF EXISTS 标志、users，此分支使用 DROP USER、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropUserStatement x) {
         print0(ucase ? "DROP USER " : "drop user ");
@@ -6507,6 +6771,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCancelJobStatement 的 SQL 片段，涉及 jobName，此分支使用 CANCEL JOB 关键字。 */
     @Override
     public boolean visit(SQLCancelJobStatement x) {
         print0(ucase ? "CANCEL JOB " : "cancel job ");
@@ -6514,6 +6779,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExplainAnalyzeStatement 的 SQL 片段，涉及查询节点，此分支使用 EXPLAIN ANALYZE 关键字。 */
     @Override
     public boolean visit(SQLExplainAnalyzeStatement x) {
         print0(ucase ? "EXPLAIN ANALYZE " : "explain analyze ");
@@ -6522,6 +6788,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExplainStatement 的 SQL 片段，涉及提示列表、extended、dependency 等，此分支使用 EXPLAIN 关键字。 */
     @Override
     public boolean visit(SQLExplainStatement x) {
         print0(ucase ? "EXPLAIN" : "explain");
@@ -6561,6 +6828,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     protected void printGrantPrivileges(SQLGrantStatement x) {
     }
 
+    /** 输出 SQLGrantStatement 的 SQL 片段，涉及 privileges、users、withGrantOption 等，此分支使用 GRANT 关键字。 */
     @Override
     public boolean visit(SQLGrantStatement x) {
         print0(ucase ? "GRANT " : "grant ");
@@ -6634,6 +6902,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 print0、print 处理本分支的数据。 */
     protected void printGrantOn(SQLGrantStatement x) {
         if (x.getResource() != null) {
             print0(ucase ? " ON " : " on ");
@@ -6648,6 +6917,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLRevokeStatement 的 SQL 片段，涉及 grantOption、privileges、resource 等，此分支使用 REVOKE、GRANT OPTION 等关键字。 */
     @Override
     public boolean visit(SQLRevokeStatement x) {
         print0(ucase ? "REVOKE " : "revoke ");
@@ -6686,6 +6956,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropDatabaseStatement 的 SQL 片段，涉及 physical、IF EXISTS 标志、数据库名等，此分支使用 DROP、PHYSICAL 等关键字。 */
     @Override
     public boolean visit(SQLDropDatabaseStatement x) {
         print0(ucase ? "DROP " : "drop ");
@@ -6714,6 +6985,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLDropCatalogStatement 的 SQL 片段，涉及 external、IF EXISTS 标志、名称节点，此分支使用 DROP EXTERNAL CATALOG、DROP CATALOG 等关键字。
+     */
     @Override
     public boolean visit(SQLDropCatalogStatement x) {
         if (x.isExternal()) {
@@ -6731,6 +7005,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLDropFunctionStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、临时对象标志等，此分支使用 DROP TEMPORARY FUNCTION、DROP FUNCTION 等关键字。
+     */
     @Override
     public boolean visit(SQLDropFunctionStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -6778,6 +7055,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropTableSpaceStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点、存储引擎，此分支使用 DROP TABLESPACE、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropTableSpaceStatement x) {
         print0(ucase ? "DROP TABLESPACE " : "drop tablespace ");
@@ -6797,6 +7075,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropProcedureStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP PROCEDURE、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropProcedureStatement x) {
         print0(ucase ? "DROP PROCEDURE " : "drop procedure ");
@@ -6810,6 +7089,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIndexOptions 的 SQL 片段，涉及索引类型、全局标志、local 等。 */
     @Override
     public boolean visit(SQLIndexOptions x) {
         /*
@@ -6871,6 +7151,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIndexDefinition 的 SQL 片段，涉及 symbol、类型标记、全局标志等，此分支使用 CONSTRAINT、GLOBAL 等关键字。 */
     @Override
     public boolean visit(SQLIndexDefinition x) {
         /*
@@ -6980,6 +7261,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAddIndex 的 SQL 片段，涉及索引定义，此分支使用 ADD 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddIndex x) {
         print0(ucase ? "ADD " : "add ");
@@ -6989,6 +7271,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAlterIndex 的 SQL 片段，涉及索引定义，此分支使用 ALTER INDEX 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAlterIndex x) {
         print0(ucase ? "ALTER INDEX " : "alter index ");
@@ -6998,6 +7281,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAddConstraint 的 SQL 片段，涉及 withNoCheck、约束、noInherit 等，此分支使用 WITH NOCHECK、ADD 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddConstraint x) {
         if (x.isWithNoCheck()) {
@@ -7016,6 +7300,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCreateTriggerStatement 的 SQL 片段，涉及 orReplace、名称节点、triggerType 等，此分支使用 CREATE、OR REPLACE 等关键字。 */
     public boolean visit(SQLCreateTriggerStatement x) {
         print0(ucase ? "CREATE " : "create ");
 
@@ -7088,6 +7373,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLBooleanExpr 的 SQL 片段，涉及 booleanValue。 */
     public boolean visit(SQLBooleanExpr x) {
         if (isParameterized()) {
             print('?');
@@ -7097,6 +7383,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUnionQueryTableSource 的 SQL 片段，涉及集合查询、列清单、别名等。 */
     @Override
     public boolean visit(SQLUnionQueryTableSource x) {
         print('(');
@@ -7128,6 +7415,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLTimestampExpr 的 SQL 片段，涉及 withTimeZone、值、timeZone，此分支使用 TIMESTAMP 关键字。 */
     @Override
     public boolean visit(SQLTimestampExpr x) {
         if (this.parameterized) {
@@ -7158,6 +7446,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLBinaryExpr 的 SQL 片段，涉及文本。 */
     @Override
     public boolean visit(SQLBinaryExpr x) {
         print0("b'");
@@ -7167,6 +7456,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRename 的 SQL 片段，涉及 to，此分支使用 RENAME TO 关键字。 */
     @Override
     public boolean visit(SQLAlterTableRename x) {
         print0(ucase ? "RENAME TO " : "rename to ");
@@ -7174,6 +7464,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowTablesStatement 的 SQL 片段，涉及 headHintsDirect、full、extended 等，此分支使用 SHOW FULL TABLES、SHOW TABLES 关键字。 */
     @Override
     public boolean visit(SQLShowTablesStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -7209,6 +7500,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 println、printComment 处理本分支的数据。 */
     protected void printlnComment(List<String> comments) {
         if (comments != null) {
             for (int i = 0; i < comments.size(); ++i) {
@@ -7226,6 +7518,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 isEnabled、print0 处理本分支的数据。 */
     public void printComment(String comment) {
         if (comment == null) {
             return;
@@ -7271,6 +7564,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 printComment、println 处理本分支的数据。 */
     protected void printlnComments(List<String> comments) {
         if (comments != null) {
             for (int i = 0; i < comments.size(); ++i) {
@@ -7281,6 +7575,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 访问过程中复用 print0、printComment 处理本分支的数据。 */
     protected void printAfterComments(List<String> comments) {
         if (comments != null) {
             print0(" ");
@@ -7296,6 +7591,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLAlterViewRenameStatement 的 SQL 片段，涉及名称节点、to、changeOwnerTo，此分支使用 ALTER VIEW 关键字。 */
     @Override
     public boolean visit(SQLAlterViewRenameStatement x) {
         print0(ucase ? "ALTER VIEW " : "alter view ");
@@ -7315,6 +7611,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAddPartition 的 SQL 片段，涉及 IF NOT EXISTS 标志、分区数、分区清单等，此分支使用 ADD、IF NOT EXISTS 等关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddPartition x) {
         boolean printAdd = true;
@@ -7361,6 +7658,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAddExtPartition 的 SQL 片段，涉及 extPartition，此分支使用 ADD 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddExtPartition x) {
         print0(ucase ? "ADD " : "add ");
@@ -7374,6 +7672,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDropExtPartition 的 SQL 片段，涉及 extPartition，此分支使用 DROP 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropExtPartition x) {
         print0(ucase ? "DROP " : "drop ");
@@ -7387,6 +7686,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableReOrganizePartition 的 SQL 片段，涉及 names、分区清单，此分支使用 REORGANIZE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableReOrganizePartition x) {
         print0(ucase ? "REORGANIZE " : "reorganize ");
@@ -7399,6 +7699,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDropPartition 的 SQL 片段，涉及 IF EXISTS 标志、attribute、分区清单等，此分支使用 DROP、IF EXISTS 等关键字。 */
     @Override
     public boolean visit(SQLAlterTableDropPartition x) {
         boolean printDrop = true;
@@ -7436,6 +7737,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRenamePartition 的 SQL 片段，涉及分区定义、to。 */
     @Override
     public boolean visit(SQLAlterTableRenamePartition x) {
         print0(ucase ? "PARTITION (" : "partition (");
@@ -7446,6 +7748,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetComment 的 SQL 片段，涉及注释，此分支使用 SET COMMENT 关键字。 */
     @Override
     public boolean visit(SQLAlterTableSetComment x) {
         print0(ucase ? "SET COMMENT " : "set comment ");
@@ -7453,6 +7756,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetTableSpace 的 SQL 片段，涉及 tableSpaceName，此分支使用 SET TABLESPACE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableSetTableSpace x) {
         print0(ucase ? "SET TABLESPACE " : "set tablespace ");
@@ -7460,6 +7764,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetSchema 的 SQL 片段，涉及模式名，此分支使用 SET SCHEMA 关键字。 */
     @Override
     public boolean visit(SQLAlterTableSetSchema x) {
         print0(ucase ? "SET SCHEMA " : "set schema ");
@@ -7467,6 +7772,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetFileFormat 的 SQL 片段，涉及值，此分支使用 SET FILEFORMAT 关键字。 */
     @Override
     public boolean visit(SQLAlterTableSetFileFormat x) {
         print0(ucase ? "SET FILEFORMAT " : "set fileformat ");
@@ -7474,6 +7780,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPrivilegeItem 的 SQL 片段，涉及 action、列清单。 */
     @Override
     public boolean visit(SQLPrivilegeItem x) {
         SQLExpr action = x.getAction();
@@ -7504,6 +7811,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetLifecycle 的 SQL 片段，涉及 lifecycle，此分支使用 SET LIFECYCLE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableSetLifecycle x) {
         print0(ucase ? "SET LIFECYCLE " : "set lifecycle ");
@@ -7511,6 +7819,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetLocation 的 SQL 片段，涉及 location，此分支使用 SET LOCATION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableSetLocation x) {
         print0(ucase ? "SET LOCATION " : "set location ");
@@ -7518,6 +7827,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableEnableLifecycle 的 SQL 片段，涉及分区定义，此分支使用 ENABLE LIFECYCLE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableEnableLifecycle x) {
         if (!x.getPartition().isEmpty()) {
@@ -7530,6 +7840,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableArchive 的 SQL 片段，涉及分区定义，此分支使用 ARCHIVE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableArchive x) {
         if (!x.getPartition().isEmpty()) {
@@ -7542,6 +7853,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDisableLifecycle 的 SQL 片段，涉及分区定义，此分支使用 DISABLE LIFECYCLE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDisableLifecycle x) {
         if (!x.getPartition().isEmpty()) {
@@ -7554,6 +7866,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTablePartition 的 SQL 片段，涉及分区定义。 */
     @Override
     public boolean visit(SQLAlterTablePartition x) {
         if (!x.getPartition().isEmpty()) {
@@ -7564,6 +7877,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTablePartitionSetProperties 的 SQL 片段，涉及分区定义、partitionProperties、location，此分支使用 SET LOCATION 关键字。 */
     @Override
     public boolean visit(SQLAlterTablePartitionSetProperties x) {
         if (!x.getPartition().isEmpty()) {
@@ -7587,6 +7901,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableTouch 的 SQL 片段，涉及分区定义，此分支使用 TOUCH 关键字。 */
     @Override
     public boolean visit(SQLAlterTableTouch x) {
         print0(ucase ? "TOUCH" : "touch");
@@ -7598,6 +7913,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetSerde 的 SQL 片段，涉及 serde、serdeProperties，此分支使用 SET SERDE 关键字。 */
     @Override
     public boolean visit(SQLAlterTableSetSerde x) {
         print0(ucase ? "SET SERDE " : "set serde ");
@@ -7615,6 +7931,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
 
     public void printArrayExprPrefix() {
     }
+    /** 输出 SQLArrayExpr 的 SQL 片段，涉及表达式、SQL 数据类型、值列表。 */
     @Override
     public boolean visit(SQLArrayExpr x) {
         SQLExpr expr = x.getExpr();
@@ -7657,6 +7974,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLOpenStatement 的 SQL 片段，涉及 cursorName、列清单、for 等，此分支使用 OPEN 关键字。 */
     @Override
     public boolean visit(SQLOpenStatement x) {
         print0(ucase ? "OPEN " : "open ");
@@ -7684,6 +8002,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLFetchStatement 的 SQL 片段，涉及 cursorName、bulkCollect、INTO 目标等，此分支使用 FETCH 关键字。 */
     @Override
     public boolean visit(SQLFetchStatement x) {
         print0(ucase ? "FETCH " : "fetch ");
@@ -7703,6 +8022,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCloseStatement 的 SQL 片段，涉及 cursorName，此分支使用 CLOSE 关键字。 */
     @Override
     public boolean visit(SQLCloseStatement x) {
         print0(ucase ? "CLOSE " : "close ");
@@ -7710,6 +8030,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLGroupingSetExpr 的 SQL 片段，涉及参数列表，此分支使用 GROUPING SETS 关键字。 */
     @Override
     public boolean visit(SQLGroupingSetExpr x) {
         print0(ucase ? "GROUPING SETS" : "grouping sets");
@@ -7719,6 +8040,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIfStatement 的 SQL 片段，涉及条件表达式、语句列表、elseIfList 列表等，此分支使用 IF 关键字。 */
     @Override
     public boolean visit(SQLIfStatement x) {
         print0(ucase ? "IF " : "if ");
@@ -7746,6 +8068,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIfStatement.Else 的 SQL 片段，涉及语句列表，此分支使用 ELSE 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.Else x) {
         print0(ucase ? "ELSE" : "else");
@@ -7764,6 +8087,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIfStatement.ElseIf 的 SQL 片段，涉及 concatenated、条件表达式、语句列表，此分支使用 ELSEIF、ELSE IF 关键字。 */
     @Override
     public boolean visit(SQLIfStatement.ElseIf x) {
         if (x.isConcatenated()) {
@@ -7789,6 +8113,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLLoopStatement 的 SQL 片段，涉及语句列表、labelName，此分支使用 LOOP、END LOOP 关键字。 */
     @Override
     public boolean visit(SQLLoopStatement x) {
         print0(ucase ? "LOOP" : "loop");
@@ -7814,6 +8139,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 OracleFunctionDataType 的 SQL 片段，涉及 static、名称节点、参数列表等，此分支使用 STATIC、FUNCTION 等关键字。 */
     public boolean visit(OracleFunctionDataType x) {
         if (x.isStatic()) {
             print0(ucase ? "STATIC " : "static ");
@@ -7840,6 +8166,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 OracleProcedureDataType 的 SQL 片段，涉及 static、名称节点、参数列表等，此分支使用 STATIC、PROCEDURE 等关键字。 */
     public boolean visit(OracleProcedureDataType x) {
         if (x.isStatic()) {
             print0(ucase ? "STATIC " : "static ");
@@ -7866,6 +8193,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLParameter 的 SQL 片段，涉及名称节点、SQL 数据类型、默认值等，此分支使用 CURSOR、MAP MEMBER 等关键字。 */
     @Override
     public boolean visit(SQLParameter x) {
         SQLName name = x.getName();
@@ -7974,6 +8302,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLDeclareItem 的 SQL 片段，涉及 SQL 数据类型、名称节点、类型标记等，此分支使用 TYPE 关键字。 */
     @Override
     public boolean visit(SQLDeclareItem x) {
         SQLDataType dataType = x.getDataType();
@@ -8027,6 +8356,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionValue 的 SQL 片段，涉及运算符、子项列表，此分支使用 MAXVALUE、VALUES LESS THAN MAXVALUE 关键字。 */
     @Override
     public boolean visit(SQLPartitionValue x) {
         if (x.getOperator() == SQLPartitionValue.Operator.LessThan //
@@ -8053,18 +8383,22 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 读取数据库方言，结果来自当前对象的 dbType 字段。 */
     public DbType getDbType() {
         return dbType;
     }
 
+    /** 读取 SQLASTOutputVisitor 上保存的 ucase 标志。 */
     public boolean isUppCase() {
         return ucase;
     }
 
+    /** 由 this.config 完成当前操作。 */
     public void setUppCase(boolean val) {
         this.config(VisitorFeature.OutputUCase, val);
     }
 
+    /** 输出 SQLPartitionBatch 的 SQL 片段，涉及起始位置、结束位置、every。 */
     @Override
     public boolean visit(SQLPartitionBatch x) {
         print0(ucase ? "START (" : "start (");
@@ -8076,6 +8410,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print0(")");
         return false;
     }
+    /** 输出 SQLPartitionSingle 的 SQL 片段，涉及名称节点、值列表、subPartitionsCount 计数等，此分支使用 DBPARTITION、TBPARTITION 等关键字。 */
     @Override
     public boolean visit(SQLPartitionSingle x) {
         boolean isDbPartiton = false, isTbPartition = false;
@@ -8134,6 +8469,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionByRange 的 SQL 片段，涉及 interval、列清单、分区清单，此分支使用 RANGE 关键字。 */
     @Override
     public boolean visit(SQLPartitionByRange x) {
         SQLExpr interval = x.getInterval();
@@ -8181,6 +8517,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionByList 的 SQL 片段，涉及类型标记、列清单、分区清单，此分支使用 LIST 关键字。 */
     @Override
     public boolean visit(SQLPartitionByList x) {
         print0(ucase ? "LIST " : "list ");
@@ -8200,6 +8537,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionByHash 的 SQL 片段，涉及 linear、唯一性约束、键列或键值等，此分支使用 LINEAR HASH、UNI_HASH 等关键字。 */
     @Override
     public boolean visit(SQLPartitionByHash x) {
         if (x.isLinear()) {
@@ -8228,6 +8566,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionByValue 的 SQL 片段，涉及列清单、分区清单，此分支使用 VALUE 关键字。 */
     @Override
     public boolean visit(SQLPartitionByValue x) {
         print0(ucase ? "VALUE " : "value ");
@@ -8243,6 +8582,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 访问过程中复用 print0、println 处理本分支的数据。 */
     protected void printSQLPartitions(List<SQLPartition> partitions) {
         int partitionsSize = partitions.size();
         if (partitionsSize > 0) {
@@ -8261,6 +8601,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 按 MySqlCreateTableStatement 等对象类型分派，相关处理可继续读 print0、printLifeCycle。 */
     protected void printPartitionsCountAndSubPartitions(SQLPartitionBy x) {
         final SQLExpr partitionsCount = x.getPartitionsCount();
         if (partitionsCount != null) {
@@ -8301,6 +8642,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /**
+     * 输出 SQLSubPartitionByHash 的 SQL 片段，涉及 linear、键列或键值、表达式等，此分支使用 SUBPARTITION BY LINEAR HASH、SUBPARTITION BY HASH 等关键字。
+     */
     @Override
     public boolean visit(SQLSubPartitionByHash x) {
         if (x.isLinear()) {
@@ -8325,6 +8669,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSubPartitionByRange 的 SQL 片段，涉及 subPartitionsCount 计数，此分支使用 SUBPARTITION BY RANGE 关键字。 */
     @Override
     public boolean visit(SQLSubPartitionByRange x) {
         print0(ucase ? "SUBPARTITION BY RANGE " : "subpartition by range ");
@@ -8338,6 +8683,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLSubPartitionByList 的 SQL 片段，涉及 linear、列节点、subPartitionsCount 计数等，此分支使用 SUBPARTITION BY LINEAR HASH、SUBPARTITION BY HASH 关键字。
+     */
     @Override
     public boolean visit(SQLSubPartitionByList x) {
         if (x.isLinear()) {
@@ -8373,6 +8721,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSubPartition 的 SQL 片段，涉及名称节点、值列表、tableSpace，此分支使用 SUBPARTITION 关键字。 */
     @Override
     public boolean visit(SQLSubPartition x) {
         print0(ucase ? "SUBPARTITION " : "subpartition ");
@@ -8392,6 +8741,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterDatabaseStatement 的 SQL 片段，涉及名称节点、upgradeDataDirectoryName、properties 等，此分支使用 ALTER DATABASE 关键字。 */
     @Override
     public boolean visit(SQLAlterDatabaseStatement x) {
         print0(ucase ? "ALTER DATABASE " : "alter database ");
@@ -8435,6 +8785,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableConvertCharSet 的 SQL 片段，涉及字符集、排序规则，此分支使用 CONVERT TO CHARACTER SET 关键字。 */
     @Override
     public boolean visit(SQLAlterTableConvertCharSet x) {
         print0(ucase ? "CONVERT TO CHARACTER SET " : "convert to character set ");
@@ -8447,6 +8798,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableCoalescePartition 的 SQL 片段，涉及 count，此分支使用 COALESCE PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableCoalescePartition x) {
         print0(ucase ? "COALESCE PARTITION " : "coalesce partition ");
@@ -8454,6 +8806,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableTruncatePartition 的 SQL 片段，涉及 partitionValues、分区清单，此分支使用 TRUNCATE PARTITION、FOR 关键字。 */
     @Override
     public boolean visit(SQLAlterTableTruncatePartition x) {
         print0(ucase ? "TRUNCATE PARTITION " : "truncate partition ");
@@ -8468,6 +8821,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDiscardPartition 的 SQL 片段，涉及分区清单、tablespace，此分支使用 DISCARD PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableDiscardPartition x) {
         print0(ucase ? "DISCARD PARTITION " : "discard partition ");
@@ -8480,6 +8834,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableExchangePartition 的 SQL 片段，涉及分区清单、表节点、validation，此分支使用 EXCHANGE PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableExchangePartition x) {
         print0(ucase ? "EXCHANGE PARTITION " : "exchange partition ");
@@ -8499,6 +8854,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableImportPartition 的 SQL 片段，涉及分区清单、tablespace，此分支使用 IMPORT PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableImportPartition x) {
         print0(ucase ? "IMPORT PARTITION " : "import partition ");
@@ -8511,6 +8867,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAnalyzePartition 的 SQL 片段，涉及分区清单，此分支使用 ANALYZE PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAnalyzePartition x) {
         print0(ucase ? "ANALYZE PARTITION " : "analyze partition ");
@@ -8519,6 +8876,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 ALL 等 SQL 片段写入访问器的输出。 */
     protected void printPartitions(List<SQLName> partitions) {
         if (partitions.size() == 1 && "ALL".equalsIgnoreCase(partitions.get(0).getSimpleName())) {
             print0(ucase ? "ALL" : "all");
@@ -8527,6 +8885,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLAlterTableCheckPartition 的 SQL 片段，涉及分区清单，此分支使用 CHECK PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableCheckPartition x) {
         print0(ucase ? "CHECK PARTITION " : "check partition ");
@@ -8534,6 +8893,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableOptimizePartition 的 SQL 片段，涉及分区清单，此分支使用 OPTIMIZE PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableOptimizePartition x) {
         print0(ucase ? "OPTIMIZE PARTITION " : "optimize partition ");
@@ -8541,6 +8901,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRebuildPartition 的 SQL 片段，涉及分区清单，此分支使用 REBUILD PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableRebuildPartition x) {
         print0(ucase ? "REBUILD PARTITION " : "rebuild partition ");
@@ -8548,6 +8909,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRepairPartition 的 SQL 片段，涉及分区清单，此分支使用 REPAIR PARTITION 关键字。 */
     @Override
     public boolean visit(SQLAlterTableRepairPartition x) {
         print0(ucase ? "REPAIR PARTITION " : "repair partition ");
@@ -8555,6 +8917,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSequenceExpr 的 SQL 片段，涉及序列名、函数节点。 */
     @Override
     public boolean visit(SQLSequenceExpr x) {
         x.getSequence().accept(this);
@@ -8563,6 +8926,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLMergeStatement 的 SQL 片段，涉及提示列表、INTO 目标、USING 子句等，此分支使用 MERGE、INTO 等关键字。 */
     @Override
     public boolean visit(SQLMergeStatement x) {
         print0(ucase ? "MERGE " : "merge ");
@@ -8595,6 +8959,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 WhenUpdate 的 SQL 片段，涉及否定标志、by、子项列表等，此分支使用 WHEN、SET 等关键字。 */
     @Override
     public boolean visit(WhenUpdate x) {
         print0(ucase ? "WHEN" : "when");
@@ -8624,6 +8989,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLMergeStatement.WhenDoNothing 的 SQL 片段，涉及否定标志、by、WHERE 筛选条件，此分支使用 WHEN 关键字。 */
     @Override
     public boolean visit(SQLMergeStatement.WhenDoNothing x) {
         print0(ucase ? "WHEN" : "when");
@@ -8646,6 +9012,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLMergeStatement.WhenDelete 的 SQL 片段，涉及否定标志、by、WHERE 筛选条件，此分支使用 WHEN 关键字。 */
     @Override
     public boolean visit(SQLMergeStatement.WhenDelete x) {
         print0(ucase ? "WHEN" : "when");
@@ -8668,6 +9035,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 WhenInsert 的 SQL 片段，涉及否定标志、by、insertRow 等，此分支使用 WHEN、WHERE 关键字。 */
     @Override
     public boolean visit(WhenInsert x) {
         print0(ucase ? "WHEN" : "when");
@@ -8710,6 +9078,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     public void printMergeInsertRow() {
         print(ucase ? " ROW" : "row");
     }
+    /** 输出 SQLErrorLoggingClause 的 SQL 片段，涉及 INTO 目标、simpleExpression、LIMIT 结果集范围，此分支使用 LOG ERRORS、INTO 关键字。 */
     @Override
     public boolean visit(SQLErrorLoggingClause x) {
         print0(ucase ? "LOG ERRORS " : "log errors ");
@@ -8733,6 +9102,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCreateSequenceStatement 的 SQL 片段，涉及分组子句、simple、withCache 等，此分支使用 CREATE、GROUP 等关键字。 */
     @Override
     public boolean visit(SQLCreateSequenceStatement x) {
         print0(ucase ? "CREATE " : "create ");
@@ -8844,6 +9214,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterSequenceStatement 的 SQL 片段，涉及名称节点、changeToSimple、withCache 等，此分支使用 ALTER SEQUENCE 关键字。 */
     @Override
     public boolean visit(SQLAlterSequenceStatement x) {
         print0(ucase ? "ALTER SEQUENCE " : "alter sequence ");
@@ -8946,50 +9317,62 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDateExpr 的 SQL 片段。 */
     public boolean visit(SQLDateExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLTimeExpr 的 SQL 片段。 */
     public boolean visit(SQLTimeExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLDateTimeExpr 的 SQL 片段。 */
     public boolean visit(SQLDateTimeExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLTimestampNTZExpr 的 SQL 片段。 */
     public boolean visit(SQLTimestampNTZExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLRealExpr 的 SQL 片段。 */
     public boolean visit(SQLRealExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLDecimalExpr 的 SQL 片段。 */
     public boolean visit(SQLDecimalExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLDoubleExpr 的 SQL 片段。 */
     public boolean visit(SQLDoubleExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLFloatExpr 的 SQL 片段。 */
     public boolean visit(SQLFloatExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLSmallIntExpr 的 SQL 片段。 */
     public boolean visit(SQLSmallIntExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLTinyIntExpr 的 SQL 片段。 */
     public boolean visit(SQLTinyIntExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLBigIntExpr 的 SQL 片段。 */
     public boolean visit(SQLBigIntExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLLimit 的 SQL 片段，涉及偏移量、offsetClause、行数等，此分支使用 LIMIT 关键字。 */
     public boolean visit(SQLLimit x) {
         print0(ucase ? "LIMIT " : "limit ");
         SQLExpr offset = x.getOffset();
@@ -9023,6 +9406,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDescribeStatement 的 SQL 片段，涉及 objectType、extended、formatted 等，此分支使用 DESC、EXTENDED 等关键字。 */
     public boolean visit(SQLDescribeStatement x) {
         print0(ucase ? "DESC " : "desc ");
         if (x.getObjectType() != null) {
@@ -9056,6 +9440,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 START WITH、CONNECT BY、NOCYCLE 等 SQL 片段写入访问器的输出。 */
     protected void printHierarchical(SQLSelectQueryBlock x) {
         SQLExpr startWith = x.getStartWith(), connectBy = x.getConnectBy();
         if (startWith != null || connectBy != null) {
@@ -9080,6 +9465,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 PCTFREE、PCTUSED、INITRANS 等 SQL 片段写入访问器的输出。 */
     public void printOracleSegmentAttributes(OracleSegmentAttributes x) {
         if (x.getPctfree() != null) {
             println();
@@ -9134,6 +9520,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLWhileStatement 的 SQL 片段，涉及 labelName、条件表达式、语句列表，此分支使用 WHILE、END LOOP 关键字。 */
     @Override
     public boolean visit(SQLWhileStatement x) {
         String label = x.getLabelName();
@@ -9162,6 +9549,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDeclareStatement 的 SQL 片段，涉及子项列表，此分支使用 DECLARE 关键字。 */
     @Override
     public boolean visit(SQLDeclareStatement x) {
         boolean printDeclare = !(x.getParent() instanceof OracleCreatePackageStatement);
@@ -9172,6 +9560,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLReturnStatement 的 SQL 片段，涉及表达式，此分支使用 RETURN 关键字。 */
     @Override
     public boolean visit(SQLReturnStatement x) {
         print0(ucase ? "RETURN" : "return");
@@ -9183,6 +9572,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 按 SQLStatement 等对象类型分派，相关处理可继续读 print。 */
     public void postVisit(SQLObject x) {
         if (x instanceof SQLStatement) {
             SQLStatement stmt = (SQLStatement) x;
@@ -9197,6 +9587,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLArgument 的 SQL 片段，涉及类型标记、表达式。 */
     @Override
     public boolean visit(SQLArgument x) {
         SQLParameter.ParameterType type = x.getType();
@@ -9209,6 +9600,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCommitStatement 的 SQL 片段，涉及 write、wait、immediate 等，此分支使用 COMMIT 关键字。 */
     @Override
     public boolean visit(SQLCommitStatement x) {
         print0(ucase ? "COMMIT" : "commit");
@@ -9255,6 +9647,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLFlashbackExpr 的 SQL 片段，涉及类型标记、表达式。 */
     public boolean visit(SQLFlashbackExpr x) {
         print0(x.getType().name());
         print(' ');
@@ -9269,6 +9662,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLDropMaterializedViewStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP MATERIALIZED VIEW、IF NOT EXISTS 关键字。
+     */
     @Override
     public boolean visit(SQLDropMaterializedViewStatement x) {
         print0(ucase ? "DROP MATERIALIZED VIEW " : "drop materialized view ");
@@ -9279,6 +9675,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowMaterializedViewStatement 的 SQL 片段，涉及 LIKE 匹配条件，此分支使用 SHOW MATERIALIZED VIEWS 关键字。 */
     @Override
     public boolean visit(SQLShowMaterializedViewStatement x) {
         print0(ucase ? "SHOW MATERIALIZED VIEWS" : "show materialized views");
@@ -9290,6 +9687,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowCreateMaterializedViewStatement 的 SQL 片段，涉及名称节点。 */
     @Override
     public boolean visit(SQLShowCreateMaterializedViewStatement x) {
         print0(ucase ? "SHOW CREATE MATERIALIZED VIEW " : "show create materialized view ");
@@ -9297,6 +9695,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLRefreshMaterializedViewStatement 的 SQL 片段，涉及 concurrently、名称节点、withNoData 等，此分支使用 REFRESH MATERIALIZED VIEW、CONCURRENTLY 关键字。
+     */
     @Override
     public boolean visit(SQLRefreshMaterializedViewStatement x) {
         print0(ucase ? "REFRESH MATERIALIZED VIEW " : "refresh materialized view ");
@@ -9317,6 +9718,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLAlterMaterializedViewStatement 的 SQL 片段，涉及名称节点、refresh、refreshFast 等，此分支使用 ALTER MATERIALIZED VIEW、REFRESH 等关键字。
+     */
     @Override
     public boolean visit(SQLAlterMaterializedViewStatement x) {
         print0(ucase ? "ALTER MATERIALIZED VIEW " : "alter materialized view ");
@@ -9379,10 +9783,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 离开 SQLAlterMaterializedViewStatement 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLAlterMaterializedViewStatement x) {
     }
 
+    /**
+     * 输出 SQLCreateMaterializedViewStatement 的 SQL 片段，涉及名称节点、列与约束的定义列表、distributedByType 等，此分支使用 CREATE MATERIALIZED VIEW、DISTRIBUTED BY 等关键字。
+     */
     public boolean visit(SQLCreateMaterializedViewStatement x) {
         print0(ucase ? "CREATE MATERIALIZED VIEW " : "create materialized view ");
         x.getName().accept(this);
@@ -9518,6 +9926,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCreateUserStatement 的 SQL 片段，涉及用户标识、口令，此分支使用 CREATE USER 关键字。 */
     public boolean visit(SQLCreateUserStatement x) {
         print0(ucase ? "CREATE USER " : "create user ");
         x.getUser().accept(this);
@@ -9526,6 +9935,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterFunctionStatement 的 SQL 片段，涉及名称节点、debug、reuseSettings，此分支使用 ALTER FUNCTION 关键字。 */
     public boolean visit(SQLAlterFunctionStatement x) {
         print0(ucase ? "ALTER FUNCTION " : "alter function ");
         x.getName().accept(this);
@@ -9541,6 +9951,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTypeStatement 的 SQL 片段，涉及名称节点、compile、主体等，此分支使用 ALTER TYPE 关键字。 */
     public boolean visit(SQLAlterTypeStatement x) {
         print0(ucase ? "ALTER TYPE " : "alter type ");
         x.getName().accept(this);
@@ -9564,6 +9975,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLIntervalExpr 的 SQL 片段，涉及值、unit，此分支使用 INTERVAL 关键字。 */
     @Override
     public boolean visit(SQLIntervalExpr x) {
         print0(ucase ? "INTERVAL " : "interval ");
@@ -9587,10 +9999,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 读取 SQLASTOutputVisitor 上保存的 printStatementAfterSemi 标志。 */
     public Boolean getPrintStatementAfterSemi() {
         return printStatementAfterSemi;
     }
 
+    /** 将 printStatementAfterSemi 标志写入当前 SQLASTOutputVisitor 实例。 */
     public void setPrintStatementAfterSemi(Boolean printStatementAfterSemi) {
         this.printStatementAfterSemi = printStatementAfterSemi;
     }
@@ -9601,6 +10015,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 本类 SQLASTOutputVisitor、setDesensitize 等会调用此方法，处理其中的 config 步骤。 */
     public void config(VisitorFeature feature, boolean state) {
         super.config(feature, state);
         if (feature == VisitorFeature.OutputUCase) {
@@ -9630,6 +10045,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     }
 
     /////////////// for oracle
+    /** 输出 OracleCursorExpr 的 SQL 片段，涉及查询主体。 */
     public boolean visit(OracleCursorExpr x) {
         print0(ucase ? "CURSOR(" : "cursor(");
         this.indentCount++;
@@ -9641,6 +10057,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 OracleDatetimeExpr 的 SQL 片段，涉及表达式、timeZone，此分支使用 LOCAL 关键字。 */
     public boolean visit(OracleDatetimeExpr x) {
         x.getExpr().accept(this);
         SQLExpr timeZone = x.getTimeZone();
@@ -9658,6 +10075,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAtTimeZoneExpr 的 SQL 片段，涉及表达式、timeZone，此分支使用 LOCAL 关键字。 */
     public boolean visit(SQLAtTimeZoneExpr x) {
         x.getExpr().accept(this);
         SQLExpr timeZone = x.getTimeZone();
@@ -9676,6 +10094,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
     }
 
     ///////////// for odps & hive
+    /** 输出 SQLLateralViewTableSource 的 SQL 片段，涉及表来源、outer、方法标识等，此分支使用 LATERAL VIEW、OUTER 等关键字。 */
     @Override
     public boolean visit(SQLLateralViewTableSource x) {
         SQLTableSource tableSource = x.getTableSource();
@@ -9713,18 +10132,21 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowErrorsStatement 的 SQL 片段，此分支使用 SHOW ERRORS 关键字。 */
     @Override
     public boolean visit(SQLShowErrorsStatement x) {
         print0(ucase ? "SHOW ERRORS" : "show errors");
         return false;
     }
 
+    /** 输出 SQLShowRecylebinStatement 的 SQL 片段，此分支使用 SHOW RECYCLEBIN 关键字。 */
     @Override
     public boolean visit(SQLShowRecylebinStatement x) {
         print0(ucase ? "SHOW RECYCLEBIN" : "show recyclebin");
         return false;
     }
 
+    /** 输出 SQLShowCatalogsStatement 的 SQL 片段，涉及 LIKE 匹配条件，此分支使用 SHOW CATALOGS 关键字。 */
     @Override
     public boolean visit(SQLShowCatalogsStatement x) {
         print0(ucase ? "SHOW CATALOGS" : "show catalogs");
@@ -9736,6 +10158,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowFunctionsStatement 的 SQL 片段，涉及 kind、LIKE 匹配条件，此分支使用 SHOW、SHOW FUNCTIONS 关键字。 */
     @Override
     public boolean visit(SQLShowFunctionsStatement x) {
         if (x.getKind() != null) {
@@ -9754,6 +10177,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowSessionStatement 的 SQL 片段，涉及 LIKE 匹配条件，此分支使用 SHOW SESSION 关键字。 */
     @Override
     public boolean visit(SQLShowSessionStatement x) {
         print0(ucase ? "SHOW SESSION" : "show session");
@@ -9765,6 +10189,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterCharacter 的 SQL 片段，涉及字符集、排序规则。 */
     @Override
     public boolean visit(SQLAlterCharacter x) {
         if (x.getCharacterSet() != null) {
@@ -9783,6 +10208,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLRecordDataType 的 SQL 片段，涉及列清单。 */
     @Override
     public boolean visit(SQLRecordDataType x) {
         print0(ucase ? "RECORD (" : "record (");
@@ -9805,12 +10231,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExprStatement 的 SQL 片段，涉及表达式。 */
     @Override
     public boolean visit(SQLExprStatement x) {
         x.getExpr().accept(this);
         return false;
     }
 
+    /** 输出 SQLBlockStatement 的 SQL 片段，涉及参数列表、haveBeginEnd、语句列表等，此分支使用 DECLARE、BEGIN 关键字。 */
     @Override
     public boolean visit(SQLBlockStatement x) {
         if (!x.getParameters().isEmpty()) {
@@ -9867,6 +10295,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLCreateProcedureStatement 的 SQL 片段，涉及 create、orReplace、名称节点等，此分支使用 PROCEDURE、CREATE OR REPLACE PROCEDURE 等关键字。
+     */
     @Override
     public boolean visit(SQLCreateProcedureStatement x) {
         boolean create = x.isCreate();
@@ -9953,6 +10384,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 LINES TERMINATED BY、FIELDS TERMINATED BY、ESCAPED BY 等 SQL 片段写入访问器的输出。 */
     protected boolean hiveVisit(SQLExternalRecordFormat x) {
         indentCount++;
         if (x.getDelimitedBy() != null) {
@@ -10015,6 +10447,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLExternalRecordFormat 的 SQL 片段，涉及 delimitedBy、logfile、badfile 等，此分支使用 RECORDS DELIMITED BY、FIELDS TERMINATED BY 关键字。
+     */
     public boolean visit(SQLExternalRecordFormat x) {
         SQLExpr delimitedBy = x.getDelimitedBy();
         if (delimitedBy != null) {
@@ -10063,6 +10498,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLArrayDataType 的 SQL 片段，涉及实参列表、attribute、componentType 等，此分支使用 ARRAY 关键字。 */
     @Override
     public boolean visit(SQLArrayDataType x) {
         final List<SQLExpr> arguments = x.getArguments();
@@ -10093,6 +10529,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLMapDataType 的 SQL 片段，涉及 keyType、valueType。 */
     @Override
     public boolean visit(SQLMapDataType x) {
         print0(ucase ? "MAP<" : "map<");
@@ -10108,6 +10545,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLStructDataType 的 SQL 片段，涉及字段清单。 */
     @Override
     public boolean visit(SQLStructDataType x) {
         print0(ucase ? "STRUCT<" : "struct<");
@@ -10129,6 +10567,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLRowDataType 的 SQL 片段，涉及字段清单。 */
     @Override
     public boolean visit(SQLRowDataType x) {
         print0(ucase ? "ROW(" : "row(");
@@ -10137,6 +10576,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUnionDataType 的 SQL 片段，涉及子项列表。 */
     @Override
     public boolean visit(SQLUnionDataType x) {
         print0(ucase ? "UNIONTYPE<" : "uniontype<");
@@ -10145,6 +10585,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLStructDataType.Field 的 SQL 片段，涉及名称节点、SQL 数据类型。 */
     @Override
     public boolean visit(SQLStructDataType.Field x) {
         SQLName name = x.getName();
@@ -10168,6 +10609,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableMergePartition 的 SQL 片段，涉及 IF EXISTS 标志、分区清单、overwritePartition，此分支使用 MERGE、IF EXISTS 等关键字。 */
     public boolean visit(SQLAlterTableMergePartition x) {
         print0(ucase ? "MERGE " : "merge ");
         if (x.isIfExists()) {
@@ -10182,6 +10624,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionSpec 的 SQL 片段，涉及子项列表。 */
     public boolean visit(SQLPartitionSpec x) {
         print0(ucase ? "PARTITION (" : "partition (");
         printAndAccept(x.getItems(), ", ");
@@ -10189,6 +10632,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionSpec.Item 的 SQL 片段，涉及列节点、值。 */
     public boolean visit(SQLPartitionSpec.Item x) {
         x.getColumn().accept(this);
         print0(" = ");
@@ -10196,12 +10640,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSubpartitionAvailablePartitionNum 的 SQL 片段，涉及数值。 */
     public boolean visit(SQLAlterTableSubpartitionAvailablePartitionNum x) {
         print0(ucase ? "SUBPARTITION_AVAILABLE_PARTITION_NUM = " : "subpartition_available_partition_num = ");
         x.getNumber().accept(this);
         return false;
     }
 
+    /** 输出 SQLShowDatabasesStatement 的 SQL 片段，涉及 full、physical、LIKE 匹配条件等，此分支使用 SHOW、FULL 等关键字。 */
     @Override
     public boolean visit(SQLShowDatabasesStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -10230,6 +10676,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowTableGroupsStatement 的 SQL 片段，涉及数据库名，此分支使用 SHOW TABLEGROUPS 关键字。 */
     @Override
     public boolean visit(SQLShowTableGroupsStatement x) {
         print0(ucase ? "SHOW TABLEGROUPS" : "show tablegroups");
@@ -10242,6 +10689,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowColumnsStatement 的 SQL 片段，涉及 headHintsDirect、full、表节点等，此分支使用 SHOW FULL COLUMNS、SHOW COLUMNS 关键字。 */
     @Override
     public boolean visit(SQLShowColumnsStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -10280,6 +10728,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLShowCreateTableStatement 的 SQL 片段，涉及 headHintsDirect、all、名称节点等，此分支使用 SHOW ALL CREATE TABLE、SHOW CREATE TABLE 关键字。
+     */
     @Override
     public boolean visit(SQLShowCreateTableStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -10305,6 +10756,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowProcessListStatement 的 SQL 片段，涉及 full、mpp、WHERE 筛选条件等，此分支使用 SHOW、FULL 等关键字。 */
     @Override
     public boolean visit(SQLShowProcessListStatement x) {
         print0(ucase ? "SHOW " : "show ");
@@ -10340,6 +10792,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetOption 的 SQL 片段，涉及选项集合、ON 条件。 */
     @Override
     public boolean visit(SQLAlterTableSetOption x) {
         print0(ucase ? "SET TBLPROPERTIES (" : "set tblproperties (");
@@ -10355,6 +10808,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableSetSerdeProperties 的 SQL 片段，涉及 serdeProperties、ON 条件。 */
     @Override
     public boolean visit(SQLAlterTableSetSerdeProperties x) {
         print0(ucase ? "SET SERDEPROPERTIES (" : "set serdeproperties (");
@@ -10370,6 +10824,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowCreateViewStatement 的 SQL 片段，涉及名称节点，此分支使用 SHOW CREATE VIEW 关键字。 */
     @Override
     public boolean visit(SQLShowCreateViewStatement x) {
         print0(ucase ? "SHOW CREATE VIEW " : "show create view ");
@@ -10377,6 +10832,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowViewsStatement 的 SQL 片段，涉及数据库名、LIKE 匹配条件，此分支使用 SHOW VIEWS 关键字。 */
     @Override
     public boolean visit(SQLShowViewsStatement x) {
         print0(ucase ? "SHOW VIEWS" : "show views");
@@ -10392,6 +10848,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRenameIndex 的 SQL 片段，涉及名称节点、to，此分支使用 RENAME INDEX 关键字。 */
     public boolean visit(SQLAlterTableRenameIndex x) {
         print0(ucase ? "RENAME INDEX " : "rename index ");
         x.getName().accept(this);
@@ -10400,22 +10857,26 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCreateRoleStatement 的 SQL 片段，涉及名称节点，此分支使用 CREATE ROLE 关键字。 */
     public boolean visit(SQLCreateRoleStatement x) {
         print0(ucase ? "CREATE ROLE " : "create role ");
         x.getName().accept(this);
         return false;
     }
 
+    /** 输出 SQLDropRoleStatement 的 SQL 片段，涉及名称节点，此分支使用 DROP ROLE 关键字。 */
     public boolean visit(SQLDropRoleStatement x) {
         print0(ucase ? "DROP ROLE " : "drop role ");
         x.getName().accept(this);
         return false;
     }
 
+    /** 离开 SQLMatchAgainstExpr 时使用默认的空回调。该节点的具体处理可以放在 visit 或子类重载中。 */
     @Override
     public void endVisit(SQLMatchAgainstExpr x) {
     }
 
+    /** 输出 SQLMatchAgainstExpr 的 SQL 片段，涉及列清单、against、searchModifier。 */
     @Override
     public boolean visit(SQLMatchAgainstExpr x) {
         print0(ucase ? "MATCH (" : "match (");
@@ -10433,6 +10894,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 MySqlPrimaryKey 的 SQL 片段，涉及索引定义、名称节点、索引类型等，此分支使用 CONSTRAINT、PRIMARY KEY 关键字。 */
     public boolean visit(MySqlPrimaryKey x) {
         visit(x.getIndexDefinition());
         /*
@@ -10475,6 +10937,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 MySqlCreateTableStatement 的 SQL 片段，涉及 headHintsDirect、beforeCommentsDirect、提示列表等，此分支使用 CREATE、TABLE 等关键字。 */
     public boolean visit(MySqlCreateTableStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
         if (headHints != null) {
@@ -10687,6 +11150,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 将 OR REPLACE 等 SQL 片段写入访问器的输出。 */
     protected void printCreateTableFeatures(SQLCreateTableStatement x) {
         if (x.isEnabled(SQLCreateTableStatement.Feature.OrReplace)) {
             print0(ucase ? "OR REPLACE " : "or replace ");
@@ -10711,6 +11175,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLShowPartitionsStmt 的 SQL 片段，涉及表来源、分区定义、WHERE 筛选条件，此分支使用 SHOW PARTITIONS 关键字。 */
     @Override
     public boolean visit(SQLShowPartitionsStmt x) {
         print0(ucase ? "SHOW PARTITIONS " : "show partitions ");
@@ -10731,6 +11196,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLValuesExpr 的 SQL 片段，涉及值列表，此分支使用 VALUES 关键字。 */
     @Override
     public boolean visit(SQLValuesExpr x) {
         print0(ucase ? "VALUES" : "values");
@@ -10738,6 +11204,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDumpStatement 的 SQL 片段，涉及 headHintsDirect、overwrite、INTO 目标等，此分支使用 DUMP DATA、OVERWRITE 等关键字。 */
     @Override
     public boolean visit(SQLDumpStatement x) {
         List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -10765,6 +11232,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLValuesTableSource 的 SQL 片段，涉及列清单、值列表、别名，此分支使用 VALUES 关键字。 */
     @Override
     public boolean visit(SQLValuesTableSource x) {
         List<SQLName> columns = x.getColumns();
@@ -10803,12 +11271,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLRefreshTableStatement 的 SQL 片段，涉及名称节点，此分支使用 REFRESH TABLE 关键字。 */
     @Override
     public boolean visit(SQLRefreshTableStatement x) {
         print0(ucase ? "REFRESH TABLE " : "refresh table ");
         x.getName().accept(this);
         return false;
     }
+    /** 输出 SQLExtractExpr 的 SQL 片段，涉及 unit、值。 */
     @Override
     public boolean visit(SQLExtractExpr x) {
         print0(ucase ? "EXTRACT(" : "extract(");
@@ -10819,6 +11289,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLWindow 的 SQL 片段，涉及名称节点、over。 */
     @Override
     public boolean visit(SQLWindow x) {
         x.getName().accept(this);
@@ -10827,11 +11298,13 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLJSONExpr 的 SQL 片段。 */
     @Override
     public boolean visit(SQLJSONExpr x) {
         return visit((SQLTypeExpr) x);
     }
 
+    /** 输出 SQLAnnIndex 的 SQL 片段，涉及索引类型、distance、rtIndexType，此分支使用 FLAT、FLAT_INDEX 关键字。 */
     @Override
     public boolean visit(SQLAnnIndex x) {
         print0(ucase ? "ANNINDX (type = '" : "annindx (type = '");
@@ -10875,11 +11348,13 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableRecoverPartitions 的 SQL 片段，此分支使用 RECOVER PARTITIONS 关键字。 */
     public boolean visit(SQLAlterTableRecoverPartitions x) {
         print0(ucase ? "RECOVER PARTITIONS" : "recover partitions");
         return false;
     }
 
+    /** 输出 SQLAlterIndexStatement 的 SQL 片段，涉及名称节点、renameTo、表节点等，此分支使用 ALTER INDEX 关键字。 */
     @Override
     public boolean visit(SQLAlterIndexStatement x) {
         print0(ucase ? "ALTER INDEX " : "alter index ");
@@ -10934,6 +11409,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterIndexStatement.Rebuild 的 SQL 片段，涉及选项，此分支使用 REBUILD 关键字。 */
     @Override
     public boolean visit(SQLAlterIndexStatement.Rebuild x) {
         print0(ucase ? "REBUILD" : "rebuild");
@@ -10945,6 +11421,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowIndexesStatement 的 SQL 片段，涉及 headHintsDirect、类型标记、表节点等，此分支使用 SHOW 关键字。 */
     @Override
     public boolean visit(SQLShowIndexesStatement x) {
         final List<SQLCommentHint> headHints = x.getHeadHintsDirect();
@@ -10977,6 +11454,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAnalyzeTableStatement 的 SQL 片段，涉及 tables、分区定义、computeStatistics 等，此分支使用 ANALYZE TABLE 关键字。 */
     @Override
     public boolean visit(SQLAnalyzeTableStatement x) {
         print0(ucase ? "ANALYZE TABLE " : "analyze table ");
@@ -11008,6 +11486,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionRef 的 SQL 片段，涉及子项列表。 */
     @Override
     public boolean visit(SQLPartitionRef x) {
         print0(ucase ? "PARTITION (" : "partition (");
@@ -11023,6 +11502,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionRef.Item 的 SQL 片段，涉及列名、值、运算符。 */
     public boolean visit(SQLPartitionRef.Item x) {
         visit(x.getColumnName());
 
@@ -11041,6 +11521,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExportTableStatement 的 SQL 片段，涉及表节点、分区定义、to，此分支使用 EXPORT TABLE 关键字。 */
     public boolean visit(SQLExportTableStatement x) {
         print0(ucase ? "EXPORT TABLE " : "export table ");
         x.getTable().accept(this);
@@ -11059,6 +11540,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLImportTableStatement 的 SQL 片段，涉及 extenal、表节点、分区定义等，此分支使用 IMPORT EXTERNAL、IMPORT 关键字。 */
     public boolean visit(SQLImportTableStatement x) {
         if (x.isExtenal()) {
             print0(ucase ? "IMPORT EXTERNAL" : "import external");
@@ -11102,6 +11584,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLTableSampling 的 SQL 片段，涉及 bernoulli、system、bucket 等，此分支使用 TABLESAMPLE、BERNOULLI 等关键字。 */
     public boolean visit(SQLTableSampling x) {
         print0(ucase ? "TABLESAMPLE " : "tablesample ");
 
@@ -11155,6 +11638,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSizeExpr 的 SQL 片段，涉及值、unit。 */
     @Override
     public boolean visit(SQLSizeExpr x) {
         x.getValue().accept(this);
@@ -11162,6 +11646,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableArchivePartition 的 SQL 片段，涉及分区清单。 */
     @Override
     public boolean visit(SQLAlterTableArchivePartition x) {
         print0(ucase ? "ARCHIVE PARTITION (" : "archive partition (");
@@ -11170,6 +11655,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableUnarchivePartition 的 SQL 片段，涉及分区清单。 */
     @Override
     public boolean visit(SQLAlterTableUnarchivePartition x) {
         print0(ucase ? "UNARCHIVE PARTITION (" : "unarchive partition (");
@@ -11178,6 +11664,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCreateOutlineStatement 的 SQL 片段，涉及名称节点、ON 条件、to，此分支使用 CREATE OUTLINE 关键字。 */
     @Override
     public boolean visit(SQLCreateOutlineStatement x) {
         print0(ucase ? "CREATE OUTLINE " : "create outline ");
@@ -11189,6 +11676,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropOutlineStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP OUTLINE、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropOutlineStatement x) {
         print0(ucase ? "DROP OUTLINE " : "drop outline ");
@@ -11199,6 +11687,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDropOfflineModelStatement 的 SQL 片段，涉及 IF EXISTS 标志、名称节点，此分支使用 DROP OFFLINEMODEL、IF EXISTS 关键字。 */
     @Override
     public boolean visit(SQLDropOfflineModelStatement x) {
         print0(ucase ? "DROP OFFLINEMODEL " : "drop offlinemodel ");
@@ -11209,6 +11698,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLShowQueryTaskStatement 的 SQL 片段，涉及 full、用户标识、WHERE 筛选条件等，此分支使用 SHOW FULL QUERY_TASK、SHOW QUERY_TASK 等关键字。
+     */
     @Override
     public boolean visit(SQLShowQueryTaskStatement x) {
         if (x.isFull()) {
@@ -11245,6 +11737,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowOutlinesStatement 的 SQL 片段，涉及 WHERE 筛选条件、ORDER BY 排序子句、LIMIT 结果集范围，此分支使用 SHOW OUTLINES、WHERE 关键字。 */
     @Override
     public boolean visit(SQLShowOutlinesStatement x) {
         print0(ucase ? "SHOW OUTLINES" : "show outlines");
@@ -11271,6 +11764,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPurgeTableStatement 的 SQL 片段，涉及表节点，此分支使用 PURGE TABLE 关键字。 */
     @Override
     public boolean visit(SQLPurgeTableStatement x) {
         print0(ucase ? "PURGE TABLE " : "purge table ");
@@ -11278,12 +11772,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPurgeRecyclebinStatement 的 SQL 片段，此分支使用 PURGE RECYCLEBIN 关键字。 */
     @Override
     public boolean visit(SQLPurgeRecyclebinStatement x) {
         print0(ucase ? "PURGE RECYCLEBIN" : "purge recyclebin");
         return false;
     }
 
+    /** 输出 SQLPurgeLogsStatement 的 SQL 片段，涉及 binary、master、all 等，此分支使用 PURGE 关键字。 */
     @Override
     public boolean visit(SQLPurgeLogsStatement x) {
         print0(ucase ? "PURGE" : "purge");
@@ -11317,6 +11813,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterOutlineStatement 的 SQL 片段，涉及名称节点、resync、disable 等，此分支使用 ALTER OUTLINE 关键字。 */
     @Override
     public boolean visit(SQLAlterOutlineStatement x) {
         print0(ucase ? "ALTER OUTLINE " : "alter outline ");
@@ -11336,6 +11833,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAddSupplemental 的 SQL 片段，涉及 element，此分支使用 ADD 关键字。 */
     @Override
     public boolean visit(SQLAlterTableAddSupplemental x) {
         print0(ucase ? "ADD " : "add ");
@@ -11343,6 +11841,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLDbLinkExpr 的 SQL 片段，涉及表达式、dbLink。 */
     public boolean visit(SQLDbLinkExpr x) {
         SQLExpr expr = x.getExpr();
         if (expr instanceof SQLMethodInvokeExpr) {
@@ -11369,6 +11868,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowStatisticStmt 的 SQL 片段，涉及 full、分区清单，此分支使用 SHOW FULL STATS、SHOW STATS 关键字。 */
     @Override
     public boolean visit(SQLShowStatisticStmt x) {
         if (x.isFull()) {
@@ -11386,6 +11886,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowStatisticListStmt 的 SQL 片段，涉及表来源，此分支使用 SHOW STATISTIC_LIST 关键字。 */
     @Override
     public boolean visit(SQLShowStatisticListStmt x) {
         print0(ucase ? "SHOW STATISTIC_LIST" : "show statistic_list");
@@ -11398,12 +11899,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowPackagesStatement 的 SQL 片段，此分支使用 SHOW PACKAGES 关键字。 */
     @Override
     public boolean visit(SQLShowPackagesStatement x) {
         print0(ucase ? "SHOW PACKAGES" : "show packages");
         return false;
     }
 
+    /** 输出 SQLShowGrantsStatement 的 SQL 片段，涉及用户标识、ON 条件，此分支使用 SHOW GRANTS 关键字。 */
     @Override
     public boolean visit(SQLShowGrantsStatement x) {
         print0(ucase ? "SHOW GRANTS" : "show grants");
@@ -11421,6 +11924,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCurrentTimeExpr 的 SQL 片段，涉及类型标记、timeZone。 */
     @Override
     public boolean visit(SQLCurrentTimeExpr x) {
         final SQLCurrentTimeExpr.Type type = x.getType();
@@ -11434,12 +11938,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCurrentUserExpr 的 SQL 片段，此分支使用 CURRENT_USER 关键字。 */
     @Override
     public boolean visit(SQLCurrentUserExpr x) {
         print(ucase ? "CURRENT_USER" : "current_user");
         return false;
     }
 
+    /** 输出 SQLAdhocTableSource 的 SQL 片段，涉及定义节点。 */
     @Override
     public boolean visit(SQLAdhocTableSource x) {
         final SQLCreateTableStatement definition = x.getDefinition();
@@ -11447,6 +11953,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExecuteImmediateStatement 的 SQL 片段，涉及 dynamicSql、INTO 目标，此分支使用 EXECUTE IMMEDIATE 关键字。 */
     public boolean visit(SQLExecuteImmediateStatement x) {
         print(ucase ? "EXECUTE IMMEDIATE " : "execute immediate ");
         x.getDynamicSql().accept(this);
@@ -11458,21 +11965,25 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLContinueStatement 的 SQL 片段，此分支使用 CONTINUE 关键字。 */
     public boolean visit(SQLContinueStatement x) {
         print(ucase ? "CONTINUE" : "continue");
         return false;
     }
 
+    /** 输出 SQLBreakStatement 的 SQL 片段，此分支使用 BREAK 关键字。 */
     public boolean visit(SQLBreakStatement x) {
         print(ucase ? "BREAK" : "break");
         return false;
     }
 
+    /** 输出 SQLLeaveStatement 的 SQL 片段，此分支使用 LEAVE 关键字。 */
     public boolean visit(SQLLeaveStatement x) {
         print(ucase ? "LEAVE" : "leave");
         return false;
     }
 
+    /** 将 LIKE 等 SQL 片段写入访问器的输出。 */
     protected void printCreateTableLike(SQLCreateTableStatement x) {
         SQLExprTableSource like = x.getLike();
         if (like == null) {
@@ -11483,6 +11994,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         like.accept(this);
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     protected void printPartitionedBy(SQLCreateTableStatement x) {
         List<SQLColumnDefinition> partitionColumns = x.getPartitionColumns();
         int partitionSize = partitionColumns.size();
@@ -11515,6 +12027,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print(')');
     }
 
+    /** 将 LIFECYCLE 等 SQL 片段写入访问器的输出。 */
     protected void printLifeCycle(SQLExpr lifeCycle) {
         if (lifeCycle == null) {
             return;
@@ -11524,10 +12037,12 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         lifeCycle.accept(this);
     }
 
+    /** 由 column.accept 完成当前操作。 */
     protected void printPartitionedByColumn(SQLColumnDefinition column) {
         column.accept(this);
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     protected void printSerdeProperties(Map<String, SQLObject> serdeProperties) {
         if (serdeProperties.isEmpty()) {
             return;
@@ -11568,6 +12083,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         print(')');
     }
 
+    /** 访问过程中复用 println、print0 处理本分支的数据。 */
     protected void printTableOptionsPrefix(SQLCreateTableStatement x) {
         println();
         print0(ucase ? "OPTIONS (" : "options (");
@@ -11575,12 +12091,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         println();
     }
 
+    /** 访问过程中复用 decrementIndent、println 处理本分支的数据。 */
     protected void printTableOptionsPostfix(SQLCreateTableStatement x) {
         decrementIndent();
         println();
         print(')');
     }
 
+    /** 访问过程中复用 print、println 处理本分支的数据。 */
     protected void printTableOption(SQLExpr name, SQLExpr value, int index) {
         if (index != 0) {
             print(",");
@@ -11607,6 +12125,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         value.accept(this);
     }
 
+    /** 访问过程中复用 printTableOptionsPrefix、printTableOption 处理本分支的数据。 */
     protected void printTableOptions(SQLCreateTableStatement x) {
         List<SQLAssignItem> tblProperties = x.getTableOptions();
         if (tblProperties.isEmpty()) {
@@ -11623,6 +12142,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         printTableOptionsPostfix(x);
     }
 
+    /** 将 INTO 等 SQL 片段写入访问器的输出。 */
     protected void printIntoBuckets(int buckets) {
         if (buckets > 0) {
             println();
@@ -11632,6 +12152,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 INTO 等 SQL 片段写入访问器的输出。 */
     protected void printIntoShards(int shards) {
         if (shards > 0) {
             println();
@@ -11641,6 +12162,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 LOCATION 等 SQL 片段写入访问器的输出。 */
     protected void printLocation(SQLCreateTableStatement x) {
         SQLExpr location = x.getLocation();
         if (location != null) {
@@ -11650,6 +12172,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 将 ROW FORMAT 等 SQL 片段写入访问器的输出。 */
     protected void printRowFormat(SQLCreateTableStatement x) {
         SQLExternalRecordFormat format = x.getRowFormat();
         if (format != null) {
@@ -11662,6 +12185,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
             println();
         }
     }
+    /** 输出 HiveInputOutputFormat 的 SQL 片段，涉及 input、output，此分支使用 INPUTFORMAT、OUTPUTFORMAT 关键字。 */
     @Override
     public boolean visit(HiveInputOutputFormat x) {
         print0(ucase ? "INPUTFORMAT " : "inputformat ");
@@ -11672,12 +12196,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLWhoamiStatement 的 SQL 片段，此分支使用 WHO AM I 关键字。 */
     @Override
     public boolean visit(SQLWhoamiStatement x) {
         print0(ucase ? "WHO AM I" : "who am i");
         return false;
     }
 
+    /** 输出 SQLForStatement 的 SQL 片段，涉及索引、range、语句列表，此分支使用 FOR、LOOP 等关键字。 */
     @Override
     public boolean visit(SQLForStatement x) {
         print0(ucase ? "FOR " : "for ");
@@ -11707,6 +12233,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCopyFromStatement 的 SQL 片段，涉及表节点、列清单、分区清单等，此分支使用 COPY 关键字。 */
     @Override
     public boolean visit(SQLCopyFromStatement x) {
         print0(ucase ? "COPY " : "copy ");
@@ -11754,12 +12281,14 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLShowUsersStatement 的 SQL 片段，此分支使用 SHOW USERS 关键字。 */
     @Override
     public boolean visit(SQLShowUsersStatement x) {
         print0(ucase ? "SHOW USERS" : "show users");
         return false;
     }
 
+    /** 输出 SQLSyncMetaStatement 的 SQL 片段，涉及 restrict、ignore、FROM 子句中的数据来源等，此分支使用 SYNC META TABLE 关键字。 */
     @Override
     public boolean visit(SQLSyncMetaStatement x) {
         print0(ucase ? "SYNC META TABLE" : "sync meta table");
@@ -11789,6 +12318,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLTableLike 的 SQL 片段，涉及表节点、includeProperties、excludeProperties 等，此分支使用 LIKE 关键字。 */
     @Override
     public boolean visit(SQLTableLike x) {
         print0(ucase ? "LIKE " : "like ");
@@ -11806,6 +12336,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLValuesQuery 的 SQL 片段，涉及值列表，此分支使用 VALUES 关键字。 */
     @Override
     public boolean visit(SQLValuesQuery x) {
         print0(ucase ? "VALUES " : "values ");
@@ -11813,6 +12344,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLBuildTableStatement 的 SQL 片段，涉及表节点、version、withSplit 等，此分支使用 BUILD TABLE 关键字。 */
     @Override
     public boolean visit(SQLBuildTableStatement x) {
         print0(ucase ? "BUILD TABLE " : "build table ");
@@ -11837,6 +12369,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExportDatabaseStatement 的 SQL 片段，涉及 db、realtime，此分支使用 EXPORT DATABASE 关键字。 */
     @Override
     public boolean visit(SQLExportDatabaseStatement x) {
         print0(ucase ? "EXPORT DATABASE " : "export database ");
@@ -11853,6 +12386,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLImportDatabaseStatement 的 SQL 片段，涉及 db、status，此分支使用 IMPORT DATABASE 关键字。 */
     @Override
     public boolean visit(SQLImportDatabaseStatement x) {
         print0(ucase ? "IMPORT DATABASE " : "import database ");
@@ -11867,6 +12401,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLRenameUserStatement 的 SQL 片段，涉及名称节点、to，此分支使用 RENAME USER 关键字。 */
     @Override
     public boolean visit(SQLRenameUserStatement x) {
         print0(ucase ? "RENAME USER " : "rename user ");
@@ -11877,6 +12412,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLSubmitJobStatement 的 SQL 片段，涉及 await、statment，此分支使用 SUBMIT JOB、AWAIT 关键字。 */
     @Override
     public boolean visit(SQLSubmitJobStatement x) {
         print0(ucase ? "SUBMIT JOB " : "submit job ");
@@ -11889,6 +12425,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLRestoreStatement 的 SQL 片段，涉及类型标记、properties，此分支使用 RESTORE 关键字。 */
     @Override
     public boolean visit(SQLRestoreStatement x) {
         print0(ucase ? "RESTORE " : "restore ");
@@ -11900,6 +12437,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLArchiveTableStatement 的 SQL 片段，涉及表节点、spIdList 列表，此分支使用 ARCHIVE TABLE 关键字。 */
     @Override
     public boolean visit(SQLArchiveTableStatement x) {
         print0(ucase ? "ARCHIVE TABLE " : "archive table ");
@@ -11918,6 +12456,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLBackupStatement 的 SQL 片段，涉及类型标记、action、properties，此分支使用 BACKUP、BACKUP_DATA 等关键字。 */
     @Override
     public boolean visit(SQLBackupStatement x) {
         print0(ucase ? "BACKUP " : "backup ");
@@ -11947,6 +12486,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 按 SQLSetStatement 等对象类型分派，相关处理可继续读 print、println。 */
     public void visitStatementList(List<SQLStatement> statementList) {
         boolean printStmtSeperator;
         if (DbType.sqlserver == dbType) {
@@ -12009,6 +12549,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLCreateResourceGroupStatement 的 SQL 片段，涉及名称节点、properties、enable，此分支使用 CREATE RESOURCE GROUP 关键字。 */
     @Override
     public boolean visit(SQLCreateResourceGroupStatement x) {
         print0(ucase ? "CREATE RESOURCE GROUP " : "create resource group ");
@@ -12037,6 +12578,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterResourceGroupStatement 的 SQL 片段，涉及名称节点、properties、enable，此分支使用 ALTER RESOURCE GROUP 关键字。 */
     @Override
     public boolean visit(SQLAlterResourceGroupStatement x) {
         print0(ucase ? "ALTER RESOURCE GROUP " : "create resource group ");
@@ -12066,6 +12608,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 MySqlKillStatement 的 SQL 片段，涉及类型标记、threadIds，此分支使用 KILL CONNECTION、KILL QUERY 等关键字。 */
     @Override
     public boolean visit(MySqlKillStatement x) {
         if (MySqlKillStatement.Type.CONNECTION.equals(x.getType())) {
@@ -12080,6 +12623,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLTop 的 SQL 片段，涉及 parentheses、表达式、percent，此分支使用 TOP 关键字。 */
     @Override
     public boolean visit(SQLTop x) {
         boolean parameterized = this.parameterized;
@@ -12108,17 +12652,20 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 OdpsNewExpr 的 SQL 片段，此分支使用 NEW 关键字。 */
     public boolean visit(OdpsNewExpr x) {
         print0(ucase ? "NEW " : "new ");
         return super.visit((SQLMethodInvokeExpr) x);
     }
 
+    /** 输出 SQLPurgeTemporaryOutputStatement 的 SQL 片段，涉及名称节点，此分支使用 PURGE TEMPORARY OUTPUT 关键字。 */
     public boolean visit(SQLPurgeTemporaryOutputStatement x) {
         print0(ucase ? "PURGE TEMPORARY OUTPUT " : "purge temporary output ");
         printExpr(x.getName());
         return false;
     }
 
+    /** 输出 SQLCloneTableStatement 的 SQL 片段，涉及 FROM 子句中的数据来源、to，此分支使用 CLONE TABLE 关键字。 */
     public boolean visit(SQLCloneTableStatement x) {
         print0(ucase ? "CLONE TABLE " : "clone table ");
         x.getFrom().accept(this);
@@ -12127,6 +12674,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableAttachPartition 的 SQL 片段，涉及 partitionName、defaultFlag，此分支使用 ATTACH PARTITION 关键字。 */
     public boolean visit(SQLAlterTableAttachPartition x) {
         print0(ucase ? "ATTACH PARTITION " : "attach partition ");
         x.getPartitionName().accept(this);
@@ -12136,6 +12684,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterTableDetachPartition 的 SQL 片段，涉及 partitionName、concurrently、finalize，此分支使用 DETACH  PARTITION 关键字。 */
     public boolean visit(SQLAlterTableDetachPartition x) {
         print0(ucase ? "DETACH  PARTITION " : "detach partition ");
         x.getPartitionName().accept(this);
@@ -12147,6 +12696,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
         return false;
     }
+    /** 输出 SQLOptimizeStatement 的 SQL 片段，涉及 tableSources、cluster、final 等，此分支使用 OPTIMIZE TABLE 关键字。 */
     public boolean visit(SQLOptimizeStatement x) {
         print0(ucase ? "OPTIMIZE TABLE " : "optimize table ");
 
@@ -12175,6 +12725,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPivot 的 SQL 片段，涉及 xml、子项列表、pivotFor 等，此分支使用 PIVOT 关键字。 */
     @Override
     public boolean visit(SQLPivot x) {
         print0(ucase ? "PIVOT" : "pivot");
@@ -12206,6 +12757,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLUnpivot 的 SQL 片段，涉及 nullsIncludeType、子项列表、pivotFor 等，此分支使用 UNPIVOT 关键字。 */
     @Override
     public boolean visit(SQLUnpivot x) {
         print0(ucase ? "UNPIVOT" : "unpivot");
@@ -12245,6 +12797,9 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /**
+     * 输出 SQLShowHistoryStatement 的 SQL 片段，涉及 tables、表节点、properties 等，此分支使用 SHOW HISTORY FOR TABLES、SHOW HISTORY FOR TABLE 关键字。
+     */
     public boolean visit(SQLShowHistoryStatement x) {
         if (x.isTables()) {
             print0(ucase ? "SHOW HISTORY FOR TABLES " : "show history for tables ");
@@ -12270,6 +12825,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCostStatement 的 SQL 片段，涉及语句对象，此分支使用 COST SQL 关键字。 */
     public boolean visit(SQLCostStatement x) {
         print0(ucase ? "COST SQL" : "cost sql");
         println();
@@ -12277,6 +12833,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLPartitionOf 的 SQL 片段，涉及 parentTable、useDefault、列名等，此分支使用 MODULUS、REMAINDER 关键字。 */
     public boolean visit(SQLPartitionOf x) {
         x.getParentTable().accept(this);
         if (x.isUseDefault()) {
@@ -12328,6 +12885,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLAlterProcedureStatement 的 SQL 片段，涉及名称节点、注释、languageSql 等，此分支使用 ALTER PROCEDURE 关键字。 */
     public boolean visit(SQLAlterProcedureStatement x) {
         print0(ucase ? "ALTER PROCEDURE " : "alter procedure ");
         x.getName().accept(this);
@@ -12354,21 +12912,25 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLCommitTransactionStatement 的 SQL 片段，此分支使用 COMMIT TRANSACTION 关键字。 */
     public boolean visit(SQLCommitTransactionStatement x) {
         print0(ucase ? "COMMIT TRANSACTION" : "commit transaction");
         return false;
     }
 
+    /** 输出 SQLRollbackTransactionStatement 的 SQL 片段，此分支使用 ROLLBACK TRANSACTION 关键字。 */
     public boolean visit(SQLRollbackTransactionStatement x) {
         print0(ucase ? "ROLLBACK TRANSACTION" : "rollback transaction");
         return false;
     }
 
+    /** 输出 SQLStartTransactionStatement 的 SQL 片段，此分支使用 START TRANSACTION 关键字。 */
     public boolean visit(SQLStartTransactionStatement x) {
         print0(ucase ? "START TRANSACTION" : "start transaction");
         return false;
     }
 
+    /** 输出 SQLRaiseStatement 的 SQL 片段，涉及 message，此分支使用 RAISE 关键字。 */
     public boolean visit(SQLRaiseStatement x) {
         print0(ucase ? "RAISE" : "raise");
         if (x.getMessage() != null) {
@@ -12378,6 +12940,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLComputeIncrementalStatsStatement 的 SQL 片段，涉及名称节点、分区定义，此分支使用 COMPUTE INCREMENTAL STATS 关键字。 */
     public boolean visit(SQLComputeIncrementalStatsStatement x) {
         print0(ucase ? "COMPUTE INCREMENTAL STATS " : "compute incremental stats ");
         x.getName().accept(this);
@@ -12387,6 +12950,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
         return false;
     }
+    /** 输出 SQLExceptionStatement.Item 的 SQL 片段，涉及 WHEN 条件、语句列表，此分支使用 WHEN 关键字。 */
     @Override
     public boolean visit(SQLExceptionStatement.Item x) {
         print0(ucase ? "WHEN " : "when ");
@@ -12417,6 +12981,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLExceptionStatement 的 SQL 片段，涉及子项列表，此分支使用 EXCEPTION 关键字。 */
     @Override
     public boolean visit(SQLExceptionStatement x) {
         print0(ucase ? "EXCEPTION" : "exception");
@@ -12430,6 +12995,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         this.indentCount--;
         return false;
     }
+    /** 本类 visit 会调用此方法，处理其中的 tryPrintLparen 步骤。 */
     protected void tryPrintLparen(SQLExprImpl x) {
         if (x.isParenthesized()) {
             print('(');
@@ -12439,6 +13005,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 本类 visit 会调用此方法，处理其中的 tryPrintRparen 步骤。 */
     protected void tryPrintRparen(SQLExprImpl x) {
         if (x.isParenthesized()) {
             print(')');
@@ -12448,11 +13015,13 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
     }
 
+    /** 输出 SQLSelectQueryTemplate 的 SQL 片段，涉及文本。 */
     public boolean visit(SQLSelectQueryTemplate x) {
         print0(x.getText());
         return false;
     }
 
+    /** 输出 SQLCreateFunctionStatement 的 SQL 片段，涉及 create、orReplace、临时对象标志等，此分支使用 CREATE、OR REPLACE 等关键字。 */
     @Override
     public boolean visit(SQLCreateFunctionStatement x) {
         boolean create = x.isCreate();
@@ -12496,6 +13065,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         return false;
     }
 
+    /** 输出 SQLResetStatement 的 SQL 片段，涉及选项集合，此分支使用 RESET 关键字。 */
     @Override
     public boolean visit(SQLResetStatement x) {
         print0(ucase ? "RESET " : "reset ");
@@ -12507,6 +13077,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         }
         return false;
     }
+    /** 访问过程中复用 printCreateFunctionReturns、println 处理本分支的数据。 */
     protected void printCreateFunctionBody(SQLCreateFunctionStatement x) {
         printCreateFunctionReturns(x);
 
@@ -12519,6 +13090,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         block.accept(this);
     }
 
+    /** 访问过程中复用 println、print 处理本分支的数据。 */
     protected void printCreateFunctionReturns(SQLCreateFunctionStatement x) {
         SQLDataType returnDataType = x.getReturnDataType();
         if (returnDataType == null) {
@@ -12529,6 +13101,7 @@ public class SQLASTOutputVisitor extends SQLASTVisitorAdapter implements Paramet
         returnDataType.accept(this);
     }
 
+    /** 由 appender.toString 完成返回值计算。 */
     @Override
     public String toString() {
         return appender.toString();

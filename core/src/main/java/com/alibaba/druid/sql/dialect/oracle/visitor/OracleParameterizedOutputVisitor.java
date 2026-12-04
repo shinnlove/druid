@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.expr.SQLBinaryOpExpr;
 import com.alibaba.druid.sql.visitor.ParameterizedVisitor;
 import com.alibaba.druid.sql.visitor.VisitorFeature;
 
+/** 将 oracle 方言语法树输出为 SQL。visit 重载按节点类型选取关键字、子句顺序和标点，调用方可以沿具体节点跟踪输出。 */
 public class OracleParameterizedOutputVisitor extends OracleOutputVisitor implements ParameterizedVisitor {
     public OracleParameterizedOutputVisitor() {
         this(new StringBuilder());
@@ -35,6 +36,7 @@ public class OracleParameterizedOutputVisitor extends OracleOutputVisitor implem
         this.config(VisitorFeature.OutputParameterized, true);
     }
 
+    /** 输出 SQLBinaryOpExpr 的 SQL 片段。 */
     public boolean visit(SQLBinaryOpExpr x) {
         x = SQLBinaryOpExpr.merge(this, x);
 

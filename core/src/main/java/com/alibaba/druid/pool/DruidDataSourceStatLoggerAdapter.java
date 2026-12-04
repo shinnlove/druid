@@ -20,22 +20,28 @@ import com.alibaba.druid.support.logging.Log;
 import java.util.Properties;
 
 /**
+ * 为数据源统计日志提供空适配器，log、配置与日志器设置可以由实际记录实现按需覆盖。
+ *
  * @author wenshao [szujobs@hotmail.com]
  * @since 0.2.21
  */
 public class DruidDataSourceStatLoggerAdapter implements DruidDataSourceStatLogger {
+    /** 默认适配器为 log 保留空实现，扩展只需覆盖关心的回调。 */
     @Override
     public void log(DruidDataSourceStatValue statValue) {
     }
 
+    /** 默认适配器为 configFromProperties 保留空实现，扩展只需覆盖关心的回调。 */
     @Override
     public void configFromProperties(Properties properties) {
     }
 
+    /** 默认适配器为 setLogger 保留空实现，扩展只需覆盖关心的回调。 */
     @Override
     public void setLogger(Log logger) {
     }
 
+    /** 默认适配器为 setLoggerName 保留空实现，扩展只需覆盖关心的回调。 */
     @Override
     public void setLoggerName(String loggerName) {
     }

@@ -20,19 +20,24 @@ import com.alibaba.druid.sql.parser.SQLExprParser;
 import com.alibaba.druid.sql.parser.SQLSelectListCache;
 import com.alibaba.druid.sql.parser.SQLSelectParser;
 
+/** 从词法输入构建 hive 方言的查询节点。实现继承 SQLSelectParser，重点读方言覆盖的解析入口。 */
 public class HiveSelectParser extends SQLSelectParser {
+    /** 通过父类构造入口传递 exprParser。 */
     public HiveSelectParser(SQLExprParser exprParser) {
         super(exprParser);
     }
 
+    /** 通过父类构造入口传递 exprParser, selectListCache。 */
     public HiveSelectParser(SQLExprParser exprParser, SQLSelectListCache selectListCache) {
         super(exprParser, selectListCache);
     }
 
+    /** 以 new HiveExprParser(sql) 委托给同类构造入口，复用其初始化逻辑。 */
     public HiveSelectParser(String sql) {
         this(new HiveExprParser(sql));
     }
 
+    /** 构造 SQLExprParser 时会创建 HiveExprParser。 */
     protected SQLExprParser createExprParser() {
         return new HiveExprParser(lexer);
     }

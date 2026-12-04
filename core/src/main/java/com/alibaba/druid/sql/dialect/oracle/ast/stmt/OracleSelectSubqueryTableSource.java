@@ -22,27 +22,35 @@ import com.alibaba.druid.sql.ast.statement.SQLSubqueryTableSource;
 import com.alibaba.druid.sql.dialect.oracle.visitor.OracleASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** oracle 方言的 SELECT SUBQUERY 表来源节点。 */
 public class OracleSelectSubqueryTableSource extends SQLSubqueryTableSource implements OracleSelectTableSource {
     public OracleSelectSubqueryTableSource() {
     }
 
+    /** 通过父类构造入口传递 alias。 */
     public OracleSelectSubqueryTableSource(String alias) {
         super(alias);
     }
 
+    /** 通过父类构造入口传递 select, alias。 */
     public OracleSelectSubqueryTableSource(SQLSelect select, String alias) {
         super(select, alias);
     }
 
+    /** 通过父类构造入口传递 select。 */
     public OracleSelectSubqueryTableSource(SQLSelect select) {
         super(select);
     }
 
+    /** 将通用访问器分派到 OracleASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         this.accept0((OracleASTVisitor) visitor);
     }
 
+    /**
+     * 将当前 OracleSelectSubqueryTableSource 交给 OracleASTVisitor。访问器要求继续时，依次访问查询节点、pivot、unpivot、flashback，最后回调 endVisit。
+     */
     protected void accept0(OracleASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.getHints());
@@ -54,10 +62,12 @@ public class OracleSelectSubqueryTableSource extends SQLSubqueryTableSource impl
         visitor.endVisit(this);
     }
 
+    /** 由 SQLUtils.toOracleString 完成返回值计算。 */
     public String toString() {
         return SQLUtils.toOracleString(this);
     }
 
+    /** 构造 OracleSelectSubqueryTableSource 的副本，pivot、unpivot 使用各自的 clone 复制。 */
     public OracleSelectSubqueryTableSource clone() {
         OracleSelectSubqueryTableSource x = new OracleSelectSubqueryTableSource();
         cloneTo(x);
@@ -73,6 +83,7 @@ public class OracleSelectSubqueryTableSource extends SQLSubqueryTableSource impl
         return x;
     }
 
+    /** 将当前节点内容复制到目标对象，查询节点、列节点使用各自的 clone 复制。 */
     public void cloneTo(OracleSelectSubqueryTableSource x) {
         x.alias = alias;
 

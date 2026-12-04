@@ -24,6 +24,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
 import java.util.List;
 
+/** mysql 方言的 HINT 语句节点，保存提示列表、hintStatements。 */
 public class MySqlHintStatement extends MySqlStatementImpl {
     private List<SQLCommentHint> hints;
 
@@ -32,6 +33,7 @@ public class MySqlHintStatement extends MySqlStatementImpl {
     public MySqlHintStatement() {
     }
 
+    /** 根据运行时类型分别处理 H2ASTVisitor，对应分支可在此方法中定位。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor instanceof H2ASTVisitor) {
@@ -40,6 +42,7 @@ public class MySqlHintStatement extends MySqlStatementImpl {
         super.accept0(visitor);
     }
 
+    /** 将当前 MySqlHintStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问提示列表，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, this.hints);
@@ -47,10 +50,12 @@ public class MySqlHintStatement extends MySqlStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 hints 集合，调用方取得的是同一个容器引用。 */
     public List<SQLCommentHint> getHints() {
         return hints;
     }
 
+    /** 更新提示列表，后续读取使用当前字段 hints。 */
     public void setHints(List<SQLCommentHint> hints) {
         this.hints = hints;
     }

@@ -30,9 +30,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
 /**
+ * 按属性装配 JDBC Filter Bean。StatFilter 负责 SQL 执行指标，其他过滤器可沿同一 JDBC 调用链独立工作。
+ *
  * @author lihengming [89921218@qq.com]
  */
 public class DruidFilterConfiguration {
+    /** 在统计过滤器的装配条件满足时创建 StatFilter，通过配置属性设置 SQL 合并、慢查询等行为。 */
     @Bean
     @ConfigurationProperties(FILTER_STAT_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_STAT_PREFIX, name = "enabled")
@@ -41,6 +44,7 @@ public class DruidFilterConfiguration {
         return new StatFilter();
     }
 
+    /** 返回 ConfigFilter 实例，供调用方继续使用。 */
     @Bean
     @ConfigurationProperties(FILTER_CONFIG_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_CONFIG_PREFIX, name = "enabled")
@@ -49,6 +53,7 @@ public class DruidFilterConfiguration {
         return new ConfigFilter();
     }
 
+    /** 返回 EncodingConvertFilter 实例，供调用方继续使用。 */
     @Bean
     @ConfigurationProperties(FILTER_ENCODING_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_ENCODING_PREFIX, name = "enabled")
@@ -57,6 +62,7 @@ public class DruidFilterConfiguration {
         return new EncodingConvertFilter();
     }
 
+    /** 返回 Slf4jLogFilter 实例，供调用方继续使用。 */
     @Bean
     @ConfigurationProperties(FILTER_SLF4J_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_SLF4J_PREFIX, name = "enabled")
@@ -65,6 +71,7 @@ public class DruidFilterConfiguration {
         return new Slf4jLogFilter();
     }
 
+    /** 返回 Log4jFilter 实例，供调用方继续使用。 */
     @Bean
     @ConfigurationProperties(FILTER_LOG4J_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_LOG4J_PREFIX, name = "enabled")
@@ -73,6 +80,7 @@ public class DruidFilterConfiguration {
         return new Log4jFilter();
     }
 
+    /** 返回 Log4j2Filter 实例，供调用方继续使用。 */
     @Bean
     @ConfigurationProperties(FILTER_LOG4J2_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_LOG4J2_PREFIX, name = "enabled")
@@ -81,6 +89,7 @@ public class DruidFilterConfiguration {
         return new Log4j2Filter();
     }
 
+    /** 返回 CommonsLogFilter 实例，供调用方继续使用。 */
     @Bean
     @ConfigurationProperties(FILTER_COMMONS_LOG_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_COMMONS_LOG_PREFIX, name = "enabled")
@@ -89,6 +98,7 @@ public class DruidFilterConfiguration {
         return new CommonsLogFilter();
     }
 
+    /** 返回 WallConfig 实例，供调用方继续使用。 */
     @Bean
     @ConfigurationProperties(FILTER_WALL_CONFIG_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_WALL_PREFIX, name = "enabled")
@@ -97,6 +107,7 @@ public class DruidFilterConfiguration {
         return new WallConfig();
     }
 
+    /** 给 WallFilter 装入 Spring 提供的 WallConfig，让该过滤器沿用当前应用绑定的检查策略。 */
     @Bean
     @ConfigurationProperties(FILTER_WALL_PREFIX)
     @ConditionalOnProperty(prefix = FILTER_WALL_PREFIX, name = "enabled")

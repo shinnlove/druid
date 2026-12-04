@@ -21,6 +21,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 DECLARE 语句节点，保存子项列表。 */
 public class SQLDeclareStatement extends SQLStatementImpl {
     protected List<SQLDeclareItem> items = new ArrayList<SQLDeclareItem>();
 
@@ -35,6 +36,7 @@ public class SQLDeclareStatement extends SQLStatementImpl {
         this.addItem(new SQLDeclareItem(name, dataType, value));
     }
 
+    /** 将当前 SQLDeclareStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问子项列表，最后回调 endVisit。 */
     @Override
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -43,10 +45,12 @@ public class SQLDeclareStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<SQLDeclareItem> getItems() {
         return items;
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 SQLDeclareStatement，使其能回溯所属语法结构。 */
     public void addItem(SQLDeclareItem item) {
         if (item != null) {
             item.setParent(this);

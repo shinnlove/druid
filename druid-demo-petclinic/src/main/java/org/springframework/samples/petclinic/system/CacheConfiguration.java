@@ -38,6 +38,8 @@ class CacheConfiguration {
 	}
 
 	/**
+	 * 返回 MutableConfiguration 实例，供调用方继续使用。
+	 *
 	 * Create a simple configuration that enable statistics via the JCache programmatic
 	 * configuration API.
 	 * <p>

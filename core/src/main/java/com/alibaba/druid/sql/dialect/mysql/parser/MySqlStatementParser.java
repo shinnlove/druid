@@ -47,6 +47,7 @@ import static com.alibaba.druid.sql.parser.Token.TRUE;
 import static com.alibaba.druid.sql.parser.Token.WITH;
 import static com.alibaba.druid.util.FnvHash.Constants.*;
 
+/** 从词法输入构建 mysql 方言的语句节点。实现继承 SQLStatementParser，重点读方言覆盖的解析入口。 */
 public class MySqlStatementParser extends SQLStatementParser {
     private static final String AUTO_INCREMENT = "AUTO_INCREMENT";
     private static final String AVG_ROW_LENGTH = "AVG_ROW_LENGTH";
@@ -81,22 +82,27 @@ public class MySqlStatementParser extends SQLStatementParser {
 
     private int maxIntoClause = -1;
 
+    /** 通过父类构造入口传递 new MySqlExprParser(sql)。 */
     public MySqlStatementParser(String sql) {
         super(new MySqlExprParser(sql));
     }
 
+    /** 通过父类构造入口传递 new MySqlExprParser(sql, features)。 */
     public MySqlStatementParser(String sql, SQLParserFeature... features) {
         super(new MySqlExprParser(sql, features));
     }
 
+    /** 通过父类构造入口传递 new MySqlExprParser(sql, keepComments)。 */
     public MySqlStatementParser(String sql, boolean keepComments) {
         super(new MySqlExprParser(sql, keepComments));
     }
 
+    /** 通过父类构造入口传递 new MySqlExprParser(sql, skipComment, keepComments)。 */
     public MySqlStatementParser(String sql, boolean skipComment, boolean keepComments) {
         super(new MySqlExprParser(sql, skipComment, keepComments));
     }
 
+    /** 通过父类构造入口传递 new MySqlExprParser(lexer)。 */
     public MySqlStatementParser(Lexer lexer) {
         super(new MySqlExprParser(lexer));
     }
@@ -105,15 +111,18 @@ public class MySqlStatementParser extends SQLStatementParser {
         return maxIntoClause;
     }
 
+    /** 将 maxIntoClause 数值写入当前 MySqlStatementParser 实例。 */
     public void setMaxIntoClause(int maxIntoClause) {
         this.maxIntoClause = maxIntoClause;
     }
 
+    /** 解析 CREATE TABLE 时处理当前语法分支，本分支构造 MySqlCreateTableParser。 */
     public SQLCreateTableStatement parseCreateTable() {
         MySqlCreateTableParser parser = new MySqlCreateTableParser(this.exprParser);
         return parser.parseCreateTable();
     }
 
+    /** 解析 SELECT 时处理当前语法分支，本分支构造 SQLSelectStatement。 */
     public SQLStatement parseSelect() {
         MySqlSelectParser selectParser = createSQLSelectParser();
 
@@ -126,14 +135,17 @@ public class MySqlStatementParser extends SQLStatementParser {
         return new SQLSelectStatement(select, DbType.mysql);
     }
 
+    /** 解析 UPDATE 时处理当前语法分支，本分支构造 MySqlSelectParser。 */
     public SQLUpdateStatement parseUpdateStatement() {
         return new MySqlSelectParser(this.exprParser, selectListCache).parseUpdateStatment();
     }
 
+    /** 构造 MySqlUpdateStatement 时会创建 MySqlUpdateStatement。 */
     protected MySqlUpdateStatement createUpdateStatement() {
         return new MySqlUpdateStatement();
     }
 
+    /** 解析 DELETE 时识别 DELETE、COMMENT、HINT 等词法标记，本分支构造 MySqlDeleteStatement。 */
     public MySqlDeleteStatement parseDeleteStatement() {
         MySqlDeleteStatement deleteStatement = new MySqlDeleteStatement();
 
@@ -245,6 +257,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return deleteStatement;
     }
 
+    /** 以 PHYSICAL、SIMPLE、CACHE 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected void createOptionSkip() {
         super.createOptionSkip();
 
@@ -265,6 +278,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 以 TIME、SEQUENCE、EQ、SQL 等标记区分语法分支，内部用 identifierEquals、parseCreateSequence 等继续解析。 */
     protected SQLStatement createTableRest(Lexer.SavePoint mark) {
         if (lexer.identifierEquals(FnvHash.Constants.TIME)) {
             lexer.nextToken();
@@ -341,6 +355,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return null;
     }
 
+    /** 解析 CREATE FULL TEXT 时识别 CREATE、FULLTEXT、LPAREN 等词法标记，本分支构造 SQLColumnDefinition、SQLDataTypeImpl。 */
     public SQLStatement parseCreateFullTextStatement() {
         Lexer.SavePoint mark = lexer.markOut();
 
@@ -395,6 +410,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 解析 FULL TEXT ANALYZER 时识别 LPAREN、LITERAL_ALIAS、LITERAL_CHARS 等词法标记。 */
     private SQLStatement parseFullTextAnalyzer() {
         MysqlCreateFullTextAnalyzerStatement stmt = new MysqlCreateFullTextAnalyzerStatement();
 
@@ -463,6 +479,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 FULL TEXT TOKENIZER 时识别 LPAREN、COMMA、RPAREN 词法标记。 */
     private SQLStatement parseFullTextTokenizer() {
         MysqlCreateFullTextTokenizerStatement stmt = new MysqlCreateFullTextTokenizerStatement();
 
@@ -500,6 +517,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 FULL TEXT CHAR FILTER 时识别 LPAREN、COMMA、RPAREN 词法标记。 */
     private SQLStatement parseFullTextCharFilter() {
         MysqlCreateFullTextCharFilterStatement stmt = new MysqlCreateFullTextCharFilterStatement();
 
@@ -534,6 +552,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 FULL TEXT TOKEN FILTER 时识别 LPAREN、COMMA、RPAREN 词法标记。 */
     private SQLStatement parseFullTextTokenFilter() {
         MysqlCreateFullTextTokenFilterStatement stmt = new MysqlCreateFullTextTokenFilterStatement();
 
@@ -568,6 +587,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE OUTLINE 时识别 CREATE、WHERE、ON 等词法标记，本分支构造 SQLCreateOutlineStatement。 */
     public SQLStatement parseCreateOutline() {
         accept(Token.CREATE);
         acceptIdentifier("OUTLINE");
@@ -601,6 +621,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE TABLE SPACE 时识别 CREATE、TABLESPACE、EQ 等词法标记，本分支构造 MySqlCreateTableSpaceStatement。 */
     public SQLStatement parseCreateTableSpace() {
         if (lexer.token() == Token.CREATE) {
             accept(Token.CREATE);
@@ -689,6 +710,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE SERVER 时识别 CREATE、FOREIGN、LPAREN 等词法标记，本分支构造 MySqlCreateServerStatement。 */
     public SQLStatement parseCreateServer() {
         if (lexer.token() == Token.CREATE) {
             accept(Token.CREATE);
@@ -747,6 +769,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE INDEX 时识别 CREATE 词法标记，本分支构造 SQLCreateIndexStatement。 */
     public SQLCreateIndexStatement parseCreateIndex() {
         accept(Token.CREATE);
 
@@ -757,6 +780,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 USING、BTREE、HASH 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     private void parseCreateIndexUsing(SQLCreateIndexStatement stmt) {
         if (lexer.identifierEquals(FnvHash.Constants.USING)) {
             lexer.nextToken();
@@ -773,6 +797,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 CREATE USER 时识别 CREATE、USER、IF 等词法标记，本分支构造 MySqlCreateUserStatement、MySqlUserName 等。 */
     public SQLStatement parseCreateUser() {
         if (lexer.token() == Token.CREATE) {
             lexer.nextToken();
@@ -872,6 +897,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 本方法向 parseCreateUser 等本类调用点返回 String。 */
     static String trimQuotesBeginAndEnd(String str) {
         if (str == null || str.length() < 2) {
             return str;
@@ -883,6 +909,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
         return str;
     }
+    /** 解析 KILL 时识别 KILL、LITERAL_INT、LITERAL_CHARS 等词法标记，本分支构造 MySqlKillStatement、SQLIdentifierExpr。 */
     public SQLStatement parseKill() {
         accept(Token.KILL);
 
@@ -917,6 +944,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 BINLOG 时处理当前语法分支，本分支构造 MySqlBinlogStatement。 */
     public SQLStatement parseBinlog() {
         acceptIdentifier("binlog");
 
@@ -928,6 +956,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ANALYZE 时识别 ANALYZE、PARTITION、COMPUTE 等词法标记，本分支构造 MySqlAnalyzeStatement、SQLExprTableSource。 */
     public MySqlAnalyzeStatement parseAnalyze() {
         accept(Token.ANALYZE);
         MySqlAnalyzeStatement stmt = new MySqlAnalyzeStatement();
@@ -1029,6 +1058,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 OPTIMIZE 时识别 OPTIMIZE 词法标记，本分支构造 MySqlOptimizeStatement、SQLExprTableSource。 */
     public MySqlOptimizeStatement parseOptimize() {
         accept(Token.OPTIMIZE);
         accept(TABLE);
@@ -1043,6 +1073,9 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /**
+     * 解析 STATEMENT LIST DIALECT 时识别 REPLACE、SHOW、CACHE 等词法标记，本分支构造 MySqlClearPlanCacheStatement、MySqlDisabledPlanCacheStatement 等。
+     */
     public boolean parseStatementListDialect(List<SQLStatement> statementList) {
         if (lexer.identifierEquals("PREPARE")) {
             MySqlPrepareStatement stmt = parsePrepare();
@@ -1689,6 +1722,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 解析 TI DB SPLIT TABLE 时处理当前语法分支，本分支构造 SQLExprTableSource。 */
     private TidbSplitTableStatement parseTiDBSplitTableStatement() {
         TidbSplitTableStatement stmt = new TidbSplitTableStatement();
         lexer.nextToken();
@@ -1762,6 +1796,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
         return stmt;
     }
+    /** 解析 ARCHIVE 时识别 LITERAL_INT、VARIANT、COMMA 词法标记，本分支构造 SQLArchiveTableStatement、SQLIdentifierExpr 等。 */
     private SQLStatement parseArchive() {
         lexer.nextToken();
         accept(TABLE);
@@ -1794,6 +1829,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 BACKUP 时识别 INTO、LITERAL_CHARS、COMMA 词法标记，本分支构造 SQLBackupStatement、SQLCharExpr 等。 */
     private SQLStatement parseBackup() {
         lexer.nextToken();
         SQLBackupStatement stmt = new SQLBackupStatement();
@@ -1853,6 +1889,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RESTORE 时识别 FROM、LITERAL_CHARS、COMMA 词法标记，本分支构造 SQLRestoreStatement、SQLIdentifierExpr 等。 */
     private SQLStatement parseRestore() {
         lexer.nextToken();
 
@@ -1883,6 +1920,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 BUILD TABLE 时识别 EQ 词法标记，本分支构造 SQLBuildTableStatement。 */
     private SQLStatement parseBuildTable() {
         lexer.nextToken();
 
@@ -1922,6 +1960,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CANCEL JOB 时识别 LITERAL_INT、COMMA、EOF 词法标记，本分支构造 SQLCancelJobStatement。 */
     private SQLStatement parseCancelJob() {
         lexer.nextToken();
 
@@ -1961,6 +2000,7 @@ public class MySqlStatementParser extends SQLStatementParser {
 
     }
 
+    /** 解析 EXPORT TABLE 时处理当前语法分支，本分支构造 SQLExportTableStatement、SQLExprTableSource。 */
     protected SQLStatement parseExportTable() {
         accept(TABLE);
         SQLExportTableStatement stmt = new SQLExportTableStatement();
@@ -1970,6 +2010,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 EXPORT DB 时识别 DATABASE、EQ 词法标记，本分支构造 SQLExportDatabaseStatement。 */
     protected SQLStatement parseExportDB() {
         accept(Token.DATABASE);
         SQLExportDatabaseStatement stmt = new SQLExportDatabaseStatement();
@@ -1992,6 +2033,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RAFT LEADER TRANSFER 时识别 EQ、FROM、TO 词法标记，本分支构造 MySqlRaftLeaderTransferStatement。 */
     protected SQLStatement parseRaftLeaderTransfer() {
         acceptIdentifier("RAFT_LEADER_TRANSFER");
         MySqlRaftLeaderTransferStatement stmt = new MySqlRaftLeaderTransferStatement();
@@ -2016,6 +2058,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 RAFT MEMEBER CHANGE 时识别 EQ 词法标记，本分支构造 MySqlRaftMemberChangeStatement。 */
     protected SQLStatement parseRaftMemeberChange() {
         acceptIdentifier("RAFT_MEMBER_CHANGE");
         MySqlRaftMemberChangeStatement stmt = new MySqlRaftMemberChangeStatement();
@@ -2046,6 +2089,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 MIGRATE 时识别 DATABASE、EQ、FROM 等词法标记，本分支构造 MySqlMigrateStatement、SQLIntegerExpr。 */
     protected SQLStatement parseMigrate() {
         MySqlMigrateStatement stmt = new MySqlMigrateStatement();
         acceptIdentifier("MIGRATE");
@@ -2100,6 +2144,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 IMPORT DB 时识别 DATABASE、EQ 词法标记，本分支构造 SQLImportDatabaseStatement。 */
     protected SQLStatement parseImportDB() {
         accept(Token.DATABASE);
         SQLImportDatabaseStatement stmt = new SQLImportDatabaseStatement();
@@ -2115,6 +2160,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 IMPORT TABLE 时识别 EQ 词法标记，本分支构造 SQLImportTableStatement、SQLExprTableSource。 */
     protected SQLStatement parseImportTable() {
         SQLImportTableStatement stmt = new SQLImportTableStatement();
         if (lexer.identifierEquals(FnvHash.Constants.EXTERNAL)) {
@@ -2148,6 +2194,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SUBMIT JOB 时处理当前语法分支，本分支构造 SQLSubmitJobStatement。 */
     protected SQLStatement parseSubmitJob() {
         SQLSubmitJobStatement stmt = new SQLSubmitJobStatement();
         if (lexer.identifierEquals("AWAIT")) {
@@ -2160,6 +2207,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SYNC 时识别 FROM、LIKE 词法标记，本分支构造 SQLSyncMetaStatement。 */
     public SQLStatement parseSync() {
         lexer.nextToken();
 
@@ -2191,6 +2239,7 @@ public class MySqlStatementParser extends SQLStatementParser {
 
     }
 
+    /** 解析 FLUSH 时识别 BINARY、CACHE、FOR 等词法标记，本分支构造 MySqlFlushStatement。 */
     public SQLStatement parseFlush() {
         acceptIdentifier("FLUSH");
         MySqlFlushStatement stmt = new MySqlFlushStatement();
@@ -2318,6 +2367,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 TI DB BEGIN STATMENT 时识别 BEGIN、IDENTIFIER 词法标记，本分支构造 SQLBeginStatement。 */
     public SQLBeginStatement parseTiDBBeginStatment() {
         SQLBeginStatement tidbBegin = new SQLBeginStatement();
         tidbBegin.setDbType(dbType);
@@ -2328,6 +2378,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return tidbBegin;
     }
 
+    /** 解析 BLOCK 时识别 BEGIN、END 词法标记，本分支构造 SQLBlockStatement。 */
     public SQLBlockStatement parseBlock() {
         SQLBlockStatement block = new SQLBlockStatement();
         block.setDbType(dbType);
@@ -2348,6 +2399,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return block;
     }
 
+    /** 解析 DESCRIBE 时识别 DESC 词法标记，本分支构造 MySqlExplainStatement。 */
     public MySqlExplainStatement parseDescribe() {
         // see https://dev.mysql.com/doc/refman/5.7/en/explain.html
         MySqlExplainStatement describe = new MySqlExplainStatement();
@@ -2363,6 +2415,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return parseExplain(describe);
     }
 
+    /** 解析 EXPLAIN 时识别 EXPLAIN 词法标记，本分支构造 MySqlExplainStatement。 */
     public MySqlExplainStatement parseExplain() {
         // see https://dev.mysql.com/doc/refman/5.7/en/explain.html
         MySqlExplainStatement explain = new MySqlExplainStatement();
@@ -2378,6 +2431,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return parseExplain(explain);
     }
 
+    /** 解析 EXPLAIN 时识别 FOR、ANALYZE、HINT 等词法标记。 */
     private MySqlExplainStatement parseExplain(MySqlExplainStatement explain) {
         if (lexer.identifierEquals(FnvHash.Constants.PLAN)) {
             Lexer.SavePoint mark = lexer.mark();
@@ -2494,6 +2548,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return explain;
     }
 
+    /** 解析 SHOW 时识别 SHOW、COMMENT、FULL 等词法标记，本分支构造 SQLShowStatisticStmt、MySqlShowProcessListStatement 等。 */
     public SQLStatement parseShow() {
         accept(Token.SHOW);
 
@@ -4004,6 +4059,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 解析 SHOW STATUS 时识别 LIKE、WHERE 词法标记，本分支构造 MySqlShowStatusStatement。 */
     private MySqlShowStatusStatement parseShowStatus() {
         MySqlShowStatusStatement stmt = new MySqlShowStatusStatement();
 
@@ -4022,6 +4078,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 R SHOW SLOW 时识别 WHERE、ORDER、LIMIT 词法标记，本分支构造 MySqlShowSlowStatement。 */
     public MySqlShowSlowStatement parserShowSlow() {
         lexer.nextToken();
         MySqlShowSlowStatement stmt = new MySqlShowSlowStatement();
@@ -4045,6 +4102,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SHOW WARNINGS 时处理当前语法分支，本分支构造 MySqlShowWarningsStatement。 */
     private MySqlShowWarningsStatement parseShowWarnings() {
         MySqlShowWarningsStatement stmt = new MySqlShowWarningsStatement();
 
@@ -4053,6 +4111,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ROLLBACK 时识别 LITERAL_INT、COMMA、EOF 等词法标记，本分支构造 SQLRollbackStatement。 */
     @Override
     public SQLStatement parseRollback() {
         acceptIdentifier("ROLLBACK");
@@ -4107,6 +4166,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 COMMIT 时识别 AND、NOT 词法标记，本分支构造 SQLCommitStatement。 */
     public SQLStatement parseCommit() {
         acceptIdentifier("COMMIT");
 
@@ -4132,6 +4192,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 REPLACE 时识别 HINT、REPLACE、COMMENT 等词法标记，本分支构造 SQLReplaceStatement、SQLAssignItem 等。 */
     public SQLReplaceStatement parseReplace() {
         SQLReplaceStatement stmt = new SQLReplaceStatement();
         stmt.setDbType(DbType.mysql);
@@ -4238,6 +4299,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 从 parseLoad 继续追踪语法处理时，可在 acceptIdentifier、parseLoadDataInFile 观察输入如何被消费。 */
     protected SQLStatement parseLoad() {
         acceptIdentifier("LOAD");
 
@@ -4254,6 +4316,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         throw new ParserException("TODO. " + lexer.info());
     }
 
+    /** 解析 LOAD XML 时识别 REPLACE、INTO、SET 等词法标记，本分支构造 MySqlLoadXmlStatement。 */
     protected MySqlLoadXmlStatement parseLoadXml() {
         acceptIdentifier("XML");
 
@@ -4327,6 +4390,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 LOAD DATA IN FILE 时识别 REPLACE、INTO、SET 等词法标记，本分支构造 MySqlLoadDataInFileStatement、SQLCharExpr。 */
     protected MySqlLoadDataInFileStatement parseLoadDataInFile() {
         acceptIdentifier("DATA");
 
@@ -4477,6 +4541,7 @@ public class MySqlStatementParser extends SQLStatementParser {
 
     }
 
+    /** 解析 PREPARE 时识别 FROM 词法标记，本分支构造 MySqlPrepareStatement。 */
     public MySqlPrepareStatement parsePrepare() {
         acceptIdentifier("PREPARE");
 
@@ -4487,6 +4552,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return new MySqlPrepareStatement(name, from);
     }
 
+    /** 解析 EXECUTE 时识别 IDENTIFIER 词法标记，本分支构造 MySqlExecuteStatement。 */
     @Override
     public SQLStatement parseExecute() {
         acceptIdentifier("EXECUTE");
@@ -4508,6 +4574,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 EXECUTE FOR ADS 时识别 IDENTIFIER 词法标记，本分支构造 MySqlExecuteForAdsStatement。 */
     public MySqlExecuteForAdsStatement parseExecuteForAds() {
         MySqlExecuteForAdsStatement stmt = new MySqlExecuteForAdsStatement();
         stmt.setAction(exprParser.name());
@@ -4521,6 +4588,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 本方法向 parseStatementListDialect 等本类调用点返回 MysqlDeallocatePrepareStatement。 */
     public MysqlDeallocatePrepareStatement parseDeallocatePrepare() {
         acceptIdentifier("DEALLOCATE");
         acceptIdentifier("PREPARE");
@@ -4532,6 +4600,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 INSERT 时识别 INSERT、IDENTIFIER、HINT 等词法标记，本分支构造 MySqlInsertStatement、SQLAssignItem 等。 */
     public SQLInsertStatement parseInsert() {
         MySqlInsertStatement stmt = new MySqlInsertStatement();
 
@@ -4888,10 +4957,12 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 构造 MySqlSelectParser 时会创建 MySqlSelectParser。 */
     public MySqlSelectParser createSQLSelectParser() {
         return new MySqlSelectParser(this.exprParser, selectListCache);
     }
 
+    /** 解析 SET 时识别 SET、FOR、EQ 等词法标记，本分支构造 SQLSetStatement、MySqlSetTransactionStatement。 */
     public SQLStatement parseSet() {
         accept(Token.SET);
 
@@ -5025,6 +5096,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 以 IGNORE、LOGFILE、SERVER、ALGORITHM 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterRest(Lexer.SavePoint mark) {
         if (lexer.identifierEquals(ONLINE)
                 || lexer.identifierEquals(OFFLINE)
@@ -5076,6 +5148,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 解析 ADD MANAGE INSTANCE GROUP 时识别 COMMA、EQ 词法标记，本分支构造 MySqlManageInstanceGroupStatement、SQLIdentifierExpr。 */
     private SQLStatement parseAddManageInstanceGroup() {
         lexer.nextToken();
         MySqlManageInstanceGroupStatement stmt = new MySqlManageInstanceGroupStatement();
@@ -5097,6 +5170,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 FULLTEXT、SET 等标记区分语法分支，内部用 parseFullTextType、parseAssignItem 继续解析。 */
     protected SQLStatement alterFullText() {
         accept(ALTER);
         accept(Token.FULLTEXT);
@@ -5115,6 +5189,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 EQ、EOF 等标记区分语法分支。 */
     protected SQLStatement alterTableGroup() {
         accept(ALTER);
         acceptIdentifier("TABLEGROUP");
@@ -5138,6 +5213,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 SET、EQ、EOF 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterSystem() {
         accept(ALTER);
         acceptIdentifier("SYSTEM");
@@ -5175,6 +5251,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         throw new ParserException("TODO " + lexer.info());
     }
 
+    /** 处理 OUTLINE 对应的词法标记，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterOutline() {
         accept(ALTER);
 
@@ -5197,6 +5274,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 EQ、FORCE、VIEW、IF 等标记区分语法分支，内部用 identifierEquals、parseConstraint 等继续解析。 */
     protected SQLStatement alterView() {
         if (lexer.token() == ALTER) {
             lexer.nextToken();
@@ -5325,6 +5403,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return createView;
     }
 
+    /** 以 TABLESPACE、ADD、DROP、INITIAL_SIZE 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterTableSpace() {
         if (lexer.token() == ALTER) {
             lexer.nextToken();
@@ -5375,6 +5454,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 LPAREN、USER、RPAREN 等标记区分语法分支。 */
     protected SQLStatement alterServer() {
         if (lexer.token() == ALTER) {
             lexer.nextToken();
@@ -5398,6 +5478,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE LOG FILE GROUP 时识别 CREATE、EQ 词法标记，本分支构造 MySqlCreateAddLogFileGroupStatement。 */
     protected SQLStatement parseCreateLogFileGroup() {
         accept(Token.CREATE);
         if (lexer.token() == ALTER) {
@@ -5443,6 +5524,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 INITIAL_SIZE、EQ、WAIT、ENGINE 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterLogFileGroup() {
         if (lexer.token() == ALTER) {
             lexer.nextToken();
@@ -5487,6 +5569,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 PROCEDURE、COMMENT、LANGUAGE、SQL 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     protected SQLStatement alterProcedure() {
         if (lexer.token() == ALTER) {
             lexer.nextToken();
@@ -5527,6 +5610,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 ALTER FUNCTION 时识别 FUNCTION、COMMENT、CONTAINS 词法标记，本分支构造 SQLAlterFunctionStatement。 */
     protected SQLStatement parseAlterFunction() {
         SQLAlterFunctionStatement stmt = new SQLAlterFunctionStatement();
 
@@ -5567,6 +5651,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE EVENT 时识别 CREATE、EQ、LPAREN 等词法标记，本分支构造 MySqlCreateEventStatement、SQLExprStatement。 */
     protected SQLStatement parseCreateEvent() {
         if (lexer.token() == Token.CREATE) {
             lexer.nextToken();
@@ -5662,6 +5747,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 DEFINER、EQ、ON、SCHEDULE 等标记区分语法分支，内部用 identifierEquals、parseSchedule 等继续解析。 */
     protected SQLStatement alterEvent() {
         if (lexer.token() == ALTER) {
             lexer.nextToken();
@@ -5745,6 +5831,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 SCHEDULE 时处理当前语法分支，本分支构造 MySqlEventSchedule、SQLIntervalExpr。 */
     private MySqlEventSchedule parseSchedule() {
         MySqlEventSchedule schedule = new MySqlEventSchedule();
 
@@ -5780,6 +5867,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return schedule;
     }
 
+    /** 解析 ALTER SPECIFICATION 时识别 EQ、COLUMN、IDENTIFIER 等词法标记，本分支构造 MySqlAlterTableAlgorithm、SQLIdentifierExpr 等。 */
     private boolean parseAlterSpecification(SQLAlterTableStatement stmt) {
         // Specification except table options.
         switch (lexer.token()) {
@@ -6482,6 +6570,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return false;
     }
 
+    /** 以 SPATIAL、CLUSTERED、CLUSTERING、ANN 等标记区分语法分支，内部用 parseAlterTableAddColumn、identifierEquals 等继续解析。 */
     @Override
     protected void alterTableAddRest(SQLAlterTableStatement stmt) {
         acceptIdentifier("ADD");
@@ -6523,6 +6612,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 以 LPAREN、RPAREN 等标记区分语法分支，内部用 identifierEquals、parsePartition 继续解析。 */
     protected void alterTableAddPartition(SQLAlterTableStatement stmt) {
         acceptIdentifier("ADD");
         accept(PARTITION);
@@ -6565,6 +6655,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 以 COMMA、PARTITION 等标记区分语法分支，内部用 parseTableOptions、parseAlterSpecification 等继续解析。 */
     protected SQLAlterStatement alterTableAfterName(SQLAlterTableStatement stmt) {
         while (true) {
             boolean parsed = ((MySqlExprParser) this.exprParser).parseTableOptions(stmt.getTableOptions(), stmt);
@@ -7520,6 +7611,7 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
     */
 
+    /** 解析 EXT PARTITION 时识别 BY、COMMA 词法标记，本分支构造 MySqlExtPartition。 */
     private MySqlExtPartition parseExtPartition() {
         MySqlExtPartition partitionDef = new MySqlExtPartition();
         for (; ; ) {
@@ -7557,6 +7649,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return partitionDef;
     }
 
+    /** 以 SET、EQ、COMMA、COLLATE 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     private SQLAlterCharacter alterTableCharacter() {
         lexer.nextToken();
         accept(Token.SET);
@@ -7578,6 +7671,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return item;
     }
 
+    /** 解析 ALTER TABLE ADD COLUMN 时识别 LPAREN、IF、NOT 等词法标记，本分支构造 SQLAlterTableAddColumn。 */
     protected void parseAlterTableAddColumn(SQLAlterTableStatement stmt) {
         boolean parenFlag = false;
         if (lexer.token() == Token.LPAREN) {
@@ -7637,6 +7731,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         stmt.addItem(item);
     }
 
+    /** 解析 ALTER DROP 时识别 FOREIGN、KEY、PRIMARY 等词法标记，本分支构造 SQLAlterTableDropIndex、SQLAlterTableDropForeignKey 等。 */
     public void parseAlterDrop(SQLAlterTableStatement stmt) {
         lexer.nextToken();
         if (lexer.token() == INDEX) {
@@ -7752,6 +7847,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 RENAME 时识别 SEQUENCE、TO、USER 等词法标记，本分支构造 MySqlRenameSequenceStatement、SQLRenameUserStatement 等。 */
     public SQLStatement parseRename() {
         acceptIdentifier("RENAME");
 
@@ -7810,6 +7906,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return parseCreateDatabase();
     }
 
+    /** 解析 CREATE DATABASE 时识别 CREATE、SCHEMA、DATABASE 等词法标记，本分支构造 SQLCreateDatabaseStatement。 */
     public SQLStatement parseCreateDatabase() {
         if (lexer.token() == Token.CREATE) {
             lexer.nextToken();
@@ -8030,6 +8127,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 UPDATE SET 时识别 SET、COMMA 词法标记。 */
     protected void parseUpdateSet(SQLUpdateStatement update) {
         accept(Token.SET);
 
@@ -8049,6 +8147,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return alterDatabase();
     }
 
+    /** 以 SCHEMA、DATABASE、SET、EQ 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public SQLStatement alterDatabase() {
         lexer.nextIf(ALTER);
 
@@ -8143,6 +8242,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 以 USER、IF、EXISTS、BY 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public MySqlAlterUserStatement alterUser() {
         accept(Token.USER);
 
@@ -8213,11 +8313,13 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 本方法向 parseDeleteStatement、createTableRest 等本类调用点返回 MySqlExprParser。 */
     @Override
     public MySqlExprParser getExprParser() {
         return (MySqlExprParser) exprParser;
     }
 
+    /** 解析 CREATE FUNCTION 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateFunctionStatement。 */
     public SQLCreateFunctionStatement parseCreateFunction() {
         SQLCreateFunctionStatement stmt = new SQLCreateFunctionStatement();
         stmt.setDbType(dbType);
@@ -8296,6 +8398,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 CREATE PROCEDURE 时识别 CREATE、OR、REPLACE 等词法标记，本分支构造 SQLCreateProcedureStatement。
+     *
      * parse create procedure statement
      */
     public SQLCreateProcedureStatement parseCreateProcedure() {
@@ -8378,6 +8482,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 复用同名重载，实际传入 statementList, -1。
+     *
      * parse procedure statement block
      *
      * @param statementList
@@ -8387,6 +8493,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 PROCEDURE STATEMENT LIST 时识别 EOF、END、ELSE 等词法标记，本分支构造 SQLSetStatement。
+     *
      * parse procedure statement block
      */
     private void parseProcedureStatementList(List<SQLStatement> statementList, int max) {
@@ -8600,6 +8708,7 @@ public class MySqlStatementParser extends SQLStatementParser {
 
     }
 
+    /** 解析 CHECKSUM 时识别 COMMA 词法标记，本分支构造 MySqlChecksumTableStatement、SQLExprTableSource。 */
     public MySqlChecksumTableStatement parseChecksum() {
         MySqlChecksumTableStatement stmt = new MySqlChecksumTableStatement();
         if (lexer.identifierEquals(FnvHash.Constants.CHECKSUM)) {
@@ -8625,6 +8734,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 IF ELSE 时识别 ELSEIF、THEN、ELSE 等词法标记。 */
     @Override
     protected void parseIfElse(SQLIfStatement stmt) {
         while (lexer.nextIf(Token.ELSEIF)) {
@@ -8657,6 +8767,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 WHILE 时识别 WHILE、DO、END 词法标记，本分支构造 SQLWhileStatement。
+     *
      * parse while statement with label
      *
      * @return MySqlWhileStatement
@@ -8689,6 +8801,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 CASE 时识别 CASE、WHEN、THEN 等词法标记，本分支构造 MySqlCaseStatement、MySqlWhenStatement。
+     *
      * parse case statement
      *
      * @return MySqlCaseStatement
@@ -8753,6 +8867,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 DECLARE 时识别 CONTINUE、CURSOR、CONDITION 等词法标记，本分支构造 MySqlDeclareStatement、SQLDeclareItem。
+     *
      * parse declare statement
      */
     public SQLStatement parseDeclare() {
@@ -8812,6 +8928,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 ASSIGN 时识别 SET 词法标记，本分支构造 SQLSetStatement。
+     *
      * parse assign statement
      */
     public SQLSetStatement parseAssign() {
@@ -8822,6 +8940,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 SELECT INTO 时处理当前语法分支，本分支构造 MySqlSelectIntoParser。
+     *
      * parse select into
      */
     public MySqlSelectIntoStatement parseSelectInto() {
@@ -8830,6 +8950,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 LOOP 时识别 LOOP、END 词法标记，本分支构造 SQLLoopStatement。
+     *
      * parse loop statement
      */
     @Override
@@ -8845,6 +8967,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 LOOP 时识别 LOOP、END 词法标记，本分支构造 SQLLoopStatement。
+     *
      * parse loop statement with label
      */
     public SQLLoopStatement parseLoop(String label) {
@@ -8863,6 +8987,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 BLOCK 时识别 BEGIN、END 词法标记，本分支构造 SQLBlockStatement。
+     *
      * parse loop statement with label
      */
     public SQLBlockStatement parseBlock(String label) {
@@ -8876,6 +9002,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 LEAVE 时识别 LEAVE 词法标记，本分支构造 MySqlLeaveStatement。
+     *
      * parse leave statement
      */
     public MySqlLeaveStatement parseLeave() {
@@ -8887,6 +9015,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 ITERATE 时识别 ITERATE 词法标记，本分支构造 MySqlIterateStatement。
+     *
      * parse iterate statement
      */
     public MySqlIterateStatement parseIterate() {
@@ -8898,6 +9028,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 REPEAT 时识别 REPEAT、UNTIL、END 词法标记，本分支构造 MySqlRepeatStatement。
+     *
      * parse repeat statement
      */
     public MySqlRepeatStatement parseRepeat() {
@@ -8914,6 +9046,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 REPEAT 时识别 REPEAT、UNTIL、END 词法标记，本分支构造 MySqlRepeatStatement。
+     *
      * Parses a REPEAT statement and returns a MySqlRepeatStatement object representing the parsed statement.
      *
      * @param label the label associated with the REPEAT statement
@@ -8934,6 +9068,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 CURSOR DECLARE 时识别 DECLARE、CURSOR、FOR 词法标记，本分支构造 MySqlCursorDeclareStatement。
+     *
      * parse cursor declare statement
      */
     public MySqlCursorDeclareStatement parseCursorDeclare() {
@@ -8956,6 +9092,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 SP 时识别 UPDATE、CREATE、INSERT 等词法标记。
+     *
      * zhujun [455910092@qq.com]
      * parse spstatement
      */
@@ -9006,6 +9144,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 DECLARE HANDLER 时识别 DECLARE、CONTINUE、EXIT 等词法标记，本分支构造 MySqlDeclareHandlerStatement。
+     *
      * 定义异常处理程序
      *
      * @author zhujun [455910092@qq.com]
@@ -9093,6 +9233,8 @@ public class MySqlStatementParser extends SQLStatementParser {
     }
 
     /**
+     * 解析 DECLARE CONDITION 时识别 DECLARE、CONDITION、FOR 等词法标记，本分支构造 MySqlDeclareConditionStatement。
+     *
      * zhujun [455910092@qq.com]
      * 2016-04-17
      * 定义条件
@@ -9128,6 +9270,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 FLASHBACK 时识别 TO、DROP 词法标记，本分支构造 MySqlFlashbackStatement。 */
     @Override
     public SQLStatement parseFlashback() {
         MySqlFlashbackStatement stmt = new MySqlFlashbackStatement();
@@ -9150,18 +9293,22 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 向调用方提供当前对象持有的 java.sql.Timestamp，底层引用保存在 now。 */
     public java.sql.Timestamp getCurrentTimestamp() {
         return now;
     }
 
+    /** 向调用方提供当前对象持有的 java.sql.Date，底层引用保存在 currentDate。 */
     public java.sql.Date getCurrentDate() {
         return currentDate;
     }
 
+    /** 返回 MySqlCreateTableParser 实例，供调用方继续使用。 */
     public MySqlCreateTableParser getSQLCreateTableParser() {
         return new MySqlCreateTableParser(this.exprParser);
     }
 
+    /** 解析 COPY 时识别 LPAREN、RPAREN、PARTITION 等词法标记，本分支构造 SQLCopyFromStatement、SQLExprTableSource 等。 */
     @Override
     public SQLStatement parseCopy() {
         acceptIdentifier("COPY");
@@ -9227,6 +9374,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         return stmt;
     }
 
+    /** 解析 CREATE MATERIALIZED VIEW REST 时识别 LPAREN、KEY、COMMA 等词法标记，本分支构造 MySqlKey、MySqlTableIndex 等。 */
     @Override
     protected void parseCreateMaterializedViewRest(SQLCreateMaterializedViewStatement stmt) {
         stmt.setDbType(dbType);
@@ -9404,6 +9552,7 @@ public class MySqlStatementParser extends SQLStatementParser {
         }
     }
 
+    /** 解析 EXPLAIN FORMAT TYPE 时识别 LPAREN、RPAREN 词法标记。 */
     @Override
     public void parseExplainFormatType(SQLExplainStatement explain) {
         if (lexer.token() == Token.LPAREN) {

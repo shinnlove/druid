@@ -27,6 +27,7 @@ import org.springframework.beans.factory.InitializingBean;
 
 import java.lang.reflect.Method;
 
+/** Spring AOP 方法统计的入口。围绕 invocation.proceed 计时，并在 finally 恢复上层 SpringMethodStat，支持同线程嵌套调用。 */
 public class DruidStatInterceptor implements MethodInterceptor, InitializingBean, DisposableBean {
     public static final String PROP_NAME_PROFILE = "druid.profile";
 
@@ -46,11 +47,13 @@ public class DruidStatInterceptor implements MethodInterceptor, InitializingBean
         StatFilterContext.getInstance().addContextListener(statContextListener);
     }
 
+    /** 由 StatFilterContext.getInstance 完成当前操作。 */
     @Override
     public void destroy() throws Exception {
         StatFilterContext.getInstance().removeContextListener(statContextListener);
     }
 
+    /** 保存当前 Spring 方法统计，在真实方法调用两侧计时，并在 finally 中结算、恢复上层方法，异常仍然传播。 */
     @Override
     public Object invoke(MethodInvocation invocation) throws Throwable {
         SpringMethodStat lastMethodStat = SpringMethodStat.current();
@@ -84,6 +87,7 @@ public class DruidStatInterceptor implements MethodInterceptor, InitializingBean
         }
     }
 
+    /** 返回 SpringMethodInfo 实例，供调用方继续使用。 */
     public SpringMethodInfo getMethodInfo(MethodInvocation invocation) {
         Object thisObject = invocation.getThis();
         Method method = invocation.getMethod();

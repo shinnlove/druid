@@ -33,6 +33,7 @@ public class SqlMapExecutorWrapper implements SqlMapExecutor {
     protected final SqlMapClientImpl clientImpl;
     protected final SqlMapClientImplWrapper clientImplWrapper;
 
+    /** 初始化 SqlMapExecutorWrapper，保存 executor。 */
     public SqlMapExecutorWrapper(ExtendedSqlMapClient client, SqlMapExecutor executor) {
         this.executor = executor;
 

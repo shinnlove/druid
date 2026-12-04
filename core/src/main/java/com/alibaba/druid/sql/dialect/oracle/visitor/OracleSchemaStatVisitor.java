@@ -47,6 +47,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/** 遍历 oracle 方言语法树，提取涉及的表、列或条件，供模式统计使用。 */
 public class OracleSchemaStatVisitor extends SchemaStatVisitor implements OracleASTVisitor {
     private static final Set<Long> PSEUDO_COLUMNS;
     private static final Set<Long> FUNCTIONS_IDENT;
@@ -74,18 +75,22 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         IMPLICIT_CURSOR_ATTRIBUTES.add(FnvHash.Constants.BULK_EXCEPTIONS);
     }
 
+    /** 以 new ArrayList&lt;Object&gt;() 委托给同类构造入口，复用其初始化逻辑。 */
     public OracleSchemaStatVisitor() {
         this(new ArrayList<Object>());
     }
 
+    /** 通过父类构造入口传递 repository。 */
     public OracleSchemaStatVisitor(SchemaRepository repository) {
         super(repository);
     }
 
+    /** 构造时将 oracle 方言传给父类作为解析或输出上下文。 */
     public OracleSchemaStatVisitor(List<Object> parameters) {
         super(DbType.oracle, parameters);
     }
 
+    /** 根据运行时类型分别处理 OracleOuterExpr，对应分支可在此方法中定位。 */
     protected Column getColumn(SQLExpr expr) {
         if (expr instanceof OracleOuterExpr) {
             expr = ((OracleOuterExpr) expr).getExpr();
@@ -94,6 +99,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return super.getColumn(expr);
     }
 
+    /** 访问 OracleSelectTableReference 时读取表达式，由此处理该语法分支。 */
     public boolean visit(OracleSelectTableReference x) {
         SQLExpr expr = x.getExpr();
         TableStat stat = getTableStat(x);
@@ -144,6 +150,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleUpdateStatement 时读取表来源、子项列表、WHERE 筛选条件，由此处理该语法分支。 */
     public boolean visit(OracleUpdateStatement x) {
         if (repository != null
                 && x.getParent() == null) {
@@ -172,6 +179,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleSelectQueryBlock 时读取 INTO 目标，由此处理该语法分支。 */
     public boolean visit(OracleSelectQueryBlock x) {
         SQLExprTableSource into = x.getInto();
 //        if (into != null && into.getExpr() instanceof SQLName) {
@@ -188,6 +196,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         endVisit((SQLSelectQueryBlock) x);
     }
 
+    /** 访问 SQLPropertyExpr 时读取名称节点，由此处理该语法分支。 */
     public boolean visit(SQLPropertyExpr x) {
         if ("ROWNUM".equalsIgnoreCase(x.getName())) {
             return false;
@@ -196,6 +205,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return super.visit(x);
     }
 
+    /** 访问 SQLIdentifierExpr 时读取名称节点，由此处理该语法分支。 */
     public boolean visit(SQLIdentifierExpr x) {
         String name = x.getName();
 
@@ -213,6 +223,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
     }
 
     // This is to override the default behavior of the {@link SchemaStatVisitor} to ignore pseudo columns.
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     @Override
     protected boolean isPseudoColumn(long hash) {
         // Pseudo columns which are not covered by {@link SchemaStatVisitor} to ignore. Not all pseudo
@@ -220,10 +231,12 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return PSEUDO_COLUMNS.contains(hash);
     }
 
+    /** 由 FUNCTIONS_IDENT.contains 完成返回值计算。 */
     protected boolean isFunctionIdentifier(long hash) {
         return FUNCTIONS_IDENT.contains(hash);
     }
 
+    /** 根据运行时类型分别处理 SQLBinaryOpExpr，对应分支可在此方法中定位。 */
     private static boolean isImplicitCursorBinaryExpr(SQLObject sqlObject) {
         if (!(sqlObject instanceof SQLBinaryOpExpr)) {
             return false;
@@ -239,6 +252,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 根据运行时类型分别处理 SQLIdentifierExpr，对应分支可在此方法中定位。 */
     private static boolean isImplicitCursorBinaryExpr(SQLExpr left, SQLExpr right) {
         // Change: if it is an implicit cursor, skip it
         if (left instanceof SQLIdentifierExpr && right instanceof SQLIdentifierExpr) {
@@ -250,6 +264,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleSelectJoin 时读取 USING 子句、左操作数、右操作数，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleSelectJoin x) {
         super.visit(x);
@@ -280,6 +295,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleSelectSubqueryTableSource 时读取查询节点、pivot、unpivot 等，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleSelectSubqueryTableSource x) {
         accept(x.getSelect());
@@ -289,12 +305,14 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleWithSubqueryEntry 时读取子查询，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleWithSubqueryEntry x) {
         x.getSubQuery().accept(this);
         return false;
     }
 
+    /** 访问 InsertIntoClause 时读取表名、列清单、查询主体等，由此处理该语法分支。 */
     @Override
     public boolean visit(InsertIntoClause x) {
         if (x.getTableName() instanceof SQLName) {
@@ -310,6 +328,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleMultiInsertStatement 时读取子查询、entries，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleMultiInsertStatement x) {
         if (repository != null
@@ -326,6 +345,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 ConditionalInsertClauseItem 时读取 WHEN 条件、THEN 分支，由此处理该语法分支。 */
     @Override
     public boolean visit(ConditionalInsertClauseItem x) {
         SQLObject parent = x.getParent();
@@ -340,22 +360,26 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleAlterSessionStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterSessionStatement x) {
         return false;
     }
 
+    /** 访问 OracleLockTableStatement 时读取表节点，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleLockTableStatement x) {
         getTableStat(x.getTable());
         return false;
     }
 
+    /** 访问 OracleSysdateExpr 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleSysdateExpr x) {
         return false;
     }
 
+    /** 访问 SQLExceptionStatement.Item 时读取 WHEN 条件、语句列表，由此处理该语法分支。 */
     @Override
     public boolean visit(SQLExceptionStatement.Item x) {
         SQLExpr when = x.getWhen();
@@ -372,46 +396,55 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleSetTransactionStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleSetTransactionStatement x) {
         return false;
     }
 
+    /** 访问 OracleExplainStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleExplainStatement x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableDropPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableDropPartition x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableTruncatePartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableTruncatePartition x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition.TableSpaceItem 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition.TableSpaceItem x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition.UpdateIndexesClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition.UpdateIndexesClause x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition.NestedTablePartitionSpec 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition.NestedTablePartitionSpec x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableSplitPartition 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableSplitPartition x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableModify 时读取列清单，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleAlterTableModify x) {
         SQLAlterTableStatement stmt = (SQLAlterTableStatement) x.getParent();
@@ -426,6 +459,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleForStatement 时读取 range、语句列表，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleForStatement x) {
         x.getRange().accept(this);
@@ -433,6 +467,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OraclePrimaryKey 时读取列清单，由此处理该语法分支。 */
     @Override
     public boolean visit(OraclePrimaryKey x) {
         accept(x.getColumns());
@@ -440,6 +475,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleCreateTableStatement 时读取查询节点，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleCreateTableStatement x) {
         this.visit((SQLCreateTableStatement) x);
@@ -451,110 +487,132 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleStorageClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleStorageClause x) {
         return false;
     }
 
+    /** 访问 OracleGotoStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleGotoStatement x) {
         return false;
     }
 
+    /** 访问 OracleLabelStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleLabelStatement x) {
         return false;
     }
 
+    /** 访问 OracleAlterTriggerStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTriggerStatement x) {
         return false;
     }
 
+    /** 访问 OracleAlterSynonymStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterSynonymStatement x) {
         return false;
     }
 
+    /** 访问 OracleAlterViewStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterViewStatement x) {
         return false;
     }
 
+    /** 访问 OracleAlterTableMoveTablespace 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTableMoveTablespace x) {
         return false;
     }
 
+    /** 访问 OracleFileSpecification 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleFileSpecification x) {
         return false;
     }
 
+    /** 访问 OracleAlterTablespaceAddDataFile 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTablespaceAddDataFile x) {
         return false;
     }
 
+    /** 访问 OracleAlterTablespaceStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleAlterTablespaceStatement x) {
         return false;
     }
 
+    /** 访问 OracleExitStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleExitStatement x) {
         return false;
     }
 
+    /** 访问 OracleContinueStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleContinueStatement x) {
         return false;
     }
 
+    /** 访问 OracleRaiseStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleRaiseStatement x) {
         return false;
     }
 
+    /** 访问 OracleCreateDatabaseDbLinkStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleCreateDatabaseDbLinkStatement x) {
         return false;
     }
 
+    /** 访问 OracleDropDbLinkStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleDropDbLinkStatement x) {
         return false;
     }
 
+    /** 访问 OracleDataTypeIntervalYear 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleDataTypeIntervalYear x) {
         return false;
     }
 
+    /** 访问 OracleDataTypeIntervalDay 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleDataTypeIntervalDay x) {
         return false;
     }
 
+    /** 访问 OracleUsingIndexClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleUsingIndexClause x) {
         return false;
     }
 
+    /** 访问 OracleLobStorageClause 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleLobStorageClause x) {
         return false;
     }
 
+    /** 访问 OracleCreateTableStatement.Organization 后结束本层的自动下钻。 */
     public boolean visit(OracleCreateTableStatement.Organization x) {
         return false;
     }
 
+    /** 访问 OracleCreateTableStatement.OIDIndex 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleCreateTableStatement.OIDIndex x) {
         return false;
     }
 
+    /** 访问 OracleCreatePackageStatement 时读取语句列表，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleCreatePackageStatement x) {
         if (repository != null
@@ -568,6 +626,7 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleExecuteImmediateStatement 时读取 dynamicSql，由此处理该语法分支。 */
     @Override
     public boolean visit(OracleExecuteImmediateStatement x) {
         SQLExpr dynamicSql = x.getDynamicSql();
@@ -615,31 +674,37 @@ public class OracleSchemaStatVisitor extends SchemaStatVisitor implements Oracle
         return false;
     }
 
+    /** 访问 OracleCreateSynonymStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleCreateSynonymStatement x) {
         return false;
     }
 
+    /** 访问 OracleCreateTypeStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleCreateTypeStatement x) {
         return false;
     }
 
+    /** 访问 OraclePipeRowStatement 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OraclePipeRowStatement x) {
         return false;
     }
 
+    /** 访问 OracleIsOfTypeExpr 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleIsOfTypeExpr x) {
         return false;
     }
 
+    /** 访问 OracleXmlColumnProperties 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleXmlColumnProperties x) {
         return false;
     }
 
+    /** 访问 OracleXmlColumnProperties.OracleXMLTypeStorage 后结束本层的自动下钻。 */
     @Override
     public boolean visit(OracleXmlColumnProperties.OracleXMLTypeStorage x) {
         return false;

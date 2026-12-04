@@ -51,6 +51,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/** 可选监控持久化实现。根据统计值类的注解建立字段映射，将环境维度、采样时间与统计值写入监控表。 */
 public class MonitorDaoJdbcImpl implements MonitorDao {
     private static final Log LOG = LogFactory.getLog(MonitorDaoJdbcImpl.class);
 
@@ -104,14 +105,17 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 读取数据源，结果来自当前对象的 dataSource 字段。 */
     public DataSource getDataSource() {
         return dataSource;
     }
 
+    /** 更新数据源，后续读取使用当前字段 dataSource。 */
     public void setDataSource(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
+    /** 先保存本批数据源统计，再取出每个数据源的 SQL 快照分别保存，二者共用本次采样上下文。 */
     @Override
     public void saveSql(MonitorContext ctx, List<DruidDataSourceStatValue> dataSourceList) {
         save(dataSourceStatBeanInfo, ctx, dataSourceList);
@@ -155,6 +159,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return ((List<JdbcSqlStatValue>) load(sqlStatBeanInfo, filters));
     }
 
+    /** 本方法向 load 等本类调用点返回 Integer。 */
     static Integer getInteger(Map<String, Object> filters, String key) {
         Object value = filters.get(key);
 
@@ -182,6 +187,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return null;
     }
 
+    /** 返回 Date、SimpleDateFormat 实例，具体类型取决于当前分支。 */
     static Date getDate(Map<String, Object> filters, String key) {
         Object value = filters.get(key);
 
@@ -366,6 +372,9 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return list;
     }
 
+    /**
+     * 处理 IllegalArgumentException、IllegalAccessException 等异常路径，方法中显式抛出的异常包括 UnsupportedOperationException、DruidRuntimeException。
+     */
     protected void readFieldValue(Object object, FieldInfo field, ResultSet rs, int paramIndex) throws SQLException {
         Class<?> fieldType = field.getFieldType();
         Object fieldValue = null;
@@ -392,6 +401,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 读取采样值的哈希字段，优先使用缓存，并在需要时按域、应用、类型和哈希补回可展示的文本。 */
     private void loadHashValue(FieldInfo hashField, List<?> list, Map<String, Object> filters) {
         String domain = (String) filters.get("domain");
         if (StringUtils.isEmpty(domain)) {
@@ -419,6 +429,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 本方法向 loadHashValue 等本类调用点返回 String。 */
     protected String getConstValueFromDb(String domain, String app, String type, Long hash) {
         String sql = "select value from druid_const where domain = ? AND app = ? and type = ? and hash = ?";
 
@@ -449,6 +460,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return null;
     }
 
+    /** 将有哈希映射的统计字段与原文本登记到 druid_const，采样表可保留紧凑的哈希值。 */
     private void saveHash(FieldInfo hashField, MonitorContext ctx, List<?> list) {
         final String hashType = hashField.getHashForType();
 
@@ -521,6 +533,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 处理 RuntimeException 等异常路径，方法中显式抛出的异常包括 UnsupportedOperationException、DruidRuntimeException。 */
     protected void setParameterForSqlStat(BeanInfo beanInfo, //
                                           MonitorContext ctx, //
                                           PreparedStatement stmt, //
@@ -563,6 +576,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 处理 InstantiationException、IllegalAccessException 等异常路径，方法中显式抛出的异常包括 DruidRuntimeException。 */
     public Object createInstance(BeanInfo beanInfo) {
         try {
             return beanInfo.getClazz().newInstance();
@@ -573,6 +587,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 本方法向 save 等本类调用点返回 String。 */
     public String buildInsertSql(BeanInfo beanInfo) {
         String sql = beanInfo.insertSql;
 
@@ -601,10 +616,12 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return sql;
     }
 
+    /** 由 beanInfo.getTableName 完成返回值计算。 */
     public String getTableName(BeanInfo beanInfo) {
         return beanInfo.getTableName();
     }
 
+    /** 由 Utils.fnv_64 完成返回值计算。 */
     protected long getSqlHash(String sql) {
         return Utils.fnv_64(sql);
     }
@@ -658,6 +675,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
 
         private String insertSql;
 
+        /** 初始化 BeanInfo，保存 clazz。 */
         public BeanInfo(Class<?> clazz) {
             this.clazz = clazz;
 
@@ -705,10 +723,12 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
             }
         }
 
+        /** 读取表名，结果来自当前对象的 tableName 字段。 */
         public String getTableName() {
             return tableName;
         }
 
+        /** 向调用方提供当前对象持有的 Class&lt;?&gt;，底层引用保存在 clazz。 */
         public Class<?> getClazz() {
             return clazz;
         }
@@ -717,24 +737,29 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
             return insertSql;
         }
 
+        /** 将 insertSql 文本写入当前 BeanInfo 实例。 */
         public void setInsertSql(String insertSql) {
             this.insertSql = insertSql;
         }
 
+        /** 返回对象持有的 fields 集合，调用方取得的是同一个容器引用。 */
         public List<FieldInfo> getFields() {
             return fields;
         }
 
+        /** 返回对象持有的 groupByFields 集合，调用方取得的是同一个容器引用。 */
         public List<FieldInfo> getGroupByFields() {
             return groupByFields;
         }
 
+        /** 返回对象持有的 hashFields 集合，调用方取得的是同一个容器引用。 */
         public List<FieldInfo> getHashFields() {
             return hashFields;
         }
 
     }
 
+    /** 本方法向 saveHash 等本类调用点返回 boolean。 */
     public boolean cacheContains(String type, Long hash) {
         Map<Long, String> cache = cacheMap.get(type);
         if (cache == null) {
@@ -743,6 +768,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return cache.containsKey(hash);
     }
 
+    /** 本方法向 loadHashValue 等本类调用点返回 String。 */
     public String cacheGet(String type, Long hash) {
         Map<Long, String> cache = cacheMap.get(type);
         if (cache == null) {
@@ -751,6 +777,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return cache.get(hash);
     }
 
+    /** 本类 saveHash 会调用此方法，处理其中的 cachePut 步骤。 */
     public void cachePut(String type, Long hash, String value) {
         ConcurrentMap<Long, String> cache = cacheMap.get(type);
         if (cache == null) {
@@ -766,6 +793,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         private final Field hashFor;
         private final String hashForType;
 
+        /** 初始化 FieldInfo，保存字段、列名、hashFor 等。 */
         public FieldInfo(Field field, String columnName, Field hashFor, String hashForType) {
             this.field = field;
             this.columnName = columnName;
@@ -778,22 +806,27 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
             }
         }
 
+        /** 返回 hashForType 字段，同一属性也由 FieldInfo 访问。 */
         public String getHashForType() {
             return hashForType;
         }
 
+        /** 读取字段，结果来自当前对象的 field 字段。 */
         public Field getField() {
             return field;
         }
 
+        /** 向调用方提供当前对象持有的 Field，底层引用保存在 hashFor。 */
         public Field getHashFor() {
             return hashFor;
         }
 
+        /** 读取列名，结果来自当前对象的 columnName 字段。 */
         public String getColumnName() {
             return columnName;
         }
 
+        /** 由 field.getType 完成返回值计算。 */
         public Class<?> getFieldType() {
             return field.getType();
         }
@@ -810,6 +843,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         JdbcUtils.execute(dataSource, sql, domain, app);
     }
 
+    /** 处理 listApp 时通过 getConnection、setString 等与关联对象交互。 */
     public List<MonitorApp> listApp(String domain) throws SQLException {
         List<MonitorApp> list = new ArrayList<MonitorApp>();
 
@@ -837,6 +871,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 本方法向 insertAppIfNotExits 等本类调用点返回 MonitorApp。 */
     public MonitorApp findApp(String domain, String app) throws SQLException {
         String sql = "select id, domain, app from druid_app "
                 + " where domain = ? and app = ?";
@@ -863,6 +898,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 本方法向 listApp、findApp 等本类调用点返回 MonitorApp。 */
     private MonitorApp readApp(ResultSet rs) throws SQLException {
         MonitorApp app = new MonitorApp();
 
@@ -873,6 +909,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         return app;
     }
 
+    /** 处理 listCluster 时通过 getConnection、setString 等与关联对象交互。 */
     public List<MonitorCluster> listCluster(String domain, String app) throws SQLException {
         List<MonitorCluster> list = new ArrayList<MonitorCluster>();
 
@@ -918,6 +955,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         JdbcUtils.execute(dataSource, sql, domain, app, cluster);
     }
 
+    /** 本方法向 insertClusterIfNotExits 等本类调用点返回 MonitorCluster。 */
     public MonitorCluster findCluster(String domain, String app, String cluster) throws SQLException {
         String sql = "select id, domain, app, cluster from druid_cluster "
                 + " where domain = ? and app = ? and cluster = ?";
@@ -945,6 +983,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 本方法向 listCluster、findCluster 等本类调用点返回 MonitorCluster。 */
     private MonitorCluster readCluster(ResultSet rs) throws SQLException {
         MonitorCluster app = new MonitorCluster();
 
@@ -970,6 +1009,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 本方法向 insertOrUpdateInstance 等本类调用点返回 MonitorInstance。 */
     public MonitorInstance findInst(String domain, String app, String cluster, String host) throws SQLException {
         String sql = "select id, domain, app, cluster, host, ip, lastActiveTime, lastPID from druid_inst "
                 + " where domain = ? and app = ? and cluster = ? and host = ? "
@@ -999,6 +1039,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 处理 listInst 时通过 getConnection、setString 等与关联对象交互。 */
     public List<MonitorInstance> listInst(String domain, String app, String cluster) throws SQLException {
         List<MonitorInstance> list = new ArrayList<MonitorInstance>();
 
@@ -1044,6 +1085,7 @@ public class MonitorDaoJdbcImpl implements MonitorDao {
         }
     }
 
+    /** 本方法向 findInst、listInst 等本类调用点返回 MonitorInstance。 */
     private MonitorInstance readInst(ResultSet rs) throws SQLException {
         MonitorInstance inst = new MonitorInstance();
 

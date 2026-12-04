@@ -15,22 +15,27 @@
  */
 package com.alibaba.druid.support.profile;
 
+/** ProfileEntryReqStat 将 executeCount 计数、executeTimeNanos 纳秒值保存在同一对象中，供相应的统计、配置或结果读取入口使用。 */
 public class ProfileEntryReqStat {
     private long executeCount;
     private long executeTimeNanos;
 
+    /** 读取 executeCount 计数，结果来自当前对象的 executeCount 字段。 */
     public long getExecuteCount() {
         return executeCount;
     }
 
+    /** 累计 executeCount 计数，更新 ProfileEntryReqStat 上的本次统计。 */
     public void incrementExecuteCount() {
         this.executeCount++;
     }
 
+    /** 读取 executeTimeNanos 纳秒值，结果来自当前对象的 executeTimeNanos 字段。 */
     public long getExecuteTimeNanos() {
         return executeTimeNanos;
     }
 
+    /** 累计 executeTimeNanos 纳秒值，更新 ProfileEntryReqStat 上的本次统计。 */
     public void addExecuteTimeNanos(long nanos) {
         this.executeTimeNanos += nanos;
     }

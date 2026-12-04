@@ -5,6 +5,7 @@
  */
 package org.logicalcobwebs.proxool;
 
+/** 向原连接池 API 的调用方提供 ProxoolConstants 兼容入口。配置或状态保存在 PROXOOL、PROXOOL_XML_NAMESPACE_URI、ALIAS_DELIMITER 等。 */
 public interface ProxoolConstants {
     public final String PROXOOL = "proxool";
 

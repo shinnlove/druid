@@ -23,6 +23,7 @@ import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 SHOW COLUMNS 语句节点，保存 full、表节点、数据库名等。 */
 public class SQLShowColumnsStatement extends SQLStatementImpl implements SQLShowStatement, SQLReplaceable {
     private boolean full;
 
@@ -31,18 +32,22 @@ public class SQLShowColumnsStatement extends SQLStatementImpl implements SQLShow
     private SQLExpr like;
     private SQLExpr where;
 
+    /** 读取 SQLShowColumnsStatement 上保存的 full 标志。 */
     public boolean isFull() {
         return full;
     }
 
+    /** 将 full 标志保存在当前语法节点上，供访问该节点时读取。 */
     public void setFull(boolean full) {
         this.full = full;
     }
 
+    /** 取得表节点对应的 SQLName 子结构。 */
     public SQLName getTable() {
         return table;
     }
 
+    /** 按 SQLPropertyExpr 等对象类型分派，相关处理可继续读 setDatabase。 */
     public void setTable(SQLName table) {
         if (table instanceof SQLPropertyExpr) {
             SQLPropertyExpr propExpr = (SQLPropertyExpr) table;
@@ -53,30 +58,37 @@ public class SQLShowColumnsStatement extends SQLStatementImpl implements SQLShow
         this.table = table;
     }
 
+    /** 取得数据库名对应的 SQLName 子结构。 */
     public SQLName getDatabase() {
         return database;
     }
 
+    /** 把传入的 SQLName 直接保存为数据库名。 */
     public void setDatabase(SQLName database) {
         this.database = database;
     }
 
+    /** 取得 LIKE 匹配条件对应的 SQLExpr 子结构。 */
     public SQLExpr getLike() {
         return like;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 LIKE 匹配条件。 */
     public void setLike(SQLExpr like) {
         this.like = like;
     }
 
+    /** 取得 WHERE 筛选条件对应的 SQLExpr 子结构。 */
     public SQLExpr getWhere() {
         return where;
     }
 
+    /** 把传入的 SQLExpr 直接保存为 WHERE 筛选条件。 */
     public void setWhere(SQLExpr where) {
         this.where = where;
     }
 
+    /** 将当前 SQLShowColumnsStatement 交给 SQLASTVisitor。访问器要求继续时，依次访问表节点、数据库名、LIKE 匹配条件、WHERE 筛选条件，最后回调 endVisit。 */
     public void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, table);
@@ -87,6 +99,7 @@ public class SQLShowColumnsStatement extends SQLStatementImpl implements SQLShow
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露表节点、数据库名、LIKE 匹配条件、WHERE 筛选条件，供外部统一遍历。 */
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
         if (table != null) {
@@ -104,6 +117,7 @@ public class SQLShowColumnsStatement extends SQLStatementImpl implements SQLShow
         return children;
     }
 
+    /** 按原子节点引用定位可替换项，可更新表节点、数据库名、LIKE 匹配条件等。 */
     @Override
     public boolean replace(SQLExpr expr, SQLExpr target) {
         if (table == expr) {

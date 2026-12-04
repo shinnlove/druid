@@ -32,11 +32,14 @@ import com.alibaba.druid.wall.spi.WallVisitorUtils.WallTopStatementContext;
 import com.alibaba.druid.wall.violation.ErrorCode;
 import com.alibaba.druid.wall.violation.IllegalSQLObjectViolation;
 
+/** 接收通用 SQL 语法树的节点回调。visit 的参数类型决定具体分派，跟踪单个语法节点时可直接定位到对应重载。 */
 public class SQLServerWallVisitor extends WallVisitorBase implements WallVisitor, SQLServerASTVisitor {
+    /** 通过父类构造入口传递 provider。 */
     public SQLServerWallVisitor(WallProvider provider) {
         super(provider);
     }
 
+    /** 读取保存在 DbType.sqlserver 的 DbType 值。 */
     @Override
     public DbType getDbType() {
         return DbType.sqlserver;
@@ -61,6 +64,7 @@ public class SQLServerWallVisitor extends WallVisitorBase implements WallVisitor
         return true;
     }
 
+    /** 处理 SQLMethodInvokeExpr 节点时，将相应步骤交给 checkFunctionInTableSource、checkFunction。 */
     @Override
     public boolean visit(SQLMethodInvokeExpr x) {
         if (x.getParent() instanceof SQLExprTableSource) {
@@ -77,6 +81,7 @@ public class SQLServerWallVisitor extends WallVisitorBase implements WallVisitor
         return false;
     }
 
+    /** 处理 SQLVariantRefExpr 节点时，将相应步骤交给 checkSqlExpr。 */
     public boolean visit(SQLVariantRefExpr x) {
         String varName = x.getName();
         if (varName == null) {
@@ -104,6 +109,7 @@ public class SQLServerWallVisitor extends WallVisitorBase implements WallVisitor
         return false;
     }
 
+    /** 本方法向 visit 等本类调用点返回 boolean。 */
     public boolean isDeny(String varName) {
         if (varName.startsWith("@@")) {
             varName = varName.substring(2);
@@ -117,10 +123,12 @@ public class SQLServerWallVisitor extends WallVisitorBase implements WallVisitor
         return false;
     }
 
+    /** 处理 SQLServerSelectQueryBlock 节点时，将相应步骤交给 checkSelect。 */
     public boolean visit(SQLServerSelectQueryBlock x) {
         WallVisitorUtils.checkSelect(this, x);
         return true;
     }
+    /** 复用同名重载，实际传入 (SQLUpdateStatement) x。 */
     @Override
     public boolean visit(SQLServerUpdateStatement x) {
         return visit((SQLUpdateStatement) x);

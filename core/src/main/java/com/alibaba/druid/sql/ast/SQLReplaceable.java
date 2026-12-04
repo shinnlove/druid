@@ -16,6 +16,8 @@
 package com.alibaba.druid.sql.ast;
 
 /**
+ * 通用 SQL 语法树中的 SQLReplaceable 契约，调用方可通过 replace 操作相应节点。
+ *
  * Created by wenshao on 06/06/2017.
  */
 public interface SQLReplaceable {

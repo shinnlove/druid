@@ -19,8 +19,10 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE VALIDATE CONSTRAINT 语法节点，保存 constraintName。 */
 public class SQLAlterTableValidateConstraint extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLName constraintName;
+    /** 将当前 SQLAlterTableValidateConstraint 交给 SQLASTVisitor。访问器要求继续时，依次访问 constraintName，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -29,10 +31,12 @@ public class SQLAlterTableValidateConstraint extends SQLObjectImpl implements SQ
         visitor.endVisit(this);
     }
 
+    /** 取得 constraintName 对应的 SQLName 子结构。 */
     public SQLName getConstraintName() {
         return constraintName;
     }
 
+    /** 把传入的 SQLName 直接保存为 constraintName。 */
     public void setConstraintName(SQLName constraintName) {
         this.constraintName = constraintName;
     }

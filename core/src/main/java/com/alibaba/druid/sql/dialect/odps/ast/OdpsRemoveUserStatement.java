@@ -20,14 +20,17 @@ import com.alibaba.druid.sql.ast.expr.SQLIdentifierExpr;
 import com.alibaba.druid.sql.dialect.odps.visitor.OdpsASTVisitor;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** odps 方言的 REMOVE USER 语句节点，保存用户标识。 */
 public class OdpsRemoveUserStatement extends SQLStatementImpl {
     private SQLIdentifierExpr user;
 
+    /** 将通用访问器分派到 OdpsASTVisitor 的重载，具体方言节点从该入口继续遍历。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         accept0((OdpsASTVisitor) visitor);
     }
 
+    /** 将当前 OdpsRemoveUserStatement 交给 OdpsASTVisitor。访问器要求继续时，依次访问用户标识，最后回调 endVisit。 */
     public void accept0(OdpsASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, user);
@@ -35,10 +38,12 @@ public class OdpsRemoveUserStatement extends SQLStatementImpl {
         visitor.endVisit(this);
     }
 
+    /** 取得用户标识对应的 SQLIdentifierExpr 子结构。 */
     public SQLIdentifierExpr getUser() {
         return user;
     }
 
+    /** 设置用户标识，并把传入子节点的父引用指向当前 OdpsRemoveUserStatement，使其能回溯所属语法结构。 */
     public void setUser(SQLIdentifierExpr user) {
         if (user != null) {
             user.setParent(this);

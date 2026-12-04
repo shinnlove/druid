@@ -19,9 +19,11 @@ import com.alibaba.druid.support.monitor.MonitorClient;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 
+/** 把可选的 MonitorClient 接入 Servlet 容器的启动和销毁回调。 */
 public class MonitorClientContextListener implements ServletContextListener {
     private MonitorClient client;
 
+    /** Servlet 上下文启动后创建并启动 MonitorClient，进入可选的定时采集路径。 */
     @Override
     public void contextInitialized(ServletContextEvent event) {
         client = new MonitorClient();

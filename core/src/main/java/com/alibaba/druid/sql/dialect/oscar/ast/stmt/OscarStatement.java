@@ -18,5 +18,6 @@ package com.alibaba.druid.sql.dialect.oscar.ast.stmt;
 import com.alibaba.druid.sql.ast.SQLStatement;
 import com.alibaba.druid.sql.dialect.oscar.ast.OscarObject;
 
+/** oscar 方言语法树中的 OscarStatement 契约，用作语法节点的类型标记。 */
 public interface OscarStatement extends SQLStatement, OscarObject {
 }

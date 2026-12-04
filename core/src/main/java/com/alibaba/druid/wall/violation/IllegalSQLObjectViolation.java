@@ -22,12 +22,14 @@ public class IllegalSQLObjectViolation implements Violation {
     private final String sqlPart;
     private final int errorCode;
 
+    /** 初始化 IllegalSQLObjectViolation，保存 errorCode、message、sqlPart。 */
     public IllegalSQLObjectViolation(int errorCode, String message, String sqlPart) {
         this.errorCode = errorCode;
         this.message = message;
         this.sqlPart = sqlPart;
     }
 
+    /** 返回 sqlPart 字段，同一属性也由 IllegalSQLObjectViolation、toString 访问。 */
     public String getSqlPart() {
         return sqlPart;
     }
@@ -36,10 +38,12 @@ public class IllegalSQLObjectViolation implements Violation {
         return this.sqlPart;
     }
 
+    /** 返回 message 字段，同一属性也由 IllegalSQLObjectViolation 访问。 */
     public String getMessage() {
         return message;
     }
 
+    /** 返回 errorCode 字段，同一属性也由 IllegalSQLObjectViolation 访问。 */
     @Override
     public int getErrorCode() {
         return errorCode;

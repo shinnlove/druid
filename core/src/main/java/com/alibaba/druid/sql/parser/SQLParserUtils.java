@@ -123,24 +123,29 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/** 按数据库类型和解析选项创建词法或语句解析器。跟读 mergeSql 时，可在这里确认一次 SQL 解析实际采用了哪种方言实现。 */
 public class SQLParserUtils {
     private static final ConcurrentMap<String, DialectParserProvider> DIALECT_PARSER_PROVIDERS = new ConcurrentHashMap<>();
     private static final Map<DbType, StatementParserFactory> BUILTIN_STATEMENT_PARSER_FACTORIES = new EnumMap<>(DbType.class);
     private static final Map<DbType, ExprParserFactory> BUILTIN_EXPR_PARSER_FACTORIES = new EnumMap<>(DbType.class);
     private static final Map<DbType, LexerFactory> BUILTIN_LEXER_FACTORIES = new EnumMap<>(DbType.class);
 
+    /** 定义 StatementParserFactory 的调用契约。从 create 可定位实现端需要提供的操作。 */
     private interface StatementParserFactory {
         SQLStatementParser create(String sql, DbType dbType, SQLParserFeature... features);
     }
 
+    /** 定义 ExprParserFactory 的调用契约。从 create 可定位实现端需要提供的操作。 */
     private interface ExprParserFactory {
         SQLExprParser create(String sql, DbType dbType, SQLParserFeature... features);
     }
 
+    /** 定义 LexerFactory 的调用契约。从 create 可定位实现端需要提供的操作。 */
     private interface LexerFactory {
         Lexer create(String sql, DbType dbType, SQLParserFeature... features);
     }
 
+    /** 定义 DialectParserProvider 的调用契约。从 createSQLStatementParser、createExprParser、createLexer 可定位实现端需要提供的操作。 */
     public interface DialectParserProvider {
         SQLStatementParser createSQLStatementParser(String sql, DbType dbType, SQLParserFeature... features);
 
@@ -293,11 +298,13 @@ public class SQLParserUtils {
         return DIALECT_PARSER_PROVIDERS.remove(normalizedDialectKey);
     }
 
+    /** 本方法向 createSQLStatementParser、createExprParser 等本类调用点返回 DialectParserProvider。 */
     public static DialectParserProvider getDialectParserProvider(String dialectKey) {
         String normalizedDialectKey = normalizeDialectKey(dialectKey);
         return DIALECT_PARSER_PROVIDERS.get(normalizedDialectKey);
     }
 
+    /** 本方法向 registerDialectParserProvider、unregisterDialectParserProvider 等本类调用点返回 String。 */
     private static String normalizeDialectKey(String dialectKey) {
         if (dialectKey == null) {
             throw new IllegalArgumentException("dialectKey must not be null");
@@ -311,6 +318,7 @@ public class SQLParserUtils {
         return normalizedDialectKey.toLowerCase(Locale.ROOT);
     }
 
+    /** 本方法向 createSQLStatementParser、createExprParser 等本类调用点返回 DialectParserProvider。 */
     private static DialectParserProvider getDialectParserProvider(DbType dbType) {
         if (dbType == null) {
             return null;
@@ -318,6 +326,7 @@ public class SQLParserUtils {
         return DIALECT_PARSER_PROVIDERS.get(dbType.name().toLowerCase(Locale.ROOT));
     }
 
+    /** 本方法向 addBackQuote 等本类调用点返回 SQLStatementParser。 */
     public static SQLStatementParser createSQLStatementParser(String sql, DbType dbType) {
         SQLParserFeature[] features;
         if (DbType.odps == dbType || DbType.mysql == dbType) {
@@ -351,6 +360,7 @@ public class SQLParserUtils {
         return createSQLStatementParser(sql, dbType == null ? null : DbType.valueOf(dbType), features);
     }
 
+    /** 构造 SQLStatementParser 时会创建 SQLStatementParser。 */
     public static SQLStatementParser createSQLStatementParser(String sql, DbType dbType, SQLParserFeature... features) {
         if (sql.indexOf("\r\n") != -1) {
             // com.alibaba.druid.sql.parser.Lexer only recognizes Linux newline '\n'.
@@ -375,6 +385,7 @@ public class SQLParserUtils {
         return new SQLStatementParser(sql, dbType, features);
     }
 
+    /** 构造 SQLExprParser 时会创建 SQLExprParser。 */
     public static SQLExprParser createExprParser(String sql, DbType dbType, SQLParserFeature... features) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -394,10 +405,12 @@ public class SQLParserUtils {
         return new SQLExprParser(sql, dbType, features);
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, new SQLParserFeature[0]。 */
     public static Lexer createLexer(String sql, DbType dbType) {
         return createLexer(sql, dbType, new SQLParserFeature[0]);
     }
 
+    /** 构造 Lexer 时会创建 Lexer。 */
     public static Lexer createLexer(String sql, DbType dbType, SQLParserFeature... features) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -421,6 +434,7 @@ public class SQLParserUtils {
         return lexer;
     }
 
+    /** 构造 SQLSelectQueryBlock 时会创建 MySqlSelectQueryBlock、OracleSelectQueryBlock 等。 */
     public static SQLSelectQueryBlock createSelectQueryBlock(DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -454,6 +468,7 @@ public class SQLParserUtils {
         }
     }
 
+    /** 本方法向 addBackQuote 等本类调用点返回 SQLType。 */
     public static SQLType getSQLType(String sql, DbType dbType) {
         Lexer lexer = createLexer(sql, dbType);
         return lexer.scanSQLType();
@@ -464,6 +479,7 @@ public class SQLParserUtils {
         return lexer.scanSQLTypeV2();
     }
 
+    /** 处理 HINT 对应的词法标记。 */
     public static boolean startsWithHint(String sql, DbType dbType) {
         Lexer lexer = createLexer(sql, dbType);
         lexer.nextToken();
@@ -548,10 +564,12 @@ public class SQLParserUtils {
         }
     }
 
+    /** 复用同名重载，实际传入 sql, dbType, null。 */
     public static Object getSimpleSelectValue(String sql, DbType dbType) {
         return getSimpleSelectValue(sql, dbType, null);
     }
 
+    /** 以 SELECT、VALUES、FROM、DUAL 等标记区分语法分支。 */
     public static Object getSimpleSelectValue(String sql, DbType dbType, SimpleValueEvalHandler handler) {
         Lexer lexer = createLexer(sql, dbType);
         lexer.nextToken();
@@ -607,10 +625,12 @@ public class SQLParserUtils {
         return value;
     }
 
+    /** 定义 SimpleValueEvalHandler 的调用契约。从 eval 可定位实现端需要提供的操作。 */
     public static interface SimpleValueEvalHandler {
         Object eval(SQLExpr expr);
     }
 
+    /** 返回 String 实例，供调用方继续使用。 */
     public static String replaceBackQuote(String sql, DbType dbType) {
         int i = sql.indexOf('`');
 
@@ -660,6 +680,7 @@ public class SQLParserUtils {
         return new String(chars, 0, len);
     }
 
+    /** 从 addBackQuote 继续追踪语法处理时，可在 createSQLStatementParser、getSQLType 观察输入如何被消费。 */
     public static String addBackQuote(String sql, DbType dbType) {
         if (StringUtils.isEmpty(sql)) {
             return sql;
@@ -690,6 +711,7 @@ public class SQLParserUtils {
         return buf.toString();
     }
 
+    /** 以 VARIANT、EOF、SEMI、CREATE 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public static List<String> split(String sql, DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -799,6 +821,7 @@ public class SQLParserUtils {
         return list;
     }
 
+    /** 以 EOF、LINE_COMMENT、MULTI_LINE_COMMENT、SEMI 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public static List<String> splitAndRemoveComment(String sql, DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -981,6 +1004,7 @@ public class SQLParserUtils {
         return list;
     }
 
+    /** 以 EOF、LINE_COMMENT、MULTI_LINE_COMMENT 等标记区分语法分支。 */
     public static String removeLeftComment(String sql, DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -1033,6 +1057,7 @@ public class SQLParserUtils {
         return sb.toString();
     }
 
+    /** 以 EOF、LINE_COMMENT、MULTI_LINE_COMMENT 等标记区分语法分支，内部用 identifierEquals 继续解析。 */
     public static String removeComment(String sql, DbType dbType) {
         if (dbType == null) {
             dbType = DbType.other;
@@ -1112,6 +1137,7 @@ public class SQLParserUtils {
         return sb.toString();
     }
 
+    /** 以 EOF、TABLE、IF、NOT 等标记区分语法分支。 */
     public static List<String> getTables(String sql, DbType dbType) {
         Set<String> tables = new LinkedHashSet<>();
 

@@ -40,19 +40,23 @@ public abstract class StatementBase implements Statement {
     protected ResultSet generatedKeys;
     protected ResultSet resultSet;
 
+    /** 初始化 StatementBase，保存连接对象。 */
     public StatementBase(Connection connection) {
         super();
         this.connection = connection;
     }
 
+    /** 读取连接对象，结果来自当前对象的 connection 字段。 */
     public Connection getConnection() throws SQLException {
         return connection;
     }
 
+    /** 更新连接对象，后续读取使用当前字段 connection。 */
     public void setConnection(Connection connection) {
         this.connection = connection;
     }
 
+    /** 根据运行时类型分别处理 MockConnection，对应分支可在此方法中定位。 */
     protected void checkOpen() throws SQLException {
         if (closed) {
             throw new SQLException();
@@ -98,10 +102,12 @@ public abstract class StatementBase implements Statement {
         return resultSetType;
     }
 
+    /** 将 resultSetType 数值写入当前 StatementBase 实例。 */
     public void setResultSetType(int resultType) {
         this.resultSetType = resultType;
     }
 
+    /** 将 resultSetConcurrency 数值写入当前 StatementBase 实例。 */
     public void setResultSetConcurrency(int resultSetConcurrency) {
         this.resultSetConcurrency = resultSetConcurrency;
     }
@@ -118,6 +124,7 @@ public abstract class StatementBase implements Statement {
         return resultSetHoldability;
     }
 
+    /** 将 resultSetHoldability 数值写入当前 StatementBase 实例。 */
     public void setResultSetHoldability(int resultSetHoldability) {
         this.resultSetHoldability = resultSetHoldability;
     }
@@ -156,6 +163,7 @@ public abstract class StatementBase implements Statement {
         this.escapeProcessing = enable;
     }
 
+    /** 读取 StatementBase 上保存的 escapeProcessing 标志。 */
     public boolean isEscapeProcessing() {
         return escapeProcessing;
     }
@@ -179,6 +187,7 @@ public abstract class StatementBase implements Statement {
         cursorName = name;
     }
 
+    /** 读取 StatementBase 保存的 cursorName 字符串。 */
     public String getCursorName() {
         return cursorName;
     }
@@ -197,6 +206,7 @@ public abstract class StatementBase implements Statement {
         warnings = null;
     }
 
+    /** 用传入的 SQLWarning 替换当前 Warning 属性引用。 */
     public void setWarning(SQLWarning warning) {
         this.warnings = warning;
     }
@@ -208,6 +218,7 @@ public abstract class StatementBase implements Statement {
         return updateCount;
     }
 
+    /** 更新更新行数，后续读取使用当前字段 updateCount。 */
     public void setUpdateCount(int updateCount) {
         this.updateCount = updateCount;
     }
@@ -217,6 +228,7 @@ public abstract class StatementBase implements Statement {
         this.closed = true;
     }
 
+    /** 根据调用方请求的类型取得相应实例，以供 JDBC 包装层外部使用。 */
     @SuppressWarnings("unchecked")
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
@@ -227,6 +239,7 @@ public abstract class StatementBase implements Statement {
         return null;
     }
 
+    /** 检查当前对象或它包装的对象是否能以调用方要求的接口访问。 */
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
         if (iface == null) {
@@ -250,14 +263,17 @@ public abstract class StatementBase implements Statement {
         this.poolable = poolable;
     }
 
+    /** 此实现没有提供该操作，调用 closeOnCompletion 会抛出 SQLFeatureNotSupportedException。 */
     public void closeOnCompletion() throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 此实现没有提供该操作，调用 isCloseOnCompletion 会抛出 SQLFeatureNotSupportedException。 */
     public boolean isCloseOnCompletion() throws SQLException {
         throw new SQLFeatureNotSupportedException();
     }
 
+    /** 读取 StatementBase 上保存的 closed 标志。 */
     @Override
     public boolean isClosed() throws SQLException {
         return closed;
@@ -286,6 +302,7 @@ public abstract class StatementBase implements Statement {
         return this.generatedKeys;
     }
 
+    /** 用传入的 ResultSet 替换当前 GeneratedKeys 属性引用。 */
     public void setGeneratedKeys(ResultSet generatedKeys) {
         this.generatedKeys = generatedKeys;
     }
@@ -346,10 +363,12 @@ public abstract class StatementBase implements Statement {
         return false;
     }
 
+    /** 用传入的 SQLWarning 替换当前 Warnings 属性引用。 */
     public void setWarnings(SQLWarning warnings) {
         this.warnings = warnings;
     }
 
+    /** 更新结果集，后续读取使用当前字段 resultSet。 */
     public void setResultSet(ResultSet resultSet) {
         this.resultSet = resultSet;
     }

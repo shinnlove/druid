@@ -19,6 +19,7 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.SQLObjectImpl;
 import com.alibaba.druid.sql.visitor.SQLASTVisitor;
 
+/** 通用 SQL 的 ALTER TABLE RENAME CONSTRAINT 语法节点，保存约束、to。 */
 public class SQLAlterTableRenameConstraint extends SQLObjectImpl implements SQLAlterTableItem {
     private SQLName constraint;
     private SQLName to;
@@ -26,6 +27,7 @@ public class SQLAlterTableRenameConstraint extends SQLObjectImpl implements SQLA
     public SQLAlterTableRenameConstraint() {
     }
 
+    /** 将当前 SQLAlterTableRenameConstraint 交给 SQLASTVisitor。访问器要求继续时，依次访问约束、to，最后回调 endVisit。 */
     @Override
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
@@ -34,10 +36,12 @@ public class SQLAlterTableRenameConstraint extends SQLObjectImpl implements SQLA
         }
         visitor.endVisit(this);
     }
+    /** 取得约束对应的 SQLName 子结构。 */
     public SQLName getConstraint() {
         return constraint;
     }
 
+    /** 设置约束，并把传入子节点的父引用指向当前 SQLAlterTableRenameConstraint，使其能回溯所属语法结构。 */
     public void setConstraint(SQLName constraint) {
         if (constraint != null) {
             constraint.setParent(this);
@@ -45,10 +49,12 @@ public class SQLAlterTableRenameConstraint extends SQLObjectImpl implements SQLA
         this.constraint = constraint;
     }
 
+    /** 取得 to 对应的 SQLName 子结构。 */
     public SQLName getTo() {
         return to;
     }
 
+    /** 设置 to，并把传入子节点的父引用指向当前 SQLAlterTableRenameConstraint，使其能回溯所属语法结构。 */
     public void setTo(SQLName to) {
         if (to != null) {
             to.setParent(this);

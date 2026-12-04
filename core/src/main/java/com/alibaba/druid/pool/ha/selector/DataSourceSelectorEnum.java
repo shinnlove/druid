@@ -20,6 +20,8 @@ import com.alibaba.druid.support.logging.Log;
 import com.alibaba.druid.support.logging.LogFactory;
 
 /**
+ * 列出 DataSourceSelectorEnum 的取值，包括 BY_NAME、RANDOM、STICKY_RANDOM。
+ *
  * An enum holding the names and classes of DataSourceSelector.
  *
  * @author DigitalSonic
@@ -33,6 +35,7 @@ public enum DataSourceSelectorEnum {
     private String name;
     private Class<? extends DataSourceSelector> clazz;
 
+    /** 初始化 DataSourceSelectorEnum，保存名称节点、clazz。 */
     DataSourceSelectorEnum(String name, Class<? extends DataSourceSelector> clazz) {
         this.name = name;
         this.clazz = clazz;
@@ -58,10 +61,12 @@ public enum DataSourceSelectorEnum {
         return selector;
     }
 
+    /** 读取名称节点，结果来自当前对象的 name 字段。 */
     public String getName() {
         return name;
     }
 
+    /** 向调用方提供当前对象持有的 Class&lt;? extends DataSourceSelector&gt;，底层引用保存在 clazz。 */
     public Class<? extends DataSourceSelector> getClazz() {
         return clazz;
     }

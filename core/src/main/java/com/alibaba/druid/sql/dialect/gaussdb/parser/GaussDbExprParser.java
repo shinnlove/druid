@@ -14,6 +14,7 @@ import java.util.Arrays;
 
 import static com.alibaba.druid.util.FnvHash.fnv1a_64_lower;
 
+/** 从词法输入构建 gaussdb 方言的表达式节点。实现继承 PGExprParser，重点读方言覆盖的解析入口。 */
 public class GaussDbExprParser extends PGExprParser {
     private static final String[] AGGREGATE_FUNCTIONS;
     private static final long[] AGGREGATE_FUNCTIONS_CODES;
@@ -41,6 +42,7 @@ public class GaussDbExprParser extends PGExprParser {
         dbType = DbType.gaussdb;
     }
 
+    /** 初始化 GaussDbExprParser，保存 aggregateFunctions、aggregateFunctionHashCodes。 */
     public GaussDbExprParser(GaussDbLexer lexer) {
         super(lexer);
         this.dbType = DbType.gaussdb;
@@ -48,6 +50,7 @@ public class GaussDbExprParser extends PGExprParser {
         this.aggregateFunctionHashCodes = AGGREGATE_FUNCTIONS_CODES;
     }
 
+    /** 解析 PARTITION 时识别 PARTITION 词法标记，本分支构造 SQLPartitionSingle。 */
     public SQLPartitionSingle parsePartition() {
         accept(Token.PARTITION);
         SQLPartitionSingle partitionDef = new SQLPartitionSingle();
@@ -57,6 +60,7 @@ public class GaussDbExprParser extends PGExprParser {
         return partitionDef;
     }
 
+    /** 解析 DISTRIBUTION 时处理当前语法分支，本分支构造 SQLPartitionSingle。 */
     public SQLPartitionSingle parseDistribution() {
         acceptIdentifier("SLICE");
         SQLPartitionSingle partitionDef = new SQLPartitionSingle();
@@ -66,6 +70,7 @@ public class GaussDbExprParser extends PGExprParser {
         return partitionDef;
     }
 
+    /** 解析 PARTITION VALUES 时识别 VALUES、IN、LPAREN 等词法标记，本分支构造 SQLIdentifierExpr。 */
     public SQLPartitionValue parsePartitionValues(boolean isDistribute) {
         GaussDbPartitionValue values = null;
         boolean isInterval = false;
@@ -139,6 +144,7 @@ public class GaussDbExprParser extends PGExprParser {
         return values;
     }
 
+    /** 以 COMPRESS_MODE、COLLATE 等标记区分语法分支，内部用 parseColumnRest 继续解析。 */
     public SQLColumnDefinition parseColumnRest(SQLColumnDefinition column) {
         if (lexer.nextIfIdentifier(FnvHash.Constants.COMPRESS_MODE)) {
             column.setCompression(this.expr());
@@ -152,6 +158,7 @@ public class GaussDbExprParser extends PGExprParser {
         return super.parseColumnRest(column);
     }
 
+    /** 解析 AGGREGATE EXPR REST 时识别 ORDER 词法标记。 */
     protected SQLAggregateExpr parseAggregateExprRest(SQLAggregateExpr aggregateExpr) {
         if (lexer.token() == Token.ORDER) {
             SQLOrderBy orderBy = this.parseOrderBy();
@@ -170,6 +177,7 @@ public class GaussDbExprParser extends PGExprParser {
         return aggregateExpr;
     }
 
+    /** 解析 INTERVAL 时识别 INTERVAL、LITERAL_CHARS、LITERAL_INT 等词法标记，本分支构造 SQLIntervalExpr、SQLIdentifierExpr 等。 */
     @Override
     protected SQLExpr parseInterval() {
         accept(Token.INTERVAL);

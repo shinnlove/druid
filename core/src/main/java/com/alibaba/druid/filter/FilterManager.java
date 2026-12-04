@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** 把配置中的过滤器名解析成实现类。配置文件中的简写和完整类名最终需要在池内形成按序执行的过滤器列表。 */
 public class FilterManager {
     private static final Log LOG = LogFactory.getLog(FilterManager.class);
 
@@ -50,6 +51,7 @@ public class FilterManager {
         }
     }
 
+    /** 本方法向 loadFilter 等本类调用点返回 String。 */
     public static final String getFilter(String alias) {
         if (alias == null) {
             return null;
@@ -158,6 +160,7 @@ public class FilterManager {
         }
     }
 
+    /** 本方法向 loadFilter 等本类调用点返回 boolean。 */
     private static boolean existsFilter(List<Filter> filterList, String filterClassName) {
         for (Filter filter : filterList) {
             String itemFilterClassName = filter.getClass().getName();

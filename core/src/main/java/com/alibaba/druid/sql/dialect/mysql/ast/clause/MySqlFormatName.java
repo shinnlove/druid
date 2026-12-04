@@ -15,6 +15,7 @@
  */
 package com.alibaba.druid.sql.dialect.mysql.ast.clause;
 
+/** 列举 mysql 方言节点的 MySqlFormatName 取值，包括 TRADITIONAL、JSON。 */
 public enum MySqlFormatName {
     TRADITIONAL,
     JSON

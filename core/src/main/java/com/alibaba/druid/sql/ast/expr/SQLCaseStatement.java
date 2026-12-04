@@ -22,6 +22,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 通用 SQL 的 CASE 语句节点，保存子项列表、valueExpr、elseStatements。 */
 public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
     private final List<Item> items = new ArrayList<Item>();
     private SQLExpr valueExpr;
@@ -30,10 +31,12 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
     public SQLCaseStatement() {
     }
 
+    /** 取得 valueExpr 对应的 SQLExpr 子结构。 */
     public SQLExpr getValueExpr() {
         return this.valueExpr;
     }
 
+    /** 设置 valueExpr，并把传入子节点的父引用指向当前 SQLCaseStatement，使其能回溯所属语法结构。 */
     public void setValueExpr(SQLExpr valueExpr) {
         if (valueExpr != null) {
             valueExpr.setParent(this);
@@ -41,14 +44,17 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
         this.valueExpr = valueExpr;
     }
 
+    /** 返回对象持有的 elseStatements 集合，调用方取得的是同一个容器引用。 */
     public List<SQLStatement> getElseStatements() {
         return elseStatements;
     }
 
+    /** 返回对象持有的 items 集合，调用方取得的是同一个容器引用。 */
     public List<Item> getItems() {
         return this.items;
     }
 
+    /** 追加子项，并把传入子节点的父引用指向当前 SQLCaseStatement，使其能回溯所属语法结构。 */
     public void addItem(Item item) {
         if (item != null) {
             item.setParent(this);
@@ -56,6 +62,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
         }
     }
 
+    /** 将当前 SQLCaseStatement 交给 SQLASTVisitor，最后回调 endVisit。 */
     protected void accept0(SQLASTVisitor visitor) {
         if (visitor.visit(this)) {
             if (this.valueExpr != null) {
@@ -81,6 +88,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
         visitor.endVisit(this);
     }
 
+    /** 以子节点列表形式暴露 valueExpr、子项列表、elseStatements，供外部统一遍历。 */
     @Override
     public List<SQLObject> getChildren() {
         List<SQLObject> children = new ArrayList<SQLObject>();
@@ -92,6 +100,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
         return children;
     }
 
+    /** 通用 SQL 的 ITEM 语法节点，保存 conditionExpr、语句对象。 */
     public static class Item extends SQLObjectImpl implements Serializable {
         private static final long serialVersionUID = 1L;
         private SQLExpr conditionExpr;
@@ -105,10 +114,12 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
             setStatement(statement);
         }
 
+        /** 取得 conditionExpr 对应的 SQLExpr 子结构。 */
         public SQLExpr getConditionExpr() {
             return this.conditionExpr;
         }
 
+        /** 设置 conditionExpr，并把传入子节点的父引用指向当前 Item，使其能回溯所属语法结构。 */
         public void setConditionExpr(SQLExpr conditionExpr) {
             if (conditionExpr != null) {
                 conditionExpr.setParent(this);
@@ -116,10 +127,12 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
             this.conditionExpr = conditionExpr;
         }
 
+        /** 取得语句对象对应的 SQLStatement 子结构。 */
         public SQLStatement getStatement() {
             return this.statement;
         }
 
+        /** 设置语句对象，并把传入子节点的父引用指向当前 Item，使其能回溯所属语法结构。 */
         public void setStatement(SQLStatement statement) {
             if (statement != null) {
                 statement.setParent(this);
@@ -127,6 +140,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
             this.statement = statement;
         }
 
+        /** 将当前 Item 交给 SQLASTVisitor，最后回调 endVisit。 */
         protected void accept0(SQLASTVisitor visitor) {
             if (visitor.visit(this)) {
                 if (this.conditionExpr != null) {
@@ -140,6 +154,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
             visitor.endVisit(this);
         }
 
+        /** 按 conditionExpr、语句对象组合哈希值，供基于哈希的集合使用。 */
         @Override
         public int hashCode() {
             final int prime = 31;
@@ -149,6 +164,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
             return result;
         }
 
+        /** 比较节点时使用 conditionExpr、语句对象。 */
         @Override
         public boolean equals(Object obj) {
             if (this == obj) {
@@ -180,6 +196,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
 
     }
 
+    /** 比较节点时使用子项列表、valueExpr、elseStatements。 */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -200,6 +217,7 @@ public class SQLCaseStatement extends SQLStatementImpl implements Serializable {
         return elseStatements != null ? elseStatements.equals(that.elseStatements) : that.elseStatements == null;
     }
 
+    /** 按子项列表、valueExpr、elseStatements 组合哈希值，供基于哈希的集合使用。 */
     @Override
     public int hashCode() {
         int result = items.hashCode();

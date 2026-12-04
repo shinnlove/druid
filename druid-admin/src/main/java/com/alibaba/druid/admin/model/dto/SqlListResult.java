@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
+ * SqlListResult 将 ResultCode、Content 保存在同一对象中，供相应的统计、配置或结果读取入口使用。
+ *
  * @author linchtech
  * @date 2020-09-16 14:37
  **/
@@ -18,6 +20,7 @@ public class SqlListResult {
     @JSONField(name = "Content")
     private List<ContentBean> Content;
 
+    /** 管理端使用 ContentBean 承载实例或监控结果，字段包括 serviceId、address、port 等。 */
     @NoArgsConstructor
     @Data
     public static class ContentBean {

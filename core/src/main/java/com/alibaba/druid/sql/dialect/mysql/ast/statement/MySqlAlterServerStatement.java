@@ -20,16 +20,19 @@ import com.alibaba.druid.sql.ast.SQLName;
 import com.alibaba.druid.sql.ast.statement.SQLAlterStatement;
 import com.alibaba.druid.sql.dialect.mysql.visitor.MySqlASTVisitor;
 
+/** mysql 方言的 ALTER SERVER 语句节点，保存名称节点、用户标识。 */
 public class MySqlAlterServerStatement extends MySqlStatementImpl implements SQLAlterStatement {
     private SQLName name;
 
     // options
     private SQLExpr user;
 
+    /** 取得名称节点对应的 SQLName 子结构。 */
     public SQLName getName() {
         return name;
     }
 
+    /** 设置名称节点，并把传入子节点的父引用指向当前 MySqlAlterServerStatement，使其能回溯所属语法结构。 */
     public void setName(SQLName name) {
         if (name != null) {
             name.setParent(this);
@@ -37,10 +40,12 @@ public class MySqlAlterServerStatement extends MySqlStatementImpl implements SQL
         this.name = name;
     }
 
+    /** 取得用户标识对应的 SQLExpr 子结构。 */
     public SQLExpr getUser() {
         return user;
     }
 
+    /** 设置用户标识，并把传入子节点的父引用指向当前 MySqlAlterServerStatement，使其能回溯所属语法结构。 */
     public void setUser(SQLExpr user) {
         if (user != null) {
             user.setParent(this);
@@ -48,6 +53,7 @@ public class MySqlAlterServerStatement extends MySqlStatementImpl implements SQL
         this.user = user;
     }
 
+    /** 将当前 MySqlAlterServerStatement 交给 MySqlASTVisitor。访问器要求继续时，依次访问名称节点、用户标识，最后回调 endVisit。 */
     public void accept0(MySqlASTVisitor visitor) {
         if (visitor.visit(this)) {
             acceptChild(visitor, name);

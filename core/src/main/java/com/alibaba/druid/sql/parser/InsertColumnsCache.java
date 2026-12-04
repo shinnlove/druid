@@ -73,6 +73,7 @@ public class InsertColumnsCache {
         public final List<SQLExpr> columns;
         public final Entry next;
 
+        /** 初始化 Entry，保存 hashCode64、columnsString、columnsFormattedString 等。 */
         public Entry(long hashCode64,
                      String columnsString,
                      String columnsFormattedString,

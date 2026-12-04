@@ -18,6 +18,8 @@ package com.alibaba.druid.filter.logging;
 import com.alibaba.druid.sql.SQLUtils.FormatOption;
 
 /**
+ * 暴露 LogFilter 的 JMX 管理契约。可从 getDataSourceLoggerName、setDataSourceLoggerName、isDataSourceLogEnabled 等查到具体可读属性或管理操作。
+ *
  * @author wenshao [szujobs@hotmail.com]
  */
 public interface LogFilterMBean {

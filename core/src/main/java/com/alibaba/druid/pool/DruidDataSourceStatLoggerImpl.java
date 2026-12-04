@@ -28,6 +28,8 @@ import java.util.Properties;
 import static com.alibaba.druid.util.JdbcSqlStatUtils.rtrim;
 
 /**
+ * 把数据源及其 SQL 统计快照整理到日志。当周期统计开启时，可从 log 查看哪些字段会输出。
+ *
  * @author wenshao [szujobs@hotmail.com]
  * @since 0.2.19
  */
@@ -41,6 +43,8 @@ public class DruidDataSourceStatLoggerImpl extends DruidDataSourceStatLoggerAdap
     }
 
     /**
+     * 读取 druid.stat.loggerName 等配置项，更改当前实例相应的选项。
+     *
      * @since 0.2.21
      */
     @Override
@@ -55,10 +59,12 @@ public class DruidDataSourceStatLoggerImpl extends DruidDataSourceStatLoggerAdap
         }
     }
 
+    /** 向调用方提供当前对象持有的 Log，底层引用保存在 logger。 */
     public Log getLogger() {
         return logger;
     }
 
+    /** 将传入配置转换为 LogFactory.getLog(loggerName) 后写入 logger。 */
     @Override
     public void setLoggerName(String loggerName) {
         logger = LogFactory.getLog(loggerName);
@@ -72,14 +78,17 @@ public class DruidDataSourceStatLoggerImpl extends DruidDataSourceStatLoggerAdap
         this.logger = logger;
     }
 
+    /** 由 logger.isInfoEnabled 完成返回值计算。 */
     public boolean isLogEnable() {
         return logger.isInfoEnabled();
     }
 
+    /** 按日志器启用状态与快照内容组织池、SQL 等指标，形成当前采样周期的数据源统计日志。 */
     public void log(String value) {
         logger.info(value);
     }
 
+    /** 按日志器启用状态与快照内容组织池、SQL 等指标，形成当前采样周期的数据源统计日志。 */
     @Override
     public void log(DruidDataSourceStatValue statValue) {
         if (!isLogEnable()) {
